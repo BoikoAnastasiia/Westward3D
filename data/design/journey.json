@@ -9,7 +9,16 @@
   "safe_nights": [5, 6],
   "min_fast_fights": 1.15,
   "rocks": [3, 6],
-  "springs": [3, 5],
+  "rivers": [4, 6],
+  "tiles": {
+    "village": {"name": "Село", "risk": "village", "beasts": 0, "bandits": 0, "water": 100, "plants": 0},
+    "river": {"name": "Река", "risk": "medium", "beasts": 25, "bandits": 10, "water": 100, "plants": 60},
+    "plain": {"name": "Равнина", "risk": "medium", "beasts": 15, "bandits": 20, "water": 30, "plants": 60},
+    "forest": {"name": "Лес", "risk": "medium", "beasts": 25, "bandits": 10, "water": 50, "plants": 80},
+    "canyon": {"name": "Каньон", "risk": "danger", "beasts": 20, "bandits": 60, "water": 20, "plants": 15},
+    "pass": {"name": "Горный перевал", "risk": "danger", "beasts": 50, "bandits": 30, "water": 60, "plants": 10},
+    "wasteland": {"name": "Сухая пустошь", "risk": "danger", "beasts": 30, "bandits": 50, "water": 10, "plants": 20}
+  },
   "danger_band": 1.5,
   "surprise": 0.15,
   "night_risk": {"village": 0.0, "medium": 0.35, "danger": 0.8},

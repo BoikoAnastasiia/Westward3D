@@ -1,5 +1,6 @@
 import copy
 from pathlib import Path
+from random import Random
 import sys
 import unittest
 
@@ -36,13 +37,26 @@ class JourneyTests(unittest.TestCase):
                     todo.append(c)
             self.assertIn(w['goal'], seen)
 
-    def test_water_is_a_day_away(self):
+    def test_sure_water_is_a_day_away(self):
         for w in self.worlds:
-            self.assertTrue(3 <= len(w['springs']) <= 5)
-            self.assertFalse(w['springs'] & w['rocks'])
-            for c in w['land']:
-                if c not in w['rocks'] and not journey.by_water(w, c):
-                    self.assertTrue(any(journey.by_water(w, n) for n in journey.reach(self.r, w['rocks'], c)))
+            sure = {c for c, t in w['tiles'].items() if self.r['tiles'][t]['water'] == 100}
+            for c in w['tiles']:
+                self.assertTrue(c in sure or journey.reach(self.r, w['rocks'], c) & sure)
+
+    def test_tile_percent_matches_risk(self):
+        for t in self.r['tiles'].values():
+            self.assertAlmostEqual(t['beasts'] + t['bandits'], 100 * self.r['night_risk'][t['risk']])
+        for w in self.worlds:
+            for c, t in w['tiles'].items():
+                self.assertEqual(self.r['tiles'][t]['risk'], w['land'][c])
+
+    def test_camp_follows_the_shown_percent(self):
+        rng = Random(4)
+        nights = [journey.camp(self.r, 'canyon', rng) for _ in range(5000)]
+        share = lambda ok: 100 * sum(map(ok, nights)) / len(nights)
+        self.assertAlmostEqual(share(lambda n: n['attack'] == 'bandits'), 60, delta=3)
+        self.assertAlmostEqual(share(lambda n: n['attack'] == 'beasts'), 20, delta=3)
+        self.assertAlmostEqual(share(lambda n: n['water']), 20, delta=3)
 
     def test_unfair_map_is_rejected(self):
         w = copy.deepcopy(self.worlds[0])

@@ -103,31 +103,44 @@ def fair(rules, world):
             and min(d for d, f in routes.items() if f == 0) == min(safe))
 
 
-def by_water(world, cell):
-    """Barrels are filled for free on a water cell, next to it, or in a village."""
-    return world['land'][cell] == 'village' or any(gap(cell, s) <= 1 for s in world['springs'])
-
-
-def add_springs(rules, world, rng, limit=200):
-    """Springs apart from each other. Water is never more than a day away."""
-    dry = [c for c, kind in world['land'].items() if kind != 'village' and c not in world['rocks']]
-    ways = {c: reach(rules, world['rocks'], c) for c in dry}
+def add_tiles(rules, world, rng, limit=200):
+    """Give every cell a kind of country. Sure water is never more than a day away."""
+    land, rocks = world['land'], world['rocks']
+    kinds = {risk: [k for k, t in rules['tiles'].items() if t['risk'] == risk and k != 'river']
+             for risk in ('medium', 'danger')}
+    # Neighbouring cells share a kind, so the map has regions and not a patchwork.
+    centres = [((rng.randrange(rules['width']), rng.randrange(rules['height'])), k)
+               for risk in kinds for k in kinds[risk]]
+    tiles = {c: 'village' if risk == 'village' else
+             min((x for x in centres if x[1] in kinds[risk]), key=lambda x: gap(x[0], c))[1]
+             for c, risk in land.items() if c not in rocks}
+    calm = [c for c in tiles if land[c] == 'medium']
+    ways = {c: reach(rules, rocks, c) for c in tiles}
     for _ in range(limit):
-        springs, want = [], rng.randint(*rules['springs'])
-        for cell in rng.sample(dry, len(dry)):
-            if len(springs) < want and all(gap(cell, s) >= 3 for s in springs):
-                springs.append(cell)
-        world['springs'] = set(springs)
-        if all(by_water(world, c) or any(by_water(world, n) for n in ways[c]) for c in dry):
+        rivers, want = set(), rng.randint(*rules['rivers'])
+        for cell in rng.sample(calm, len(calm)):
+            if len(rivers) < want and all(gap(cell, r) >= 2 for r in rivers):
+                rivers.add(cell)
+        wet = rivers | {c for c in tiles if tiles[c] == 'village'}
+        if all(c in wet or ways[c] & wet for c in tiles):
+            tiles.update({c: 'river' for c in rivers})
+            world['tiles'] = tiles
             return True
     return False
+
+
+def camp(rules, tile, rng):
+    """What happens on one night. At most one attack. Water and plants are separate rolls."""
+    t, roll = rules['tiles'][tile], rng.randrange(100)
+    attack = 'beasts' if roll < t['beasts'] else 'bandits' if roll < t['beasts'] + t['bandits'] else None
+    return {'attack': attack, 'water': rng.randrange(100) < t['water'], 'plants': rng.randrange(100) < t['plants']}
 
 
 def generate(seed, rules=RULES, limit=2000):
     rng = Random(seed)
     for attempt in range(1, limit + 1):
         world = draft(rules, rng)
-        if world and fair(rules, world) and add_springs(rules, world, rng):
+        if world and fair(rules, world) and add_tiles(rules, world, rng):
             return world, attempt
     raise RuntimeError('Не удалось собрать карту')
 
@@ -155,7 +168,7 @@ def show(world):
     marks = {'village': 'С', 'medium': '·', 'danger': '!'}
     for y in range(RULES['height']):
         print(' '.join('A' if (x, y) == world['start'] else 'B' if (x, y) == world['goal']
-                       else '^' if (x, y) in world['rocks'] else '~' if (x, y) in world['springs'] else marks[world['land'][x, y]]
+                       else '^' if (x, y) in world['rocks'] else '~' if world['tiles'][x, y] == 'river' else marks[world['land'][x, y]]
                        for x in range(RULES['width'])))
 
 
