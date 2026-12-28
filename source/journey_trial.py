@@ -16,7 +16,7 @@ def gap(a, b):
 
 
 def reach(rules, rocks, origin):
-    """Cells the wagon can camp on after one day, walking around rocks."""
+    """Cells the squad can camp on after one day, walking around rocks."""
     seen, queue = {origin: 0}, deque([origin])
     while queue:
         cell = queue.popleft()

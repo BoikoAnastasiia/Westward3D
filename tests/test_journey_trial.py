@@ -29,7 +29,7 @@ class JourneyTests(unittest.TestCase):
 
     def test_no_trap(self):
         for w in self.worlds:
-            # Any cell the wagon can camp on still leads to the goal.
+            # Any cell the squad can camp on still leads to the goal.
             seen, todo = {w['start']}, [w['start']]
             while todo:
                 for c in journey.reach(self.r, w['rocks'], todo.pop()) - seen:
