@@ -20,6 +20,12 @@ class NameTests(unittest.TestCase):
         self.assertEqual(len(made), len(set(made)))
         self.assertEqual(taken, set(made))
 
+    def test_women_are_rare(self):
+        rng, taken = Random(2), set()
+        women = sum(names.person(names.DATA, rng, taken)['gender'] == 'f' for _ in range(1000))
+        self.assertTrue(60 <= women <= 140, women)
+        self.assertTrue(all(names.leader(names.DATA, rng, taken)['gender'] == 'm' for _ in range(200)))
+
     def test_same_seed(self):
         make = lambda: names.leader(names.DATA, Random(3), set())
         self.assertEqual(make(), make())

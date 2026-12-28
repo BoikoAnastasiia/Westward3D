@@ -1,6 +1,10 @@
 {
  "schema": 1,
  "status": "draft",
+ "women_share": {
+  "guards": 0.1,
+  "leaders": 0.0
+ },
  "origins": [
   {
    "id": "english",

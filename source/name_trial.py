@@ -19,7 +19,7 @@ def person(data, rng, taken):
     """First name and surname from one origin, never used twice."""
     kinds = data['origins']
     origin = rng.choices(kinds, [o['weight'] for o in kinds])[0]
-    gender = rng.choice(('m', 'f'))
+    gender = 'f' if rng.random() < data['women_share']['guards'] else 'm'
     name = draw(rng, lambda: rng.choice(origin[gender]) + ' ' + rng.choice(origin['surnames']),
                 taken | set(data['avoid']))
     taken.add(name)
@@ -31,7 +31,7 @@ def leader(data, rng, taken):
     trait = rng.choice(list(data['leader_traits']))
     kinds = data['origins']
     origin = rng.choices(kinds, [o['weight'] for o in kinds])[0]
-    gender = rng.choice(('m', 'f'))
+    gender = 'f' if rng.random() < data['women_share']['leaders'] else 'm'
     pick = lambda: (rng.choice(data['leader_traits'][trait]['nicknames'])[gender] + ' '
                     + rng.choice(origin[gender] if rng.random() < .5 else origin['surnames']))
     name = draw(rng, pick, taken | set(data['avoid']))
