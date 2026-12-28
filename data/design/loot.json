@@ -281,5 +281,108 @@
    "trophy_weight": 0,
    "trophy_cents": 25
   }
+ },
+ "chest": {
+  "chance_percent": {
+   "medium": 30,
+   "danger": 50,
+   "leader": 100
+  },
+  "rolls": {
+   "ordinary": 2,
+   "leader": 3
+  },
+  "table": [
+   {
+    "weight": 25,
+    "name": "Деньги",
+    "count": "20–40 центов",
+    "load": 0,
+    "value_cents": 30
+   },
+   {
+    "weight": 20,
+    "name": "Ткань",
+    "count": "2",
+    "load": 1,
+    "value_cents": 20
+   },
+   {
+    "weight": 15,
+    "name": "Бинты",
+    "count": "3",
+    "load": 0,
+    "value_cents": 15
+   },
+   {
+    "weight": 15,
+    "name": "Патроны",
+    "count": "10",
+    "load": 1,
+    "value_cents": 10
+   },
+   {
+    "weight": 8,
+    "name": "Противоядие",
+    "count": "1",
+    "load": 0,
+    "value_cents": 20
+   },
+   {
+    "weight": 7,
+    "name": "Пороховая бомба",
+    "count": "1",
+    "load": 1,
+    "value_cents": 25
+   },
+   {
+    "weight": 6,
+    "name": "Часы или украшение",
+    "count": "1",
+    "load": 0,
+    "value_cents": 50
+   },
+   {
+    "weight": 4,
+    "name": "Аптечка",
+    "count": "1",
+    "load": 2,
+    "value_cents": 150
+   }
+  ]
+ },
+ "herbs": {
+  "bundles": 2,
+  "xp": 5,
+  "chance_percent": {
+   "healing_herbs": 50,
+   "herbs": 35,
+   "poison_herbs": 15
+  },
+  "sale_cents": {
+   "healing_herbs": 3,
+   "herbs": 5
+  }
+ },
+ "laboratory": {
+  "medkit": {
+   "cost": {
+    "cloth": 2,
+    "healing_herbs": 2
+   },
+   "hours": 4
+  },
+  "antidote": {
+   "cost": {
+    "healing_herbs": 3
+   },
+   "hours": 2
+  },
+  "poison": {
+   "cost": {
+    "poison_herbs": 2
+   },
+   "hours": 2
+  }
  }
 }
