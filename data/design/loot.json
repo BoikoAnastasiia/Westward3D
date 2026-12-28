@@ -1,0 +1,285 @@
+{
+ "schema": 1,
+ "status": "draft",
+ "animals": {
+  "rabbit": {
+   "name": "Заяц, кролик",
+   "meat": 1,
+   "hide_tenths": 1,
+   "hide_cents": 3,
+   "trophy": "",
+   "trophy_weight": 0,
+   "trophy_cents": 0
+  },
+  "ground_squirrel": {
+   "name": "Суслик, луговая собачка",
+   "meat": 1,
+   "hide_tenths": 1,
+   "hide_cents": 3,
+   "trophy": "",
+   "trophy_weight": 0,
+   "trophy_cents": 0
+  },
+  "marmot": {
+   "name": "Сурок",
+   "meat": 1,
+   "hide_tenths": 1,
+   "hide_cents": 4,
+   "trophy": "",
+   "trophy_weight": 0,
+   "trophy_cents": 0
+  },
+  "muskrat": {
+   "name": "Ондатра",
+   "meat": 0,
+   "hide_tenths": 1,
+   "hide_cents": 5,
+   "trophy": "",
+   "trophy_weight": 0,
+   "trophy_cents": 0
+  },
+  "raccoon": {
+   "name": "Енот",
+   "meat": 1,
+   "hide_tenths": 2,
+   "hide_cents": 12,
+   "trophy": "",
+   "trophy_weight": 0,
+   "trophy_cents": 0
+  },
+  "fox": {
+   "name": "Лисица",
+   "meat": 0,
+   "hide_tenths": 2,
+   "hide_cents": 12,
+   "trophy": "",
+   "trophy_weight": 0,
+   "trophy_cents": 0
+  },
+  "coyote": {
+   "name": "Койот",
+   "meat": 0,
+   "hide_tenths": 3,
+   "hide_cents": 8,
+   "trophy": "Клыки",
+   "trophy_weight": 0,
+   "trophy_cents": 4
+  },
+  "badger": {
+   "name": "Барсук",
+   "meat": 0,
+   "hide_tenths": 2,
+   "hide_cents": 12,
+   "trophy": "Когти",
+   "trophy_weight": 0,
+   "trophy_cents": 5
+  },
+  "bobcat": {
+   "name": "Рысь",
+   "meat": 0,
+   "hide_tenths": 2,
+   "hide_cents": 14,
+   "trophy": "Когти",
+   "trophy_weight": 0,
+   "trophy_cents": 6
+  },
+  "beaver": {
+   "name": "Бобр",
+   "meat": 2,
+   "hide_tenths": 3,
+   "hide_cents": 20,
+   "trophy": "Бобровая струя",
+   "trophy_weight": 0,
+   "trophy_cents": 15
+  },
+  "otter": {
+   "name": "Выдра",
+   "meat": 0,
+   "hide_tenths": 2,
+   "hide_cents": 20,
+   "trophy": "",
+   "trophy_weight": 0,
+   "trophy_cents": 0
+  },
+  "deer": {
+   "name": "Олень",
+   "meat": 4,
+   "hide_tenths": 5,
+   "hide_cents": 15,
+   "trophy": "Рога",
+   "trophy_weight": 1,
+   "trophy_cents": 8
+  },
+  "pronghorn": {
+   "name": "Вилорог",
+   "meat": 4,
+   "hide_tenths": 5,
+   "hide_cents": 15,
+   "trophy": "Рога",
+   "trophy_weight": 1,
+   "trophy_cents": 8
+  },
+  "hog": {
+   "name": "Одичавшая свинья",
+   "meat": 4,
+   "hide_tenths": 5,
+   "hide_cents": 10,
+   "trophy": "Клыки",
+   "trophy_weight": 0,
+   "trophy_cents": 8
+  },
+  "bighorn": {
+   "name": "Толсторог",
+   "meat": 5,
+   "hide_tenths": 10,
+   "hide_cents": 25,
+   "trophy": "Витые рога",
+   "trophy_weight": 2,
+   "trophy_cents": 20
+  },
+  "elk": {
+   "name": "Вапити",
+   "meat": 8,
+   "hide_tenths": 10,
+   "hide_cents": 28,
+   "trophy": "Клыки вапити",
+   "trophy_weight": 0,
+   "trophy_cents": 12
+  },
+  "bison": {
+   "name": "Бизон",
+   "meat": 16,
+   "hide_tenths": 40,
+   "hide_cents": 60,
+   "trophy": "Рога",
+   "trophy_weight": 1,
+   "trophy_cents": 15
+  },
+  "wolf": {
+   "name": "Волк",
+   "meat": 0,
+   "hide_tenths": 5,
+   "hide_cents": 25,
+   "trophy": "Клыки",
+   "trophy_weight": 0,
+   "trophy_cents": 10
+  },
+  "cougar": {
+   "name": "Пума",
+   "meat": 0,
+   "hide_tenths": 5,
+   "hide_cents": 28,
+   "trophy": "Когти",
+   "trophy_weight": 0,
+   "trophy_cents": 15
+  },
+  "bear": {
+   "name": "Медведь",
+   "meat": 0,
+   "hide_tenths": 20,
+   "hide_cents": 40,
+   "trophy": "Когти и клыки",
+   "trophy_weight": 0,
+   "trophy_cents": 30
+  },
+  "alligator": {
+   "name": "Аллигатор",
+   "meat": 0,
+   "hide_tenths": 10,
+   "hide_cents": 35,
+   "trophy": "Зубы",
+   "trophy_weight": 0,
+   "trophy_cents": 20
+  },
+  "rattlesnake": {
+   "name": "Гремучая змея",
+   "meat": 0,
+   "hide_tenths": 1,
+   "hide_cents": 10,
+   "trophy": "Погремушка",
+   "trophy_weight": 0,
+   "trophy_cents": 8
+  },
+  "cottonmouth": {
+   "name": "Щитомордник",
+   "meat": 0,
+   "hide_tenths": 1,
+   "hide_cents": 8,
+   "trophy": "Клыки",
+   "trophy_weight": 0,
+   "trophy_cents": 5
+  },
+  "snapping_turtle": {
+   "name": "Каймановая черепаха",
+   "meat": 2,
+   "hide_tenths": 0,
+   "hide_cents": 0,
+   "trophy": "Панцирь",
+   "trophy_weight": 1,
+   "trophy_cents": 6
+  },
+  "porcupine": {
+   "name": "Дикобраз",
+   "meat": 0,
+   "hide_tenths": 0,
+   "hide_cents": 0,
+   "trophy": "Иглы",
+   "trophy_weight": 0,
+   "trophy_cents": 6
+  },
+  "skunk": {
+   "name": "Скунс",
+   "meat": 0,
+   "hide_tenths": 1,
+   "hide_cents": 5,
+   "trophy": "",
+   "trophy_weight": 0,
+   "trophy_cents": 0
+  },
+  "small_bird": {
+   "name": "Перепел, куропатка, тетерев, горлица",
+   "meat": 1,
+   "hide_tenths": 0,
+   "hide_cents": 0,
+   "trophy": "Перья",
+   "trophy_weight": 0,
+   "trophy_cents": 1
+  },
+  "duck": {
+   "name": "Кряква",
+   "meat": 1,
+   "hide_tenths": 0,
+   "hide_cents": 0,
+   "trophy": "Перья",
+   "trophy_weight": 0,
+   "trophy_cents": 2
+  },
+  "goose": {
+   "name": "Казарка",
+   "meat": 2,
+   "hide_tenths": 0,
+   "hide_cents": 0,
+   "trophy": "Перья",
+   "trophy_weight": 0,
+   "trophy_cents": 3
+  },
+  "turkey": {
+   "name": "Индейка",
+   "meat": 3,
+   "hide_tenths": 0,
+   "hide_cents": 0,
+   "trophy": "Перья",
+   "trophy_weight": 0,
+   "trophy_cents": 3
+  },
+  "eagle": {
+   "name": "Беркут",
+   "meat": 0,
+   "hide_tenths": 0,
+   "hide_cents": 0,
+   "trophy": "Редкое перо",
+   "trophy_weight": 0,
+   "trophy_cents": 25
+  }
+ }
+}
