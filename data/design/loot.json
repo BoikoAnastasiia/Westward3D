@@ -397,5 +397,26 @@
    "puffball": "healing_herbs",
    "fly_agaric": "poison_herbs"
   }
+ },
+ "trade": {
+  "price_percent": {
+   "village": 120,
+   "ranch": 100,
+   "peddler": 80
+  },
+  "peddler": {
+   "night_percent": {
+    "medium": 15,
+    "danger": 5
+   },
+   "cash_cents": 60,
+   "stock": [
+    "патроны",
+    "бинты",
+    "ткань",
+    "противоядие",
+    "еда и вода"
+   ]
+  }
  }
 }
