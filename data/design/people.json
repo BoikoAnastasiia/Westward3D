@@ -185,7 +185,7 @@
       "check": "shelter"
     },
     "naturalist": {
-      "name": "Знаток повадок",
+      "name": "Друг зверей",
       "check": "wildlife"
     },
     "diplomat": {
