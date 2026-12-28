@@ -24,6 +24,15 @@ class BattleTrial(unittest.TestCase):
         self.assertGreater(self.won(pair, ['bandit', 'robber']), .95)
         self.assertGreater(self.won(pair, ['bear']), .8)
 
+    def test_letter_is_honest(self):
+        for order in battle.FOES['orders']:
+            run = lambda party: battle.trial(party, order['foes'], 60, tier=order['tier'])['won']
+            asked = run(battle.squad(order))
+            self.assertGreater(asked, .75, order['name'])
+            self.assertLess(run(battle.squad(order, order['people'] - 1)), asked, order['name'])
+            if order['rank'] > 1:
+                self.assertLess(run(battle.squad(order, rank=1)), asked, order['name'])
+
     def test_tiers(self):
         low, high = battle.foe('bandit'), battle.foe('bandit', 2)
         self.assertGreater(high['health'], low['health'])

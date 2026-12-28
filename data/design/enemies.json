@@ -9,11 +9,17 @@
   "ambush_distance": 5,
   "tiers": {
     "names": ["Обычный", "Бывалый", "Матёрый"],
-    "from_rank": [1, 4, 6],
     "health_percent": [100, 125, 150],
     "skill": [0, 2, 4],
     "quality_step": [0, 1, 2]
   },
+  "orders": [
+    {"name": "Тихий", "foes": ["bandit", "robber"], "tier": 0, "people": 2, "rank": 1, "armor": 0, "quality": "standard", "pay": 240},
+    {"name": "Неспокойный", "foes": ["bandit", "bandit", "marksman"], "tier": 0, "people": 3, "rank": 1, "armor": 0, "quality": "standard", "pay": 360},
+    {"name": "Опасный", "foes": ["bandit", "bandit", "marksman", "leader"], "tier": 0, "people": 3, "rank": 3, "armor": 1, "quality": "standard", "pay": 540},
+    {"name": "Очень опасный", "foes": ["cutthroat", "dynamiter", "bandit", "bandit", "robber"], "tier": 1, "people": 4, "rank": 3, "armor": 1, "quality": "standard", "pay": 800},
+    {"name": "Гиблый", "foes": ["cutthroat", "dynamiter", "marksman", "bruiser", "leader"], "tier": 2, "people": 4, "rank": 5, "armor": 2, "quality": "fine", "pay": 1200}
+  ],
   "people": {
     "bandit": {"name": "Бандит", "health": 45, "strength": 3, "initiative": 3, "shoot": 3, "melee": 3, "mobility": 3, "weapon": "revolver", "quality": "crude", "care": 0.5, "xp": 40},
     "robber": {"name": "Грабитель", "health": 40, "strength": 3, "initiative": 5, "shoot": 2, "melee": 3, "mobility": 6, "weapon": "knife", "xp": 40},

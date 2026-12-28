@@ -268,29 +268,25 @@ def trial(party, foes, runs=300, ambush=False, tier=0):
     return {k: mean(k) for k in ('won', 'draw', 'rounds', 'falls', 'dead', 'health')}
 
 
+def squad(order, people=None, **changes):
+    """Hired guns the letter asks for, or the same order with fewer or worse ones."""
+    kit = dict(rank=order['rank'], armor=order['armor'], quality=order['quality'])
+    kit.update(changes)
+    return [fighter(b, **kit) for b in ('soldier', 'trapper', 'drover', 'orderly')[:people or order['people']]]
+
+
 def main():
-    novice, trapper = fighter(), fighter('trapper')
-    armed = dict(rank=6, armor=2, quality='fine')
-    squads = {
-        'Один новичок': ([novice], 0, (['robber'], ['bandit'], ['bandit', 'robber'], ['wolf', 'wolf'], ['bear'])),
-        'Два новичка': ([novice, trapper], 0, (['bandit'] * 2, ['bandit', 'bandit', 'robber'], ['bandit', 'marksman'],
-                                              ['bandit', 'leader'], ['bear'])),
-        'Двое III ранга': ([fighter(rank=3), fighter('trapper', 3)], 0,
-                           (['bandit', 'bandit', 'marksman'], ['bandit', 'bandit', 'leader'])),
-        'Трое IV ранга': ([fighter(b, 4, armor=1) for b in ('soldier', 'trapper', 'drover')], 1,
-                          (['cutthroat', 'bandit', 'bandit'], ['bandit', 'bandit', 'marksman', 'leader'])),
-        'Четверо VI ранга': ([fighter(b, **armed) for b in ('soldier', 'drover', 'orderly')]
-                             + [fighter('trapper', weapon='rifle', **armed)], 2,
-                            (['cutthroat', 'dynamiter', 'marksman', 'bruiser', 'leader'],)),
-    }
-    names = {k: v['name'] for group in ('people', 'animals') for k, v in FOES[group].items()}
-    jobs = [(squad, party, tier, foes) for squad, (party, tier, battles) in squads.items() for foes in battles]
+    jobs = []
+    for order in FOES['orders']:
+        jobs += [(order, 'как в письме', squad(order)), (order, 'на одного меньше', squad(order, order['people'] - 1))]
+        if order['rank'] > 1:
+            jobs += [(order, 'новички', squad(order, rank=1)),
+                     (order, 'без защиты', squad(order, armor=0))]
     with ProcessPoolExecutor(4) as pool:
-        results = [pool.submit(trial, party, foes, 240, tier=tier) for _, party, tier, foes in jobs]
-        for (squad, _, _, foes), done in zip(jobs, results):
+        results = [pool.submit(trial, party, order['foes'], 240, tier=order['tier']) for order, _, party in jobs]
+        for (order, label, _), done in zip(jobs, results):
             r = done.result()
-            print(f"{squad}: {', '.join(names[k] for k in foes)} — победа {r['won']:.0%}, "
-                  f"падений {r['falls']:.2f}, погибло {r['dead']:.2f}, здоровья осталось {r['health']:.0%}")
+            print(f"{order['name']}, {label}: победа {r['won']:.0%}, погибло {r['dead']:.2f}")
 
 
 if __name__ == '__main__':
