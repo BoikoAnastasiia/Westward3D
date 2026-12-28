@@ -44,7 +44,7 @@ class JourneyTests(unittest.TestCase):
     def test_trip_xp(self):
         fight = ('common', 'common', 'leader')
         self.assertEqual(journey.trip_xp(self.r, [fight]), 330)
-        self.assertEqual(journey.trip_xp(self.r, [fight], hunted=True), 360)
+        self.assertEqual(journey.trip_xp(self.r, [fight], hunts=[20, 5]), 355)
         self.assertEqual(journey.trip_xp(self.r, [], peaceful=[('common',) * 3]), 160)
         self.assertEqual(journey.trip_xp(self.r, [], contract='hard'), 250)
 
@@ -53,8 +53,10 @@ class JourneyTests(unittest.TestCase):
         for kind in ('medium', 'danger'):
             self.assertEqual(sum(x['weight'] for x in self.r['hunt'][kind]), 100)
             worth = sum(5 * loot.get('meat', 0) + 20 * loot.get('hide', 0)
-                        for loot in (journey.hunt(self.r, kind, n) for n in range(100))) / 100
+                        for loot, _ in (journey.hunt(self.r, kind, n) for n in range(100))) / 100
             self.assertLess(worth, day_cost)
+            # Even a miss is practice.
+            self.assertTrue(all(journey.hunt(self.r, kind, n)[1] > 0 for n in range(100)))
         with self.assertRaises(ValueError):
             journey.hunt(self.r, 'village', 0)
 

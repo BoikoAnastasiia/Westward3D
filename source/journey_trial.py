@@ -113,22 +113,22 @@ def generate(seed, rules=RULES, limit=2000):
 
 
 def hunt(rules, kind, roll):
-    """Loot for one hunter. A village has no hunting. Roll is from 0 to 99."""
+    """Loot and experience for one hunter. A village has no hunting. Roll is from 0 to 99."""
     if kind == 'village':
         raise ValueError('В селе не охотятся')
     for row in rules['hunt'][kind]:
         if roll < row['weight']:
-            return dict(row['loot'])
+            return dict(row['loot']), row['xp']
         roll -= row['weight']
     raise ValueError('Бросок вне таблицы')
 
 
-def trip_xp(rules, fights, *, peaceful=(), hunted=False, contract='ordinary'):
+def trip_xp(rules, fights, *, peaceful=(), hunts=(), contract='ordinary'):
     """Experience for one survivor of a finished trip. It is never split."""
     xp = rules['xp']
     worth = lambda group: sum(xp['enemy'][kind] for kind in group)
     return round(sum(worth(g) for g in fights) + xp['peaceful_share'] * sum(worth(g) for g in peaceful)
-                 + (xp['first_hunt'] if hunted else 0) + xp['delivery'][contract])
+                 + sum(hunts) + xp['delivery'][contract])
 
 
 def show(world):
