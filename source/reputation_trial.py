@@ -32,7 +32,7 @@ class Standing:
             change = rules['misconduct'][misconduct] + min(0, change)
         return Standing(max(rules['min'], min(rules['max'], self.score + change)))
 
-    def offers(self, rules, letters):
+    def offers(self, rules, letters, chapter=2):
         gates = rules['thresholds']
         if self.score < gates['ordinary']:
             return {'fallback'}
@@ -44,4 +44,4 @@ class Standing:
                 offers.add('valuables')
         if self.score >= gates['bank'] and {'express','valuables'} <= letters:
             offers.add('bank')
-        return offers
+        return {o for o in offers if chapter >= rules['from_chapter'].get(o, 1)}

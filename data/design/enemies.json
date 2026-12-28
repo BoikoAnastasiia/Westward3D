@@ -5,17 +5,21 @@
   "melee": {"base": 75, "step": 5, "minimum": 40, "maximum": 95},
   "bleed": 5,
   "outfit": {"level_shift_percent": {"-1": 25, "0": 60, "1": 15}, "upgrade_percent": [40, 30, 20, 10]},
-  "rank_shift_percent": {"-1": 25, "0": 60, "1": 15},
   "quality_from_rank": {"crude": 1, "standard": 3, "fine": 6},
   "leader_flee_percent": 70,
   "ambush_distance": 5,
-  "orders": [
-    {"name": "Тихий", "foes": ["bandit"], "rank": 1, "asks": 1, "people": 2, "pay": 240},
-    {"name": "Неспокойный", "foes": ["bandit", "robber"], "rank": 1, "asks": 1, "people": 3, "pay": 360},
-    {"name": "Опасный", "foes": ["bandit", "robber", "marksman"], "rank": 3, "asks": 3, "people": 3, "pay": 540},
-    {"name": "Очень опасный", "foes": ["cutthroat", "dynamiter", "bandit", "robber"], "rank": 5, "asks": 5, "people": 4, "pay": 800},
-    {"name": "Гиблый", "foes": ["cutthroat", "dynamiter", "marksman", "leader"], "rank": 6, "asks": 7, "people": 4, "pay": 1200}
+  "chapters": [
+    {"ranks": [1, 1], "fewer_percent": 70}, {"ranks": [1, 2]}, {"ranks": [2, 2]}, {"ranks": [2, 3]}, {"ranks": [3, 3]},
+    {"ranks": [3, 4]}, {"ranks": [4, 5]}, {"ranks": [5, 5]}, {"ranks": [5, 6]}, {"ranks": [6, 7]}
   ],
+  "from_chapter": {"bandit": 1, "robber": 1, "marksman": 2, "bruiser": 2, "cutthroat": 5, "dynamiter": 5},
+  "kind_weight": {"bandit": 4, "robber": 3, "marksman": 2, "bruiser": 2, "cutthroat": 1, "dynamiter": 1},
+  "bands": {
+    "1-2": {"foes": [1, 2]},
+    "2-3": {"foes": [2, 3]},
+    "3-4": {"foes": [3, 4]},
+    "boss": {"foes": [1, 2], "leader": true, "unavoidable": true}
+  },
   "people": {
     "bandit": {"name": "Бандит", "weapon": "revolver", "care": 0.5, "xp": 40, "likes": {"strength": 1, "endurance": 2, "initiative": 1, "shoot": 2, "melee": 1, "mobility": 1}},
     "robber": {"name": "Грабитель", "weapon": "knife", "xp": 40, "likes": {"strength": 1, "endurance": 1, "initiative": 2, "shoot": 0, "melee": 2, "mobility": 3}},

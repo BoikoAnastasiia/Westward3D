@@ -20,14 +20,35 @@ class BattleTrial(unittest.TestCase):
             won += battle.Battle([battle.fighter()], [dict(battle.fighter(), name='twin')], seed).run()['won']
         self.assertTrue(75 < won < 125, won)
 
-    def test_letter_is_honest(self):
-        for order in battle.FOES['orders']:
-            run = lambda party: battle.trial(party, order['foes'], 60, rank=order['rank'])['won']
-            asked = run(battle.squad(order))
-            self.assertGreater(asked, .65, order['name'])
-            self.assertLess(run(battle.squad(order, order['people'] - 1)), asked, order['name'])
-            if order['asks'] > 1:
-                self.assertLess(run(battle.squad(order, outfit=(1,))), asked, order['name'])
+    def test_letter_range_is_honest(self):
+        for chapter in range(1, 11):
+            low, high = battle.FOES['chapters'][chapter - 1]['ranks']
+            for band, rule in battle.FOES['bands'].items():
+                sizes = set()
+                for seed in range(60):
+                    foes = battle.band_foes(chapter, band, battle.Random(seed))
+                    bosses = [f for f in foes if f.get('leader')]
+                    self.assertEqual(len(bosses), int(bool(rule.get('leader'))))
+                    others = [f for f in foes if not f.get('leader')]
+                    sizes.add(len(others))
+                    self.assertTrue(all(low <= f['rank'] <= high for f in others))
+                    self.assertTrue(all(battle.FOES['from_chapter'][f['name']] <= chapter for f in others))
+                self.assertEqual(sizes, set(rule['foes']))
+
+    def test_first_chapter_has_only_novices(self):
+        for band in battle.FOES['bands']:
+            for seed in range(40):
+                self.assertEqual({f['rank'] for f in battle.band_foes(1, band, battle.Random(seed))}, {1})
+
+    def test_more_people_help(self):
+        for chapter in (1, 10):
+            few, many = (battle.chapter_trial(chapter, '2-3', n, 50)['won'] for n in (2, 4))
+            self.assertLess(few + .3, many)
+
+    def test_outfit_follows_rank(self):
+        battle.fighter(rank=1, outfit=(2,))
+        with self.assertRaises(ValueError):
+            battle.fighter(rank=1, outfit=(3,))
 
     def test_foes_are_built_like_us(self):
         limits = battle.PEOPLE['limits']
@@ -36,6 +57,7 @@ class BattleTrial(unittest.TestCase):
             stats = [e[k] for k in ('strength', 'endurance', 'initiative', 'shoot', 'melee', 'mobility')]
             self.assertEqual(sum(stats), limits['novice_total'] + limits['points_per_rank'] * (e['rank'] - 1))
             self.assertTrue(all(2 <= v <= 10 for v in stats))
+            self.assertEqual(e['rank'], 1 + seed % 7)
             self.assertLessEqual(abs(e['outfit'][0] - e['rank']), 1)
             self.assertLessEqual(len(e['outfit'][1]), 3)
 

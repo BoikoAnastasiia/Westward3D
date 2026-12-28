@@ -46,6 +46,8 @@ def armor(level, upgrades=()):
 
 def fighter(background='soldier', rank=1, weapon='revolver', quality=None, outfit=None):
     """A hired gun of the given rank. Two points a rank go round GROWTH."""
+    if outfit and outfit[0] > rank + OUTFIT['above_rank_max']:
+        raise ValueError('Одежда не по рангу')
     s = dict(PEOPLE['backgrounds'][background]['stats'])
     for i in range(2 * (rank - 1)):
         s[GROWTH[i % len(GROWTH)]] += 1
@@ -70,7 +72,6 @@ def foe(kind, rank=1, rng=None):
         return dict(FOES['animals'][kind], name=kind, weapon='bite', armor=armor(1))
     rng = rng or Random(0)
     record, limits = FOES['people'][kind], PEOPLE['limits']
-    rank = min(TOP, shifted(rank, FOES['rank_shift_percent'], rng) + record.get('rank_bonus', 0))
     low, high = limits['novice_stat']
     stats = dict.fromkeys(record['likes'], low)
     for points, cap in ((limits['novice_total'] - low * len(stats), high),
@@ -297,36 +298,53 @@ class Battle:
                     health=sum(max(0, u['hp']) for u in ours) / sum(u['health'] for u in ours))
 
 
+def band_foes(chapter, band, rng):
+    """Who really waits behind a letter that only promises a range."""
+    low, high = FOES['chapters'][chapter - 1]['ranks']
+    b = FOES['bands'][band]
+    fewer = FOES['chapters'][chapter - 1].get('fewer_percent', 50)
+    count = b['foes'][0 if rng.random() * 100 < fewer else 1]
+    kinds = [k for k, c in FOES['from_chapter'].items() if chapter >= c]
+    picked = rng.choices(kinds, [FOES['kind_weight'][k] for k in kinds], k=count)
+    foes = [foe(k, rng.randint(low, high), rng) for k in picked]
+    if b.get('leader'):
+        # Only novices live in the first chapter, the leader included.
+        bonus = FOES['people']['leader']['rank_bonus'] if chapter > 1 else 0
+        foes.append(foe('leader', min(TOP, high + bonus), rng))
+    return foes
+
+
+def summary(results):
+    mean = lambda key: sum(r[key] for r in results) / len(results)
+    return {k: mean(k) for k in ('won', 'draw', 'rounds', 'falls', 'dead', 'health')}
+
+
 def trial(party, foes, runs=300, ambush=False, rank=1):
     x = []
     for seed in range(runs):
         rng = Random(f'foes-{seed}')
         x.append(Battle([dict(p) for p in party], [foe(k, rank, rng) for k in foes], seed, ambush).run())
-    mean = lambda key: sum(r[key] for r in x) / runs
-    return {k: mean(k) for k in ('won', 'draw', 'rounds', 'falls', 'dead', 'health')}
+    return summary(x)
 
 
-def squad(order, people=None, rank=None, outfit=None):
-    """Hired guns of the same rank as the foes, or the same order with fewer or worse ones."""
-    names = ('soldier', 'trapper', 'drover', 'orderly')[:people or order['people']]
-    return [fighter(b, rank or order['asks'], outfit=outfit) for b in names]
+def chapter_trial(chapter, band, people, runs=120, rank=None, outfit=None):
+    """Our people have the lower rank of the chapter unless told otherwise."""
+    rank = rank or FOES['chapters'][chapter - 1]['ranks'][0]
+    names = ('soldier', 'trapper', 'drover', 'orderly')[:people]
+    x = []
+    for seed in range(runs):
+        party = [fighter(b, rank, outfit=outfit) for b in names]
+        x.append(Battle(party, band_foes(chapter, band, Random(f'{chapter}-{band}-{seed}')), seed).run())
+    return summary(x)
 
 
 def main():
-    jobs = []
-    for order in FOES['orders']:
-        r = order['asks']
-        jobs += [(order, 'как в письме', squad(order)), (order, 'на одного меньше', squad(order, order['people'] - 1)),
-                 (order, 'три улучшения от пуль', squad(order, outfit=(r, ('bullet',) * 3))),
-                 (order, 'три улучшения от ударов', squad(order, outfit=(r, ('blow',) * 3)))]
-        if r > 1:
-            jobs += [(order, 'на два ранга ниже', squad(order, rank=max(1, r - 2))),
-                     (order, 'в одежде новичка', squad(order, outfit=(1,)))]
+    jobs = [(c, b, n) for c in (1, 2, 4, 6, 8, 10) for b in FOES['bands'] for n in (1, 2, 3, 4)]
     with ProcessPoolExecutor(4) as pool:
-        results = [pool.submit(trial, party, order['foes'], 240, rank=order['rank']) for order, _, party in jobs]
-        for (order, label, _), done in zip(jobs, results):
-            r = done.result()
-            print(f"{order['name']}, {label}: победа {r['won']:.0%}, погибло {r['dead']:.2f}")
+        done = [pool.submit(chapter_trial, *job) for job in jobs]
+        for k in range(0, len(jobs), 4):
+            c, b, _ = jobs[k]
+            print(f'Глава {c}, {b}:', ', '.join(f"{jobs[k + i][2]} чел. {done[k + i].result()['won']:.0%}" for i in range(4)))
 
 
 if __name__ == '__main__':

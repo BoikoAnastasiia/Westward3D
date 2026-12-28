@@ -331,6 +331,7 @@ class DesignTests(unittest.TestCase):
         r = design.read('reputation')
         state = Standing()
         self.assertEqual(state.offers(r,{'family'}),{'ordinary'})
+        self.assertEqual(Standing(40).offers(r,{'family','express','valuables'},chapter=1),{'ordinary'})
         state = state.finish(r,'ordinary_success')
         self.assertIn('courier',state.offers(r,set()))
         self.assertNotIn('merchant',state.offers(r,{'family'}))

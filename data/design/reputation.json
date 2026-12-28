@@ -19,6 +19,7 @@
     "challenge_success": 12,
     "bank_success": 18
   },
+  "from_chapter": {"courier": 2, "merchant": 2, "express": 2, "valuables": 2, "bank": 2},
   "thresholds": {
     "ordinary": 0,
     "courier": 5,
