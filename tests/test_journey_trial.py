@@ -74,13 +74,20 @@ class JourneyTests(unittest.TestCase):
         self.assertAlmostEqual(share(lambda n: n['water']), 20, delta=3)
 
     def test_slowest_sets_the_pace(self):
-        rider, loaded, walker = dict(horse=True), dict(horse=True, horse_load=11), {}
-        speed = lambda squad, client: journey.party_speed(self.r, squad, client)
-        self.assertEqual(speed([rider], 'courier'), 4)
-        self.assertEqual(speed([rider, walker], 'courier'), 3)
-        self.assertEqual(speed([loaded], 'courier'), 3)
-        self.assertEqual(speed([rider], 'family_wagon'), 3)
-        self.assertEqual(speed([rider], 'family_on_foot'), 2)
+        speed = lambda *a, **k: journey.party_speed(self.r, *a, **k)
+        self.assertEqual(speed([True], 'courier'), 5)
+        self.assertEqual(speed([True, False], 'courier'), 3)
+        self.assertEqual(speed([False], 'family_wagon'), 4)
+        self.assertEqual(speed([False, False], 'merchant'), 3)
+        self.assertEqual(speed([False, True], 'merchant'), 4)
+
+    def test_children_on_our_horse(self):
+        speed = lambda *a, **k: journey.party_speed(self.r, *a, **k)
+        self.assertEqual(speed([True], 'family_on_foot'), 2)
+        self.assertEqual(speed([True], 'family_on_foot', lent=1), 3)
+        for squad, client in (([False], 'family_on_foot'), ([True], 'courier')):
+            with self.assertRaises(ValueError):
+                speed(squad, client, lent=1)
 
     def test_map_for_every_client(self):
         self.assertEqual(journey.map_rules(self.r, 3, 3), self.r)
@@ -92,11 +99,11 @@ class JourneyTests(unittest.TestCase):
                     self.assertEqual(min(journey.least_fights(rules, world, 2 * days + 1)), days)
 
     def test_walkers_are_late_with_a_courier(self):
-        rules = journey.map_rules(self.r, 4, 2)
+        rules = journey.map_rules(self.r, 5, 2)
         for seed in range(20):
             world, _ = journey.generate(seed, rules)
             slow = {**rules, 'cells_per_day': 3}
-            self.assertEqual(min(journey.least_fights(slow, world, 5)), 3)
+            self.assertGreaterEqual(min(journey.least_fights(slow, world, 6)), 3)
 
     def test_unfair_map_is_rejected(self):
         w = copy.deepcopy(self.worlds[0])

@@ -10,12 +10,12 @@
   "min_fast_fights": 1.15,
   "rocks": [3, 6],
   "speed": {
-    "on_foot": 3, "mounted": 4, "ride_load_max": 10,
+    "on_foot": 3, "mounted": 5,
     "clients": {
-      "family_wagon": {"name": "Семья на повозке", "speed": 3, "fast_days": [2, 3]},
-      "family_on_foot": {"name": "Семья пешком", "speed": 2, "fast_days": [2, 3]},
-      "merchant": {"name": "Торговец на гружёной повозке", "speed": 3, "fast_days": [3, 3]},
-      "courier": {"name": "Гонец верхом", "speed": 4, "fast_days": [2, 2]}
+      "family_wagon": {"name": "Семья на повозке", "speed": 4, "seats": 1, "fast_days": [2, 3]},
+      "family_on_foot": {"name": "Семья пешком", "speed": 2, "with_our_horse": 3, "seats": 0, "fast_days": [2, 3]},
+      "merchant": {"name": "Торговец на повозке", "speed": 4, "seats": 1, "fast_days": [3, 3]},
+      "courier": {"name": "Гонец верхом", "speed": 5, "seats": 0, "fast_days": [2, 2]}
     },
     "family_wagon_percent": 75
   },
