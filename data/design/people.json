@@ -3,7 +3,6 @@
   "status": "draft",
   "skills": {
     "notice": "Внимательность",
-    "travel": "Ведение каравана",
     "survival": "Выживание",
     "talk": "Переговоры",
     "shoot": "Стрельба",
@@ -15,7 +14,7 @@
       0,
       5
     ],
-    "skill_count": 7,
+    "skill_count": 6,
     "xp": [
       0,
       7000
@@ -41,7 +40,7 @@
       "melee": 10,
       "mobility": 10
     },
-    "road_points": 10,
+    "road_points": 7,
     "novice_stat": [
       2,
       5
@@ -57,7 +56,14 @@
       4500,
       7000
     ],
-    "road_growth_percent": [50, 60, 70, 80, 90, 100],
+    "road_growth_percent": [
+      50,
+      60,
+      70,
+      80,
+      90,
+      100
+    ],
     "road_specialty_weight": 2,
     "road_use_max": 6,
     "points_per_rank": 2,
@@ -72,7 +78,6 @@
       "name": "Охранник",
       "base": {
         "notice": 3,
-        "travel": 3,
         "survival": 2,
         "talk": 1,
         "care": 1
@@ -83,10 +88,9 @@
       "specialty": "care",
       "base": {
         "notice": 1,
-        "travel": 1,
-        "survival": 2,
+        "survival": 1,
         "talk": 3,
-        "care": 3
+        "care": 2
       },
       "stats": {
         "shoot": 4,
@@ -102,10 +106,6 @@
     "ambush": {
       "name": "Заметить засаду до ночёвки",
       "skill": "notice"
-    },
-    "crossing": {
-      "name": "Провести повозку через сложный участок",
-      "skill": "travel"
     },
     "shelter": {
       "name": "Найти безопасное место для ночлега",
@@ -165,7 +165,7 @@
       "role": "settler",
       "xp": 300,
       "passives": [
-        "driver"
+        "diplomat"
       ],
       "perks": []
     }
@@ -178,10 +178,6 @@
     "watch": {
       "name": "Зоркий дозорный",
       "check": "ambush"
-    },
-    "driver": {
-      "name": "Возница",
-      "check": "crossing"
     },
     "camper": {
       "name": "Знаток стоянок",
@@ -229,8 +225,8 @@
     },
     "drover": {
       "name": "Погонщик",
-      "specialty": "travel",
-      "passive": "driver",
+      "specialty": "survival",
+      "passive": "naturalist",
       "stats": {
         "strength": 5,
         "endurance": 5,
