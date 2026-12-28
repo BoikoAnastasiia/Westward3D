@@ -21,7 +21,7 @@
 
 1. [Последние решения и открытые вопросы](design/DECISIONS.md) · [План](design/PLAN.md) · [Архитектура](design/ARCHITECTURE.md) · [Правила](design/RULES.md)
 2. [Текущий вариант хода](design/COMBAT_TURN.md) · [Лечение](design/TREATMENT.md) · [Ранги, прошлое и расчёты урона](design/LEVELS.md) · [Оружие, точность и ранняя версия с ОД](design/COMBAT.md)
-3. [Наём](design/HIRING.md) · [Контракты](design/CONTRACTS.md) · [Поход по карте](design/JOURNEY.md) · [Маршруты](design/ROUTES.md) · [Время](design/TIME.md) · [Охота и снабжение](design/LIVELIHOOD.md) · [Животные](design/WILDLIFE.md)
+3. [Наём](design/HIRING.md) · [Контракты](design/CONTRACTS.md) · [Поход по карте](design/JOURNEY.md) · [Противники](design/ENEMIES.md) · [Маршруты](design/ROUTES.md) · [Время](design/TIME.md) · [Охота и снабжение](design/LIVELIHOOD.md) · [Животные](design/WILDLIFE.md)
 4. [Ранчо](design/RANCH.md) · [Ремонт и мебель](design/HOME.md) · [Сметы](design/BUILDINGS.md) · [Ресурсы](design/RESOURCES.md) · [Поле и библиотека](design/HOMESTEAD.md) · [Хозяйство](design/LIVESTOCK.md) · [Лошади и сюжет](design/HORSES.md)
 5. [Участок](design/RANCH_PLAN.png) · [Дерево](design/RANCH_TREE.png) · [Комнаты](design/ROOMS.png) · [Карта](design/WESTWARD.png)
 
