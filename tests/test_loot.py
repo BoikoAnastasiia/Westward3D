@@ -29,9 +29,9 @@ class LootTests(unittest.TestCase):
         for key, recipe in loot.DATA['laboratory'].items():
             self.assertTrue({key, *recipe['cost']} <= set(items))
 
-    def test_village_pays_best(self):
+    def test_ranch_pays_best(self):
         price = loot.DATA['trade']['price_percent']
-        self.assertTrue(price['village'] > price['ranch'] > price['peddler'])
+        self.assertTrue(price['ranch'] > price['village'] > price['peddler'])
 
     def test_load(self):
         self.assertEqual(loot.load(loot.DATA, ['rabbit'] * 10, False), 1)

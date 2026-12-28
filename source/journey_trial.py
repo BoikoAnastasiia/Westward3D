@@ -103,11 +103,31 @@ def fair(rules, world):
             and min(d for d, f in routes.items() if f == 0) == min(safe))
 
 
+def by_water(world, cell):
+    """Barrels are filled for free on a water cell, next to it, or in a village."""
+    return world['land'][cell] == 'village' or any(gap(cell, s) <= 1 for s in world['springs'])
+
+
+def add_springs(rules, world, rng, limit=200):
+    """Springs apart from each other. Water is never more than a day away."""
+    dry = [c for c, kind in world['land'].items() if kind != 'village' and c not in world['rocks']]
+    ways = {c: reach(rules, world['rocks'], c) for c in dry}
+    for _ in range(limit):
+        springs, want = [], rng.randint(*rules['springs'])
+        for cell in rng.sample(dry, len(dry)):
+            if len(springs) < want and all(gap(cell, s) >= 3 for s in springs):
+                springs.append(cell)
+        world['springs'] = set(springs)
+        if all(by_water(world, c) or any(by_water(world, n) for n in ways[c]) for c in dry):
+            return True
+    return False
+
+
 def generate(seed, rules=RULES, limit=2000):
     rng = Random(seed)
     for attempt in range(1, limit + 1):
         world = draft(rules, rng)
-        if world and fair(rules, world):
+        if world and fair(rules, world) and add_springs(rules, world, rng):
             return world, attempt
     raise RuntimeError('Не удалось собрать карту')
 
@@ -135,7 +155,7 @@ def show(world):
     marks = {'village': 'С', 'medium': '·', 'danger': '!'}
     for y in range(RULES['height']):
         print(' '.join('A' if (x, y) == world['start'] else 'B' if (x, y) == world['goal']
-                       else '^' if (x, y) in world['rocks'] else marks[world['land'][x, y]]
+                       else '^' if (x, y) in world['rocks'] else '~' if (x, y) in world['springs'] else marks[world['land'][x, y]]
                        for x in range(RULES['width'])))
 
 

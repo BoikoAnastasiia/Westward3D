@@ -400,9 +400,9 @@
  },
  "trade": {
   "price_percent": {
-   "village": 120,
    "ranch": 100,
-   "peddler": 80
+   "village": 80,
+   "peddler": 60
   },
   "peddler": {
    "night_percent": {
@@ -417,6 +417,12 @@
     "противоядие",
     "еда и вода"
    ]
+  },
+  "ranch_bonus": {
+   "20": 5,
+   "40": 10,
+   "70": 15,
+   "100": 20
   }
  }
 }

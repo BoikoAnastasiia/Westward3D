@@ -36,6 +36,14 @@ class JourneyTests(unittest.TestCase):
                     todo.append(c)
             self.assertIn(w['goal'], seen)
 
+    def test_water_is_a_day_away(self):
+        for w in self.worlds:
+            self.assertTrue(3 <= len(w['springs']) <= 5)
+            self.assertFalse(w['springs'] & w['rocks'])
+            for c in w['land']:
+                if c not in w['rocks'] and not journey.by_water(w, c):
+                    self.assertTrue(any(journey.by_water(w, n) for n in journey.reach(self.r, w['rocks'], c)))
+
     def test_unfair_map_is_rejected(self):
         w = copy.deepcopy(self.worlds[0])
         w['land'] = {c: 'village' for c in w['land']}
