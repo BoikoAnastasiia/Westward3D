@@ -6,6 +6,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'source'))
 import check_design as design
 from construction_trial import check_site, work
+from ranch_trial import grow_road_skills
 from ranch_trial import start_local_hunt, finish_local_hunt, member_day
 from ranch_trial import award_trip_xp, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier
 import combat_trial as battle
@@ -27,6 +28,17 @@ class DesignTests(unittest.TestCase):
     def bad_person(self):
         with self.assertRaises(ValueError):
             design.validate_people(self.r,self.p)
+
+    def test_road_skills_grow_with_rank(self):
+        people = design.read('people')
+        base = people['roles']['guard']['base']
+        self.assertEqual(grow_road_skills(people, base, 'notice', 0, 0, Random(1)), base)
+        for seed in range(50):
+            ace = grow_road_skills(people, base, 'notice', 0, 6, Random(seed))
+            self.assertTrue(1 <= sum(ace.values()) - sum(base.values()) <= 6)
+            self.assertLessEqual(max(ace.values()), 5)
+        full = dict.fromkeys(base, 5)
+        self.assertEqual(grow_road_skills(people, full, 'notice', 0, 6, Random(1)), full)
 
     def test_no_transfer_at_shared_stop(self):
         self.assertEqual(design.eligible(self.w),

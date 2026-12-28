@@ -139,6 +139,13 @@ def shown(rules, tile, squad=()):
     return result
 
 
+def thirsty(rules, stats, dry_days):
+    """Values while there is no water. One drink restores the original values."""
+    t = rules['thirst']
+    return {k: max(min(v, t['min']), v - t['loss_per_day'] * dry_days) if k in t['stats'] else v
+            for k, v in stats.items()}
+
+
 def camp(rules, tile, rng, squad=()):
     """What happens on one night. At most one attack. Water and plants are separate rolls."""
     t, roll = shown(rules, tile, squad), rng.randrange(100)

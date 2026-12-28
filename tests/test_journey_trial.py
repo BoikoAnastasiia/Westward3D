@@ -59,6 +59,12 @@ class JourneyTests(unittest.TestCase):
         self.assertEqual(journey.shown(self.r, 'river', [trapper])['water'], 100)
         self.assertEqual(journey.shown(self.r, 'forest', [trapper])['plants'], 95)
 
+    def test_thirst(self):
+        man = dict(strength=3, endurance=4, shoot=5, initiative=1, notice=3)
+        self.assertEqual(journey.thirsty(self.r, man, 0), man)
+        self.assertEqual(journey.thirsty(self.r, man, 1), dict(strength=2, endurance=4, shoot=4, initiative=1, notice=2))
+        self.assertEqual(journey.thirsty(self.r, man, 9)['endurance'], 4)
+
     def test_camp_follows_the_shown_percent(self):
         rng = Random(4)
         nights = [journey.camp(self.r, 'canyon', rng) for _ in range(5000)]
