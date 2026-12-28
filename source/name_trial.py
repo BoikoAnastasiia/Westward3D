@@ -7,36 +7,42 @@ DATA = json.loads((Path(__file__).parent.parent / 'data/design/names.json').read
 
 
 def draw(rng, make, taken, limit=500):
+    """Reroll until the name is free. Each try may use another origin."""
     for _ in range(limit):
-        name = make()
-        if name not in taken:
-            taken.add(name)
-            return name
+        result = make()
+        if result['name'] not in taken:
+            taken.add(result['name'])
+            return result
     raise RuntimeError('Свободные имена закончились')
+
+
+def pick_origin(data, rng):
+    kinds = data['origins']
+    return rng.choices(kinds, [o['weight'] for o in kinds])[0]
 
 
 def person(data, rng, taken):
     """First name and surname from one origin, never used twice."""
-    kinds = data['origins']
-    origin = rng.choices(kinds, [o['weight'] for o in kinds])[0]
     gender = 'f' if rng.random() < data['women_share']['guards'] else 'm'
-    name = draw(rng, lambda: rng.choice(origin[gender]) + ' ' + rng.choice(origin['surnames']),
-                taken | set(data['avoid']))
-    taken.add(name)
-    return {'name': name, 'gender': gender, 'origin': origin['id']}
+
+    def make():
+        origin = pick_origin(data, rng)
+        return {'name': rng.choice(origin[gender]) + ' ' + rng.choice(origin['surnames']),
+                'gender': gender, 'origin': origin['id']}
+    return draw(rng, make, taken)
 
 
 def leader(data, rng, taken):
     """A nickname tells the player how this leader fights."""
     trait = rng.choice(list(data['leader_traits']))
-    kinds = data['origins']
-    origin = rng.choices(kinds, [o['weight'] for o in kinds])[0]
     gender = 'f' if rng.random() < data['women_share']['leaders'] else 'm'
-    pick = lambda: (rng.choice(data['leader_traits'][trait]['nicknames'])[gender] + ' '
-                    + rng.choice(origin[gender] if rng.random() < .5 else origin['surnames']))
-    name = draw(rng, pick, taken | set(data['avoid']))
-    taken.add(name)
-    return {'name': name, 'gender': gender, 'trait': trait}
+
+    def make():
+        origin = pick_origin(data, rng)
+        nickname = rng.choice(data['leader_traits'][trait]['nicknames'])[gender]
+        return {'name': nickname + ' ' + rng.choice(origin[gender] if rng.random() < .5 else origin['surnames']),
+                'gender': gender, 'trait': trait}
+    return draw(rng, make, taken)
 
 
 if __name__ == '__main__':
