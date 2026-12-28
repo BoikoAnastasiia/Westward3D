@@ -15,6 +15,24 @@ def gap(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
+def map_rules(rules, speed, days):
+    """Same promises for another speed and trip length. 3 cells and 3 days give the base map."""
+    width = speed * days
+    scale = lambda pair: [max(1, round(n * width / rules['width'])) for n in pair]
+    return {**rules, 'cells_per_day': speed, 'width': width, 'fast_nights': days - 1,
+            'safe_nights': [2 * days - 1, 2 * days],
+            'min_fast_fights': rules['min_fast_fights'] / rules['fast_nights'] * (days - 1),
+            'rocks': scale(rules['rocks']), 'rivers': scale(rules['rivers'])}
+
+
+def party_speed(rules, squad, client):
+    """The slowest one sets the pace. A horse with a heavy load is led, not ridden."""
+    s = rules['speed']
+    ours = [s['mounted'] if m.get('horse') and m.get('horse_load', 0) <= s['ride_load_max'] else s['on_foot']
+            for m in squad]
+    return min([s['clients'][client]['speed'], *ours])
+
+
 def reach(rules, rocks, origin):
     """Cells the squad can camp on after one day, walking around rocks."""
     seen, queue = {origin: 0}, deque([origin])

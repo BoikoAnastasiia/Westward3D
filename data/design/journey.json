@@ -9,6 +9,16 @@
   "safe_nights": [5, 6],
   "min_fast_fights": 1.15,
   "rocks": [3, 6],
+  "speed": {
+    "on_foot": 3, "mounted": 4, "ride_load_max": 10,
+    "clients": {
+      "family_wagon": {"name": "Семья на повозке", "speed": 3, "fast_days": [2, 3]},
+      "family_on_foot": {"name": "Семья пешком", "speed": 2, "fast_days": [2, 3]},
+      "merchant": {"name": "Торговец на гружёной повозке", "speed": 3, "fast_days": [3, 3]},
+      "courier": {"name": "Гонец верхом", "speed": 4, "fast_days": [2, 2]}
+    },
+    "family_wagon_percent": 75
+  },
   "rivers": [4, 6],
   "thirst": {"loss_per_day": 1, "min": 1, "stats": ["strength", "shoot", "initiative", "notice"]},
   "tile_skill": {"from": 2, "step": 5, "min": 5, "max": 95, "beasts": ["survival", -1], "bandits": ["notice", -1], "water": ["survival", 1], "plants": ["survival", 1]},
