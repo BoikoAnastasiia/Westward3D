@@ -81,13 +81,14 @@ class JourneyTests(unittest.TestCase):
         self.assertEqual(speed([False, False], 'merchant'), 3)
         self.assertEqual(speed([False, True], 'merchant'), 4)
 
-    def test_children_on_our_horse(self):
+    def test_two_lent_horses(self):
         speed = lambda *a, **k: journey.party_speed(self.r, *a, **k)
-        self.assertEqual(speed([True], 'family_on_foot'), 2)
-        self.assertEqual(speed([True], 'family_on_foot', lent=1), 3)
-        for squad, client in (([False], 'family_on_foot'), ([True], 'courier')):
+        for client in ('family_wagon', 'family_on_foot', 'merchant', 'banker'):
+            self.assertEqual(speed([True, True], client, lend=True), 5)
             with self.assertRaises(ValueError):
-                speed(squad, client, lent=1)
+                speed([True, False], client, lend=True)
+        with self.assertRaises(ValueError):
+            speed([True, True], 'courier', lend=True)
 
     def test_map_for_every_client(self):
         self.assertEqual(journey.map_rules(self.r, 3, 3), self.r)

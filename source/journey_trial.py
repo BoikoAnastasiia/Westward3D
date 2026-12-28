@@ -25,19 +25,21 @@ def map_rules(rules, speed, days):
             'rocks': scale(rules['rocks']), 'rivers': scale(rules['rivers'])}
 
 
-def party_speed(rules, squad, client, lent=0):
+def party_speed(rules, squad, client, lend=False):
     """The slowest one sets the pace. squad lists True for a fighter with a horse.
 
-    lent is the number of our horses given to the children of a walking family.
+    lend gives two of our horses to the clients. By convention the whole party
+    then moves at riding speed, whoever walks and whatever the wagon is.
     """
     s = rules['speed']
     who = s['clients'][client]
-    if lent and ('with_our_horse' not in who or lent > sum(squad)):
-        raise ValueError('Коня одолжить нельзя')
-    riders = sum(squad) - lent
-    walkers = max(0, len(squad) - riders - who['seats'])
-    ours = ([s['mounted']] if riders else []) + ([s['on_foot']] if walkers else [])
-    return min([who['with_our_horse'] if lent else who['speed'], *ours])
+    if lend:
+        if who['speed'] >= s['mounted'] or sum(squad) < s['horses_to_lend']:
+            raise ValueError('Коней одолжить нельзя')
+        return s['mounted']
+    walkers = max(0, len(squad) - sum(squad) - who['seats'])
+    ours = ([s['mounted']] if any(squad) else []) + ([s['on_foot']] if walkers else [])
+    return min([who['speed'], *ours])
 
 
 def reach(rules, rocks, origin):
