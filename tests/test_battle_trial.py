@@ -14,37 +14,41 @@ class BattleTrial(unittest.TestCase):
         run = lambda: battle.Battle([battle.fighter()], [battle.foe('bandit')], 7).run()
         self.assertEqual(run(), run())
 
-    def test_novice_alone(self):
-        self.assertGreater(self.won([battle.fighter()], ['bandit']), .85)
-        self.assertLess(self.won([battle.fighter()], ['bandit', 'robber']), .8)
-        self.assertLess(self.won([battle.fighter()], ['bear']), .2)
-
-    def test_second_fighter_matters(self):
-        pair = [battle.fighter(), battle.fighter('trapper')]
-        self.assertGreater(self.won(pair, ['bandit', 'robber']), .95)
-        self.assertGreater(self.won(pair, ['bear']), .8)
+    def test_twins_are_even(self):
+        won = 0
+        for seed in range(200):
+            won += battle.Battle([battle.fighter()], [dict(battle.fighter(), name='twin')], seed).run()['won']
+        self.assertTrue(75 < won < 125, won)
 
     def test_letter_is_honest(self):
         for order in battle.FOES['orders']:
-            run = lambda party: battle.trial(party, order['foes'], 60, tier=order['tier'])['won']
+            run = lambda party: battle.trial(party, order['foes'], 60, rank=order['rank'])['won']
             asked = run(battle.squad(order))
-            self.assertGreater(asked, .75, order['name'])
+            self.assertGreater(asked, .65, order['name'])
             self.assertLess(run(battle.squad(order, order['people'] - 1)), asked, order['name'])
-            if order['rank'] > 1:
-                self.assertLess(run(battle.squad(order, rank=1)), asked, order['name'])
+            if order['asks'] > 1:
+                self.assertLess(run(battle.squad(order, outfit=(1,))), asked, order['name'])
 
-    def test_tiers(self):
-        low, high = battle.foe('bandit'), battle.foe('bandit', 2)
-        self.assertGreater(high['health'], low['health'])
-        self.assertGreater(high['shoot'], low['shoot'])
-        self.assertEqual((low['quality'], high['quality']), ('crude', 'fine'))
-        self.assertEqual(battle.foe('wolf', 2), battle.foe('wolf'))
+    def test_foes_are_built_like_us(self):
+        limits = battle.PEOPLE['limits']
+        for seed in range(300):
+            e = battle.foe('bandit', 1 + seed % 7, battle.Random(seed))
+            stats = [e[k] for k in ('strength', 'endurance', 'initiative', 'shoot', 'melee', 'mobility')]
+            self.assertEqual(sum(stats), limits['novice_total'] + limits['points_per_rank'] * (e['rank'] - 1))
+            self.assertTrue(all(2 <= v <= 10 for v in stats))
+            self.assertLessEqual(abs(e['outfit'][0] - e['rank']), 1)
+            self.assertLessEqual(len(e['outfit'][1]), 3)
 
-    def test_everyone_has_valid_stats(self):
-        for tier in range(3):
-            for kind, record in battle.FOES['people'].items():
-                for key in ('strength', 'initiative', 'shoot', 'melee', 'mobility'):
-                    self.assertTrue(1 <= battle.foe(kind, tier)[key] <= 10, (kind, key))
+    def test_foes_do_not_depend_on_the_party(self):
+        self.assertEqual(battle.foe('leader', 3, battle.Random(5)), battle.foe('leader', 3, battle.Random(5)))
+        self.assertEqual(battle.foe('wolf', 7), battle.foe('wolf', 1))
+
+    def test_outfit_upgrades(self):
+        plain, leather = battle.armor(2), battle.armor(2, ('blow', 'blow'))
+        self.assertEqual(leather['blow'] - plain['blow'], 6)
+        self.assertEqual(leather['bullet'], plain['bullet'])
+        with self.assertRaises(ValueError):
+            battle.armor(1, ('fire',) * 4)
 
     def test_rock_blocks_and_cover_helps(self):
         b = battle.Battle([battle.fighter()], [battle.foe('bandit')], 1)

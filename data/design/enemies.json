@@ -4,30 +4,26 @@
   "field": {"width": 12, "height": 10, "low_cover": 12, "high_cover": 4, "rocks": 4},
   "melee": {"base": 75, "step": 5, "minimum": 40, "maximum": 95},
   "bleed": 5,
-  "armor": [0, 4, 8],
+  "outfit": {"level_shift_percent": {"-1": 25, "0": 60, "1": 15}, "upgrade_percent": [40, 30, 20, 10]},
+  "rank_shift_percent": {"-1": 25, "0": 60, "1": 15},
+  "quality_from_rank": {"crude": 1, "standard": 3, "fine": 6},
   "leader_flee_percent": 70,
   "ambush_distance": 5,
-  "tiers": {
-    "names": ["Обычный", "Бывалый", "Матёрый"],
-    "health_percent": [100, 125, 150],
-    "skill": [0, 2, 4],
-    "quality_step": [0, 1, 2]
-  },
   "orders": [
-    {"name": "Тихий", "foes": ["bandit", "robber"], "tier": 0, "people": 2, "rank": 1, "armor": 0, "quality": "standard", "pay": 240},
-    {"name": "Неспокойный", "foes": ["bandit", "bandit", "marksman"], "tier": 0, "people": 3, "rank": 1, "armor": 0, "quality": "standard", "pay": 360},
-    {"name": "Опасный", "foes": ["bandit", "bandit", "marksman", "leader"], "tier": 0, "people": 3, "rank": 3, "armor": 1, "quality": "standard", "pay": 540},
-    {"name": "Очень опасный", "foes": ["cutthroat", "dynamiter", "bandit", "bandit", "robber"], "tier": 1, "people": 4, "rank": 3, "armor": 1, "quality": "standard", "pay": 800},
-    {"name": "Гиблый", "foes": ["cutthroat", "dynamiter", "marksman", "bruiser", "leader"], "tier": 2, "people": 4, "rank": 5, "armor": 2, "quality": "fine", "pay": 1200}
+    {"name": "Тихий", "foes": ["bandit"], "rank": 1, "asks": 1, "people": 2, "pay": 240},
+    {"name": "Неспокойный", "foes": ["bandit", "robber"], "rank": 1, "asks": 1, "people": 3, "pay": 360},
+    {"name": "Опасный", "foes": ["bandit", "robber", "marksman"], "rank": 3, "asks": 3, "people": 3, "pay": 540},
+    {"name": "Очень опасный", "foes": ["cutthroat", "dynamiter", "bandit", "robber"], "rank": 5, "asks": 5, "people": 4, "pay": 800},
+    {"name": "Гиблый", "foes": ["cutthroat", "dynamiter", "marksman", "leader"], "rank": 6, "asks": 7, "people": 4, "pay": 1200}
   ],
   "people": {
-    "bandit": {"name": "Бандит", "health": 45, "strength": 3, "initiative": 3, "shoot": 3, "melee": 3, "mobility": 3, "weapon": "revolver", "quality": "crude", "care": 0.5, "xp": 40},
-    "robber": {"name": "Грабитель", "health": 40, "strength": 3, "initiative": 5, "shoot": 2, "melee": 3, "mobility": 6, "weapon": "knife", "xp": 40},
-    "marksman": {"name": "Стрелок", "health": 50, "strength": 3, "initiative": 5, "shoot": 6, "melee": 2, "mobility": 3, "weapon": "rifle", "quality": "standard", "care": 0.9, "xp": 70},
-    "bruiser": {"name": "Громила", "health": 85, "strength": 7, "initiative": 2, "shoot": 2, "melee": 6, "mobility": 5, "weapon": "knife", "xp": 70},
-    "cutthroat": {"name": "Головорез", "health": 90, "strength": 6, "initiative": 6, "shoot": 5, "melee": 7, "mobility": 5, "weapon": "shotgun", "quality": "standard", "care": 0.2, "executes": true, "xp": 150},
-    "dynamiter": {"name": "Динамитчик", "health": 65, "strength": 4, "initiative": 4, "shoot": 4, "melee": 3, "mobility": 4, "weapon": "revolver", "quality": "standard", "care": 0.8, "dynamite": 2, "xp": 150},
-    "leader": {"name": "Главарь", "health": 110, "strength": 6, "initiative": 6, "shoot": 6, "melee": 6, "mobility": 5, "weapon": "revolver", "quality": "fine", "care": 0.6, "leader": true, "xp": 150}
+    "bandit": {"name": "Бандит", "weapon": "revolver", "care": 0.5, "xp": 40, "likes": {"strength": 1, "endurance": 2, "initiative": 1, "shoot": 2, "melee": 1, "mobility": 1}},
+    "robber": {"name": "Грабитель", "weapon": "knife", "xp": 40, "likes": {"strength": 1, "endurance": 1, "initiative": 2, "shoot": 0, "melee": 2, "mobility": 3}},
+    "marksman": {"name": "Стрелок", "weapon": "rifle", "care": 0.9, "xp": 70, "likes": {"strength": 0, "endurance": 1, "initiative": 2, "shoot": 4, "melee": 0, "mobility": 1}},
+    "bruiser": {"name": "Громила", "weapon": "knife", "xp": 70, "likes": {"strength": 3, "endurance": 3, "initiative": 0, "shoot": 0, "melee": 3, "mobility": 2}},
+    "cutthroat": {"name": "Головорез", "weapon": "shotgun", "care": 0.2, "executes": true, "xp": 150, "likes": {"strength": 1, "endurance": 2, "initiative": 2, "shoot": 2, "melee": 2, "mobility": 2}},
+    "dynamiter": {"name": "Динамитчик", "weapon": "revolver", "care": 0.8, "dynamite": 2, "xp": 150, "likes": {"strength": 1, "endurance": 2, "initiative": 2, "shoot": 2, "melee": 0, "mobility": 2}},
+    "leader": {"name": "Главарь", "weapon": "revolver", "care": 0.6, "leader": true, "rank_bonus": 1, "xp": 150, "likes": {"strength": 1, "endurance": 3, "initiative": 2, "shoot": 3, "melee": 1, "mobility": 1}}
   },
   "animals": {
     "wolf": {"name": "Волк", "health": 35, "strength": 5, "initiative": 6, "melee": 4, "mobility": 7, "bite": 14, "xp": 40},

@@ -14,6 +14,7 @@ DATA = Path(__file__).resolve().parent.parent / 'data/design'
 FOES = json.loads((DATA / 'enemies.json').read_text(encoding='utf-8'))
 COMBAT = json.loads((DATA / 'combat.json').read_text(encoding='utf-8'))
 PEOPLE = json.loads((DATA / 'people.json').read_text(encoding='utf-8'))
+OUTFIT = json.loads((DATA / 'outfit.json').read_text(encoding='utf-8'))
 DAMAGE = COMBAT['turn_trial']['damage']
 BLEEDS = {'knife', 'shotgun', 'bite'}
 GROWTH = ('shoot', 'endurance', 'shoot', 'mobility', 'endurance', 'initiative')
@@ -31,26 +32,59 @@ def line(a, b):
                  for i in range(1, n))
 
 
-def fighter(background='soldier', rank=1, weapon='revolver', quality='standard', armor=0):
+TOP = len(PEOPLE['limits']['rank_xp'])
+
+
+def armor(level, upgrades=()):
+    """Damage an outfit takes off by source, plus percent points off bleeding."""
+    kinds = OUTFIT['kinds']
+    if len(upgrades) > OUTFIT['upgrades']:
+        raise ValueError('Не больше трёх улучшений')
+    worn = {k: (level - 1) * OUTFIT['per_level'] + upgrades.count(k) * kinds[k]['less'] for k in ('bullet', 'blow', 'fire')}
+    return dict(worn, bleed=upgrades.count('bleed') * kinds['bleed']['chance_less'])
+
+
+def fighter(background='soldier', rank=1, weapon='revolver', quality=None, outfit=None):
     """A hired gun of the given rank. Two points a rank go round GROWTH."""
     s = dict(PEOPLE['backgrounds'][background]['stats'])
     for i in range(2 * (rank - 1)):
         s[GROWTH[i % len(GROWTH)]] += 1
-    return dict(s, name=background, health=75 + 5 * s['endurance'], weapon=weapon, quality=quality,
-                armor=FOES['armor'][armor], care=0.7, bandage=1,
-                perks={p for r, p in PERKS if rank >= r})
+    return dict(s, name=background, health=75 + 5 * s['endurance'], weapon=weapon,
+                quality=quality or gun_quality(rank), armor=armor(*(outfit or (rank,))),
+                care=0.7, bandage=1, perks={p for r, p in PERKS if rank >= r})
 
 
-def foe(kind, tier=0):
-    """People get tougher with the tier. Animals stay what they are."""
+def gun_quality(rank):
+    return [q for q, r in FOES['quality_from_rank'].items() if rank >= r][-1]
+
+
+def shifted(value, percent, rng):
+    """The value itself or a neighbour, inside the common scale of ranks."""
+    step = rng.choices([int(k) for k in percent], list(percent.values()))[0]
+    return max(1, min(TOP, value + step))
+
+
+def foe(kind, rank=1, rng=None):
+    """People are rolled like hired guns: rank, stats, outfit. Animals have no rank."""
     if kind in FOES['animals']:
-        return dict(FOES['animals'][kind], name=kind, weapon='bite')
-    record, t = FOES['people'][kind], FOES['tiers']
-    grades = ('crude', 'standard', 'fine')
-    grade = grades.index(record.get('quality', 'standard')) + t['quality_step'][tier]
-    return dict(record, name=kind, health=round(record['health'] * t['health_percent'][tier] / 100),
-                shoot=min(10, record['shoot'] + t['skill'][tier]), melee=min(10, record['melee'] + t['skill'][tier]),
-                quality=grades[min(2, grade)])
+        return dict(FOES['animals'][kind], name=kind, weapon='bite', armor=armor(1))
+    rng = rng or Random(0)
+    record, limits = FOES['people'][kind], PEOPLE['limits']
+    rank = min(TOP, shifted(rank, FOES['rank_shift_percent'], rng) + record.get('rank_bonus', 0))
+    low, high = limits['novice_stat']
+    stats = dict.fromkeys(record['likes'], low)
+    for points, cap in ((limits['novice_total'] - low * len(stats), high),
+                        (limits['points_per_rank'] * (rank - 1), 10)):
+        for _ in range(points):
+            free = [k for k in stats if stats[k] < cap]
+            key = rng.choices(free, [record['likes'][k] + .3 for k in free])[0]
+            stats[key] += 1
+    o = FOES['outfit']
+    outfit = (shifted(rank, o['level_shift_percent'], rng),
+              tuple(rng.choices(list(OUTFIT['kinds']), k=rng.choices(range(OUTFIT['upgrades'] + 1), o['upgrade_percent'])[0])))
+    return dict(record, **stats, name=kind, rank=rank, outfit=outfit, armor=armor(*outfit),
+                health=75 + 5 * stats['endurance'], quality=gun_quality(rank),
+                perks={p for r, p in PERKS if rank >= r})
 
 
 class Battle:
@@ -72,7 +106,7 @@ class Battle:
                 gun = COMBAT['weapons'].get(u['weapon'], {})
                 self.units.append(dict(u, side=side, at=at, hp=u['health'], loaded=gun.get('capacity', 0),
                                        spare=12, focus=0, marks=3, bleed=False, down=False, gone=False,
-                                       falls=0, armor=u.get('armor', 0), perks=u.get('perks', set())))
+                                       falls=0, perks=u.get('perks', set())))
         self.round = 0
 
     def up(self, side=None):
@@ -116,7 +150,7 @@ class Battle:
         raw = u['bite'] if u['weapon'] == 'bite' else DAMAGE[u['weapon']]
         if u['weapon'] == 'knife':
             raw += 2 * (u['strength'] - 5)
-        return max(1, raw - target['armor'])
+        return max(1, raw - target['armor']['blow' if u['weapon'] in ('knife', 'bite') else 'bullet'])
 
     def threat(self, u, cell):
         total = sum(40 for at, _ in self.fuses if distance(cell, at) <= 1)
@@ -144,7 +178,8 @@ class Battle:
         if u['weapon'] not in ('knife', 'bite'):
             u['loaded'] -= 1
         if self.rng.random() * 100 < p:
-            self.hurt(target, self.power(u, target), u['weapon'] in BLEEDS)
+            bleeds = u['weapon'] in BLEEDS and self.rng.random() * 100 >= target['armor']['bleed']
+            self.hurt(target, self.power(u, target), bleeds)
 
     def tick(self, u):
         """Bleeding at the end of the own turn. A fallen fighter loses a mark instead."""
@@ -243,7 +278,7 @@ class Battle:
                 self.fuses.remove((at, when))
                 for v in self.up():
                     if distance(v['at'], at) <= 1:
-                        self.hurt(v, 25 if v['at'] == at else 10)
+                        self.hurt(v, max(1, (25 if v['at'] == at else 10) - v['armor']['fire']))
             queue = sorted((u for u in self.units if not u['gone']),
                            key=lambda u: (self.round > 1 or u['side'] != self.first, -u['initiative']))
             for u in queue:
@@ -262,28 +297,33 @@ class Battle:
                     health=sum(max(0, u['hp']) for u in ours) / sum(u['health'] for u in ours))
 
 
-def trial(party, foes, runs=300, ambush=False, tier=0):
-    x = [Battle([dict(p) for p in party], [foe(k, tier) for k in foes], seed, ambush).run() for seed in range(runs)]
+def trial(party, foes, runs=300, ambush=False, rank=1):
+    x = []
+    for seed in range(runs):
+        rng = Random(f'foes-{seed}')
+        x.append(Battle([dict(p) for p in party], [foe(k, rank, rng) for k in foes], seed, ambush).run())
     mean = lambda key: sum(r[key] for r in x) / runs
     return {k: mean(k) for k in ('won', 'draw', 'rounds', 'falls', 'dead', 'health')}
 
 
-def squad(order, people=None, **changes):
-    """Hired guns the letter asks for, or the same order with fewer or worse ones."""
-    kit = dict(rank=order['rank'], armor=order['armor'], quality=order['quality'])
-    kit.update(changes)
-    return [fighter(b, **kit) for b in ('soldier', 'trapper', 'drover', 'orderly')[:people or order['people']]]
+def squad(order, people=None, rank=None, outfit=None):
+    """Hired guns of the same rank as the foes, or the same order with fewer or worse ones."""
+    names = ('soldier', 'trapper', 'drover', 'orderly')[:people or order['people']]
+    return [fighter(b, rank or order['asks'], outfit=outfit) for b in names]
 
 
 def main():
     jobs = []
     for order in FOES['orders']:
-        jobs += [(order, 'как в письме', squad(order)), (order, 'на одного меньше', squad(order, order['people'] - 1))]
-        if order['rank'] > 1:
-            jobs += [(order, 'новички', squad(order, rank=1)),
-                     (order, 'без защиты', squad(order, armor=0))]
+        r = order['asks']
+        jobs += [(order, 'как в письме', squad(order)), (order, 'на одного меньше', squad(order, order['people'] - 1)),
+                 (order, 'три улучшения от пуль', squad(order, outfit=(r, ('bullet',) * 3))),
+                 (order, 'три улучшения от ударов', squad(order, outfit=(r, ('blow',) * 3)))]
+        if r > 1:
+            jobs += [(order, 'на два ранга ниже', squad(order, rank=max(1, r - 2))),
+                     (order, 'в одежде новичка', squad(order, outfit=(1,)))]
     with ProcessPoolExecutor(4) as pool:
-        results = [pool.submit(trial, party, order['foes'], 240, tier=order['tier']) for order, _, party in jobs]
+        results = [pool.submit(trial, party, order['foes'], 240, rank=order['rank']) for order, _, party in jobs]
         for (order, label, _), done in zip(jobs, results):
             r = done.result()
             print(f"{order['name']}, {label}: победа {r['won']:.0%}, погибло {r['dead']:.2f}")
