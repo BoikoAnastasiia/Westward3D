@@ -33,6 +33,7 @@
 python3 -B source/check_design.py
 python3 -B tests/test_design.py
 python3 -B tests/test_turn_trial.py
+python3 -B tests/test_battle_trial.py
 python3 -B source/weapon_comparison.py
 godot --headless --import
 godot --headless --fixed-fps 60 --script tests/test_design.gd

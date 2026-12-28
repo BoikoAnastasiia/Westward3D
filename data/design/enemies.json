@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "field": {"width": 12, "height": 10, "low_cover": 12, "high_cover": 4, "rocks": 4},
+  "melee": {"base": 75, "step": 5, "minimum": 40, "maximum": 95},
+  "bleed": 5,
+  "armor": [0, 4, 8],
+  "leader_flee_percent": 70,
+  "ambush_distance": 5,
+  "tiers": {
+    "names": ["Обычный", "Бывалый", "Матёрый"],
+    "from_rank": [1, 4, 6],
+    "health_percent": [100, 125, 150],
+    "skill": [0, 2, 4],
+    "quality_step": [0, 1, 2]
+  },
+  "people": {
+    "bandit": {"name": "Бандит", "health": 45, "strength": 3, "initiative": 3, "shoot": 3, "melee": 3, "mobility": 3, "weapon": "revolver", "quality": "crude", "care": 0.5, "xp": 40},
+    "robber": {"name": "Грабитель", "health": 40, "strength": 3, "initiative": 5, "shoot": 2, "melee": 3, "mobility": 6, "weapon": "knife", "xp": 40},
+    "marksman": {"name": "Стрелок", "health": 50, "strength": 3, "initiative": 5, "shoot": 6, "melee": 2, "mobility": 3, "weapon": "rifle", "quality": "standard", "care": 0.9, "xp": 70},
+    "bruiser": {"name": "Громила", "health": 85, "strength": 7, "initiative": 2, "shoot": 2, "melee": 6, "mobility": 5, "weapon": "knife", "xp": 70},
+    "cutthroat": {"name": "Головорез", "health": 90, "strength": 6, "initiative": 6, "shoot": 5, "melee": 7, "mobility": 5, "weapon": "shotgun", "quality": "standard", "care": 0.2, "executes": true, "xp": 150},
+    "dynamiter": {"name": "Динамитчик", "health": 65, "strength": 4, "initiative": 4, "shoot": 4, "melee": 3, "mobility": 4, "weapon": "revolver", "quality": "standard", "care": 0.8, "dynamite": 2, "xp": 150},
+    "leader": {"name": "Главарь", "health": 110, "strength": 6, "initiative": 6, "shoot": 6, "melee": 6, "mobility": 5, "weapon": "revolver", "quality": "fine", "care": 0.6, "leader": true, "xp": 150}
+  },
+  "animals": {
+    "wolf": {"name": "Волк", "health": 35, "strength": 5, "initiative": 6, "melee": 4, "mobility": 7, "bite": 14, "xp": 40},
+    "cougar": {"name": "Пума", "health": 60, "strength": 6, "initiative": 9, "melee": 6, "mobility": 9, "bite": 22, "xp": 70},
+    "bear": {"name": "Медведь", "health": 150, "strength": 9, "initiative": 3, "melee": 6, "mobility": 6, "bite": 34, "xp": 150}
+  }
+}
