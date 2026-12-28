@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "status": "fixture",
+  "name": "Проверка автоматического назначения. Все места и расстояния условны.",
+  "places": {
+    "p1":{"name":"Тестовый порт А","type":"port"},
+    "p2":{"name":"Тестовый порт Б","type":"port"},
+    "start":{"name":"Место сбора","type":"stop"},
+    "rest":{"name":"Место ночёвки","type":"stop"},
+    "w1":{"name":"Тестовая цель А","type":"goal"},
+    "w2":{"name":"Тестовая цель Б","type":"goal"}
+  },
+  "stages": {
+    "a":{"from":"p1","to":"start","distance":6,"terrain":"forest","surface":"dry","risk_pct":5,"camp":"open"},
+    "b":{"from":"p2","to":"start","distance":9,"terrain":"forest","surface":"dry","risk_pct":8,"camp":"open"},
+    "c":{"from":"start","to":"rest","distance":9,"terrain":"canyon","surface":"dry","risk_pct":12,"camp":"building"},
+    "d":{"from":"rest","to":"w1","distance":6,"terrain":"canyon","surface":"dry","risk_pct":7,"camp":"open"},
+    "e":{"from":"rest","to":"w2","distance":12,"terrain":"pass","surface":"snow","risk_pct":20,"camp":"cave"}
+  },
+  "itineraries": {
+    "test_1":{"port":"p1","goal":"w1","stages":["a","c","d"]},
+    "test_2":{"port":"p1","goal":"w2","stages":["a","c","e"]},
+    "test_3":{"port":"p2","goal":"w2","stages":["b","c","e"]}
+  }
+}

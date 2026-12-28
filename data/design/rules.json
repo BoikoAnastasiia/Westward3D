@@ -1,0 +1,219 @@
+{
+  "schema": 1,
+  "revision": "0.1",
+  "agreed": {
+    "content_mode": "shared_era",
+    "setting_era": [
+      1820,
+      1880
+    ],
+    "days_per_turn": 1,
+    "settler_help_approx_pct": 20,
+    "party_roles": [
+      "guide",
+      "guard",
+      "settler"
+    ],
+    "sides": [
+      "party",
+      "hostile",
+      "civilian"
+    ],
+    "excluded": [
+      "disease",
+      "morale",
+      "infighting",
+      "psychological_aftermath",
+      "funerals",
+      "vehicle_breakage",
+      "weapon_breakage",
+      "difficulty_selector"
+    ],
+    "route_mode": "automatic_fixed_itinerary",
+    "campaign": {
+      "owner": "veteran",
+      "owner_can_deploy": false,
+      "owner_duties": [
+        "hire",
+        "train",
+        "hunt_locally",
+        "gather"
+      ],
+      "ranch_start": "ruined_brick_house",
+      "ranch_actions": [
+        "repair",
+        "furnish",
+        "expand"
+      ],
+      "expedition_wipeout": "return_to_ranch",
+      "retain_ranch_progress": true,
+      "owner_can_die": false,
+      "owner_defeat": "unconscious_then_recover",
+      "service": "escort_only",
+      "client_transport": [
+        "wagon",
+        "horses"
+      ],
+      "recovery": "local_livelihood",
+      "hunt_mode": "turn_based_animals",
+      "chicken_coop_produces": "food",
+      "escort_provisions": [
+        "food",
+        "water"
+      ],
+      "starting_hires": 0,
+      "first_battle": "solo_veteran_hunt",
+      "transfer": "instant_both_ways",
+      "cleaning": "cosmetic_only",
+      "ranch_raids": false,
+      "story_manual_only": true,
+      "delegation_requires_training": true,
+      "parallel_contracts_planned": true
+    },
+    "combat": {
+      "turns": "individual",
+      "first": "highest_initiative",
+      "retreat": false,
+      "requires_weapon": true,
+      "skill_range": [
+        1,
+        10
+      ],
+      "escort_size": [
+        1,
+        4
+      ]
+    }
+  },
+  "prototype": {
+    "camp": "Mesa.tscn",
+    "battle": "Battle.tscn",
+    "battle_grid": [
+      11,
+      9
+    ],
+    "camp_models": {
+      "Guide": "guide",
+      "Guard": "guard",
+      "Settler": "settler",
+      "Traveler": "settler"
+    },
+    "battle_models": {
+      "Guide": "party",
+      "Guard": "party",
+      "Bandit": "hostile",
+      "Raider": "hostile",
+      "Miner": "civilian"
+    }
+  },
+  "draft": {
+    "pilot": {
+      "party": {
+        "guide": 1,
+        "guard": 1,
+        "settler": 2
+      },
+      "encounters_per_day_max": 1,
+      "battle_max": {
+        "party": 4,
+        "hostile": 3,
+        "civilian": 2
+      },
+      "settler_helpers_max": 1,
+      "client_transport": {
+        "wagons": 1,
+        "horses": 2
+      }
+    },
+    "terrain": {
+      "canyon": "Каньон",
+      "forest": "Лес",
+      "pass": "Перевал"
+    },
+    "surface": {
+      "dry": "Сухо",
+      "snow": "Снег"
+    },
+    "camp_types": {
+      "open": "Под открытым небом",
+      "cave": "Пещера",
+      "building": "Заброшенная постройка"
+    },
+    "encounters": {
+      "people": "Встреча в пути",
+      "wildlife": "Дикие животные",
+      "weather": "Непогода",
+      "ambush": "Засада",
+      "dispute": "Спор о праве прохода"
+    },
+    "resources": {
+      "food": "Порция на человека",
+      "ammo": "Патрон",
+      "money": "Цент",
+      "water": "Суточная норма воды",
+      "meat": "Порция мяса до распределения",
+      "hide": "Шкура"
+    },
+    "condition": {
+      "health": [
+        0,
+        100
+      ],
+      "fatigue": [
+        0,
+        100
+      ],
+      "cold": [
+        0,
+        100
+      ]
+    },
+    "paces": {
+      "slow": {
+        "name": "Бережный",
+        "distance": 2,
+        "food": 1,
+        "fatigue": 3
+      },
+      "normal": {
+        "name": "Обычный",
+        "distance": 3,
+        "food": 1,
+        "fatigue": 6
+      },
+      "forced": {
+        "name": "Форсированный",
+        "distance": 4,
+        "food": 2,
+        "fatigue": 12
+      }
+    },
+    "route_limits": {
+      "stages_max": 24,
+      "distance": [
+        1,
+        300
+      ],
+      "risk_pct": [
+        0,
+        100
+      ]
+    },
+    "unresolved": [
+      "action_economy",
+      "combat_damage",
+      "contract_pay",
+      "contract_failure_terms",
+      "ranch_costs",
+      "training_rules",
+      "historical_sources",
+      "historical_itinerary_list",
+      "perk_progression",
+      "client_profiles",
+      "winter_gear",
+      "hunting_balance",
+      "wood_use",
+      "field_resupply"
+    ]
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "garden": {
+    "sides": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "compost_per_new_plot": 1,
+    "compost_days": 4,
+    "plots_per_action": 4,
+    "crops": {
+      "corn": {
+        "days": 8,
+        "seed_cents": 3,
+        "sale_cents": 9
+      },
+      "beans": {
+        "days": 7,
+        "seed_cents": 4,
+        "sale_cents": 8
+      },
+      "peas": {
+        "days": 5,
+        "seed_cents": 3,
+        "sale_cents": 6
+      },
+      "potato": {
+        "days": 9,
+        "seed_cents": 5,
+        "sale_cents": 11
+      },
+      "tomato": {
+        "days": 8,
+        "seed_cents": 5,
+        "sale_cents": 15
+      },
+      "pumpkin": {
+        "days": 10,
+        "seed_cents": 4,
+        "sale_cents": 13
+      },
+      "carrot": {
+        "days": 6,
+        "seed_cents": 2,
+        "sale_cents": 7
+      },
+      "turnip": {
+        "days": 4,
+        "seed_cents": 2,
+        "sale_cents": 5
+      },
+      "onion": {
+        "days": 6,
+        "seed_cents": 2,
+        "sale_cents": 9
+      },
+      "cabbage": {
+        "days": 8,
+        "seed_cents": 3,
+        "sale_cents": 10
+      },
+      "beet": {
+        "days": 7,
+        "seed_cents": 3,
+        "sale_cents": 8
+      },
+      "radish": {
+        "days": 3,
+        "seed_cents": 1,
+        "sale_cents": 4
+      },
+      "cucumber": {
+        "days": 5,
+        "seed_cents": 3,
+        "sale_cents": 9
+      },
+      "pepper": {
+        "days": 9,
+        "seed_cents": 5,
+        "sale_cents": 17
+      },
+      "melon": {
+        "days": 10,
+        "seed_cents": 6,
+        "sale_cents": 20
+      },
+      "squash": {
+        "days": 6,
+        "seed_cents": 3,
+        "sale_cents": 8
+      }
+    }
+  },
+  "library": {
+    "lesson_days": 3,
+    "with_manual_days": 2,
+    "language_days": 3,
+    "books": {
+      "tracks": {
+        "name": "Следы у водопоя",
+        "passive": "tracker"
+      },
+      "talk": {
+        "name": "Письма посредника",
+        "passive": "diplomat"
+      },
+      "aid": {
+        "name": "Записки полевого фельдшера",
+        "passive": "medic"
+      },
+      "chinuk": {
+        "name": "Словарь чинук-вава",
+        "language": "chinuk_wawa"
+      }
+    }
+  },
+  "leadership_course": {
+    "perk": "expedition_leader",
+    "project": "office",
+    "lessons": 3,
+    "ordinary_xp": 30,
+    "hard_xp": 75
+  }
+}

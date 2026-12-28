@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "min": -20,
+  "max": 100,
+  "start": 0,
+  "grace_days": 14,
+  "days_per_point_lost": 7,
+  "days_per_point_recovered": 1,
+  "local_help": 5,
+  "ordinary_ceiling": 20,
+  "outcomes": {
+    "wipeout": -10,
+    "failed": -5,
+    "late": 0,
+    "fallback_success": 10,
+    "ordinary_success": 5,
+    "challenge_success": 12,
+    "bank_success": 18
+  },
+  "thresholds": {
+    "ordinary": 0,
+    "challenge": 5,
+    "outfitter": 20,
+    "bank": 25,
+    "masterwork": 40
+  },
+  "misconduct": {
+    "robbery": -8,
+    "aid_bandits": -6
+  },
+  "shop": {
+    "basic": -20,
+    "improved": 20,
+    "personalized": 40,
+    "rare": 70,
+    "unique": 100
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "ap": 6,
+  "initiative": [
+    1,
+    10
+  ],
+  "cost": {
+    "step": 1,
+    "hip": 2,
+    "shot": 3,
+    "aimed": 4,
+    "reload": 2,
+    "strike": 2,
+    "push": 2,
+    "watch": 3,
+    "bandage": 3,
+    "sand": 2,
+    "bash": 2,
+    "knockout": 3
+  },
+  "weapons": {
+    "revolver": {
+      "base": [
+        97,
+        92,
+        85,
+        76,
+        65,
+        52,
+        38,
+        25
+      ],
+      "shots": [
+        "hip",
+        "shot",
+        "aimed"
+      ],
+      "damage": 30,
+      "capacity": 6,
+      "ammo": "ammo"
+    },
+    "shotgun": {
+      "base": [
+        99,
+        95,
+        82,
+        60,
+        35
+      ],
+      "shots": [
+        "shot",
+        "aimed"
+      ],
+      "damage": 55,
+      "capacity": 2,
+      "ammo": "ammo"
+    },
+    "rifle": {
+      "base": [
+        95,
+        90,
+        88,
+        86,
+        84,
+        82,
+        78,
+        73,
+        65,
+        55
+      ],
+      "shots": [
+        "shot",
+        "aimed"
+      ],
+      "damage": 45,
+      "capacity": 1,
+      "ammo": "ammo"
+    },
+    "bow": {
+      "base": [
+        95,
+        89,
+        82,
+        75,
+        67,
+        57,
+        45
+      ],
+      "shots": [
+        "shot",
+        "aimed"
+      ],
+      "damage": 35,
+      "capacity": 1,
+      "ammo": "arrows",
+      "strength_required": 3
+    },
+    "knife": {
+      "damage": 35
+    }
+  },
+  "aim": {
+    "skill_step": 2,
+    "reference_skill": 5,
+    "quality": {
+      "crude": -6,
+      "standard": 0,
+      "fine": 5
+    },
+    "mode": {
+      "hip": -18,
+      "shot": 0,
+      "aimed": 15
+    },
+    "marksman": 4,
+    "cover": {
+      "open": 0,
+      "low": 20,
+      "high": 40
+    },
+    "point_blank": 95,
+    "aimed_point_blank": 100,
+    "small_target": 20,
+    "grass": 10,
+    "blind_penalty": 50
+  },
+  "examples": {
+    "Guide": {
+      "initiative": 8,
+      "strength": 4,
+      "mobility": 5
+    },
+    "Guard": {
+      "initiative": 5,
+      "strength": 7,
+      "mobility": 3
+    },
+    "Bandit": {
+      "initiative": 7,
+      "shoot": 6,
+      "melee": 4,
+      "strength": 5,
+      "mobility": 3
+    },
+    "Raider": {
+      "initiative": 4,
+      "shoot": 4,
+      "melee": 7,
+      "strength": 8,
+      "mobility": 7
+    }
+  },
+  "sand": {
+    "requires": "dirty_tricks",
+    "terrain": [
+      "sand",
+      "dust"
+    ],
+    "uses_per_battle": 1,
+    "duration_turns": 1
+  },
+  "flex": {
+    "reserve": 1,
+    "advance": 1,
+    "turn_cap": 7
+  },
+  "impact": {
+    "daze_penalty": 2,
+    "knockout": {
+      "base": 20,
+      "strength_step": 6,
+      "melee_step": 4,
+      "wounded_pct": 25,
+      "wounded_bonus": 40,
+      "minimum": 5,
+      "maximum": 95
+    }
+  },
+  "strength": {
+    "range": [
+      1,
+      10
+    ],
+    "reference": 5,
+    "damage_step": 2
+  },
+  "turn_trial": {
+    "mobility": [
+      1,
+      10
+    ],
+    "damage": {
+      "revolver": 24,
+      "shotgun": 38,
+      "rifle": 34,
+      "bow": 28,
+      "knife": 25
+    },
+    "throwables": {
+      "smoke": {
+        "name": "Дымовая шашка",
+        "rounds": 2,
+        "damage": 0
+      },
+      "flash": {
+        "name": "Ослепляющая бомба",
+        "rounds": 1,
+        "damage": 0
+      },
+      "fire": {
+        "name": "Зажигательная бутылка",
+        "rounds": 2,
+        "damage": 15
+      },
+      "powder": {
+        "name": "Пороховая бомба",
+        "rounds": 0,
+        "damage": 25
+      }
+    }
+  }
+}

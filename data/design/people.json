@@ -1,0 +1,220 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "skills": {
+    "notice": "Внимательность",
+    "travel": "Ведение каравана",
+    "survival": "Выживание",
+    "talk": "Переговоры",
+    "shoot": "Стрельба",
+    "care": "Первая помощь",
+    "melee": "Ближний бой"
+  },
+  "limits": {
+    "skill": [
+      0,
+      5
+    ],
+    "starting_points": 28,
+    "skill_count": 7,
+    "xp": [
+      0,
+      100
+    ],
+    "perk_unlock_xp": [
+      10,
+      40,
+      90
+    ],
+    "perk_count_max": 8,
+    "role_bonus": 1,
+    "perk_bonus": 1,
+    "effective_max": 8,
+    "combat_skill": [
+      1,
+      10
+    ],
+    "level_xp": [
+      0,
+      10,
+      20,
+      30,
+      40,
+      50,
+      65,
+      75,
+      90
+    ],
+    "perk_levels": [
+      2,
+      5,
+      9
+    ],
+    "stat_caps": {
+      "strength": 10,
+      "endurance": 10,
+      "initiative": 10,
+      "shoot": 10,
+      "melee": 10,
+      "mobility": 10
+    }
+  },
+  "roles": {
+    "guide": {
+      "name": "Проводник",
+      "specialty": "travel",
+      "base": {
+        "notice": 3,
+        "travel": 4,
+        "survival": 2,
+        "talk": 1,
+        "shoot": 3,
+        "care": 1,
+        "melee": 3
+      }
+    },
+    "guard": {
+      "name": "Охранник",
+      "specialty": "shoot",
+      "base": {
+        "notice": 3,
+        "travel": 1,
+        "survival": 2,
+        "talk": 1,
+        "shoot": 7,
+        "care": 1,
+        "melee": 5
+      }
+    },
+    "settler": {
+      "name": "Переселенец",
+      "specialty": "care",
+      "base": {
+        "notice": 1,
+        "travel": 1,
+        "survival": 2,
+        "talk": 3,
+        "shoot": 4,
+        "care": 3,
+        "melee": 4
+      }
+    }
+  },
+  "checks": {
+    "tracks": {
+      "name": "Обнаружить следы или ловушку",
+      "skill": "notice"
+    },
+    "ambush": {
+      "name": "Заметить засаду до ночёвки",
+      "skill": "notice"
+    },
+    "crossing": {
+      "name": "Провести повозку через сложный участок",
+      "skill": "travel"
+    },
+    "shelter": {
+      "name": "Найти безопасное место для ночлега",
+      "skill": "survival"
+    },
+    "wildlife": {
+      "name": "Избежать столкновения с животным",
+      "skill": "survival"
+    },
+    "negotiate": {
+      "name": "Договориться о проходе",
+      "skill": "talk"
+    },
+    "aim": {
+      "name": "Прицельный выстрел",
+      "skill": "shoot"
+    },
+    "first_aid": {
+      "name": "Оказать помощь раненому",
+      "skill": "care"
+    }
+  },
+  "examples": {
+    "Guide": {
+      "role": "guide",
+      "xp": 40,
+      "passives": [
+        "tracker",
+        "watch"
+      ],
+      "perks": [
+        "aim",
+        "dash"
+      ]
+    },
+    "Guard": {
+      "role": "guard",
+      "xp": 10,
+      "passives": [
+        "marksman"
+      ],
+      "perks": [
+        "fast_reload"
+      ]
+    },
+    "Settler": {
+      "role": "settler",
+      "xp": 10,
+      "passives": [
+        "medic"
+      ],
+      "perks": []
+    },
+    "Traveler": {
+      "role": "settler",
+      "xp": 10,
+      "passives": [
+        "driver"
+      ],
+      "perks": []
+    }
+  },
+  "passives": {
+    "tracker": {
+      "name": "Следопыт",
+      "check": "tracks"
+    },
+    "watch": {
+      "name": "Зоркий дозорный",
+      "check": "ambush"
+    },
+    "driver": {
+      "name": "Возница",
+      "check": "crossing"
+    },
+    "camper": {
+      "name": "Знаток стоянок",
+      "check": "shelter"
+    },
+    "naturalist": {
+      "name": "Знаток повадок",
+      "check": "wildlife"
+    },
+    "diplomat": {
+      "name": "Переговорщик",
+      "check": "negotiate"
+    },
+    "marksman": {
+      "name": "Меткий глаз",
+      "check": "aim"
+    },
+    "medic": {
+      "name": "Умелая перевязка",
+      "check": "first_aid"
+    }
+  },
+  "perks": {
+    "aim": "Прицеливание",
+    "dash": "Рывок",
+    "push": "Толчок",
+    "fast_reload": "Быстрая перезарядка",
+    "sand": "Песок в глаза",
+    "knockout": "Нокаут",
+    "hip": "Выстрел от бедра"
+  }
+}

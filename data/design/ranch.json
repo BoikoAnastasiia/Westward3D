@@ -1,0 +1,900 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "start": {
+    "building": "ruined_brick_house",
+    "built": [],
+    "treasury_cents": 10,
+    "staff_capacity": 2,
+    "candidates": 2,
+    "students_per_lesson": 1,
+    "reserve_food": 16,
+    "reserve_ammo": 0,
+    "treatment_beds": 0,
+    "reserve_water": 16,
+    "private_stalls": 0,
+    "floors": 1,
+    "contracts": 1,
+    "workbenches": 0,
+    "frame_ready": 0,
+    "study_desks": 0,
+    "hen_capacity": 0,
+    "grazing": 0
+  },
+  "limits": {
+    "projects": 20,
+    "staff_capacity": 10,
+    "candidates": 4,
+    "students_per_lesson": 2,
+    "reserve_food": 96,
+    "reserve_ammo": 80,
+    "treatment_beds": 1,
+    "reserve_water": 96,
+    "private_stalls": 8,
+    "floors": 3,
+    "contracts": 2,
+    "workbenches": 1,
+    "frame_ready": 1,
+    "study_desks": 1,
+    "hen_capacity": 10,
+    "grazing": 4
+  },
+  "projects": {
+    "roof": {
+      "name": "Крыша и спальня",
+      "action": "repair",
+      "requires": [],
+      "add": {
+        "staff_capacity": 1
+      },
+      "area": "house",
+      "chapter": null,
+      "cost_cents": 50,
+      "hours": 12,
+      "materials": {
+        "board": 4,
+        "nails": 2,
+        "clay": 2
+      },
+      "effect": "Третье место в штате, лучше кандидаты"
+    },
+    "office": {
+      "name": "Кабинет ветерана",
+      "action": "furnish",
+      "requires": [],
+      "add": {
+        "candidates": 2
+      },
+      "area": "house",
+      "chapter": null,
+      "cost_cents": 50,
+      "hours": 8,
+      "materials": {
+        "board": 3,
+        "nails": 1,
+        "glass": 1
+      },
+      "effect": "Стол с картами, курс старшего, четыре анкеты"
+    },
+    "yard": {
+      "name": "Учебный двор",
+      "action": "expand",
+      "requires": [],
+      "add": {
+        "students_per_lesson": 1
+      },
+      "area": "yard",
+      "chapter": null,
+      "cost_cents": 75,
+      "hours": 8,
+      "materials": {
+        "wood": 4,
+        "board": 2,
+        "nails": 1
+      },
+      "effect": "Два ученика на общем уроке"
+    },
+    "store": {
+      "name": "Кладовая",
+      "action": "furnish",
+      "requires": [],
+      "add": {
+        "reserve_food": 32,
+        "reserve_ammo": 40,
+        "reserve_water": 32
+      },
+      "area": "house",
+      "chapter": null,
+      "cost_cents": 50,
+      "hours": 8,
+      "materials": {
+        "board": 3,
+        "nails": 2
+      },
+      "effect": "По 48 еды и воды, 40 патронов"
+    },
+    "coop": {
+      "name": "Курятник",
+      "action": "expand",
+      "requires": [],
+      "add": {
+        "hen_capacity": 5
+      },
+      "area": "coop",
+      "chapter": null,
+      "cost_cents": 50,
+      "hours": 8,
+      "materials": {
+        "board": 4,
+        "nails": 1,
+        "reeds": 2
+      },
+      "effect": "5 мест и первые 5 несушек"
+    },
+    "stable": {
+      "name": "Первая конюшня",
+      "action": "expand",
+      "requires": [],
+      "add": {
+        "private_stalls": 1
+      },
+      "area": "stable",
+      "chapter": null,
+      "cost_cents": 75,
+      "hours": 16,
+      "materials": {
+        "wood": 6,
+        "board": 6,
+        "nails": 3,
+        "reeds": 2
+      },
+      "effect": "Одно стойло. Покупной конь несёт четыре партии добычи"
+    },
+    "quarters": {
+      "name": "Жилое крыло",
+      "action": "expand",
+      "requires": [
+        "roof"
+      ],
+      "add": {
+        "staff_capacity": 2
+      },
+      "area": "west",
+      "chapter": "I",
+      "cost_cents": 100,
+      "hours": 24,
+      "materials": {
+        "beam": 3,
+        "board": 8,
+        "nails": 4,
+        "glass": 2
+      },
+      "effect": "Два места, всего пять, лучше кандидаты"
+    },
+    "infirmary": {
+      "name": "Лазарет",
+      "action": "expand",
+      "requires": [
+        "quarters"
+      ],
+      "add": {
+        "treatment_beds": 1
+      },
+      "area": "clinic",
+      "chapter": "I",
+      "cost_cents": 75,
+      "hours": 12,
+      "materials": {
+        "board": 4,
+        "nails": 2,
+        "cloth": 2,
+        "glass": 1
+      },
+      "effect": "Одна лечебная койка в пределах штата"
+    },
+    "workshop": {
+      "name": "Мастерская",
+      "requires": [
+        "roof"
+      ],
+      "action": "expand",
+      "add": {
+        "workbenches": 1
+      },
+      "area": "east",
+      "chapter": "I",
+      "cost_cents": 75,
+      "hours": 16,
+      "materials": {
+        "beam": 2,
+        "board": 5,
+        "nails": 2
+      },
+      "effect": "Верстак для изготовления балок из древесины"
+    },
+    "frame": {
+      "name": "Усиление стен и лестница",
+      "requires": [
+        "roof",
+        "workshop"
+      ],
+      "action": "repair",
+      "add": {
+        "frame_ready": 1
+      },
+      "area": "house",
+      "chapter": "II",
+      "cost_cents": 100,
+      "hours": 16,
+      "materials": {
+        "beam": 4,
+        "stone": 4,
+        "nails": 3
+      },
+      "effect": "Усилены стены, открыт лестничный пролёт"
+    },
+    "upper": {
+      "name": "Второй этаж",
+      "requires": [
+        "frame",
+        "office"
+      ],
+      "action": "expand",
+      "add": {
+        "floors": 1,
+        "contracts": 1
+      },
+      "area": "house",
+      "chapter": "II",
+      "cost_cents": 200,
+      "hours": 32,
+      "materials": {
+        "beam": 6,
+        "board": 10,
+        "nails": 5,
+        "glass": 3
+      },
+      "effect": "Зал карт, кабинет старших, второй контракт и доступ к ветеранам"
+    },
+    "loft": {
+      "name": "Мансарда с читальней",
+      "requires": [
+        "upper"
+      ],
+      "action": "expand",
+      "add": {
+        "floors": 1,
+        "study_desks": 1
+      },
+      "area": "house",
+      "chapter": "II",
+      "cost_cents": 100,
+      "hours": 16,
+      "materials": {
+        "beam": 2,
+        "board": 5,
+        "nails": 2,
+        "glass": 1
+      },
+      "effect": "Книжный стол для самостоятельного чтения"
+    },
+    "depot": {
+      "name": "Отдельный склад",
+      "requires": [
+        "store"
+      ],
+      "action": "expand",
+      "add": {
+        "reserve_food": 48,
+        "reserve_water": 48,
+        "reserve_ammo": 40
+      },
+      "area": "depot",
+      "chapter": "II",
+      "cost_cents": 125,
+      "hours": 20,
+      "materials": {
+        "beam": 3,
+        "board": 8,
+        "nails": 3,
+        "stone": 2
+      },
+      "effect": "По 96 еды и воды, 80 патронов"
+    },
+    "barracks": {
+      "name": "Казарма",
+      "requires": [
+        "upper",
+        "quarters",
+        "store"
+      ],
+      "action": "expand",
+      "add": {
+        "staff_capacity": 3
+      },
+      "area": "bunks",
+      "chapter": "III",
+      "cost_cents": 250,
+      "hours": 40,
+      "materials": {
+        "beam": 8,
+        "board": 14,
+        "stone": 6,
+        "nails": 6,
+        "glass": 4
+      },
+      "effect": "Ещё три места, всего восемь и доступ к мастерам"
+    },
+    "annex": {
+      "name": "Второе крыло казармы",
+      "requires": [
+        "barracks",
+        "depot"
+      ],
+      "action": "expand",
+      "add": {
+        "staff_capacity": 2
+      },
+      "area": "extension",
+      "chapter": "III",
+      "cost_cents": 150,
+      "hours": 24,
+      "materials": {
+        "beam": 4,
+        "board": 8,
+        "stone": 3,
+        "nails": 4,
+        "glass": 2
+      },
+      "effect": "Ещё два места, всего десять и выше шанс встретить мастера"
+    },
+    "coop_plus": {
+      "name": "Расширение курятника",
+      "action": "expand",
+      "requires": [
+        "coop"
+      ],
+      "add": {
+        "hen_capacity": 5
+      },
+      "area": "coop",
+      "chapter": null,
+      "cost_cents": 50,
+      "hours": 8,
+      "materials": {
+        "board": 4,
+        "nails": 2,
+        "reeds": 2
+      },
+      "effect": "До 10 несушек. Новых птиц покупаем отдельно"
+    },
+    "stall_plus": {
+      "name": "Второе стойло",
+      "action": "expand",
+      "requires": [
+        "stable"
+      ],
+      "add": {
+        "private_stalls": 1
+      },
+      "area": "stable",
+      "chapter": null,
+      "cost_cents": 60,
+      "hours": 12,
+      "materials": {
+        "board": 5,
+        "nails": 2,
+        "wood": 3
+      },
+      "effect": "Загон для кобылы и первого жеребёнка"
+    },
+    "meadow": {
+      "name": "Ближний выгон",
+      "requires": [
+        "stall_plus"
+      ],
+      "action": "expand",
+      "area": "meadow",
+      "chapter": "I",
+      "cost_cents": 125,
+      "hours": 24,
+      "materials": {
+        "wood": 8,
+        "board": 5,
+        "nails": 2
+      },
+      "add": {
+        "private_stalls": 2,
+        "grazing": 2
+      },
+      "effect": "До 4 лошадей, выпас для 2"
+    },
+    "stud": {
+      "name": "Племенной двор",
+      "requires": [
+        "meadow"
+      ],
+      "action": "expand",
+      "area": "stud",
+      "chapter": "II",
+      "cost_cents": 240,
+      "hours": 40,
+      "materials": {
+        "beam": 6,
+        "board": 12,
+        "nails": 5,
+        "stone": 4
+      },
+      "add": {
+        "private_stalls": 2,
+        "grazing": 1
+      },
+      "effect": "До 6 лошадей, выпас для 3, свой жеребец"
+    },
+    "range": {
+      "name": "Восточный выгон",
+      "requires": [
+        "stud"
+      ],
+      "action": "expand",
+      "area": "range",
+      "chapter": "III",
+      "cost_cents": 380,
+      "hours": 56,
+      "materials": {
+        "beam": 8,
+        "wood": 16,
+        "nails": 8,
+        "board": 12,
+        "stone": 6
+      },
+      "add": {
+        "private_stalls": 2,
+        "grazing": 1
+      },
+      "effect": "До 8 лошадей, выпас для 4"
+    }
+  },
+  "recovery": {
+    "cash_required_cents": 0,
+    "required_projects": [],
+    "requires_hired_staff": false,
+    "requires_consumables": false,
+    "owner_recovery_days": 2,
+    "water_source": "spring",
+    "hunt_meat": 4,
+    "hunt_hides": 1,
+    "food_per_meat": 1,
+    "meat_price_cents": 5,
+    "hide_price_cents": 20,
+    "owner_food_per_active_day": 1
+  },
+  "upkeep": {
+    "food_per_person_day": 1,
+    "hire_cents": 15,
+    "grace_days": 2,
+    "can_rehire_departed": true,
+    "water_per_person_day": 1,
+    "base_travel_cents": 5,
+    "bonus_per_skill": 1,
+    "max_paid_skills": 2,
+    "risk_bonus": {
+      "normal": 0,
+      "hard": 2,
+      "extreme": 4
+    },
+    "idle_warning_days": 14,
+    "idle_exit_days": 21,
+    "bar_return_pct": 20,
+    "bar_delay_days": [
+      7,
+      21
+    ],
+    "bar_stay_days": 7,
+    "level_bonus": [
+      0,
+      0,
+      1,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "contract_examples": {
+    "farmers": {
+      "weapon_tier": 1,
+      "armor_tier": 0,
+      "min_xp": 0,
+      "recommended": 2,
+      "suggested_roles": [
+        "guide",
+        "guard"
+      ],
+      "risk": "normal"
+    },
+    "bankers": {
+      "weapon_tier": 2,
+      "armor_tier": 1,
+      "min_xp": 30,
+      "recommended": 4,
+      "suggested_roles": [
+        "guide",
+        "guard"
+      ],
+      "risk": "extreme"
+    },
+    "local": {
+      "weapon_tier": 1,
+      "armor_tier": 0,
+      "min_xp": 0,
+      "recommended": 1,
+      "suggested_roles": [],
+      "risk": "normal"
+    },
+    "bank_trial": {
+      "weapon_tier": 2,
+      "armor_tier": 1,
+      "min_xp": 30,
+      "recommended": 3,
+      "suggested_roles": [
+        "guide",
+        "guard"
+      ],
+      "risk": "hard"
+    }
+  },
+  "route_requirements": {
+    "snow": "warm_clothing"
+  },
+  "opening": {
+    "hire_requires_first_kill": true,
+    "repeat_tutorial_after_wipeout": false,
+    "starting_food": 2,
+    "starting_water": 0
+  },
+  "poultry": {
+    "included_hens": 5,
+    "max_hens": 10,
+    "daily_product": "eggs",
+    "default_choice": "food",
+    "eggs_per_hen": 1,
+    "eggs_per_batch": 5,
+    "batch_price_cents": 4,
+    "hen_price_cents": 15
+  },
+  "clock": {
+    "start": 8,
+    "end": 20,
+    "hours": {
+      "outing": 8,
+      "help_neighbours": 8,
+      "lesson": 2,
+      "garden": 2,
+      "clean": 0,
+      "trade": 0,
+      "planning": 0
+    },
+    "empty_outing_hours": 2
+  },
+  "scouting": {
+    "search_per_member": 1,
+    "loot_slots_per_survivor": 2
+  },
+  "quote_trial": {
+    "days": 7,
+    "food_value_cents": 5,
+    "water_value_cents": 0,
+    "fees_cents": {
+      "local": 120,
+      "farmers": 240,
+      "bank_trial": 540,
+      "bankers": 800
+    }
+  },
+  "recruitment": {
+    "interval_days": 7,
+    "first_visit_day": 1,
+    "tier_xp": [
+      0,
+      10,
+      30,
+      50,
+      75,
+      90,
+      100
+    ],
+    "tiers": [
+      "Новичок",
+      "Обстрелянный",
+      "Бывалый",
+      "Профессионал",
+      "Ветеран",
+      "Мастер",
+      "Ас"
+    ],
+    "weights": {
+      "ruins": [
+        85,
+        15,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "roof": [
+        45,
+        40,
+        15,
+        0,
+        0,
+        0,
+        0
+      ],
+      "quarters": [
+        25,
+        30,
+        30,
+        15,
+        0,
+        0,
+        0
+      ],
+      "upper": [
+        15,
+        20,
+        30,
+        25,
+        10,
+        0,
+        0
+      ],
+      "barracks": [
+        10,
+        15,
+        25,
+        28,
+        18,
+        4,
+        0
+      ],
+      "annex": [
+        10,
+        10,
+        20,
+        25,
+        25,
+        10,
+        0
+      ]
+    },
+    "stages": [
+      "ruins",
+      "roof",
+      "quarters",
+      "upper",
+      "barracks",
+      "annex"
+    ],
+    "progression_caps": {
+      "ordinary": 74,
+      "delegated_hard": 99,
+      "manual_hard": 100
+    }
+  },
+  "local_hunt": {
+    "bonus_days": 3,
+    "outcomes": [
+      {
+        "weight": 35,
+        "loot": {
+          "meat": 1
+        }
+      },
+      {
+        "weight": 25,
+        "loot": {
+          "mushrooms": 1
+        }
+      },
+      {
+        "weight": 20,
+        "loot": {
+          "feathers": 1
+        }
+      },
+      {
+        "weight": 15,
+        "loot": {
+          "meat": 2
+        }
+      },
+      {
+        "weight": 5,
+        "loot": {
+          "meat": 2,
+          "hide": 1
+        }
+      }
+    ]
+  },
+  "plot": {
+    "width": 64,
+    "height": 104,
+    "areas": {
+      "house": [
+        25,
+        19,
+        14,
+        10
+      ],
+      "west": [
+        15,
+        19,
+        10,
+        10
+      ],
+      "east": [
+        39,
+        19,
+        9,
+        10
+      ],
+      "clinic": [
+        15,
+        13,
+        10,
+        6
+      ],
+      "yard": [
+        2,
+        2,
+        11,
+        13
+      ],
+      "bunks": [
+        16,
+        2,
+        14,
+        8
+      ],
+      "extension": [
+        30,
+        2,
+        9,
+        8
+      ],
+      "garden": [
+        2,
+        50,
+        60,
+        52
+      ],
+      "coop": [
+        51,
+        18,
+        10,
+        9
+      ],
+      "stable": [
+        2,
+        31,
+        17,
+        7
+      ],
+      "depot": [
+        49,
+        32,
+        12,
+        10
+      ],
+      "spring": [
+        41,
+        4,
+        6,
+        6
+      ],
+      "court": [
+        22,
+        31,
+        24,
+        10
+      ],
+      "gate": [
+        29,
+        41,
+        6,
+        7
+      ],
+      "meadow": [
+        2,
+        38,
+        17,
+        8
+      ],
+      "stud": [
+        2,
+        18,
+        10,
+        10
+      ],
+      "range": [
+        49,
+        2,
+        13,
+        13
+      ]
+    }
+  },
+  "milestones": {
+    "I": {
+      "name": "Доступ к мастеру",
+      "requires": [],
+      "min_crew": 1,
+      "horse_id": "spark"
+    },
+    "II": {
+      "name": "Планы надстройки",
+      "requires": [
+        "quarters",
+        "office"
+      ],
+      "min_crew": 2,
+      "horse_id": "blizzard"
+    },
+    "III": {
+      "name": "Подряд на казарму",
+      "requires": [
+        "upper",
+        "store"
+      ],
+      "min_crew": 3,
+      "horse_id": "september"
+    }
+  },
+  "livestock": {
+    "half_units_per_coop": 1,
+    "half_units_per_horse": 1,
+    "postal_days": [
+      2,
+      5
+    ],
+    "rental_cents": 14,
+    "horse_price_cents": 120,
+    "pack_slots": 4,
+    "brood": {
+      "days": 7,
+      "eggs": 5,
+      "young": 2
+    },
+    "foal": {
+      "days": 14,
+      "stud_cents": 30,
+      "young": 1
+    },
+    "postal_limit": 2,
+    "purchase_cents": {
+      "working": 120,
+      "select": 400,
+      "exceptional": 900
+    }
+  },
+  "story_horses": {
+    "spark": {
+      "name": "Искра",
+      "coat": "Рыжая",
+      "price_tier": "working"
+    },
+    "blizzard": {
+      "name": "Метель",
+      "coat": "Серая в яблоках",
+      "price_tier": "select"
+    },
+    "september": {
+      "name": "Сентябрь",
+      "coat": "Тёмно-гнедая",
+      "price_tier": "exceptional"
+    }
+  }
+}

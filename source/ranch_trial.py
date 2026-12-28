@@ -1,0 +1,268 @@
+"""Offline balance checks only. The caller chooses whom to provision first."""
+from __future__ import annotations
+from dataclasses import dataclass
+
+
+def can_hire(ranch, first_hunt_won, cash, food, water):
+    u = ranch['upkeep']
+    return ((first_hunt_won or not ranch['opening']['hire_requires_first_kill'])
+            and cash >= u['hire_cents'] and food >= u['food_per_person_day']
+            and water >= u['water_per_person_day'])
+
+
+def evening(ranch, food, water, missed):
+    u = ranch['upkeep']
+    if missed >= u['grace_days']:
+        return food, water, missed
+    if food < u['food_per_person_day'] or water < u['water_per_person_day']:
+        return food, water, missed + 1
+    return food - u['food_per_person_day'], water - u['water_per_person_day'], 0
+
+
+def rank_index(ranch, xp):
+    if not 0 <= xp <= 100:
+        raise ValueError('Опыт вне шкалы')
+    return sum(xp >= threshold for threshold in ranch['recruitment']['tier_xp']) - 1
+
+
+def award_trip_xp(ranch, xp, earned, *, activity, returned=True, success=True):
+    rec = ranch['recruitment']
+    if not returned or not success or activity not in rec['progression_caps']:
+        return xp
+    cap = rec['progression_caps'][activity]
+    if xp < rec['tier_xp'][-2]:
+        cap = min(cap,rec['tier_xp'][-1]-1)
+    return max(xp,min(xp+earned,cap))
+
+
+def travel_rate(ranch, risk, xp, relevant_skills):
+    u = ranch['upkeep']
+    rank = rank_index(ranch, xp)
+    return (u['base_travel_cents'] + u['risk_bonus'][risk] + u['level_bonus'][rank]
+            + min(len(set(relevant_skills)),u['max_paid_skills'])*u['bonus_per_skill'])
+
+
+def payroll(ranch, risk, profiles, days):
+    return sum(travel_rate(ranch, risk, xp, skills) for xp,skills in profiles)*days
+
+
+def idle_day(ranch, days, *, deployed=False, available=True, bonus=0):
+    u = ranch['upkeep']
+    days = 0 if deployed else days + int(available)
+    state = ('leave' if days >= u['idle_exit_days'] + bonus else
+             'warn' if days >= u['idle_warning_days'] + bonus else 'stay')
+    return days, state
+
+
+def start_local_hunt(ranch, member, day, rng):
+    if (member['status'] != 'home' or member.get('hunt_day', -1) >= day
+            or member.get('is_owner', False)):
+        raise ValueError('Охотник недоступен')
+    roll = rng.randrange(100)
+    for outcome in ranch['local_hunt']['outcomes']:
+        roll -= outcome['weight']
+        if roll < 0:
+            member.update(status='hunting', hunt_day=day, pending_loot=outcome['loot'].copy())
+            return
+    raise ValueError('Неверные веса добычи')
+
+
+def finish_local_hunt(ranch, member, day):
+    if member['status'] != 'hunting' or member['hunt_day'] != day:
+        return {}
+    member.update(status='home', idle=0, idle_bonus=ranch['local_hunt']['bonus_days'])
+    return member.pop('pending_loot')
+
+
+def member_day(ranch, member, day, available=True):
+    if member['status'] == 'hunting' or member.get('hunt_day') == day:
+        return 'stay'
+    deployed = member['status'] == 'deployed'
+    if deployed:
+        member['idle_bonus'] = 0
+    member['idle'], state = idle_day(ranch, member['idle'], deployed=deployed,
+                                     available=available, bonus=member.get('idle_bonus',0))
+    return state
+
+
+@dataclass(frozen=True)
+class Departure:
+    person_id: str
+    departure_id: str
+    visit_day: int | None
+
+    def visible(self, ranch, day):
+        return self.visit_day is not None and 0 <= day-self.visit_day < ranch['upkeep']['bar_stay_days']
+
+
+def depart(ranch, log, person_id, departure_id, day, reason, rng):
+    key = (person_id, departure_id)
+    if key not in log:
+        if reason not in ('death','idle','dismissed','shortage'):
+            raise ValueError('Причина ухода')
+        u = ranch['upkeep']
+        visit = None
+        if reason != 'death' and rng.randrange(100) < u['bar_return_pct']:
+            visit = day + rng.randint(*u['bar_delay_days'])
+        log[key] = Departure(person_id, departure_id, visit)
+    return log[key]
+
+
+
+
+def hunting_days(ranch, days, sold_first_day=0, *, rebuilding=False):
+    r = ranch['recovery']
+    cash, food = ranch['start']['treasury_cents'], ranch['opening']['starting_food']
+    if rebuilding:
+        cash, food = 0, 0
+    if not 0 <= sold_first_day <= r['hunt_meat']:
+        raise ValueError('Недопустимое количество мяса')
+    for day in range(days):
+        sold = 0 if day else sold_first_day
+        cash += sold*r['meat_price_cents'] + r['hunt_hides']*r['hide_price_cents']
+        food += (r['hunt_meat']-sold)*r['food_per_meat']
+        food = min(ranch['start']['reserve_food'], max(0, food-r['owner_food_per_active_day']))
+    return cash, food
+
+
+def livestock_day(ranch, built, day, *, hens, horses, halves, eggs=0, policy='food',
+                  rent=0, reserved=0, away=0, brooding=False, raising=False):
+    """One day after protecting human rations. Food is counted in half-portions."""
+    a, p = ranch['livestock'], ranch['poultry']
+    capacity = lambda field: ranch['start'].get(field,0) + sum(ranch['projects'][k]['add'].get(field,0) for k in set(built))
+    if (not 0<=hens<=capacity('hen_capacity') or not (0<=away<=horses and 0<=rent<=min(a['postal_limit'],horses-away-int(raising)) and horses<=capacity('private_stalls'))
+            or min(halves,eggs,reserved)<0 or day<1 or policy not in ('food','sell','keep')):
+        raise ValueError('Проверить животных и запасы')
+    if brooding and not hens:
+        raise ValueError('Нужна наседка')
+    available = max(0,halves-reserved)
+    coop_cost = a['half_units_per_coop']
+    fed = hens if hens and available>=coop_cost else 0
+    coop = coop_cost if fed else 0
+    grazed = min(horses-away, capacity('grazing'))
+    horses_fed = grazed + min(horses-away-grazed,(available-coop)//a['half_units_per_horse'])
+    consumed = coop + (horses_fed-grazed)*a['half_units_per_horse']
+    eggs += max(0,fed-int(brooding))*p['eggs_per_hen']
+    batches = eggs//p['eggs_per_batch'] if policy!='keep' else 0
+    if policy=='food':
+        batches = min(batches,(2*capacity('reserve_food')-halves+consumed)//2)
+    if halves>2*capacity('reserve_food'):
+        raise ValueError('Запас превышает вместимость')
+    eggs -= batches*p['eggs_per_batch']
+    made = 2*batches if policy=='food' else 0
+    sold = batches*p['batch_price_cents'] if policy=='sell' else 0
+    postal = (day-1)%7+1 in a['postal_days']
+    hire = min(rent,max(0,horses_fed-int(raising)))*a['rental_cents'] if postal else 0
+    return dict(halves=halves-consumed+made,eggs=eggs,feed=consumed,produced=made,
+                egg_sales=sold,rent=hire,brood_tick=int(brooding and fed>0),
+                foal_tick=int(raising and horses_fed>0))
+
+
+def start_breeding(ranch, built, kind, adults, eggs, cents, *, away=0, active=False, own_sire=False):
+    # One cycle per building. The parent stays at home until completion.
+    poultry = kind=='brood'
+    if kind not in ('brood','foal') or active or not 0<=away<adults:
+        raise ValueError('Нужен свободный родитель')
+    cfg = ranch['livestock'][kind]
+    field = 'hen_capacity' if poultry else 'private_stalls'
+    capacity = sum(ranch['projects'][k]['add'].get(field,0) for k in set(built))
+    young = min(cfg['young'],capacity-adults)
+    eggs -= cfg.get('eggs',0)
+    if own_sire and (poultry or 'stud' not in built or adults-away<2):
+        raise ValueError('Нужны племенной двор, кобыла и жеребец')
+    if not own_sire:
+        cents -= cfg.get('stud_cents',0)
+    if young<1 or min(eggs,cents)<0:
+        raise ValueError('Проверить места и оплату')
+    return dict(days=cfg['days'],young=young,eggs=eggs,cents=cents)
+
+
+def harvest_trial(garden, resources, planted, sold, side):
+    """One complete cycle on prepared ground, one decision per plot."""
+    if side not in garden['sides'] or len(planted) > side**2:
+        raise ValueError('Не хватает секций')
+    if not set(sold) <= set(range(len(planted))):
+        raise ValueError('Неизвестная секция')
+    cash = food = 0
+    for i, crop_id in enumerate(planted):
+        crop = garden['crops'][crop_id]
+        cash -= crop['seed_cents']
+        if i in sold:
+            cash += crop['sale_cents']
+        else:
+            food += resources['food_yield'][crop_id]
+    return cash, food
+
+
+def dialogue_available(talk_allowed, required_language, active_speakers):
+    return talk_allowed and any(not required_language or required_language in languages
+                                for languages in active_speakers)
+
+
+def contract_quote(ranch, client, count, new_hires, *, stored_food=0, extra_cents=0, profiles=None):
+    """Seven-day design example. Stock has value but requires no cash purchase."""
+    q, u = ranch['quote_trial'], ranch['upkeep']
+    person_days = count*q['days']
+    food = person_days*u['food_per_person_day']
+    if not (1 <= count <= 4 and 0 <= new_hires <= count and 0 <= stored_food <= food and extra_cents >= 0):
+        raise ValueError('Неверные расходы')
+    fee = q['fees_cents'][client]
+    contract = ranch['contract_examples'][client]
+    if profiles is None:
+        profiles = [(contract['min_xp'], ())]*count
+    if len(profiles)!=count or any(xp < contract['min_xp'] for xp,_ in profiles):
+        raise ValueError('Проверить состав и опыт')
+    wages = payroll(ranch, contract['risk'], profiles, q['days'])
+    hiring = new_hires*u['hire_cents']
+    supplies = food*q['food_value_cents'] + person_days*u['water_per_person_day']*q['water_value_cents']
+    stock = stored_food*q['food_value_cents']
+    cost = wages+hiring+supplies+extra_cents
+    return dict(fee=fee, wages=wages, hiring=hiring, supplies=supplies,
+                cash_required=cost-stock, cash_change=fee-cost+stock, profit=fee-cost)
+
+def recruit_tier(ranch, built, roll):
+    if not 0 <= roll < 100:
+        raise ValueError('Неверный бросок')
+    stage = 'ruins'
+    for upgrade in ranch['recruitment']['stages'][1:]:
+        if upgrade not in built:
+            break
+        stage = upgrade
+    for tier, weight in enumerate(ranch['recruitment']['weights'][stage]):
+        if roll < weight:
+            return tier
+        roll -= weight
+    raise ValueError('Неполная таблица кандидатов')
+
+
+def weekly_visit(ranch, visits, day, built, rng):
+    """Call on each campaign morning, including skipped days. Store once per week."""
+    r = ranch['recruitment']
+    elapsed = day-r['first_visit_day']
+    if elapsed < 0:
+        return ()
+    start = day-elapsed%r['interval_days']
+    if start not in visits:
+        if start != day:
+            raise ValueError('Пропущено утро обновления')
+        n = ranch['start']['candidates'] + sum(ranch['projects'][p]['add'].get('candidates',0)
+                                              for p in set(built))
+        roles = ['guide','guard']
+        visits[start] = tuple((f'visit-{start}-{i}',roles[i%2],
+                               r['tier_xp'][recruit_tier(ranch,built,rng.randrange(100))])
+                              for i in range(n))
+    return visits[start]
+
+
+def complete_leadership_lesson(course, built, xp, manual_wins, lessons):
+    if (course['project'] not in built or xp < course['ordinary_xp']
+            or not manual_wins or lessons >= course['lessons']):
+        return lessons, None
+    lessons += 1
+    return lessons, course['perk'] if lessons == course['lessons'] else None
+
+
+def can_delegate(course, perks, xp, hard_manual_wins, contract_type, *, story, hard):
+    if story or course['perk'] not in perks:
+        return False
+    return not hard or (xp >= course['hard_xp'] and contract_type in hard_manual_wins)

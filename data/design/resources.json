@@ -1,0 +1,793 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "sources": {
+    "gather": "Сбор",
+    "find": "Находка",
+    "hunt": "Охота",
+    "buy": "Лавка",
+    "coop": "Курятник",
+    "craft": "Работа дома",
+    "reward": "Задание",
+    "slaughter": "Забой",
+    "contract": "Оплата заказа",
+    "sale": "Выручка",
+    "garden": "Огород",
+    "journey": "В пути"
+  },
+  "items": {
+    "money": {
+      "name": "Деньги",
+      "group": "Запасы",
+      "sources": [
+        "sale",
+        "contract"
+      ],
+      "where": "заказы и торговля",
+      "use": "Наём, содержание, закупки, стройка",
+      "buyer": null
+    },
+    "food": {
+      "name": "Провизия",
+      "group": "Запасы",
+      "sources": [
+        "craft",
+        "buy"
+      ],
+      "where": "распределение продуктов или лавка",
+      "use": "Содержание и поход",
+      "buyer": null
+    },
+    "water": {
+      "name": "Вода",
+      "group": "Запасы",
+      "sources": [
+        "gather"
+      ],
+      "where": "родник",
+      "use": "Поход",
+      "buyer": null
+    },
+    "ammo": {
+      "name": "Патроны",
+      "group": "Запасы",
+      "sources": [
+        "buy"
+      ],
+      "where": "оружейник",
+      "use": "Снабжение отряда",
+      "buyer": null
+    },
+    "berries": {
+      "name": "Ягоды",
+      "group": "Дикоросы и заготовка",
+      "sources": [
+        "gather"
+      ],
+      "where": "кусты на опушке",
+      "use": "Порция еды",
+      "buyer": "Рынок"
+    },
+    "mushrooms": {
+      "name": "Грибы",
+      "group": "Дикоросы и заготовка",
+      "sources": [
+        "gather"
+      ],
+      "where": "лес после дождя",
+      "use": "Порция еды",
+      "buyer": "Рынок"
+    },
+    "herbs": {
+      "name": "Душистые травы",
+      "group": "Дикоросы и заготовка",
+      "sources": [
+        "gather"
+      ],
+      "where": "луг",
+      "use": "Продажа пучком или украшение кухни",
+      "buyer": "Травник"
+    },
+    "wood": {
+      "name": "Древесина",
+      "group": "Дикоросы и заготовка",
+      "sources": [
+        "gather"
+      ],
+      "where": "упавшие стволы",
+      "use": "Доски, жерди, дрова",
+      "buyer": null
+    },
+    "clay": {
+      "name": "Глина",
+      "group": "Дикоросы и заготовка",
+      "sources": [
+        "gather"
+      ],
+      "where": "берег ручья",
+      "use": "Замазать трещины в кладке",
+      "buyer": null
+    },
+    "reeds": {
+      "name": "Камыш",
+      "group": "Дикоросы и заготовка",
+      "sources": [
+        "gather"
+      ],
+      "where": "кромка пруда",
+      "use": "Утеплить щели, сплести коврик",
+      "buyer": null
+    },
+    "firewood": {
+      "name": "Дрова",
+      "group": "Дикоросы и заготовка",
+      "sources": [
+        "craft"
+      ],
+      "where": "колка древесины",
+      "use": "Связка по редкой просьбе",
+      "buyer": "Сосед"
+    },
+    "meat": {
+      "name": "Мясо",
+      "group": "Охота и птица",
+      "sources": [
+        "hunt"
+      ],
+      "where": "дичь",
+      "use": "Порция еды",
+      "buyer": "Мясник"
+    },
+    "hide": {
+      "name": "Шкура",
+      "group": "Охота и птица",
+      "sources": [
+        "hunt"
+      ],
+      "where": "звери",
+      "use": "Коврик у кровати",
+      "buyer": "Кожевник"
+    },
+    "feathers": {
+      "name": "Перья",
+      "group": "Охота и птица",
+      "sources": [
+        "hunt",
+        "find"
+      ],
+      "where": "птицы или находка под деревом",
+      "use": "Наполнитель подушки",
+      "buyer": "Торговец"
+    },
+    "antler": {
+      "name": "Рог",
+      "group": "Охота и птица",
+      "sources": [
+        "hunt",
+        "find"
+      ],
+      "where": "олень или сброшенный рог",
+      "use": "Вешалка",
+      "buyer": "Мастер"
+    },
+    "fat": {
+      "name": "Медвежий жир",
+      "group": "Охота и птица",
+      "sources": [
+        "hunt"
+      ],
+      "where": "медведь",
+      "use": "Товар для помады",
+      "buyer": "Цирюльник"
+    },
+    "curio": {
+      "name": "Знахарская диковина",
+      "group": "Охота и птица",
+      "sources": [
+        "hunt"
+      ],
+      "where": "коготь, клык или змеиная погремушка",
+      "use": "Один товар с разными названиями",
+      "buyer": "Бродячий знахарь"
+    },
+    "hen": {
+      "name": "Несушка",
+      "group": "Охота и птица",
+      "sources": [
+        "buy"
+      ],
+      "where": "Первые пять входят в постройку, остальные из лавки",
+      "use": "Яйца или разовый забой",
+      "buyer": null
+    },
+    "eggs": {
+      "name": "Яйца",
+      "group": "Охота и птица",
+      "sources": [
+        "coop"
+      ],
+      "where": "5 яиц в партии",
+      "use": "Порция еды или продажа за 4 цента",
+      "buyer": "Рынок"
+    },
+    "chicken": {
+      "name": "Курятина",
+      "group": "Охота и птица",
+      "sources": [
+        "slaughter"
+      ],
+      "where": "расход несушки",
+      "use": "Две порции еды",
+      "buyer": "Мясник"
+    },
+    "brick": {
+      "name": "Старый кирпич",
+      "group": "Только находки",
+      "sources": [
+        "find"
+      ],
+      "where": "разбор упавшей трубы",
+      "use": "Заменить выбитый кирпич",
+      "buyer": null
+    },
+    "tin": {
+      "name": "Жестяная вывеска",
+      "group": "Только находки",
+      "sources": [
+        "find"
+      ],
+      "where": "разовый разбор завала",
+      "use": "Повесить на стену",
+      "buyer": "Старьёвщик"
+    },
+    "bottle": {
+      "name": "Цветная бутылка",
+      "group": "Только находки",
+      "sources": [
+        "find"
+      ],
+      "where": "под полом или в канаве",
+      "use": "Ваза на подоконнике",
+      "buyer": "Старьёвщик"
+    },
+    "board": {
+      "name": "Доска",
+      "group": "Мастерская и покупки",
+      "sources": [
+        "craft",
+        "find",
+        "buy"
+      ],
+      "where": "распил, разбор старого навеса или лавка",
+      "use": "Заплатки, мебель, рамы",
+      "buyer": null
+    },
+    "nails": {
+      "name": "Гвозди",
+      "group": "Мастерская и покупки",
+      "sources": [
+        "buy"
+      ],
+      "where": "скобяная лавка",
+      "use": "Крепёж для ремонта и мебели",
+      "buyer": null
+    },
+    "glass": {
+      "name": "Оконное стекло",
+      "group": "Мастерская и покупки",
+      "sources": [
+        "buy"
+      ],
+      "where": "лавка",
+      "use": "Остеклить раму",
+      "buyer": null
+    },
+    "paint": {
+      "name": "Краска",
+      "group": "Мастерская и покупки",
+      "sources": [
+        "buy"
+      ],
+      "where": "лавка",
+      "use": "Цвет ставней и дверей",
+      "buyer": null
+    },
+    "cloth": {
+      "name": "Ткань",
+      "group": "Мастерская и покупки",
+      "sources": [
+        "buy",
+        "reward"
+      ],
+      "where": "лавка или заказ портного",
+      "use": "Шторы, подушки",
+      "buyer": null
+    },
+    "bed": {
+      "name": "Кровать с матрасом",
+      "group": "Мастерская и покупки",
+      "sources": [
+        "buy",
+        "reward"
+      ],
+      "where": "мастер или заказ столяра",
+      "use": "Заменить грубую кровать",
+      "buyer": null
+    },
+    "seed": {
+      "name": "Посадочный материал",
+      "group": "Дом и огород",
+      "sources": [
+        "buy"
+      ],
+      "where": "семена или клубни выбранной культуры",
+      "use": "Одна грядка на один посев",
+      "buyer": null
+    },
+    "compost": {
+      "name": "Компост",
+      "group": "Дом и огород",
+      "sources": [
+        "buy",
+        "craft"
+      ],
+      "where": "лавка или компостный ящик",
+      "use": "Подготовить одну новую секцию",
+      "buyer": null
+    },
+    "book": {
+      "name": "Книга",
+      "group": "Дом и огород",
+      "sources": [
+        "buy",
+        "journey"
+      ],
+      "where": "книжная лавка или находка отряда",
+      "use": "Обучение на ранчо",
+      "buyer": null
+    },
+    "horse": {
+      "name": "Лошадь ранчо",
+      "group": "Дом и огород",
+      "sources": [
+        "buy"
+      ],
+      "where": "после постройки конюшни",
+      "use": "Разведение, перевозка добычи, почта",
+      "buyer": null
+    },
+    "corn": {
+      "name": "Кукуруза",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "beans": {
+      "name": "Фасоль",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "peas": {
+      "name": "Горох",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "potato": {
+      "name": "Картофель",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "tomato": {
+      "name": "Помидоры",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "pumpkin": {
+      "name": "Тыква",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "carrot": {
+      "name": "Морковь",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "turnip": {
+      "name": "Репа",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "onion": {
+      "name": "Лук",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "cabbage": {
+      "name": "Капуста",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "beet": {
+      "name": "Свёкла",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "radish": {
+      "name": "Редис",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "cucumber": {
+      "name": "Огурцы",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "pepper": {
+      "name": "Перец",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "melon": {
+      "name": "Дыня",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "squash": {
+      "name": "Кабачки",
+      "group": "Урожай",
+      "sources": [
+        "garden"
+      ],
+      "where": "урожай одной секции",
+      "use": "Провизия или продажа",
+      "buyer": "Рынок"
+    },
+    "bow": {
+      "name": "Простой лук",
+      "group": "Снаряжение",
+      "sources": [
+        "craft",
+        "buy"
+      ],
+      "where": "мастерская или лавка",
+      "use": "Оружие для обычного сопровождения",
+      "buyer": null
+    },
+    "arrows": {
+      "name": "Стрелы",
+      "group": "Снаряжение",
+      "sources": [
+        "craft",
+        "buy"
+      ],
+      "where": "мастерская или лавка",
+      "use": "Одна стрела на выстрел",
+      "buyer": null
+    },
+    "cord": {
+      "name": "Шнур",
+      "group": "Снаряжение",
+      "sources": [
+        "buy"
+      ],
+      "where": "лавка",
+      "use": "Материал для снаряжения",
+      "buyer": null
+    },
+    "beam": {
+      "name": "Балка",
+      "group": "Стройка",
+      "sources": [
+        "buy",
+        "craft"
+      ],
+      "where": "лесопилка или мастерская",
+      "use": "Крылья и надстройки",
+      "buyer": null
+    },
+    "stone": {
+      "name": "Строительный камень",
+      "group": "Стройка",
+      "sources": [
+        "buy",
+        "gather"
+      ],
+      "where": "каменистый участок или лавка",
+      "use": "Усиление стен, склад и казарма",
+      "buyer": null
+    }
+  },
+  "food_yield": {
+    "meat": 1,
+    "berries": 1,
+    "mushrooms": 1,
+    "eggs": 1,
+    "chicken": 2,
+    "corn": 3,
+    "beans": 3,
+    "peas": 2,
+    "potato": 5,
+    "tomato": 2,
+    "pumpkin": 5,
+    "carrot": 2,
+    "turnip": 2,
+    "onion": 1,
+    "cabbage": 3,
+    "beet": 3,
+    "radish": 1,
+    "cucumber": 1,
+    "pepper": 1,
+    "melon": 2,
+    "squash": 2
+  },
+  "jobs": {
+    "saw": {
+      "name": "Распилить ствол",
+      "cost": {
+        "wood": 1
+      },
+      "output": {
+        "board": 2
+      },
+      "hours": 3
+    },
+    "split": {
+      "name": "Наколоть дров",
+      "cost": {
+        "wood": 1
+      },
+      "output": {
+        "firewood": 1
+      },
+      "hours": 2
+    },
+    "fence": {
+      "name": "Поставить секцию ограды",
+      "cost": {
+        "wood": 2
+      },
+      "decor": "fence",
+      "hours": 8
+    },
+    "patch": {
+      "name": "Прикрыть пробоину",
+      "cost": {
+        "board": 1,
+        "nails": 1
+      },
+      "decor": "patch",
+      "hours": 2
+    },
+    "frame": {
+      "name": "Выправить раму",
+      "cost": {
+        "board": 2,
+        "nails": 1
+      },
+      "decor": "frame",
+      "hours": 4
+    },
+    "glaze": {
+      "name": "Вставить стекло",
+      "cost": {
+        "glass": 1,
+        "reeds": 1
+      },
+      "decor": "glazed",
+      "requires_decor": "frame",
+      "hours": 2
+    },
+    "shutters": {
+      "name": "Покрасить ставни",
+      "cost": {
+        "paint": 1
+      },
+      "decor": "painted",
+      "hours": 2
+    },
+    "crack": {
+      "name": "Замазать трещину",
+      "cost": {
+        "clay": 1
+      },
+      "decor": "sealed",
+      "hours": 1
+    },
+    "masonry": {
+      "name": "Восстановить кладку",
+      "cost": {
+        "brick": 1,
+        "clay": 1
+      },
+      "decor": "masonry",
+      "hours": 4
+    },
+    "cot": {
+      "name": "Сколотить лежанку",
+      "cost": {
+        "board": 3,
+        "nails": 1
+      },
+      "decor": "cot",
+      "hours": 4
+    },
+    "curtains": {
+      "name": "Повесить шторы",
+      "cost": {
+        "cloth": 1
+      },
+      "decor": "curtains",
+      "hours": 1
+    },
+    "pillow": {
+      "name": "Набить подушку",
+      "cost": {
+        "cloth": 1,
+        "feathers": 2
+      },
+      "decor": "pillow",
+      "hours": 2
+    },
+    "rack": {
+      "name": "Сделать вешалку",
+      "cost": {
+        "antler": 1,
+        "board": 1,
+        "nails": 1
+      },
+      "decor": "rack",
+      "hours": 2
+    },
+    "mat": {
+      "name": "Сплести коврик",
+      "cost": {
+        "reeds": 2
+      },
+      "decor": "mat",
+      "hours": 2
+    },
+    "rug": {
+      "name": "Положить шкуру",
+      "cost": {
+        "hide": 1
+      },
+      "decor": "rug",
+      "hours": 0
+    },
+    "slaughter": {
+      "name": "Забить несушку",
+      "cost": {
+        "hen": 1
+      },
+      "output": {
+        "chicken": 1
+      },
+      "hours": 1
+    },
+    "shelf": {
+      "name": "Сколотить книжный шкаф",
+      "cost": {
+        "board": 3,
+        "nails": 1
+      },
+      "decor": "bookshelf",
+      "hours": 4
+    },
+    "composter": {
+      "name": "Собрать компостный ящик",
+      "cost": {
+        "board": 2,
+        "nails": 1
+      },
+      "decor": "composter",
+      "hours": 3
+    },
+    "bow": {
+      "name": "Самодельный лук",
+      "cost": {
+        "wood": 1,
+        "cord": 1
+      },
+      "hours": 4,
+      "output": {
+        "bow": 1
+      }
+    },
+    "arrows": {
+      "name": "Запас стрел",
+      "cost": {
+        "wood": 1,
+        "feathers": 1
+      },
+      "hours": 2,
+      "output": {
+        "arrows": 6
+      }
+    },
+    "beam": {
+      "name": "Подготовить балку в мастерской",
+      "cost": {
+        "wood": 2
+      },
+      "hours": 4,
+      "output": {
+        "beam": 1
+      },
+      "requires_project": "workshop"
+    }
+  }
+}

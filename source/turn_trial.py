@@ -1,0 +1,87 @@
+"""One activation in the alternative combat draft. Caller checks map and target."""
+from dataclasses import dataclass, replace
+
+@dataclass(frozen=True)
+class Turn:
+    focus: int = 2
+    mobility: int = 3
+    steps: int = None
+    belt: tuple = ()
+    quartermaster: bool = False
+    perks: tuple = ()
+    action: bool = True
+    loaded: int = 6
+    capacity: int = 6
+    spare: int = 6
+    used: frozenset = frozenset()
+    closed: bool = False
+
+    def __post_init__(self):
+        if len(self.perks)>3 or len(set(self.perks))!=len(self.perks):
+            raise ValueError('Перки')
+        if type(self.mobility) is not int or not 1 <= self.mobility <= 10 or len(self.belt)>1+int(self.quartermaster):
+            raise ValueError('Подвижность или пояс')
+        if self.steps is None:
+            object.__setattr__(self,'steps',2+(self.mobility-1)//2)
+
+    def throw(self, item, distance, clear=True):
+        if (self.closed or not self.action or item not in self.belt or
+                item not in ('smoke','flash','powder','fire') or not clear or not 1<=distance<=4):
+            raise ValueError('Бросок недоступен')
+        belt=list(self.belt)
+        belt.remove(item)
+        return replace(self,action=False,belt=tuple(belt))
+
+    def play(self, move):
+        if self.closed:
+            raise ValueError('Ход завершён')
+        if move == 'step' and self.steps:
+            return replace(self, steps=self.steps-1)
+        if move == 'end':
+            return replace(self, closed=True)
+        costs = {'shot':0, 'aim':1, 'reload':0, 'watch':0, 'strike':0, 'knockout':2,
+                 'push':1, 'dash':1, 'sand':2, 'hip':3, 'fast_reload':2, 'bandage':0}
+        if move not in costs or self.focus<costs[move] or move in self.used:
+            raise ValueError('Приём недоступен')
+        if costs[move] and move not in self.perks:
+            raise ValueError('Приём не изучен')
+        main = move in ('shot','aim','reload','watch','strike','knockout','bandage')
+        if main and not self.action:
+            raise ValueError('Действие потрачено')
+        if move in ('shot','aim','watch','hip') and not self.loaded:
+            raise ValueError('Нужно зарядить оружие')
+        if move=='hip' and self.capacity!=6:
+            raise ValueError('Нужен револьвер')
+        load = 0
+        if move in ('reload','fast_reload'):
+            load = min(self.capacity-self.loaded,self.spare)
+            if not load:
+                raise ValueError('Нечего заряжать')
+        return replace(self,focus=self.focus-costs[move], steps=self.steps+2*(move=='dash'),
+                       action=self.action and not main,used=self.used|{move},closed=move=='watch',
+                       loaded=self.loaded+load-int(move in ('shot','aim','hip')),spare=self.spare-load)
+
+    def next_turn(self):
+        return Turn(perks=self.perks,mobility=self.mobility,belt=self.belt,quartermaster=self.quartermaster,
+                    focus=min(4,self.focus+2),loaded=self.loaded,capacity=self.capacity,
+                    spare=self.spare,used=self.used & {'sand'})
+
+
+def progression(people, xp, stats, spent=(), chosen=(), learned=()):
+    limits=people['limits']
+    if not 0<=xp<=100:
+        raise ValueError('Опыт')
+    level=sum(xp>=v for v in limits['level_xp'])
+    slots=sum(level>=v for v in limits['perk_levels'])
+    if len(spent)>=level or len(chosen)>slots:
+        raise ValueError('Недостаточно уровней')
+    for values,library in ((chosen,'perks'),(learned,'passives')):
+        if len(values)!=len(set(values)) or not set(values)<=set(people[library]):
+            raise ValueError('Недоступное умение')
+    out=stats.copy()
+    for key in spent:
+        if key not in out or out[key]>=limits['stat_caps'][key]:
+            raise ValueError('Характеристика')
+        out[key]+=1
+    return dict(level=level,stats=out,points=level-1-len(spent),slots=slots-len(chosen),
+                perks=tuple(chosen),passives=tuple(learned))
