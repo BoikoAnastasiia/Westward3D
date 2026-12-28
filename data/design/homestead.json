@@ -92,6 +92,12 @@
         "seed_cents": 3,
         "sale_cents": 8
       }
+    },
+    "rare_crops": {
+      "blue_corn": {"name": "Синяя кукуруза", "days": 9, "sale_cents": 16, "food": 3},
+      "watermelon": {"name": "Полосатый арбуз", "days": 10, "sale_cents": 24, "food": 3},
+      "strawberry": {"name": "Садовая земляника", "days": 7, "sale_cents": 17, "food": 1},
+      "lavender": {"name": "Лаванда", "days": 8, "sale_cents": 18, "food": 0}
     }
   },
   "library": {

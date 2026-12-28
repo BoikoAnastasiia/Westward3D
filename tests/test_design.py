@@ -318,6 +318,15 @@ class DesignTests(unittest.TestCase):
         self.assertIn('bank',state.offers(r,{'family','express','valuables'}))
         self.assertEqual(state.finish(r,'bank_success').score,47)
 
+    def test_rare_crops_beat_the_shop(self):
+        g = design.read('homestead')['garden']
+        shop = max((c['sale_cents']-c['seed_cents'])/c['days'] for c in g['crops'].values())
+        self.assertFalse(set(g['rare_crops']) & set(g['crops']))
+        for crop in g['rare_crops'].values():
+            gain = crop['sale_cents']/crop['days']
+            self.assertGreater(gain,shop)
+            self.assertLess(gain,2*shop)
+
     def test_only_families_at_first(self):
         r = design.read('reputation')
         state = Standing()
