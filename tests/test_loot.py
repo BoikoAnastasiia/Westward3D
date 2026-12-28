@@ -22,6 +22,7 @@ class LootTests(unittest.TestCase):
     def test_chances(self):
         self.assertEqual(sum(r['weight'] for r in loot.DATA['chest']['table']), 100)
         self.assertEqual(sum(loot.DATA['herbs']['chance_percent'].values()), 100)
+        self.assertEqual(sum(loot.DATA['mushrooms']['chance_percent'].values()), 100)
 
     def test_lab_uses_known_items(self):
         items = loot.json.loads((loot.ROOT / 'data/design/resources.json').read_text(encoding='utf-8'))['items']

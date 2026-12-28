@@ -384,5 +384,18 @@
    },
    "hours": 2
   }
+ },
+ "mushrooms": {
+  "count": 2,
+  "xp": 5,
+  "chance_percent": {
+   "mushrooms": 60,
+   "puffball": 20,
+   "fly_agaric": 20
+  },
+  "replaces": {
+   "puffball": "healing_herbs",
+   "fly_agaric": "poison_herbs"
+  }
  }
 }
