@@ -318,6 +318,17 @@ class DesignTests(unittest.TestCase):
         self.assertIn('bank',state.offers(r,{'family','express','valuables'}))
         self.assertEqual(state.finish(r,'bank_success').score,47)
 
+    def test_only_families_at_first(self):
+        r = design.read('reputation')
+        state = Standing()
+        self.assertEqual(state.offers(r,{'family'}),{'ordinary'})
+        state = state.finish(r,'ordinary_success')
+        self.assertIn('courier',state.offers(r,set()))
+        self.assertNotIn('merchant',state.offers(r,{'family'}))
+        self.assertNotIn('valuables',state.offers(r,{'family'}))
+        state = state.finish(r,'ordinary_success')
+        self.assertTrue({'merchant','valuables'} <= state.offers(r,{'family'}))
+
     def test_empty_outing(self):
         clock = design.read('ranch')['clock']
         self.assertEqual(return_hour(clock,8),10)

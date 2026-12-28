@@ -21,7 +21,9 @@
   },
   "thresholds": {
     "ordinary": 0,
+    "courier": 5,
     "challenge": 5,
+    "merchant": 10,
     "outfitter": 20,
     "bank": 25,
     "masterwork": 40

@@ -37,8 +37,11 @@ class Standing:
         if self.score < gates['ordinary']:
             return {'fallback'}
         offers = {'ordinary'}
+        offers.update(c for c in ('courier', 'merchant') if self.score >= gates[c])
         if self.score >= gates['challenge'] and 'family' in letters:
-            offers.update({'express', 'valuables'})
+            offers.add('express')
+            if 'merchant' in offers:
+                offers.add('valuables')
         if self.score >= gates['bank'] and {'express','valuables'} <= letters:
             offers.add('bank')
         return offers
