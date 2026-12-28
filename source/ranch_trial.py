@@ -25,15 +25,19 @@ def rank_index(ranch, xp):
     return sum(xp >= threshold for threshold in ranch['recruitment']['tier_xp']) - 1
 
 
-def grow_road_skills(people, skills, specialty, old_rank, new_rank, rng):
-    """Each new rank may raise one road skill. The chance grows with the rank, counted from 0."""
-    limits, skills = people['limits'], dict(skills)
+def grow_road_skills(people, skills, specialty, old_rank, new_rank, rng, uses=None):
+    """Each new rank may raise one road skill. The chance grows with the rank, counted from 0.
+
+    uses counts what this fighter did since the last rank. Each use makes that skill likelier.
+    """
+    limits, skills, uses = people['limits'], dict(skills), uses or {}
     for rank in range(old_rank, new_rank):
         if rng.randrange(100) >= limits['road_growth_percent'][rank]:
             continue
         open_skills = [k for k, v in skills.items() if v < limits['skill'][1]]
         if open_skills:
-            weights = [limits['road_specialty_weight'] if k == specialty else 1 for k in open_skills]
+            weights = [(limits['road_specialty_weight'] if k == specialty else 1)
+                       + min(uses.get(k, 0), limits['road_use_max']) for k in open_skills]
             skills[rng.choices(open_skills, weights)[0]] += 1
     return skills
 

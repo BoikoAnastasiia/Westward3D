@@ -37,6 +37,10 @@ class DesignTests(unittest.TestCase):
             ace = grow_road_skills(people, base, 'notice', 0, 6, Random(seed))
             self.assertTrue(1 <= sum(ace.values()) - sum(base.values()) <= 6)
             self.assertLessEqual(max(ace.values()), 5)
+        grown = lambda uses: sum(grow_road_skills(people, base, 'notice', 0, 1, Random(s), uses)['care'] > base['care']
+                                 for s in range(500))
+        self.assertGreater(grown(dict(care=6)), 2 * grown({}))
+        self.assertEqual(grown(dict(care=6)), grown(dict(care=60)))
         full = dict.fromkeys(base, 5)
         self.assertEqual(grow_road_skills(people, full, 'notice', 0, 6, Random(1)), full)
 
