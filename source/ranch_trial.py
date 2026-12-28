@@ -20,7 +20,7 @@ def evening(ranch, food, water, missed):
 
 
 def rank_index(ranch, xp):
-    if not 0 <= xp <= 100:
+    if not 0 <= xp <= ranch['recruitment']['tier_xp'][-1]:
         raise ValueError('Опыт вне шкалы')
     return sum(xp >= threshold for threshold in ranch['recruitment']['tier_xp']) - 1
 
@@ -235,7 +235,20 @@ def recruit_tier(ranch, built, roll):
     raise ValueError('Неполная таблица кандидатов')
 
 
-def weekly_visit(ranch, visits, day, built, rng):
+def novice_stats(people, background, rng):
+    """Move single points between two stats, keeping bounds and the total."""
+    limits = people['limits']
+    low, high = limits['novice_stat']
+    stats = dict(people['backgrounds'][background]['stats'])
+    for _ in range(limits['novice_shifts']):
+        source = rng.choice([k for k in stats if stats[k]>low])
+        target = rng.choice([k for k in stats if stats[k]<high and k!=source])
+        stats[source] -= 1
+        stats[target] += 1
+    return stats
+
+
+def weekly_visit(ranch, backgrounds, visits, day, built, rng):
     """Call on each campaign morning, including skipped days. Store once per week."""
     r = ranch['recruitment']
     elapsed = day-r['first_visit_day']
@@ -247,8 +260,7 @@ def weekly_visit(ranch, visits, day, built, rng):
             raise ValueError('Пропущено утро обновления')
         n = ranch['start']['candidates'] + sum(ranch['projects'][p]['add'].get('candidates',0)
                                               for p in set(built))
-        roles = ['guide','guard']
-        visits[start] = tuple((f'visit-{start}-{i}',roles[i%2],
+        visits[start] = tuple((f'visit-{start}-{i}',rng.choice(sorted(backgrounds)),
                                r['tier_xp'][recruit_tier(ranch,built,rng.randrange(100))])
                               for i in range(n))
     return visits[start]

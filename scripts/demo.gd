@@ -6,7 +6,7 @@ extends Node3D
 const GRID_MIN := -10
 const GRID_SIZE := 20
 const ACTOR_NAMES := ["Guide","Guard","Settler","Traveler"]
-const RUS_NAMES := {"Guide":"Проводник","Guard":"Охранник","Settler":"Переселенка","Traveler":"Переселенец"}
+const RUS_NAMES := {"Guide":"Охранник, траппер","Guard":"Охранник, бывший солдат","Settler":"Переселенка","Traveler":"Переселенец"}
 var actors: Array[Node3D] = []
 var fixed_blocked: Array[Vector2i] = []
 var paths := AStarGrid2D.new()

@@ -12,6 +12,7 @@
   "outcomes": {
     "wipeout": -10,
     "failed": -5,
+    "last_stand": 0,
     "late": 0,
     "fallback_success": 10,
     "ordinary_success": 5,

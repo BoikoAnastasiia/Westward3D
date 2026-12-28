@@ -1,7 +1,7 @@
 extends "res://scripts/demo.gd"
 
 const NAMES := ["Guide","Guard","Bandit","Raider","Miner"]
-const ROLES := ["Проводник","Охранник","Стрелок у шахты","Стрелок у башни","Шахтёр"]
+const ROLES := ["Охранник, траппер","Охранник, бывший солдат","Стрелок у шахты","Стрелок у башни","Шахтёр"]
 const Stride = preload("res://scripts/stride.gd")
 const SAND := Color("ffe6a1")
 const FRIEND := Color("7cdcd8")

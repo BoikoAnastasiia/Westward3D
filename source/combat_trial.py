@@ -67,7 +67,7 @@ def next_delta(rules, spent, delta=0, dazed=False, watch=False):
 
 def can_staff(roles, capacity, bounds):
     return (bounds[0] <= len(roles) <= min(bounds[1],capacity)
-            and set(roles) <= {'guard','guide'})
+            and set(roles) <= {'guard'})
 
 
 def expedition_trial(ranch, count, days, survivors, sites, available_loot, *, risk="normal", profiles=None, pack_horse=False):
@@ -115,5 +115,5 @@ def knockout_chance(rules, attacker, defender, hp, learned, adjacent, *,
 def battle_result(units):
     sides = {units[key]['side'] for key in order(units)}
     if 'party' not in sides:
-        return 'defeat'
+        return 'defeat' if 'hostile' in sides else 'mutual'
     return 'ongoing' if 'hostile' in sides else 'victory'

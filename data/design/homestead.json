@@ -121,7 +121,7 @@
     "perk": "expedition_leader",
     "project": "office",
     "lessons": 3,
-    "ordinary_xp": 30,
-    "hard_xp": 75
+    "ordinary_xp": 800,
+    "hard_xp": 2800
   }
 }

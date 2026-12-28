@@ -128,13 +128,19 @@
   },
   "examples": {
     "Guide": {
-      "initiative": 8,
       "strength": 4,
+      "endurance": 3,
+      "initiative": 8,
+      "shoot": 5,
+      "melee": 3,
       "mobility": 5
     },
     "Guard": {
+      "strength": 4,
+      "endurance": 4,
       "initiative": 5,
-      "strength": 7,
+      "shoot": 5,
+      "melee": 3,
       "mobility": 3
     },
     "Bandit": {

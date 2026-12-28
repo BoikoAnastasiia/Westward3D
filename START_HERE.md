@@ -4,7 +4,7 @@
 
 ## Сообщение для нового чата
 
-> Продолжаем разработку «Пути на Запад» из приложенного архива. Прочитай START_HERE.md, AGENTS.md, README.md, design/DECISIONS.md и design/PLAN.md. Работай только с Westward3D. Сохрани текущий стиль и существующие сцены. Мы обсуждаем боевую систему. Лечебные средства, травмы и условия смерти из design/TREATMENT.md приняты за основу черновика. Начни с поражения, когда упали все бойцы, и сроков лечения травм, перечисли открытые решения и предложи компактный вариант. Не начинай проект заново.
+> Продолжаем разработку «Пути на Запад» из приложенного архива. Прочитай START_HERE.md, AGENTS.md, README.md, design/DECISIONS.md и design/PLAN.md. Работай только с Westward3D. Сохрани текущий стиль и существующие сцены. Мы обсуждаем боевую систему. Лечебные средства, травмы и условия смерти из design/TREATMENT.md приняты за основу черновика. Сроки лечения решены. Дорогу игрок выбирает на каждой стоянке, см. design/JOURNEY.md. Карта из клеток и охота на ночёвке записаны, генератор в source/journey_trial.py. Добыча и шкала опыта записаны. Начни с репутации за скорость, перечисли открытые решения и предложи компактный вариант. Не начинай проект заново.
 
 ## Как открыть
 
@@ -20,8 +20,8 @@
 ## Навигация
 
 1. [Последние решения и открытые вопросы](design/DECISIONS.md) · [План](design/PLAN.md) · [Архитектура](design/ARCHITECTURE.md) · [Правила](design/RULES.md)
-2. [Текущий вариант хода](design/COMBAT_TURN.md) · [Лечение](design/TREATMENT.md) · [Уровни и расчёты урона](design/LEVELS.md) · [Оружие, точность и ранняя версия с ОД](design/COMBAT.md)
-3. [Наём](design/HIRING.md) · [Контракты](design/CONTRACTS.md) · [Маршруты](design/ROUTES.md) · [Время](design/TIME.md) · [Охота и снабжение](design/LIVELIHOOD.md) · [Животные](design/WILDLIFE.md)
+2. [Текущий вариант хода](design/COMBAT_TURN.md) · [Лечение](design/TREATMENT.md) · [Ранги, прошлое и расчёты урона](design/LEVELS.md) · [Оружие, точность и ранняя версия с ОД](design/COMBAT.md)
+3. [Наём](design/HIRING.md) · [Контракты](design/CONTRACTS.md) · [Поход по карте](design/JOURNEY.md) · [Маршруты](design/ROUTES.md) · [Время](design/TIME.md) · [Охота и снабжение](design/LIVELIHOOD.md) · [Животные](design/WILDLIFE.md)
 4. [Ранчо](design/RANCH.md) · [Ремонт и мебель](design/HOME.md) · [Сметы](design/BUILDINGS.md) · [Ресурсы](design/RESOURCES.md) · [Поле и библиотека](design/HOMESTEAD.md) · [Хозяйство](design/LIVESTOCK.md) · [Лошади и сюжет](design/HORSES.md)
 5. [Участок](design/RANCH_PLAN.png) · [Дерево](design/RANCH_TREE.png) · [Комнаты](design/ROOMS.png) · [Карта](design/WESTWARD.png)
 

@@ -10,7 +10,6 @@
     "days_per_turn": 1,
     "settler_help_approx_pct": 20,
     "party_roles": [
-      "guide",
       "guard",
       "settler"
     ],
@@ -93,7 +92,7 @@
       9
     ],
     "camp_models": {
-      "Guide": "guide",
+      "Guide": "guard",
       "Guard": "guard",
       "Settler": "settler",
       "Traveler": "settler"
@@ -109,8 +108,7 @@
   "draft": {
     "pilot": {
       "party": {
-        "guide": 1,
-        "guard": 1,
+        "guard": 2,
         "settler": 2
       },
       "encounters_per_day_max": 1,

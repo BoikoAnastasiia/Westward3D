@@ -1,0 +1,63 @@
+import copy
+from pathlib import Path
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).parent.parent / 'source'))
+import journey_trial as journey
+
+
+class JourneyTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.r = journey.RULES
+        cls.worlds = [journey.generate(seed)[0] for seed in range(60)]
+
+    def test_same_seed_same_map(self):
+        self.assertEqual(journey.generate(5)[0], self.worlds[5])
+        self.assertNotEqual(self.worlds[4], self.worlds[5])
+
+    def test_every_map_keeps_promises(self):
+        for w in self.worlds:
+            routes = journey.least_fights(self.r, w, 7)
+            safe = min(journey.least_fights(self.r, w, 7, only_villages=True))
+            self.assertEqual(min(routes), 3)
+            self.assertGreaterEqual(routes[3], 1.15)
+            self.assertIn(safe - 1, (5, 6))
+            self.assertTrue(all(routes[d] > 0 for d in routes if d < safe))
+
+    def test_no_trap(self):
+        for w in self.worlds:
+            # Any cell the wagon can camp on still leads to the goal.
+            seen, todo = {w['start']}, [w['start']]
+            while todo:
+                for c in journey.reach(self.r, w['rocks'], todo.pop()) - seen:
+                    seen.add(c)
+                    todo.append(c)
+            self.assertIn(w['goal'], seen)
+
+    def test_unfair_map_is_rejected(self):
+        w = copy.deepcopy(self.worlds[0])
+        w['land'] = {c: 'village' for c in w['land']}
+        self.assertFalse(journey.fair(self.r, w))
+
+    def test_trip_xp(self):
+        fight = ('common', 'common', 'leader')
+        self.assertEqual(journey.trip_xp(self.r, [fight]), 330)
+        self.assertEqual(journey.trip_xp(self.r, [fight], hunted=True), 360)
+        self.assertEqual(journey.trip_xp(self.r, [], peaceful=[('common',) * 3]), 160)
+        self.assertEqual(journey.trip_xp(self.r, [], contract='hard'), 250)
+
+    def test_hunt(self):
+        day_cost = 20
+        for kind in ('medium', 'danger'):
+            self.assertEqual(sum(x['weight'] for x in self.r['hunt'][kind]), 100)
+            worth = sum(5 * loot.get('meat', 0) + 20 * loot.get('hide', 0)
+                        for loot in (journey.hunt(self.r, kind, n) for n in range(100))) / 100
+            self.assertLess(worth, day_cost)
+        with self.assertRaises(ValueError):
+            journey.hunt(self.r, 'village', 0)
+
+
+if __name__ == '__main__':
+    unittest.main()

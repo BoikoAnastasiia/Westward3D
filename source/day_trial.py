@@ -16,10 +16,12 @@ def return_hour(clock, departure, *, gathered=False, hunted=False):
     return departure + (reserved if gathered or hunted else clock['empty_outing_hours'])
 
 
-def arrival(clients_alive, guards_alive, otherwise):
-    if not clients_alive and not guards_alive:
-        return 'wipeout'
-    if not clients_alive or not guards_alive:
+def arrival(clients_alive, guards_alive, otherwise, *, mutual=False, final_battle=False):
+    # Nobody spares the clients once the guard is gone. The one exception is
+    # both sides falling together in the last battle before the goal.
+    if not guards_alive:
+        return 'last_stand' if clients_alive and mutual and final_battle else 'wipeout'
+    if not clients_alive:
         return 'failed'
     return otherwise
 

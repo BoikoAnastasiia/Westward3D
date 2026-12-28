@@ -101,12 +101,24 @@ def validate_people(rules, people):
     require(set(d['pilot']['battle_max'])==set(a['sides']),'Стороны боя')
     require(set(rules['prototype']['battle_models'].values())==set(a['sides']),'Модели сторон')
     for role, record in roles.items():
-        require(set(record['base'])==set(people['skills']) and record['specialty'] in people['skills'],role+' навыки')
+        require(set(record['base'])==set(people['skills'])-{'shoot','melee'},role+' походные навыки')
         for skill, score in record['base'].items():
-            bounds = limits['combat_skill'] if skill in ('shoot','melee') else limits['skill']
-            number(score,bounds,role+' '+skill)
-        total = sum(v if k in ('shoot','melee') else 2*v for k,v in record['base'].items())
-        require(total==limits['starting_points'],role+' сумма навыков')
+            number(score,limits['skill'],role+' '+skill)
+        require(sum(record['base'].values())==limits['road_points'],role+' сумма навыков')
+        for stat, score in record.get('stats',{}).items():
+            number(score,limits['combat_skill'],role+' '+stat)
+    require('specialty' not in roles['guard'],'Специализацию охранника задаёт прошлое')
+    require(roles['settler']['specialty'] in people['skills'],'Специализация переселенца')
+    stats = set(limits['stat_caps'])
+    for key, record in people['backgrounds'].items():
+        require(set(record['stats'])==stats,key+' характеристики')
+        for stat, score in record['stats'].items():
+            number(score,limits['novice_stat'],key+' '+stat)
+        require(sum(record['stats'].values())==limits['novice_total'],key+' сумма характеристик')
+        require(record['specialty'] in people['skills'],key+' специализация')
+        require(('passive' in record) != ('technique' in record),key+' одно стартовое умение')
+        require(record.get('passive') in {None,*people['passives']} and
+                record.get('technique') in {None,*people['perks']},key+' неизвестное умение')
     require(limits['combat_skill']==a['combat']['skill_range']==[1,10], 'Шкала боевых навыков')
     require(a['combat']['escort_size']==[1,4] and d['pilot']['battle_max']['party']==4, 'Размер отряда')
     for code, check in people['checks'].items():
@@ -115,9 +127,12 @@ def validate_people(rules, people):
     for key, perk in people['passives'].items():
         require(set(perk)=={'name','check'} and perk['check'] in people['checks'],key+' неверный эффект')
     unlock = limits['perk_unlock_xp']
-    levels = limits['level_xp']
-    require(len(levels)==9 and levels==sorted(set(levels)) and levels[0]==0 and levels[-1]<=100,'Пороги уровней')
-    require(limits['perk_levels']==[2,5,9] and unlock==[levels[i-1] for i in limits['perk_levels']],'Порядок открытия слотов')
+    ranks = limits['rank_xp']
+    require(len(ranks)==7 and ranks==sorted(set(ranks)) and ranks[0]==0 and ranks[-1]==limits['xp'][1],'Пороги рангов')
+    steps = [b-a for a,b in zip(ranks,ranks[1:])]
+    require(steps==sorted(steps),'Каждый следующий ранг не дешевле прошлого')
+    number(limits['points_per_rank'],[1,5],'Очки за ранг')
+    require(limits['perk_ranks']==[2,4,6] and unlock==[ranks[i-1] for i in limits['perk_ranks']],'Порядок открытия слотов')
     for threshold in unlock:
         number(threshold,limits['xp'],'порог')
     counts = Counter()
@@ -129,6 +144,10 @@ def validate_people(rules, people):
         chosen = example['perks']
         require(len(chosen)==len(set(chosen)) and set(chosen)<=set(people['perks']),person+' набор перков')
         require(len(chosen)<=sum(t<=example['xp'] for t in unlock),person+' лишний перк')
+        require(('background' in example)==(example['role']=='guard'),person+' прошлое только у охранника')
+        if 'background' in example:
+            past = people['backgrounds'][example['background']]
+            require(past.get('passive') in {None,*learned},person+' умение из прошлого')
     require(dict(counts)==d['pilot']['party'],'Состав каравана')
     require({k:v['role'] for k,v in people['examples'].items()}==rules['prototype']['camp_models'],'Роли моделей лагеря')
     for key, pace in d['paces'].items():
@@ -141,8 +160,7 @@ def validate_ranch(rules, ranch):
     start, caps = ranch['start'], ranch['limits']
     for key, contract in ranch['contract_examples'].items():
         number(contract['recommended'],rules['agreed']['combat']['escort_size'],key+' рекомендованный состав')
-        require(len(contract['suggested_roles'])<=contract['recommended'] and
-                set(contract['suggested_roles'])<={'guide','guard'},key+' рекомендуемые роли')
+        require(len(contract['suggested_passives'])<=contract['recommended'],key+' пожелания заказчика')
     projects = ranch['projects']
     number(ranch['clock']['empty_outing_hours'],[0,ranch['clock']['hours']['outing']-1],'Пустая вылазка')
     require(ranch['status']=='draft','Статус ранчо')
@@ -187,7 +205,7 @@ def validate_ranch(rules, ranch):
     rec = ranch['recruitment']
     xp = rec['tier_xp']
     require(rec['interval_days']==7 and len(rec['tiers'])==len(u['level_bonus'])==len(xp)>=7
-            and xp==sorted(set(xp)) and xp[0]==0 and xp[-1]==100, 'Ранги найма')
+            and xp==sorted(set(xp)) and xp[0]==0 and xp[-1]>0, 'Ранги найма')
     require(rec['stages'][0]=='ruins' and rec['stages'][1]=='roof'
             and set(rec['stages'])==set(rec['weights'])
             and set(rec['stages'][1:])<=set(projects),'Этапы найма')
@@ -281,6 +299,24 @@ def validate_combat(rules, data, resources):
                                   if v!='civilian'},'Участники боя')
 
 
+def validate_growth(people, ranch, combat):
+    limits = people['limits']
+    require(limits['rank_xp']==ranch['recruitment']['tier_xp'],'Одна шкала рангов для найма и развития')
+    for key, contract in ranch['contract_examples'].items():
+        require(set(contract['suggested_passives'])<=set(people['passives']),key+' неизвестное умение')
+    for person, example in people['examples'].items():
+        if example['role']!='guard':
+            continue
+        rank = sum(example['xp']>=t for t in limits['rank_xp'])
+        now = {k:combat['examples'][person][k] for k in limits['stat_caps']}
+        start = people['backgrounds'][example['background']]['stats']
+        for stat, score in now.items():
+            number(score,[1,limits['stat_caps'][stat]],person+' '+stat)
+        # Two novice shifts may move at most two points away from the background.
+        require(sum(now.values())==limits['novice_total']+limits['points_per_rank']*(rank-1)
+                and sum(max(0,start[k]-now[k]) for k in now)<=limits['novice_shifts'],person+' сумма по рангу')
+
+
 def load():
     rules, people, world = map(read,('rules','people','route_fixture'))
     validate_people(rules, people)
@@ -291,7 +327,9 @@ def load():
     validate_resources(rules,ranch,resources)
     from construction_trial import check_site
     check_site(ranch,resources)
-    validate_combat(rules,read('combat'),resources)
+    combat = read('combat')
+    validate_combat(rules,combat,resources)
+    validate_growth(people,ranch,combat)
     validate_homestead(read('homestead'),resources,people)
     return rules, people, world
 
@@ -299,7 +337,7 @@ def load():
 if __name__ == '__main__':
     try:
         r,p,w = load()
-        print('OK —',len(p['roles']),'роли,',len(p['skills']),'навыков,',len(p['perks']),'перков')
+        print('OK —',len(p['roles']),'роли,',len(p['backgrounds']),'прошлых,',len(p['skills']),'навыков,',len(p['perks']),'перков')
         print('Все пути эпохи',eligible(w))
     except (ValueError, KeyError, TypeError, IndexError, OSError) as exc:
         sys.exit('Ошибка справочника: '+str(exc))

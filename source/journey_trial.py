@@ -1,0 +1,160 @@
+"""Offline trial of the camp map generator. No Godot runtime state.
+
+A map is built from a seed and then checked. A map that breaks a promise to
+the player is thrown away and the next one is tried.
+"""
+from collections import deque
+import json
+from pathlib import Path
+from random import Random
+
+RULES = json.loads((Path(__file__).parent.parent / 'data/design/journey.json').read_text(encoding='utf-8'))
+
+
+def gap(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+def reach(rules, rocks, origin):
+    """Cells the wagon can camp on after one day, walking around rocks."""
+    seen, queue = {origin: 0}, deque([origin])
+    while queue:
+        cell = queue.popleft()
+        if seen[cell] == rules['cells_per_day']:
+            continue
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            near = (cell[0] + dx, cell[1] + dy)
+            if (0 <= near[0] < rules['width'] and 0 <= near[1] < rules['height']
+                    and near not in rocks and near not in seen):
+                seen[near] = seen[cell] + 1
+                queue.append(near)
+    del seen[origin]
+    return set(seen)
+
+
+def village_chain(rules, rng, start, goal, cells):
+    """Villages one day apart, with no shortcut between them."""
+    day, chain = rules['cells_per_day'], []
+    while len(chain) <= rules['safe_nights'][1]:
+        last = chain[-1] if chain else start
+        if chain and gap(last, goal) <= day:
+            return chain
+        older = [start, *chain][:-1]
+        options = [c for c in cells if 2 <= gap(c, last) <= day and c != goal
+                   and all(gap(c, o) > day for o in older)]
+        if not options:
+            return None
+        chain.append(rng.choice(options))
+    return None
+
+
+def draft(rules, rng):
+    w, h = rules['width'], rules['height']
+    start = (0, rng.randint(*rules['edge_rows']))
+    goal = (w - 1, rng.randint(*rules['edge_rows']))
+    days = rules['fast_nights'] + 1
+    if not (days - 1) * rules['cells_per_day'] < gap(start, goal) <= days * rules['cells_per_day']:
+        return None
+    cells = [(x, y) for x in range(w) for y in range(h)]
+    villages = village_chain(rules, rng, start, goal, cells)
+    if villages is None:
+        return None
+    free = [c for c in cells if c not in villages and c not in (start, goal)]
+    rocks = set(rng.sample(free, rng.randint(*rules['rocks'])))
+    land = {}
+    for x, y in cells:
+        line = start[1] + (goal[1] - start[1]) * x / (w - 1)
+        near = abs(y - line) <= rules['danger_band']
+        if rng.random() < rules['surprise']:
+            near = not near
+        land[x, y] = 'danger' if near else 'medium'
+    land.update({v: 'village' for v in [*villages, start, goal]})
+    return {'start': start, 'goal': goal, 'villages': villages, 'rocks': rocks, 'land': land}
+
+
+def least_fights(rules, world, max_days, only_villages=False):
+    """Lowest expected number of night attacks for each exact trip length."""
+    ways = {c: reach(rules, world['rocks'], c) for c in world['land'] if c not in world['rocks']}
+    best, result = {world['start']: 0.0}, {}
+    for day in range(1, max_days + 1):
+        following = {}
+        for cell, fights in best.items():
+            for near in ways[cell]:
+                kind = world['land'][near]
+                if near == world['goal']:
+                    result[day] = min(fights, result.get(day, fights))
+                elif not only_villages or kind == 'village':
+                    total = fights + rules['night_risk'][kind]
+                    if total < following.get(near, 99):
+                        following[near] = total
+        best = following
+    return result
+
+
+def fair(rules, world):
+    low, high = rules['safe_nights']
+    fast = rules['fast_nights'] + 1
+    quick = least_fights(rules, world, fast)
+    if list(quick) != [fast] or quick[fast] < rules['min_fast_fights']:
+        return False
+    routes = least_fights(rules, world, high + 1)
+    safe = least_fights(rules, world, high + 1, only_villages=True)
+    return (safe and low <= min(safe) - 1 <= high
+            and min(d for d, f in routes.items() if f == 0) == min(safe))
+
+
+def generate(seed, rules=RULES, limit=2000):
+    rng = Random(seed)
+    for attempt in range(1, limit + 1):
+        world = draft(rules, rng)
+        if world and fair(rules, world):
+            return world, attempt
+    raise RuntimeError('Не удалось собрать карту')
+
+
+def hunt(rules, kind, roll):
+    """Loot for one hunter. A village has no hunting. Roll is from 0 to 99."""
+    if kind == 'village':
+        raise ValueError('В селе не охотятся')
+    for row in rules['hunt'][kind]:
+        if roll < row['weight']:
+            return dict(row['loot'])
+        roll -= row['weight']
+    raise ValueError('Бросок вне таблицы')
+
+
+def trip_xp(rules, fights, *, peaceful=(), hunted=False, contract='ordinary'):
+    """Experience for one survivor of a finished trip. It is never split."""
+    xp = rules['xp']
+    worth = lambda group: sum(xp['enemy'][kind] for kind in group)
+    return round(sum(worth(g) for g in fights) + xp['peaceful_share'] * sum(worth(g) for g in peaceful)
+                 + (xp['first_hunt'] if hunted else 0) + xp['delivery'][contract])
+
+
+def show(world):
+    marks = {'village': 'С', 'medium': '·', 'danger': '!'}
+    for y in range(RULES['height']):
+        print(' '.join('A' if (x, y) == world['start'] else 'B' if (x, y) == world['goal']
+                       else '^' if (x, y) in world['rocks'] else marks[world['land'][x, y]]
+                       for x in range(RULES['width'])))
+
+
+if __name__ == '__main__':
+    from concurrent.futures import ProcessPoolExecutor
+    from collections import defaultdict
+    from statistics import mean
+    seeds = range(600)
+    with ProcessPoolExecutor(3) as pool:
+        made = list(pool.map(generate, seeds, chunksize=20))
+    risk, layouts, nights = defaultdict(list), set(), defaultdict(int)
+    for world, attempt in made:
+        layouts.add((world['start'], world['goal'], tuple(world['villages'])))
+        for days, fights in least_fights(RULES, world, 7).items():
+            risk[days].append(fights)
+        nights[min(least_fights(RULES, world, 7, only_villages=True)) - 1] += 1
+    print('карт', len(made), 'попыток в среднем', round(mean(a for _, a in made), 1),
+          'максимум', max(a for _, a in made))
+    print('разных раскладок', len(layouts), 'ночёвок только в сёлах', dict(nights))
+    for days in sorted(risk):
+        print(days, 'дней: нападений на самом осторожном пути', round(mean(risk[days]), 2))
+    show(made[7][0])

@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'source'))
 import check_design as design
 from construction_trial import check_site, work
 from ranch_trial import start_local_hunt, finish_local_hunt, member_day
-from ranch_trial import award_trip_xp, rank_index, depart, idle_day, travel_rate, weekly_visit, recruit_tier
+from ranch_trial import award_trip_xp, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier
 import combat_trial as battle
 import interior_trial as room
 from reputation_trial import Standing
@@ -324,7 +324,11 @@ class DesignTests(unittest.TestCase):
         r = design.read('reputation')
         success = 'bank_success'
         self.assertEqual(arrival(0,1,success),'failed')
-        self.assertEqual(arrival(1,0,success),'failed')
+        self.assertEqual(arrival(1,0,success),'wipeout')
+        self.assertEqual(arrival(1,0,success,mutual=True),'wipeout')
+        self.assertEqual(arrival(1,0,success,final_battle=True),'wipeout')
+        last = arrival(1,0,success,mutual=True,final_battle=True)
+        self.assertEqual(Standing(7).finish(r,last).score,7)
         loss = arrival(0,0,success)
         self.assertEqual(Standing().finish(r,loss).score,-10)
         self.assertEqual(Standing(3).finish(r,success,'aid_bandits').score,-3)
@@ -336,7 +340,7 @@ class DesignTests(unittest.TestCase):
         for tier, minimum in r['shop'].items():
             self.assertIn(tier,stock(r,minimum))
             self.assertNotIn(tier,stock(r,minimum-1))
-        gear = {'a':'home','b':'guard','c':'guide'}
+        gear = {'a':'home','b':'guard','c':'guard-2'}
         self.assertEqual(lost_items(gear,set()),{'b','c'})
         self.assertEqual(lost_items(gear,{'guard'}),{'c'})
 
@@ -392,12 +396,28 @@ class DesignTests(unittest.TestCase):
         self.assertTrue(battle.equipped('knife',0,0,rules=design.read('combat')))
 
     def test_skill_bounds(self):
-        for key in ('shoot','melee'):
-            base = self.p['roles']['guide']['base']
-            for value in (0,11):
-                base[key] = value
+        stats = self.p['backgrounds']['trapper']['stats']
+        for key in stats:
+            old = stats[key]
+            for value in (1,6):
+                stats[key] = value
                 self.bad_person()
-            base[key] = 3
+            stats[key] = old
+        design.validate_people(self.r,self.p)
+
+    def test_novice_roll(self):
+        for background in self.p['backgrounds']:
+            for seed in range(200):
+                stats = novice_stats(self.p,background,Random(seed))
+                self.assertEqual(sum(stats.values()),22)
+                self.assertTrue(all(2<=v<=5 for v in stats.values()))
+
+    def test_growth_total(self):
+        ranch, combat = design.read('ranch'), design.read('combat')
+        design.validate_growth(self.p,ranch,combat)
+        combat['examples']['Guard']['strength'] += 1
+        with self.assertRaises(ValueError):
+            design.validate_growth(self.p,ranch,combat)
 
     def test_ap_transfer(self):
         c = design.read('combat')
@@ -413,7 +433,7 @@ class DesignTests(unittest.TestCase):
     def test_staffing(self):
         d = design.read('ranch')['contract_examples']
         bounds = self.r['agreed']['combat']['escort_size']
-        team = ['guide','guard','guard','guard','guard']
+        team = ['guard','guard','guard','guard','guard']
         for n in range(6):
             self.assertEqual(battle.can_staff(team[:n],5,bounds), 1<=n<=4)
         self.assertEqual((d['bank_trial']['recommended'],d['bankers']['recommended']),(3,4))
@@ -436,6 +456,10 @@ class DesignTests(unittest.TestCase):
         self.assertEqual(battle.battle_result(units),'victory')
         self.assertEqual(battle.order(units),['a'])
         self.assertEqual(units['b']['health'],20)
+        units['a']['health'] = 0
+        self.assertEqual(battle.battle_result(units),'mutual')
+        units['b']['unconscious'] = False
+        self.assertEqual(battle.battle_result(units),'defeat')
 
     def test_strength(self):
         c = design.read('combat')
@@ -466,14 +490,14 @@ class DesignTests(unittest.TestCase):
     def test_payroll(self):
         r = design.read('ranch')
         self.assertEqual(travel_rate(r,'normal',0,()),5)
-        self.assertEqual(travel_rate(r,'hard',30,['tracks','tracks']),9)
-        self.assertEqual(travel_rate(r,'extreme',75,['a','b','c']),13)
-        pair = [(0,()),(30,('tracks',))]
+        self.assertEqual(travel_rate(r,'hard',800,['tracks','tracks']),9)
+        self.assertEqual(travel_rate(r,'extreme',2800,['a','b','c']),13)
+        pair = [(0,()),(800,('tracks',))]
         quote = contract_quote(r,'farmers',2,0,profiles=pair)
         self.assertEqual((quote['wages'],quote['profit']),(84,86))
         for key in ('bank_trial','bankers'):
             n = r['contract_examples'][key]['recommended']
-            self.assertGreater(contract_quote(r,key,n,n,profiles=[(75,('a','b'))]*n)['profit'],0)
+            self.assertGreater(contract_quote(r,key,n,n,profiles=[(2800,('a','b'))]*n)['profit'],0)
 
     def test_hunt_return(self):
         import json
@@ -545,11 +569,11 @@ class DesignTests(unittest.TestCase):
         r = design.read('ranch')
         visits = {}
         rng = Random(9)
-        batch = weekly_visit(r,visits,1,[],rng)
+        batch = weekly_visit(r,self.p['backgrounds'],visits,1,[],rng)
         self.assertEqual(len(batch),2)
         built = ['roof','office','quarters']
-        self.assertEqual(batch,weekly_visit(r,visits,7,built,rng))
-        self.assertEqual(len(weekly_visit(r,visits,8,built,rng)),4)
+        self.assertEqual(batch,weekly_visit(r,self.p['backgrounds'],visits,7,built,rng))
+        self.assertEqual(len(weekly_visit(r,self.p['backgrounds'],visits,8,built,rng)),4)
         stages = r['recruitment']['stages']
         for index, stage in enumerate(stages):
             works = stages[1:index+1]
@@ -565,8 +589,8 @@ class DesignTests(unittest.TestCase):
             self.assertEqual(rank_index(r,xp),tier)
             if tier:
                 self.assertEqual(rank_index(r,xp-1),tier-1)
-        self.assertEqual(travel_rate(r,'extreme',100,['a','b']),15)
-        self.assertEqual(contract_quote(r,'bankers',4,4,profiles=[(100,('a','b'))]*4)['profit'],180)
+        self.assertEqual(travel_rate(r,'extreme',7000,['a','b']),15)
+        self.assertEqual(contract_quote(r,'bankers',4,4,profiles=[(7000,('a','b'))]*4)['profit'],180)
         r['recruitment']['weights']['ruins']=[84,15,0,0,1,0,0]
         with self.assertRaisesRegex(ValueError,'Порог'):
             design.validate_ranch(self.r,r)
@@ -574,30 +598,30 @@ class DesignTests(unittest.TestCase):
     def test_rank_progress_requires_travel(self):
         r = design.read('ranch')
         for activity in ('book','training','local_hunt','other_team'):
-            self.assertEqual(award_trip_xp(r,99,10,activity=activity),99)
-        self.assertEqual(award_trip_xp(r,73,4,activity='ordinary'),74)
-        self.assertEqual(award_trip_xp(r,90,4,activity='ordinary'),90)
-        self.assertEqual(award_trip_xp(r,89,20,activity='manual_hard'),99)
-        self.assertEqual(award_trip_xp(r,99,5,activity='delegated_hard'),99)
+            self.assertEqual(award_trip_xp(r,6999,100,activity=activity),6999)
+        self.assertEqual(award_trip_xp(r,2700,400,activity='ordinary'),2799)
+        self.assertEqual(award_trip_xp(r,4500,400,activity='ordinary'),4500)
+        self.assertEqual(award_trip_xp(r,4400,3000,activity='manual_hard'),6999)
+        self.assertEqual(award_trip_xp(r,6999,500,activity='delegated_hard'),6999)
         for kwargs in ({'success':False},{'returned':False}):
-            self.assertEqual(award_trip_xp(r,99,5,activity='manual_hard',**kwargs),99)
-        self.assertEqual(award_trip_xp(r,99,1,activity='manual_hard'),100)
+            self.assertEqual(award_trip_xp(r,6999,500,activity='manual_hard',**kwargs),6999)
+        self.assertEqual(award_trip_xp(r,6999,1,activity='manual_hard'),7000)
 
     def test_leadership_course(self):
         from ranch_trial import complete_leadership_lesson as lesson, can_delegate
         c = design.read('homestead')['leadership_course']
         wins = {'family'}
-        self.assertEqual(lesson(c,[],100,wins,0),(0,None))
-        self.assertEqual(lesson(c,['office'],100,set(),0),(0,None))
-        self.assertFalse(can_delegate(c,set(),100,wins,'family',story=False,hard=False))
+        self.assertEqual(lesson(c,[],7000,wins,0),(0,None))
+        self.assertEqual(lesson(c,['office'],7000,set(),0),(0,None))
+        self.assertFalse(can_delegate(c,set(),7000,wins,'family',story=False,hard=False))
         progress = 0
         for expected in [None,None,c['perk']]:
-            progress, perk = lesson(c,['office'],30,wins,progress)
+            progress, perk = lesson(c,['office'],800,wins,progress)
             self.assertEqual(perk,expected)
-        for story,hard,xp,job,expected in [(False,False,30,'family',True),
-                (True,False,100,'family',False),(True,True,100,'family',False),
-                (False,True,74,'family',False),(False,True,75,'bank',False),
-                (False,True,75,'family',True)]:
+        for story,hard,xp,job,expected in [(False,False,800,'family',True),
+                (True,False,7000,'family',False),(True,True,7000,'family',False),
+                (False,True,2799,'family',False),(False,True,2800,'bank',False),
+                (False,True,2800,'family',True)]:
             self.assertEqual(can_delegate(c,{perk},xp,wins,job,story=story,hard=hard),expected)
 
     def test_story_horses(self):
@@ -662,7 +686,7 @@ class DesignTests(unittest.TestCase):
         self.assertFalse(room.valid(layout))
 
     def test_skill_budget(self):
-        self.p['roles']['guide']['base']['notice'] += 1
+        self.p['roles']['guard']['base']['notice'] += 1
         self.bad_person()
 
 

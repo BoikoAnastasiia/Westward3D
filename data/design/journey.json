@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "width": 9,
+  "height": 7,
+  "cells_per_day": 3,
+  "edge_rows": [1, 5],
+  "fast_nights": 2,
+  "safe_nights": [5, 6],
+  "min_fast_fights": 1.15,
+  "rocks": [3, 6],
+  "danger_band": 1.5,
+  "surprise": 0.15,
+  "night_risk": {"village": 0.0, "medium": 0.35, "danger": 0.8},
+  "xp": {
+    "enemy": {"common": 40, "seasoned": 70, "leader": 150},
+    "peaceful_share": 0.5,
+    "first_hunt": 30,
+    "delivery": {"ordinary": 100, "hard": 250}
+  },
+  "hunt": {
+    "medium": [
+      {"weight": 20, "loot": {}},
+      {"weight": 25, "loot": {"meat": 1}},
+      {"weight": 55, "loot": {"meat": 2}}
+    ],
+    "danger": [
+      {"weight": 30, "loot": {}},
+      {"weight": 40, "loot": {"meat": 2}},
+      {"weight": 30, "loot": {"meat": 2, "hide": 1}}
+    ]
+  }
+}

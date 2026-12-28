@@ -69,12 +69,13 @@ class Turn:
 
 def progression(people, xp, stats, spent=(), chosen=(), learned=()):
     limits=people['limits']
-    if not 0<=xp<=100:
+    if not 0<=xp<=limits['rank_xp'][-1]:
         raise ValueError('Опыт')
-    level=sum(xp>=v for v in limits['level_xp'])
-    slots=sum(level>=v for v in limits['perk_levels'])
-    if len(spent)>=level or len(chosen)>slots:
-        raise ValueError('Недостаточно уровней')
+    rank=sum(xp>=v for v in limits['rank_xp'])
+    total=limits['points_per_rank']*(rank-1)
+    slots=sum(rank>=v for v in limits['perk_ranks'])
+    if len(spent)>total or len(chosen)>slots:
+        raise ValueError('Недостаточно рангов')
     for values,library in ((chosen,'perks'),(learned,'passives')):
         if len(values)!=len(set(values)) or not set(values)<=set(people[library]):
             raise ValueError('Недоступное умение')
@@ -83,5 +84,5 @@ def progression(people, xp, stats, spent=(), chosen=(), learned=()):
         if key not in out or out[key]>=limits['stat_caps'][key]:
             raise ValueError('Характеристика')
         out[key]+=1
-    return dict(level=level,stats=out,points=level-1-len(spent),slots=slots-len(chosen),
+    return dict(rank=rank,stats=out,points=total-len(spent),slots=slots-len(chosen),
                 perks=tuple(chosen),passives=tuple(learned))

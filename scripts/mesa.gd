@@ -70,7 +70,7 @@ func _ready() -> void:
 	hint.text = "⌥ Alt  объекты    ·    ЛКМ  действие    ·    H  интерфейс\nQ/E  поворот    ·    G  сетка    ·    L  свет    ·    Пробел  сброс    ·    B  тени"
 	hint.modulate = Color("e6cba8")
 	hint.add_theme_font_size_override("font_size",14)
-	status.text = "Проводник   ·   Выбери цель"
+	status.text = RUS_NAMES["Guide"]+"   ·   Выбери цель"
 	tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tooltip.add_theme_stylebox_override("normal",style)
 	tooltip.add_theme_color_override("font_color",Color("ffebbf"))

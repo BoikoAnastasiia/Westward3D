@@ -190,7 +190,7 @@
         "cloth": 2,
         "glass": 1
       },
-      "effect": "Одна лечебная койка в пределах штата"
+      "effect": "Одна лечебная койка в пределах штата, травма за 2 дня вместо 7"
     },
     "workshop": {
       "name": "Мастерская",
@@ -507,20 +507,19 @@
       "armor_tier": 0,
       "min_xp": 0,
       "recommended": 2,
-      "suggested_roles": [
-        "guide",
-        "guard"
+      "suggested_passives": [
+        "driver"
       ],
       "risk": "normal"
     },
     "bankers": {
       "weapon_tier": 2,
       "armor_tier": 1,
-      "min_xp": 30,
+      "min_xp": 800,
       "recommended": 4,
-      "suggested_roles": [
-        "guide",
-        "guard"
+      "suggested_passives": [
+        "watch",
+        "marksman"
       ],
       "risk": "extreme"
     },
@@ -529,17 +528,16 @@
       "armor_tier": 0,
       "min_xp": 0,
       "recommended": 1,
-      "suggested_roles": [],
+      "suggested_passives": [],
       "risk": "normal"
     },
     "bank_trial": {
       "weapon_tier": 2,
       "armor_tier": 1,
-      "min_xp": 30,
+      "min_xp": 800,
       "recommended": 3,
-      "suggested_roles": [
-        "guide",
-        "guard"
+      "suggested_passives": [
+        "watch"
       ],
       "risk": "hard"
     }
@@ -597,12 +595,12 @@
     "first_visit_day": 1,
     "tier_xp": [
       0,
-      10,
-      30,
-      50,
-      75,
-      90,
-      100
+      300,
+      800,
+      1600,
+      2800,
+      4500,
+      7000
     ],
     "tiers": [
       "Новичок",
@@ -678,9 +676,9 @@
       "annex"
     ],
     "progression_caps": {
-      "ordinary": 74,
-      "delegated_hard": 99,
-      "manual_hard": 100
+      "ordinary": 2799,
+      "delegated_hard": 6999,
+      "manual_hard": 7000
     }
   },
   "local_hunt": {

@@ -15,16 +15,15 @@
       0,
       5
     ],
-    "starting_points": 28,
     "skill_count": 7,
     "xp": [
       0,
-      100
+      7000
     ],
     "perk_unlock_xp": [
-      10,
-      40,
-      90
+      300,
+      1600,
+      4500
     ],
     "perk_count_max": 8,
     "role_bonus": 1,
@@ -34,22 +33,6 @@
       1,
       10
     ],
-    "level_xp": [
-      0,
-      10,
-      20,
-      30,
-      40,
-      50,
-      65,
-      75,
-      90
-    ],
-    "perk_levels": [
-      2,
-      5,
-      9
-    ],
     "stat_caps": {
       "strength": 10,
       "endurance": 10,
@@ -57,33 +40,39 @@
       "shoot": 10,
       "melee": 10,
       "mobility": 10
-    }
+    },
+    "road_points": 10,
+    "novice_stat": [
+      2,
+      5
+    ],
+    "novice_total": 22,
+    "novice_shifts": 2,
+    "rank_xp": [
+      0,
+      300,
+      800,
+      1600,
+      2800,
+      4500,
+      7000
+    ],
+    "points_per_rank": 2,
+    "perk_ranks": [
+      2,
+      4,
+      6
+    ]
   },
   "roles": {
-    "guide": {
-      "name": "Проводник",
-      "specialty": "travel",
-      "base": {
-        "notice": 3,
-        "travel": 4,
-        "survival": 2,
-        "talk": 1,
-        "shoot": 3,
-        "care": 1,
-        "melee": 3
-      }
-    },
     "guard": {
       "name": "Охранник",
-      "specialty": "shoot",
       "base": {
         "notice": 3,
-        "travel": 1,
+        "travel": 3,
         "survival": 2,
         "talk": 1,
-        "shoot": 7,
-        "care": 1,
-        "melee": 5
+        "care": 1
       }
     },
     "settler": {
@@ -94,8 +83,10 @@
         "travel": 1,
         "survival": 2,
         "talk": 3,
+        "care": 3
+      },
+      "stats": {
         "shoot": 4,
-        "care": 3,
         "melee": 4
       }
     }
@@ -136,8 +127,9 @@
   },
   "examples": {
     "Guide": {
-      "role": "guide",
-      "xp": 40,
+      "role": "guard",
+      "background": "trapper",
+      "xp": 1600,
       "passives": [
         "tracker",
         "watch"
@@ -149,7 +141,8 @@
     },
     "Guard": {
       "role": "guard",
-      "xp": 10,
+      "background": "soldier",
+      "xp": 300,
       "passives": [
         "marksman"
       ],
@@ -159,7 +152,7 @@
     },
     "Settler": {
       "role": "settler",
-      "xp": 10,
+      "xp": 300,
       "passives": [
         "medic"
       ],
@@ -167,7 +160,7 @@
     },
     "Traveler": {
       "role": "settler",
-      "xp": 10,
+      "xp": 300,
       "passives": [
         "driver"
       ],
@@ -216,5 +209,72 @@
     "sand": "Песок в глаза",
     "knockout": "Нокаут",
     "hip": "Выстрел от бедра"
+  },
+  "backgrounds": {
+    "trapper": {
+      "name": "Траппер",
+      "specialty": "notice",
+      "passive": "tracker",
+      "stats": {
+        "strength": 3,
+        "endurance": 3,
+        "initiative": 3,
+        "shoot": 5,
+        "melee": 3,
+        "mobility": 5
+      }
+    },
+    "drover": {
+      "name": "Погонщик",
+      "specialty": "travel",
+      "passive": "driver",
+      "stats": {
+        "strength": 5,
+        "endurance": 5,
+        "initiative": 3,
+        "shoot": 3,
+        "melee": 4,
+        "mobility": 2
+      }
+    },
+    "soldier": {
+      "name": "Бывший солдат",
+      "specialty": "shoot",
+      "passive": "marksman",
+      "stats": {
+        "strength": 3,
+        "endurance": 4,
+        "initiative": 5,
+        "shoot": 5,
+        "melee": 3,
+        "mobility": 2
+      }
+    },
+    "brawler": {
+      "name": "Кулачный боец",
+      "specialty": "melee",
+      "technique": "push",
+      "stats": {
+        "strength": 5,
+        "endurance": 4,
+        "initiative": 3,
+        "shoot": 2,
+        "melee": 5,
+        "mobility": 3
+      }
+    },
+    "orderly": {
+      "name": "Помощник врача",
+      "specialty": "care",
+      "passive": "medic",
+      "stats": {
+        "strength": 3,
+        "endurance": 5,
+        "initiative": 5,
+        "shoot": 3,
+        "melee": 2,
+        "mobility": 4
+      }
+    }
   }
 }
