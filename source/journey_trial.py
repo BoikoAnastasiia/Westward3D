@@ -129,9 +129,19 @@ def add_tiles(rules, world, rng, limit=200):
     return False
 
 
-def camp(rules, tile, rng):
+def shown(rules, tile, squad=()):
+    """Percent the player sees. The best fighter counts. 0 and 100 never change."""
+    how, result = rules['tile_skill'], {}
+    for key in ('beasts', 'bandits', 'water', 'plants'):
+        base, (skill, sign) = rules['tiles'][tile][key], how[key]
+        extra = max(0, max((m.get(skill, 0) for m in squad), default=0) - how['from'])
+        result[key] = base if base in (0, 100) else min(how['max'], max(how['min'], base + sign * extra * how['step']))
+    return result
+
+
+def camp(rules, tile, rng, squad=()):
     """What happens on one night. At most one attack. Water and plants are separate rolls."""
-    t, roll = rules['tiles'][tile], rng.randrange(100)
+    t, roll = shown(rules, tile, squad), rng.randrange(100)
     attack = 'beasts' if roll < t['beasts'] else 'bandits' if roll < t['beasts'] + t['bandits'] else None
     return {'attack': attack, 'water': rng.randrange(100) < t['water'], 'plants': rng.randrange(100) < t['plants']}
 

@@ -50,6 +50,15 @@ class JourneyTests(unittest.TestCase):
             for c, t in w['tiles'].items():
                 self.assertEqual(self.r['tiles'][t]['risk'], w['land'][c])
 
+    def test_skills_change_the_shown_percent(self):
+        scout, trapper = dict(notice=4, survival=2), dict(notice=3, survival=5)
+        self.assertEqual(journey.shown(self.r, 'canyon', [scout])['bandits'], 50)
+        self.assertEqual(journey.shown(self.r, 'canyon', [scout, trapper]),
+                         dict(beasts=5, bandits=50, water=35, plants=30))
+        self.assertEqual(journey.shown(self.r, 'village', [trapper])['beasts'], 0)
+        self.assertEqual(journey.shown(self.r, 'river', [trapper])['water'], 100)
+        self.assertEqual(journey.shown(self.r, 'forest', [trapper])['plants'], 95)
+
     def test_camp_follows_the_shown_percent(self):
         rng = Random(4)
         nights = [journey.camp(self.r, 'canyon', rng) for _ in range(5000)]
