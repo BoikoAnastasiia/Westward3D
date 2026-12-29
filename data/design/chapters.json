@@ -12,7 +12,11 @@
     "lying_down_stops_bullets_not_fire",
     "brace_chance",
     "high_shot_ignores_cover",
-    "final_boss_is_gear_check"
+    "final_boss_is_gear_check",
+    "shotgun_after_boss_3",
+    "brace_reduces_mounted_charge",
+    "hostage_flees_when_helpers_dead",
+    "mask_against_poison_clouds"
   ],
   "stage_opens_after_chapter": {
     "I": 1,
@@ -30,17 +34,54 @@
   },
   "brace_chance": 75,
   "hostage_hit_chance": 80,
-  "learnable_after_chapter": {"Выстрел с высоты": 1},
+  "start": {
+    "skills": [
+      "aim",
+      "hip",
+      "dash",
+      "push"
+    ],
+    "weapons": [
+      "revolver",
+      "knife",
+      "bow"
+    ],
+    "items": [
+      "Бинт",
+      "Лечебные травы"
+    ]
+  },
+  "skill_names": {
+    "high_shot": "Выстрел с высоты",
+    "random_fire": "Пальба наобум",
+    "arson": "Поджог",
+    "mounted_charge": "Конный наскок",
+    "ram": "Таран",
+    "gash": "Рваная рана",
+    "poison": "Отравить",
+    "two_guns": "С двух рук",
+    "smoke_screen": "Дымовая завеса"
+  },
+  "guards": [
+    "Залечь",
+    "Укрепление",
+    "Стрельба на слух",
+    "Прикрыть собой"
+  ],
+  "new_weapons": {
+    "whip": "Хлыст",
+    "second_revolver": "Второй револьвер"
+  },
   "chapters": [
-    {"projects": ["roof", "office"], "key": "office", "attack": "Пальба наобум", "counter": "Залечь", "phases": 1, "status": "agreed"},
-    {"projects": ["workshop"], "key": "workshop", "attack": "Поджог", "counter": "Раствор от огня", "phases": 1, "status": "agreed"},
-    {"projects": ["stable"], "key": "stable", "attack": "Конный наскок", "counter": "Переносная баррикада", "phases": 2, "status": "agreed"},
-    {"projects": ["yard"], "key": "yard", "attack": "Таран", "counter": "Укрепление", "phases": 1, "status": "agreed"},
-    {"projects": ["quarters", "infirmary"], "key": "infirmary", "attack": "Рваная рана", "counter": "Жгут", "phases": 1, "status": "agreed"},
-    {"projects": ["lab"], "key": "lab", "attack": "Яд", "counter": "Противоядие", "phases": 1, "status": "agreed"},
-    {"projects": ["stall_plus", "meadow"], "key": "meadow", "attack": "Картечница Гатлинга", "counter": "Залечь и конный наскок", "phases": 2, "status": "agreed"},
-    {"projects": ["frame", "upper", "loft"], "key": "loft", "attack": "Дым", "counter": "Стрельба на слух", "phases": 1, "status": "agreed"},
-    {"projects": ["store", "barracks"], "key": "barracks", "attack": "Заложник", "counter": "Вырвать из рук", "phases": 1, "status": "question"},
-    {"projects": ["stud"], "key": "stud", "attack": "Жирный босс", "counter": "Прокачка, раствор и противоядие", "phases": 2, "status": "agreed"}
+    {"projects": ["roof", "office"], "key": "office", "attack": "Пальба наобум", "counter": ["Залечь"], "phases": 1, "workbench": 0, "prepare": {"guards": ["Залечь"]}, "after_win": {"skills": ["high_shot", "random_fire"], "weapons": ["rifle"]}},
+    {"projects": ["workshop"], "key": "workshop", "attack": "Поджог", "counter": ["Раствор от огня"], "phases": 1, "workbench": 1, "prepare": {"items": ["Раствор от огня"], "skills": ["fast_reload"]}, "after_win": {"skills": ["arson"], "items": ["Зажигательная бутылка"]}},
+    {"projects": ["stable"], "key": "stable", "attack": "Конный наскок", "counter": ["Переносная баррикада"], "phases": 2, "workbench": 1, "prepare": {"items": ["Переносная баррикада"]}, "after_win": {"skills": ["mounted_charge"], "weapons": ["shotgun"]}},
+    {"projects": ["yard"], "key": "yard", "attack": "Таран", "counter": ["Укрепление"], "phases": 1, "workbench": 2, "prepare": {"guards": ["Укрепление"], "skills": ["knockout", "sand"]}, "after_win": {"skills": ["ram"]}},
+    {"projects": ["quarters", "infirmary"], "key": "infirmary", "attack": "Рваная рана", "counter": ["Жгут"], "phases": 1, "workbench": 2, "prepare": {"items": ["Жгут"]}, "after_win": {"skills": ["gash"], "weapons": ["whip"], "items": ["Пороховая бомба"]}},
+    {"projects": ["lab"], "key": "lab", "attack": "Яд", "counter": ["Противоядие"], "phases": 1, "workbench": 2, "prepare": {"items": ["Противоядие", "Аптечка"]}, "after_win": {"skills": ["poison"], "items": ["Яд"]}},
+    {"projects": ["stall_plus", "meadow"], "key": "meadow", "attack": "Картечница Гатлинга", "counter": ["Залечь", "mounted_charge"], "phases": 2, "workbench": 3, "prepare": {"items": ["Ослепляющая бомба"]}, "after_win": {"skills": ["two_guns"], "weapons": ["second_revolver"]}},
+    {"projects": ["frame", "upper", "loft"], "key": "loft", "attack": "Дым", "counter": ["Стрельба на слух"], "phases": 1, "workbench": 3, "prepare": {"guards": ["Стрельба на слух"]}, "after_win": {"skills": ["smoke_screen"], "items": ["Дымовая шашка"]}},
+    {"projects": ["store", "barracks"], "key": "barracks", "attack": "Заложник", "counter": ["Прикрыть собой"], "phases": 1, "workbench": 3, "prepare": {"guards": ["Прикрыть собой"]}, "after_win": {}},
+    {"projects": ["stud"], "key": "stud", "attack": "Жирный босс", "counter": ["Маска", "Раствор от огня", "Противоядие"], "phases": 2, "workbench": 4, "prepare": {"items": ["Маска"]}, "after_win": {}}
   ]
 }

@@ -12,7 +12,7 @@ PROJECTS = {**RANCH['projects'], **PLAN['new_projects']}
 class ChaptersTest(unittest.TestCase):
     def test_ten_chapters_with_unique_attacks(self):
         self.assertEqual(len(PLAN['chapters']), len(read('enemies')['chapters']))
-        for field in ('key', 'attack', 'counter'):
+        for field in ('key', 'attack'):
             self.assertEqual(len({c[field] for c in PLAN['chapters']}), 10)
 
     def test_two_phase_bosses(self):
@@ -29,6 +29,35 @@ class ChaptersTest(unittest.TestCase):
                 if project['chapter']:
                     self.assertLess(PLAN['stage_opens_after_chapter'][project['chapter']], number, key)
                 built.add(key)
+
+    def test_counters_are_open_before_their_boss(self):
+        known = {x for group in PLAN['start'].values() for x in group}
+        for chapter in PLAN['chapters']:
+            for group in chapter['prepare'].values():
+                self.assertFalse(known & set(group))
+                known |= set(group)
+            self.assertLessEqual(set(chapter['counter']), known, chapter['attack'])
+            for group in chapter['after_win'].values():
+                self.assertFalse(known & set(group))
+                known |= set(group)
+        skills = set(read('people')['perks']) | set(PLAN['skill_names'])
+        weapons = set(read('combat')['weapons']) | set(PLAN['new_weapons'])
+        self.assertLessEqual(skills | weapons | set(PLAN['guards']), known)
+        self.assertEqual(len(skills), 16)
+
+    def test_enemies_do_not_carry_weapons_too_early(self):
+        foes, opened = read('enemies'), set(PLAN['start']['weapons'])
+        for number, chapter in enumerate(PLAN['chapters'], 1):
+            for kind, first in foes['from_chapter'].items():
+                if first == number:
+                    self.assertIn(foes['people'][kind]['weapon'], opened, kind)
+            opened |= set(chapter['after_win'].get('weapons', []))
+
+    def test_workbench_keeps_up_with_ranks(self):
+        limit = {b['level']: b['outfit_max'] for b in read('outfit')['workbench']}
+        for number, chapter in enumerate(PLAN['chapters'][1:], 2):
+            top = read('enemies')['chapters'][number - 1]['ranks'][1]
+            self.assertGreaterEqual(limit[chapter['workbench']], top, number)
 
     def test_some_projects_stay_optional(self):
         needed = {p for c in PLAN['chapters'] for p in c['projects']}
