@@ -24,7 +24,9 @@
     "horses_trained_for_sale",
     "sulfur_bought_then_mined",
     "no_classes",
-    "reward_close_combat"
+    "reward_close_combat",
+    "two_weapons_each",
+    "speed_only_from_mobility"
   ],
   "stage_opens_after_chapter": {
     "I": 1,

@@ -35,6 +35,7 @@ python3 -B tests/test_design.py
 python3 -B tests/test_turn_trial.py
 python3 -B tests/test_battle_trial.py
 python3 -B tests/test_chapters.py
+python3 -B tests/test_melee_trial.py
 python3 -B source/melee_trial.py
 python3 -B source/weapon_comparison.py
 godot --headless --import

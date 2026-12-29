@@ -226,5 +226,13 @@
         "health_percent": [33, 10]
       }
     }
+  },
+  "close_combat": {
+    "shaken": 40,
+    "stun_per_strength": 5,
+    "stun_twice_in_a_row": false,
+    "heavy_hand_percent": [60, 90],
+    "blunt": {"club": 32, "maul": 50},
+    "blades": {"knife": 25, "axe": 38, "sabre": 42}
   }
 }
