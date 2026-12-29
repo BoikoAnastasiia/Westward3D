@@ -10,7 +10,9 @@
     "boss_attack_learnable_after_win",
     "animals_preview_boss_attack",
     "lying_down_stops_bullets_not_fire",
-    "brace_chance"
+    "brace_chance",
+    "high_shot_ignores_cover",
+    "final_boss_is_gear_check"
   ],
   "stage_opens_after_chapter": {
     "I": 1,
@@ -27,6 +29,8 @@
     }
   },
   "brace_chance": 75,
+  "hostage_hit_chance": 80,
+  "learnable_after_chapter": {"Выстрел с высоты": 1},
   "chapters": [
     {"projects": ["roof", "office"], "key": "office", "attack": "Пальба наобум", "counter": "Залечь", "phases": 1, "status": "agreed"},
     {"projects": ["workshop"], "key": "workshop", "attack": "Поджог", "counter": "Раствор от огня", "phases": 1, "status": "agreed"},
@@ -36,7 +40,7 @@
     {"projects": ["lab"], "key": "lab", "attack": "Яд", "counter": "Противоядие", "phases": 1, "status": "agreed"},
     {"projects": ["stall_plus", "meadow"], "key": "meadow", "attack": "Картечница Гатлинга", "counter": "Залечь и конный наскок", "phases": 2, "status": "agreed"},
     {"projects": ["frame", "upper", "loft"], "key": "loft", "attack": "Дым", "counter": "Стрельба на слух", "phases": 1, "status": "agreed"},
-    {"projects": ["store", "barracks"], "key": "barracks", "attack": "Заложник", "counter": "Отвлечь", "phases": 1, "status": "question"},
-    {"projects": ["stud"], "key": "stud", "attack": "Финал", "counter": "Все приёмы", "phases": 2, "status": "question"}
+    {"projects": ["store", "barracks"], "key": "barracks", "attack": "Заложник", "counter": "Вырвать из рук", "phases": 1, "status": "question"},
+    {"projects": ["stud"], "key": "stud", "attack": "Жирный босс", "counter": "Прокачка, раствор и противоядие", "phases": 2, "status": "agreed"}
   ]
 }
