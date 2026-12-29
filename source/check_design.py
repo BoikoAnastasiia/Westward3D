@@ -132,7 +132,8 @@ def validate_people(rules, people):
     steps = [b-a for a,b in zip(ranks,ranks[1:])]
     require(steps==sorted(steps),'Каждый следующий ранг не дешевле прошлого')
     number(limits['points_per_rank'],[1,5],'Очки за ранг')
-    require(limits['perk_ranks']==[2,4,6] and unlock==[ranks[i-1] for i in limits['perk_ranks']],'Порядок открытия слотов')
+    require(limits['perk_ranks']==[1,1,4,6] and unlock==[ranks[i-1] for i in limits['perk_ranks']],'Порядок открытия слотов')
+    require(sorted(set(limits['perk_ranks']+limits['passive_ranks']))==list(range(1,8)) and len(limits['passive_ranks'])==4,'Каждый ранг даёт перк')
     for threshold in unlock:
         number(threshold,limits['xp'],'порог')
     counts = Counter()

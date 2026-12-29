@@ -19,11 +19,7 @@
       0,
       7000
     ],
-    "perk_unlock_xp": [
-      300,
-      1600,
-      4500
-    ],
+    "perk_unlock_xp": [0, 0, 1600, 4500],
     "perk_count_max": 8,
     "role_bonus": 1,
     "perk_bonus": 1,
@@ -67,11 +63,8 @@
     "road_specialty_weight": 2,
     "road_use_max": 6,
     "points_per_rank": 2,
-    "perk_ranks": [
-      2,
-      4,
-      6
-    ]
+    "perk_ranks": [1, 1, 4, 6],
+    "passive_ranks": [2, 3, 5, 7]
   },
   "roles": {
     "guard": {
@@ -150,7 +143,7 @@
         "marksman"
       ],
       "perks": [
-        "fast_reload"
+        "fast_reload", "aim"
       ]
     },
     "Settler": {

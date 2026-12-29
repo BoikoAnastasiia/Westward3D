@@ -17,7 +17,7 @@ class Turn:
     closed: bool = False
 
     def __post_init__(self):
-        if len(self.perks)>3 or len(set(self.perks))!=len(self.perks):
+        if len(self.perks)>4 or len(set(self.perks))!=len(self.perks):
             raise ValueError('Перки')
         if type(self.mobility) is not int or not 1 <= self.mobility <= 10 or len(self.belt)>1+int(self.quartermaster):
             raise ValueError('Подвижность или пояс')

@@ -30,18 +30,18 @@ class Trial(unittest.TestCase):
         p=json.loads((root/'data/design/people.json').read_text())
         stats=dict(mobility=8,endurance=5)
         t=progression(p,4500,stats,['mobility']*2,['aim','dash','hip'],['tracker','watch','medic','marksman'])
-        self.assertEqual((t['rank'],t['points'],t['slots'],t['stats']['mobility']),(6,8,0,10))
+        self.assertEqual((t['rank'],t['points'],t['slots'],t['stats']['mobility']),(6,8,1,10))
         self.assertEqual(progression(p,7000,stats)['points'],12)
         # A single rank may put both points into one stat.
         self.assertEqual(progression(p,300,stats,['endurance']*2)['stats']['endurance'],7)
         with self.assertRaises(ValueError):progression(p,0,stats,['mobility'])
         with self.assertRaises(ValueError):progression(p,4500,stats,['mobility']*3)
-        with self.assertRaises(ValueError):progression(p,4500,stats,(),['aim','hip','dash','push'])
+        with self.assertRaises(ValueError):progression(p,4500,stats,(),['aim','hip','dash','push','sand'])
         with self.assertRaises(ValueError):Turn().play('aim')
 
     def test_ranks(self):
         limits=json.loads((root/'data/design/people.json').read_text())['limits']
-        for xp,n in [(0,0),(299,0),(300,1),(1599,1),(1600,2),(4499,2),(4500,3),(7000,3)]:
+        for xp,n in [(0,2),(1599,2),(1600,3),(4499,3),(4500,4),(7000,4)]:
             self.assertEqual(sum(xp>=v for v in limits['perk_unlock_xp']),n)
 
     def test_hunt(self):
