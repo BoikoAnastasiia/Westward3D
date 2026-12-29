@@ -15,37 +15,37 @@
       "corn": {
         "days": 8,
         "seed_cents": 30,
-        "sale_cents": 90
+        "sale_cents": 135
       },
       "beans": {
         "days": 7,
         "seed_cents": 40,
-        "sale_cents": 80
+        "sale_cents": 150
       },
       "peas": {
         "days": 5,
         "seed_cents": 30,
-        "sale_cents": 60
+        "sale_cents": 90
       },
       "potato": {
         "days": 9,
         "seed_cents": 50,
-        "sale_cents": 110
+        "sale_cents": 150
       },
       "tomato": {
         "days": 8,
         "seed_cents": 50,
-        "sale_cents": 150
+        "sale_cents": 200
       },
       "pumpkin": {
         "days": 10,
         "seed_cents": 40,
-        "sale_cents": 130
+        "sale_cents": 150
       },
       "carrot": {
         "days": 6,
         "seed_cents": 20,
-        "sale_cents": 70
+        "sale_cents": 90
       },
       "turnip": {
         "days": 4,
@@ -55,17 +55,17 @@
       "onion": {
         "days": 6,
         "seed_cents": 20,
-        "sale_cents": 90
+        "sale_cents": 120
       },
       "cabbage": {
         "days": 8,
         "seed_cents": 30,
-        "sale_cents": 100
+        "sale_cents": 120
       },
       "beet": {
         "days": 7,
         "seed_cents": 30,
-        "sale_cents": 80
+        "sale_cents": 100
       },
       "radish": {
         "days": 3,
@@ -75,29 +75,29 @@
       "cucumber": {
         "days": 5,
         "seed_cents": 30,
-        "sale_cents": 90
+        "sale_cents": 100
       },
       "pepper": {
         "days": 9,
         "seed_cents": 50,
-        "sale_cents": 170
+        "sale_cents": 220
       },
       "melon": {
         "days": 10,
         "seed_cents": 60,
-        "sale_cents": 200
+        "sale_cents": 250
       },
       "squash": {
         "days": 6,
         "seed_cents": 30,
-        "sale_cents": 80
+        "sale_cents": 100
       }
     },
     "rare_crops": {
       "alfalfa": {"name": "Люцерна", "use": "stable", "days": 8},
       "healing_herb": {"name": "Эхинацея", "use": "medkit", "days": 7, "herbs": 2},
-      "red_wheat": {"name": "Красная пшеница", "use": "food", "days": 10, "food": 9},
-      "hops": {"name": "Хмель", "use": "sale", "days": 10, "sale_cents": 280}
+      "red_wheat": {"name": "Красная пшеница", "use": "food", "days": 10, "food": 9, "sale_cents": 270},
+      "hops": {"name": "Хмель", "use": "sale", "days": 10, "sale_cents": 450}
     }
   },
   "library": {

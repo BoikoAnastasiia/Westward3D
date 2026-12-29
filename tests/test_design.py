@@ -170,7 +170,7 @@ class DesignTests(unittest.TestCase):
     def test_livestock_week(self):
         r = design.read('ranch')
         built = ['stable','coop','coop_plus']
-        for policy,net,cash in [('food',14,500),('sell',-14,850)]:
+        for policy,net,cash in [('food',14,500),('sell',-14,710)]:
             halves, eggs, money = 16,0,0
             for day in range(1,8):
                 out = livestock_day(r,built,day,hens=10,horses=1,halves=halves,
@@ -241,7 +241,7 @@ class DesignTests(unittest.TestCase):
         garden = design.read('homestead')['garden']
         resources = design.read('resources')
         crops = ['potato','potato','tomato','corn']
-        self.assertEqual(harvest_trial(garden,resources,crops,{2},2),(-30,13))
+        self.assertEqual(harvest_trial(garden,resources,crops,{2},2),(20,13))
         self.assertEqual(harvest_trial(garden,resources,crops,set(),2),(-180,15))
         self.assertEqual(harvest_trial(garden,resources,['potato']*16,set(),4),(-800,80))
         with self.assertRaises(ValueError):

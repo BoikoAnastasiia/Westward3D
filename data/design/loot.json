@@ -42,7 +42,7 @@
    "name": "Енот",
    "meat": 1,
    "hide_tenths": 2,
-   "hide_cents": 175,
+   "hide_cents": 125,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -60,7 +60,7 @@
    "name": "Койот",
    "meat": 0,
    "hide_tenths": 3,
-   "hide_cents": 125,
+   "hide_cents": 75,
    "trophy": "Клыки",
    "trophy_weight": 0,
    "trophy_cents": 50
@@ -87,7 +87,7 @@
    "name": "Бобр",
    "meat": 2,
    "hide_tenths": 3,
-   "hide_cents": 300,
+   "hide_cents": 500,
    "trophy": "Бобровая струя",
    "trophy_weight": 0,
    "trophy_cents": 225
@@ -105,7 +105,7 @@
    "name": "Олень",
    "meat": 4,
    "hide_tenths": 5,
-   "hide_cents": 225,
+   "hide_cents": 275,
    "trophy": "Рога",
    "trophy_weight": 1,
    "trophy_cents": 125
@@ -114,7 +114,7 @@
    "name": "Вилорог",
    "meat": 4,
    "hide_tenths": 5,
-   "hide_cents": 225,
+   "hide_cents": 275,
    "trophy": "Рога",
    "trophy_weight": 1,
    "trophy_cents": 125
@@ -150,7 +150,7 @@
    "name": "Бизон",
    "meat": 16,
    "hide_tenths": 40,
-   "hide_cents": 900,
+   "hide_cents": 350,
    "trophy": "Рога",
    "trophy_weight": 1,
    "trophy_cents": 225
@@ -159,7 +159,7 @@
    "name": "Волк",
    "meat": 0,
    "hide_tenths": 5,
-   "hide_cents": 375,
+   "hide_cents": 200,
    "trophy": "Клыки",
    "trophy_weight": 0,
    "trophy_cents": 150
@@ -177,7 +177,7 @@
    "name": "Медведь",
    "meat": 0,
    "hide_tenths": 20,
-   "hide_cents": 600,
+   "hide_cents": 900,
    "trophy": "Когти и клыки",
    "trophy_weight": 0,
    "trophy_cents": 450
@@ -485,7 +485,7 @@
     "еда и вода"
    ]
   },
-  "ranch_bonus": {
+  "ranch_any_day": true, "ranch_bonus": {
    "20": 5,
    "40": 10,
    "70": 15,

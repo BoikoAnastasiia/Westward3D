@@ -44,6 +44,24 @@ class EconomyTest(unittest.TestCase):
         self.assertEqual(p['medkit'], found['Аптечка'])
         self.assertEqual(p['food_day'], e.read('ranch')['quote_trial']['food_value_cents'])
 
+    def test_ranch_always_recovers(self):
+        days = [e.comeback(n) for n in (0, 4, 9, 16)]
+        self.assertEqual(days, sorted(days, reverse=True))
+        self.assertLessEqual(days[0], 5)
+        self.assertEqual(days[-1], 0)
+
+    def test_hunted_deer_matches_recovery(self):
+        deer, r = e.read('loot')['animals']['deer'], e.read('ranch')['recovery']
+        self.assertEqual((deer['meat'], deer['hide_cents'] + deer['trophy_cents']), (r['hunt_meat'], r['hide_price_cents']))
+
+    def test_garden_has_food_and_cash_crops(self):
+        crops, food = e.read('homestead')['garden']['crops'], e.read('resources')['food_yield']
+        portion = e.read('prices')['supplies']['food_day']
+        eat = {k for k, c in crops.items() if food[k] * portion > c['sale_cents']}
+        self.assertTrue({'corn', 'potato'} <= eat)
+        self.assertTrue({'pepper', 'melon', 'tomato'} <= set(crops) - eat)
+        self.assertTrue(all(c['sale_cents'] > c['seed_cents'] for c in crops.values()))
+
 
 if __name__ == '__main__':
     unittest.main()

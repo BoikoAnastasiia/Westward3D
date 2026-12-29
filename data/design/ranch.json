@@ -558,7 +558,7 @@
     "default_choice": "food",
     "eggs_per_hen": 1,
     "eggs_per_batch": 5,
-    "batch_price_cents": 25,
+    "batch_price_cents": 15,
     "hen_price_cents": 100
   },
   "clock": {

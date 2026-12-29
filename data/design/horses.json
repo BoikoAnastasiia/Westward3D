@@ -1,11 +1,12 @@
 {
   "schema": 1,
   "status": "draft",
-  "agreed": ["horses_are_trained", "one_day_per_step", "anyone_at_ranch_trains", "five_breeds", "every_breed_trainable", "strong_or_fast_tradeoff", "price_from_stats", "no_sex", "two_horses_for_a_foal", "weekly_foal", "foal_stats_random", "breeding_pen_chooses_parents", "horse_lost_only_with_whole_party", "only_leader_horse_can_be_won_back"],
+  "agreed": ["horses_are_trained", "one_day_per_step", "anyone_at_ranch_trains", "five_breeds", "every_breed_trainable", "strong_or_fast_tradeoff", "price_from_stats", "sell_any_day", "no_upgrade_when_full", "no_sex", "two_horses_for_a_foal", "weekly_foal", "foal_stats_random", "breeding_pen_chooses_parents", "horse_lost_only_with_whole_party", "only_leader_horse_can_be_won_back"],
   "max_step": 3,
   "training_days": 1,
   "grow_days": 7,
-  "buyer_every_days": 28,
+  "sell_any_day": true,
+  "repeat_sale": {"days": 28, "percent": 50},
   "step": {"load": 10, "speed": 4, "spirit": 5},
   "names": {"load": "Выносливость", "speed": "Скорость", "spirit": "Боевой дух"},
   "breeds": {

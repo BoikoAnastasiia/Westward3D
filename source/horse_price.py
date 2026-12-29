@@ -15,8 +15,17 @@ def price(born, steps=(0, 0, 0)):
     return round(value * (1 + p['step_percent'] * sum(steps) / 100) / 1000) * 1000
 
 
-def sale(born, steps=(0, 0, 0)):
-    return price(born, steps) * DATA['price']['sell_percent'] // 100 // 500 * 500
+def sale(born, steps=(0, 0, 0), sold=0):
+    """Sold is the number of horses sold during the last repeat_sale days."""
+    value = price(born, steps) * DATA['price']['sell_percent'] // 100
+    for _ in range(sold):
+        value = value * DATA['repeat_sale']['percent'] // 100
+    return value // 500 * 500
+
+
+def buttons(steps):
+    """Horse card: a fully trained horse has nothing left to improve."""
+    return ['sell'] if min(steps) >= DATA['max_step'] else ['sell', 'improve']
 
 
 def trained(born, steps):

@@ -41,6 +41,14 @@ class HorsePriceTest(unittest.TestCase):
             self.assertTrue(all(child[k] in (a[k], b[k]) for k in h.STATS))
         self.assertEqual(h.foal(a, b), {'load': 90, 'speed': 70, 'spirit': 120})
 
+    def test_card_buttons(self):
+        self.assertEqual(h.buttons((3, 3, 2)), ['sell', 'improve'])
+        self.assertEqual(h.buttons(FULL), ['sell'])
+
+    def test_repeat_sales_are_cheaper(self):
+        horse = BREEDS['thoroughbred']
+        self.assertEqual([h.sale(horse, sold=n) for n in range(3)], [70000, 35000, 17500])
+
 
 if __name__ == '__main__':
     unittest.main()

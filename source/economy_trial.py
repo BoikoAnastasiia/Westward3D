@@ -21,6 +21,26 @@ def chapter(n, prices=None, ranch=None, chapters=None):
     return dict(trip=trip, build=build, other=t['other_cents'][i], trips=-(-need // trip))
 
 
+def comeback(plots, ranch=None, homestead=None, food_yield=None):
+    """Days of hunting after the whole party died: empty till and pantry, ripe garden, two rookies for a week."""
+    ranch, homestead = ranch or read('ranch'), homestead or read('homestead')
+    food_yield = food_yield or read('resources')['food_yield']
+    r, u, crops = ranch['recovery'], ranch['upkeep'], homestead['garden']['crops']
+    rations = 2 * 7 * u['food_per_person_day']
+    money = 2 * u['hire_cents'] + 2 * 7 * u['base_travel_cents']
+    price = ranch['quote_trial']['food_value_cents']
+    for day in range(30):
+        for potatoes in range(plots + 1):
+            food = potatoes * food_yield['potato'] - day * r['owner_food_per_active_day']
+            meat = day * r['hunt_meat']
+            cash = (plots - potatoes) * crops['melon']['sale_cents'] + day * r['hunt_hides'] * r['hide_price_cents']
+            eaten = min(meat, max(0, rations - food))
+            short = max(0, rations - food - eaten)
+            if cash + (meat - eaten) * r['meat_price_cents'] - short * price >= money:
+                return day
+    raise ValueError('Не выбраться')
+
+
 def usd(cents):
     return ('$' + f'{cents / 100:.2f}').replace('.00', '').replace('.', ',')
 
@@ -64,6 +84,15 @@ def render():
               ('medkit', 'Аптечка'), ('powder_bomb', 'Пороховая бомба'), ('dynamite', 'Динамит'), ('food_day', 'Еда на человека в день'))]
     lines += ['| Бальзамы, от слабого до лучшего | ' + ', '.join(map(usd, combat['healing']['balm_cents'])) + ' |',
               f"| Виски | {usd(combat['healing']['whiskey']['cents'])} |", '',
+              '## Что продаём на ранчо', '',
+              'Продаём в любой день, деньги сразу. Шкуры и трофеи — в [добыче](LOOT.md#со-зверей), лошади — в [породах](LIVESTOCK.md#породы).', '',
+              '| Урожай одной секции | Продать | Или порций провизии |', '|---|---:|---:|']
+    names, res = read('resources')['items'], read('resources')['food_yield']
+    lines += [f"| {names[k]['name']} | {usd(c['sale_cents'])} | {res[k]} |" for k, c in read('homestead')['garden']['crops'].items()]
+    lines += [f"| Красная пшеница, редкие семена | {usd(read('homestead')['garden']['rare_crops']['red_wheat']['sale_cents'])} | 9 |",
+              f"| Пять яиц | {usd(ranch['poultry']['batch_price_cents'])} | 1 |",
+              f"| Порция мяса | {usd(ranch['recovery']['meat_price_cents'])} | 1 |", '',
+              'Обратно провизию не продаём. Яйца в 1870-х стоили 15–35 центов за дюжину, наши пять яиц за 15 центов — это верхняя цена.', '',
               '## Хватает ли заработка', '',
               'Расчёт семейного рейса. Прибыль — это плата заказчика минус жалованье и еда, плюс добыча '
               f"{usd(p['trial']['loot_cents'])} и доход ранчо за это время. «Остальное» — оружие, одежда и лошади главы.", '',
@@ -76,7 +105,15 @@ def render():
                      f"{usd(c['build']) if c['build'] else '—'} | {usd(c['other'])} | {c['trips']} |")
     lines += ['', f'Всего {total} рейсов на игру. В десятой главе «остальное» — это скаковая за $1000.', '',
               '**Что здесь предположение.** Плата по главам, добыча, доход ранчо и сумма на оружие с лошадьми назначены на глаз. '
-              'Не учтены гибель людей, лечение, покупка материалов, продажа жеребят и другие заказы. [Опыт](JOURNEY.md#опыт) пока рассчитан на 16 рейсов, его придётся растянуть.', '',
+              'Не учтены гибель людей, лечение, покупка материалов, продажа жеребят и другие заказы. [Опыт](JOURNEY.md#опыт) пока рассчитан на 16 рейсов: выживший боец станет асом уже в четвёртой главе.', '',
+              '## Если погиб весь отряд', '',
+              '**Решено автором.** Хозяин всегда может сам собрать на новый поход: охотой, огородом и продажей. Числа — предложение. '
+              'Нужны двое новичков на неделю: $6 за наём, $14 жалованья и 14 порций еды. Провизию можно вырастить, добыть или купить по $0,50 за порцию.', '',
+              'Худший случай: касса и кладовая пустые. Каждый удачный день охоты приносит оленя — 4 порции мяса, шкуру и рога на $4.', '',
+              '| Готовых грядок | Дней охоты до нового похода |', '|---:|---:|']
+    lines += [f"| {n or 'Нет'} | {comeback(n) or 'Сразу'} |" for n in (0, 4, 9, 16)]
+    lines += ['', 'Считаем, что урожай уже созрел: картофель идёт в провизию, дыню продаём. Одна проданная лошадь, даже мустанг за $70, оплачивает поход сразу. '
+              'Неудачные дни охоты и цена семян не учтены.', '',
               'Файл собирается командой python3 source/economy_trial.py.', '']
     return '\n'.join(lines)
 
