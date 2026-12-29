@@ -15,6 +15,9 @@ class ChaptersTest(unittest.TestCase):
         for field in ('key', 'attack', 'counter'):
             self.assertEqual(len({c[field] for c in PLAN['chapters']}), 10)
 
+    def test_two_phase_bosses(self):
+        self.assertEqual([n for n, c in enumerate(PLAN['chapters'], 1) if c['phases'] == 2], [3, 7, 10])
+
     def test_each_chapter_can_be_built_in_order(self):
         built = set()
         for number, chapter in enumerate(PLAN['chapters'], 1):
