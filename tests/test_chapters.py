@@ -96,7 +96,7 @@ class ChaptersTest(unittest.TestCase):
             self.assertEqual(money, sorted(set(money)), key)
             for level in building['levels']:
                 used = set(level['cost']) - {'money'}
-                self.assertTrue(used <= set(materials) - {'sulfur'} and level['cost']['wood'] > 0)
+                self.assertTrue(used <= set(materials) - {'sulfur'} | {'board', 'beam', 'stone', 'glass'} and used & {'wood', 'board'})
         self.assertNotIn('money', PLAN['buildings']['home']['levels'][0]['cost'])
         for key in materials:
             self.assertTrue({'buy', 'journey'} <= set(read('resources')['items'][key]['sources']), key)

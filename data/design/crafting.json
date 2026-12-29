@@ -62,5 +62,7 @@
    "name": "Толстые краги",
    "cost": {"leather": 8}
   }
- ]
+ ],
+ "day_work": {"tan_hides": 3, "note": "One resident, one day, one kind of work"},
+ "quarry": {"needs": "office_3", "people": 2, "days": 3, "stone": 16, "stone_load": 4}
 }
