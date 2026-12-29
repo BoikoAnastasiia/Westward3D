@@ -63,12 +63,19 @@ class ChaptersTest(unittest.TestCase):
         stalls = [RANCH['projects'][k]['add']['private_stalls'] for k in PLAN['stable_levels']]
         self.assertEqual([sum(stalls[:n]) for n in range(1, 6)], [1, 2, 4, 6, 8])
 
+    def test_four_riders_by_the_third_boss(self):
+        built = [p for c in PLAN['chapters'][:3] for p in c['projects']]
+        total = lambda key: RANCH['start'][key] + sum(RANCH['projects'][p]['add'].get(key, 0) for p in built)
+        self.assertGreaterEqual(total('private_stalls'), 4)
+        self.assertGreaterEqual(total('staff_capacity'), 4)
+        self.assertEqual(read('reputation')['from_chapter']['courier'], 3)
+
     def test_second_party_comes_with_the_barracks(self):
         self.assertEqual([k for k, p in RANCH['projects'].items() if p['add'].get('contracts')], ['barracks'])
 
     def test_some_projects_stay_optional(self):
         needed = {p for c in PLAN['chapters'] for p in c['projects']}
-        self.assertEqual(set(PROJECTS) - needed, {'coop', 'coop_plus', 'depot', 'annex', 'range'})
+        self.assertEqual(set(PROJECTS) - needed, {'coop', 'coop_plus', 'depot', 'annex'})
 
 
 if __name__ == '__main__':
