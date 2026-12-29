@@ -5,30 +5,37 @@ import unittest
 
 DATA = Path(__file__).resolve().parents[1] / 'data/design'
 read = lambda name: json.loads((DATA / (name + '.json')).read_text(encoding='utf-8'))
-PLAN, RANCH = read('chapters'), read('ranch')
-PROJECTS = {**RANCH['projects'], **PLAN['new_projects']}
+PLAN = read('chapters')
+LEVELS = {f'{key}_{n}': level for key, b in PLAN['buildings'].items() for n, level in enumerate(b['levels'], 1)}
 
 
 class ChaptersTest(unittest.TestCase):
     def test_ten_chapters_with_unique_attacks(self):
         self.assertEqual(len(PLAN['chapters']), len(read('enemies')['chapters']))
-        for field in ('key', 'attack'):
-            self.assertEqual(len({c[field] for c in PLAN['chapters']}), 10)
+        self.assertEqual(len({c['attack'] for c in PLAN['chapters']}), 10)
+        self.assertEqual(len({c['key'] for c in PLAN['chapters']}), 10)
 
     def test_two_phase_bosses(self):
         self.assertEqual([n for n, c in enumerate(PLAN['chapters'], 1) if c['phases'] == 2], [3, 7, 10])
 
     def test_each_chapter_can_be_built_in_order(self):
-        built = set()
-        for number, chapter in enumerate(PLAN['chapters'], 1):
+        built = []
+        for number, chapter in enumerate(PLAN['chapters'][:-1], 1):
             self.assertIn(chapter['key'], chapter['projects'])
-            for key in chapter['projects']:
-                project = PROJECTS[key]
-                self.assertNotIn(key, built)
-                self.assertLessEqual(set(project['requires']), built, key)
-                if project['chapter']:
-                    self.assertLess(PLAN['stage_opens_after_chapter'][project['chapter']], number, key)
-                built.add(key)
+            self.assertTrue(1 <= len(chapter['projects']) <= 3, number)
+            self.assertEqual({LEVELS[p]['chapter'] for p in chapter['projects']}, {number})
+            built += chapter['projects']
+        self.assertEqual(sorted(built), sorted(LEVELS))
+        for b in PLAN['buildings'].values():
+            order = [level['chapter'] for level in b['levels']]
+            self.assertEqual(order, sorted(set(order)))
+
+    def test_nothing_is_built_in_the_last_chapter(self):
+        last = PLAN['chapters'][-1]
+        self.assertEqual((last['projects'], last['key'], last['prepare']), ([], None, {}))
+        combat = read('combat')
+        late = [c for group in combat['model_from_chapter'].values() for c in group] + combat['healing']['balm_chapter']
+        self.assertLess(max(late), 9)
 
     def test_counters_are_open_before_their_boss(self):
         known = {x for group in PLAN['start'].values() for x in group}
@@ -68,24 +75,26 @@ class ChaptersTest(unittest.TestCase):
         for number, chapter in enumerate(PLAN['chapters'][1:], 2):
             top = read('enemies')['chapters'][number - 1]['ranks'][1]
             self.assertGreaterEqual(limit[chapter['workbench']], top, number)
+            bench = max(level['workbench'] for level in PLAN['buildings']['workshop']['levels'] if level['chapter'] <= number)
+            self.assertEqual(chapter['workbench'], bench)
 
-    def test_third_stable_level_gives_a_horse_to_everyone(self):
-        stalls = [RANCH['projects'][k]['add']['private_stalls'] for k in PLAN['stable_levels']]
-        self.assertEqual([sum(stalls[:n]) for n in range(1, 6)], [1, 2, 4, 6, 8])
+    def test_stable_grows(self):
+        stable = PLAN['buildings']['stable']['levels']
+        self.assertEqual([level['stalls'] for level in stable], [4, 4, 6, 8])
+        self.assertEqual(stable[2]['chapter'], 7)
 
     def test_four_riders_by_the_third_boss(self):
-        built = [p for c in PLAN['chapters'][:3] for p in c['projects']]
-        total = lambda key: RANCH['start'][key] + sum(RANCH['projects'][p]['add'].get(key, 0) for p in built)
-        self.assertGreaterEqual(total('private_stalls'), 4)
-        self.assertGreaterEqual(total('staff_capacity'), 4)
+        best = lambda field: max(level.get(field, 0) for level in LEVELS.values() if level['chapter'] <= 3)
+        self.assertGreaterEqual(min(best('stalls'), best('beds')), 4)
         self.assertEqual(read('reputation')['from_chapter']['courier'], 3)
 
-    def test_second_party_comes_with_the_barracks(self):
-        self.assertEqual([k for k, p in RANCH['projects'].items() if p['add'].get('contracts')], ['barracks'])
+    def test_two_full_parties_have_beds_and_horses(self):
+        self.assertEqual([k for k, level in LEVELS.items() if level.get('parties')], ['office_3'])
+        for field in ('beds', 'stalls'):
+            self.assertEqual(max(level.get(field, 0) for level in LEVELS.values()), 8)
 
-    def test_some_projects_stay_optional(self):
-        needed = {p for c in PLAN['chapters'] for p in c['projects']}
-        self.assertEqual(set(PROJECTS) - needed, {'kitchen', 'coop', 'coop_plus', 'depot', 'annex'})
+    def test_some_buildings_stay_optional(self):
+        self.assertFalse(set(PLAN['optional']) & set(PLAN['buildings']))
 
 
 if __name__ == '__main__':

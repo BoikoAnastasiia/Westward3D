@@ -26,7 +26,7 @@ class LootTests(unittest.TestCase):
 
     def test_lab_uses_known_items(self):
         items = loot.json.loads((loot.ROOT / 'data/design/resources.json').read_text(encoding='utf-8'))['items']
-        for key, recipe in (loot.DATA['laboratory'] | loot.DATA['kitchen']).items():
+        for key, recipe in (loot.DATA['infirmary'] | loot.DATA['workshop'] | loot.DATA['kitchen']).items():
             self.assertTrue({key, *recipe['cost']} <= set(items))
 
     def test_ranch_pays_best(self):

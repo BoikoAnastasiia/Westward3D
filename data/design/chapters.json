@@ -17,10 +17,14 @@
     "brace_reduces_mounted_charge",
     "hostage_flees_when_helpers_dead",
     "mask_against_poison_clouds",
-    "lab_in_chapter_5",
+    "nothing_to_build_in_chapter_10",
+    "bombs_in_workshop",
+    "healing_in_infirmary",
+    "taming_for_everyone",
     "mask_in_chapter_8",
     "four_horses_in_chapter_3",
-    "barracks_open_second_party",
+    "foals_in_chapter_7",
+    "whiskey_made_from_chapter_6",
     "horses_trained_for_sale",
     "sulfur_bought_then_mined",
     "no_classes",
@@ -28,36 +32,48 @@
     "two_weapons_each",
     "speed_only_from_mobility"
   ],
-  "stage_opens_after_chapter": {
-    "I": 1,
-    "II": 6,
-    "III": 8
+  "buildings": {
+    "home": {"name": "Дом", "levels": [
+      {"chapter": 1, "gives": "Своя крыша", "beds": 3},
+      {"chapter": 2, "gives": "Жилое крыло", "beds": 5},
+      {"chapter": 4, "gives": "Черепичная крыша", "beds": 5},
+      {"chapter": 9, "gives": "Второй этаж", "beds": 8}
+    ]},
+    "office": {"name": "Кабинет", "levels": [
+      {"chapter": 1, "gives": "Стол с картами, больше кандидатов"},
+      {"chapter": 3, "gives": "Книги с походными умениями"},
+      {"chapter": 7, "gives": "Зал карт, задания без нас", "parties": 2}
+    ]},
+    "kitchen": {"name": "Кухня", "levels": [
+      {"chapter": 2, "gives": "Кладовая и вяленое мясо"},
+      {"chapter": 6, "gives": "Сытный ужин и виски"},
+      {"chapter": 8, "gives": "Погреб"}
+    ]},
+    "workshop": {"name": "Мастерская", "levels": [
+      {"chapter": 2, "gives": "Дубинка, одежда, меткость оружия", "workbench": 1},
+      {"chapter": 4, "gives": "Топор, урон оружия", "workbench": 2},
+      {"chapter": 5, "gives": "Бомбы, особое улучшение", "workbench": 3},
+      {"chapter": 7, "gives": "Сабля, лучшая одежда", "workbench": 4}
+    ]},
+    "stable": {"name": "Конюшня", "levels": [
+      {"chapter": 3, "gives": "Стойла", "stalls": 4},
+      {"chapter": 5, "gives": "Загон для мустангов", "stalls": 4},
+      {"chapter": 7, "gives": "Жеребята", "stalls": 6},
+      {"chapter": 8, "gives": "Скачки", "stalls": 8}
+    ]},
+    "yard": {"name": "Учебный двор", "levels": [
+      {"chapter": 3, "gives": "Смена перка"},
+      {"chapter": 4, "gives": "Урок «Укрепление»"},
+      {"chapter": 6, "gives": "Опыт тем, кто дома"}
+    ]},
+    "infirmary": {"name": "Лазарет", "levels": [
+      {"chapter": 5, "gives": "Лечение травм, жгут, бальзамы"},
+      {"chapter": 6, "gives": "Противоядие, отвар"},
+      {"chapter": 8, "gives": "Сильные бальзамы, травма за день"}
+    ]}
   },
-  "new_projects": {
-    "kitchen": {
-      "name": "Кухня",
-      "requires": [
-        "roof"
-      ],
-      "chapter": null
-    },
-    "lab": {
-      "name": "Лаборатория",
-      "requires": [
-        "infirmary"
-      ],
-      "chapter": "I"
-    },
-    "lab_plus": {
-      "name": "Лаборатория, второй уровень",
-      "requires": [
-        "lab"
-      ],
-      "chapter": "I"
-    }
-  },
-  "brace_chance": 75,
-  "hostage_hit_chance": 80,
+  "optional": ["coop", "garden"],
+  "final_trigger": "buy_september",
   "start": {
     "skills": [
       "aim",
@@ -107,23 +123,16 @@
     "sabre": "Сабля",
     "maul": "Кувалда"
   },
-  "stable_levels": [
-    "stable",
-    "stall_plus",
-    "meadow",
-    "stud",
-    "range"
-  ],
   "chapters": [
-    {"projects": ["roof", "office"], "key": "office", "attack": "Пальба наобум", "counter": ["Залечь"], "phases": 1, "workbench": 0, "prepare": {"guards": ["Залечь"]}, "after_win": {"skills": ["high_shot", "random_fire"], "weapons": ["rifle"]}},
-    {"projects": ["store", "quarters", "workshop"], "key": "workshop", "attack": "Поджог", "counter": ["Раствор от огня"], "phases": 1, "workbench": 1, "prepare": {"items": ["Раствор от огня"], "skills": ["fast_reload"], "weapons": ["club"]}, "after_win": {"skills": ["arson"], "items": ["Зажигательная бутылка"]}},
-    {"projects": ["stable", "stall_plus", "meadow"], "key": "meadow", "attack": "Конный наскок", "counter": ["Переносная баррикада"], "phases": 2, "workbench": 1, "prepare": {"items": ["Переносная баррикада"], "skills": ["lasso"]}, "after_win": {"skills": ["mounted_charge"], "weapons": ["shotgun"]}},
-    {"projects": ["yard"], "key": "yard", "attack": "Таран", "counter": ["Укрепление"], "phases": 1, "workbench": 2, "prepare": {"guards": ["Укрепление"], "skills": ["knockout", "sand"], "weapons": ["axe"]}, "after_win": {"skills": ["ram"]}},
-    {"projects": ["infirmary", "lab"], "key": "lab", "attack": "Рваная рана и динамит", "counter": ["Жгут"], "phases": 1, "workbench": 2, "prepare": {"items": ["Жгут", "Аптечка", "Пороховая бомба"]}, "after_win": {"skills": ["gash"], "weapons": ["whip", "machete"], "items": ["Динамит"]}},
-    {"projects": ["lab_plus"], "key": "lab_plus", "attack": "Яд", "counter": ["Противоядие"], "phases": 1, "workbench": 2, "prepare": {"items": ["Противоядие"]}, "after_win": {"skills": ["poison"], "items": ["Яд"]}},
-    {"projects": ["stud"], "key": "stud", "attack": "Картечница Гатлинга", "counter": ["Залечь", "mounted_charge"], "phases": 2, "workbench": 3, "prepare": {"items": ["Ослепляющая бомба"], "weapons": ["sabre"]}, "after_win": {"skills": ["two_guns"], "weapons": ["second_revolver"]}},
-    {"projects": ["frame", "upper", "loft"], "key": "loft", "attack": "Дым", "counter": ["Стрельба на слух"], "phases": 1, "workbench": 3, "prepare": {"guards": ["Стрельба на слух"], "items": ["Маска", "Ядовитая бомба"]}, "after_win": {"skills": ["smoke_screen"], "items": ["Дымовая шашка"]}},
-    {"projects": ["barracks"], "key": "barracks", "attack": "Заложник", "counter": [], "phases": 1, "workbench": 4, "prepare": {"weapons": ["maul"]}, "after_win": {"skills": ["volley"]}},
-    {"projects": ["range"], "key": "range", "attack": "Жирный босс", "counter": ["Маска", "Раствор от огня", "Противоядие"], "phases": 2, "workbench": 4, "prepare": {}, "after_win": {}}
+    {"projects": ["home_1", "office_1"], "key": "office_1", "attack": "Пальба наобум", "counter": ["Залечь"], "phases": 1, "workbench": 0, "prepare": {"guards": ["Залечь"]}, "after_win": {"skills": ["high_shot", "random_fire"], "weapons": ["rifle"]}},
+    {"projects": ["home_2", "kitchen_1", "workshop_1"], "key": "workshop_1", "attack": "Поджог", "counter": ["Раствор от огня"], "phases": 1, "workbench": 1, "prepare": {"items": ["Раствор от огня"], "skills": ["fast_reload"], "weapons": ["club"]}, "after_win": {"skills": ["arson"], "items": ["Зажигательная бутылка"]}},
+    {"projects": ["office_2", "stable_1", "yard_1"], "key": "stable_1", "attack": "Конный наскок", "counter": ["Переносная баррикада"], "phases": 2, "workbench": 1, "prepare": {"items": ["Переносная баррикада"], "skills": ["lasso"]}, "after_win": {"skills": ["mounted_charge"], "weapons": ["shotgun"]}},
+    {"projects": ["home_3", "workshop_2", "yard_2"], "key": "yard_2", "attack": "Таран", "counter": ["Укрепление"], "phases": 1, "workbench": 2, "prepare": {"guards": ["Укрепление"], "skills": ["knockout", "sand"], "weapons": ["axe"]}, "after_win": {"skills": ["ram"]}},
+    {"projects": ["workshop_3", "stable_2", "infirmary_1"], "key": "infirmary_1", "attack": "Рваная рана и динамит", "counter": ["Жгут"], "phases": 1, "workbench": 3, "prepare": {"items": ["Жгут", "Аптечка", "Пороховая бомба"]}, "after_win": {"skills": ["gash"], "weapons": ["whip", "machete"], "items": ["Динамит"]}},
+    {"projects": ["kitchen_2", "yard_3", "infirmary_2"], "key": "infirmary_2", "attack": "Яд", "counter": ["Противоядие"], "phases": 1, "workbench": 3, "prepare": {"items": ["Противоядие"]}, "after_win": {"skills": ["poison"], "items": ["Яд"]}},
+    {"projects": ["office_3", "workshop_4", "stable_3"], "key": "stable_3", "attack": "Картечница Гатлинга", "counter": ["Залечь", "mounted_charge"], "phases": 2, "workbench": 4, "prepare": {"items": ["Ослепляющая бомба"], "weapons": ["sabre"]}, "after_win": {"skills": ["two_guns"], "weapons": ["second_revolver"]}},
+    {"projects": ["kitchen_3", "stable_4", "infirmary_3"], "key": "stable_4", "attack": "Дым", "counter": ["Стрельба на слух"], "phases": 1, "workbench": 4, "prepare": {"weapons": ["maul"], "guards": ["Стрельба на слух"], "items": ["Маска", "Ядовитая бомба"]}, "after_win": {"skills": ["smoke_screen"], "items": ["Дымовая шашка"]}},
+    {"projects": ["home_4"], "key": "home_4", "attack": "Заложник", "counter": [], "phases": 1, "workbench": 4, "prepare": {}, "after_win": {"skills": ["volley"]}},
+    {"projects": [], "key": null, "attack": "Жирный босс", "counter": ["Маска", "Раствор от огня", "Противоядие"], "phases": 2, "workbench": 4, "prepare": {}, "after_win": {}}
   ]
 }
