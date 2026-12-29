@@ -24,7 +24,7 @@ def sale(born, steps=(0, 0, 0), sold=0):
 
 
 def buttons(steps):
-    """Horse card: a fully trained horse has nothing left to improve."""
+    """Horse card: a fully trained horse can only be sold. Every sale asks to confirm."""
     return ['sell'] if min(steps) >= DATA['max_step'] else ['sell', 'improve']
 
 

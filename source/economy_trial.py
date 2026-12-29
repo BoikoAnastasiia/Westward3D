@@ -46,7 +46,7 @@ def usd(cents):
 
 
 def render():
-    p, ranch, combat = read('prices'), read('ranch'), read('combat')
+    p, ranch = read('prices'), read('ranch')
     guns = read('chapters')
     lines = ['# Цены', '',
              '[Последние решения](DECISIONS.md) · [Ранчо](RANCH.md#что-нужно-для-построек) · [Лошади](LIVESTOCK.md#породы) · [Данные](../data/design/prices.json)', '',
@@ -67,32 +67,7 @@ def render():
              '[Библиотека Ла-Кросса](https://archives.lacrosselibrary.org/blog/sawmills-nails-and-immigrants/), '
              '[цены и заработки 1870-х](https://libraryguides.missouri.edu/pricesandwages/1870-1879). '
              'Первые два — популярные пересказы, цены приблизительные. Надёжной цены мустанга и першерона не нашли.', '',
-             '## Оружие', '',
-             '| Оружие | ★ | ★★ | ★★★ |', '|---|---:|---:|---:|']
-    lines += [f"| {w['name']} | " + ' | '.join(map(usd, w['cents'])) + ' |' for w in p['weapons'].values()]
-    made = {'club': 'дубинка', 'axe': 'топор', 'whip': 'хлыст', 'machete': 'тесак', 'sabre': 'сабля', 'maul': 'кувалда'}
-    up = p['weapon_upgrades']
-    lines += ['', 'Названия моделей — в [арсенале](ARSENAL.md#модели). Продаём за половину.', '',
-              '**Делаем в мастерской**, платим за материалы: ' + ', '.join(f"{made[k]} {usd(v)}" for k, v in p['made_weapons'].items()) + '.', '',
-              f"**Улучшение одного оружия:** меткость {usd(up['aim'])}, урон {usd(up['damage'])}, особое {usd(up['special'])}.", '',
-              '## Одежда', '', '| Уровень | ' + ' | '.join(map(str, range(1, 8))) + ' |', '|---|' + '---:|' * 7,
-              '| Комплект | ' + ' | '.join(map(usd, p['outfit_levels'])) + ' |', '',
-              f"Каждое улучшение одежды стоит {p['outfit_upgrade_percent']}% цены комплекта.", '',
-              '## Расходники', '', '| Предмет | Цена |', '|---|---:|']
-    s = p['supplies']
-    lines += [f'| {n} | {usd(s[k])} |' for k, n in (('cartridge', 'Патрон'), ('bandage', 'Бинт'), ('antidote', 'Противоядие'),
-              ('medkit', 'Аптечка'), ('powder_bomb', 'Пороховая бомба'), ('dynamite', 'Динамит'), ('food_day', 'Еда на человека в день'))]
-    lines += ['| Бальзамы, от слабого до лучшего | ' + ', '.join(map(usd, combat['healing']['balm_cents'])) + ' |',
-              f"| Виски | {usd(combat['healing']['whiskey']['cents'])} |", '',
-              '## Что продаём на ранчо', '',
-              'Продаём в любой день, деньги сразу. Шкуры и трофеи — в [добыче](LOOT.md#со-зверей), лошади — в [породах](LIVESTOCK.md#породы).', '',
-              '| Урожай одной секции | Продать | Или порций провизии |', '|---|---:|---:|']
-    names, res = read('resources')['items'], read('resources')['food_yield']
-    lines += [f"| {names[k]['name']} | {usd(c['sale_cents'])} | {res[k]} |" for k, c in read('homestead')['garden']['crops'].items()]
-    lines += [f"| Красная пшеница, редкие семена | {usd(read('homestead')['garden']['rare_crops']['red_wheat']['sale_cents'])} | 9 |",
-              f"| Пять яиц | {usd(ranch['poultry']['batch_price_cents'])} | 1 |",
-              f"| Порция мяса | {usd(ranch['recovery']['meat_price_cents'])} | 1 |", '',
-              'Обратно провизию не продаём. Яйца в 1870-х стоили 15–35 центов за дюжину, наши пять яиц за 15 центов — это верхняя цена.', '',
+             'Цены всех вещей — в [каталоге](CATALOG.md): у каждой одна базовая цена.', '',
               '## Хватает ли заработка', '',
               'Расчёт семейного рейса. Прибыль — это плата заказчика минус жалованье и еда, плюс добыча '
               f"{usd(p['trial']['loot_cents'])} и доход ранчо за это время. «Остальное» — оружие, одежда и лошади главы.", '',

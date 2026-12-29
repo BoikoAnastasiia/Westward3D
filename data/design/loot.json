@@ -33,7 +33,7 @@
    "name": "Ондатра",
    "meat": 0,
    "hide_tenths": 1,
-   "hide_cents": 75,
+   "hide_cents": 25,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -87,7 +87,7 @@
    "name": "Бобр",
    "meat": 2,
    "hide_tenths": 3,
-   "hide_cents": 500,
+   "hide_cents": 600,
    "trophy": "Бобровая струя",
    "trophy_weight": 0,
    "trophy_cents": 225
@@ -96,7 +96,7 @@
    "name": "Выдра",
    "meat": 0,
    "hide_tenths": 2,
-   "hide_cents": 300,
+   "hide_cents": 800,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -144,7 +144,7 @@
    "hide_cents": 425,
    "trophy": "Клыки вапити",
    "trophy_weight": 0,
-   "trophy_cents": 175
+   "trophy_cents": 500
   },
   "bison": {
    "name": "Бизон",
@@ -177,10 +177,10 @@
    "name": "Медведь",
    "meat": 0,
    "hide_tenths": 20,
-   "hide_cents": 900,
+   "hide_cents": 2000,
    "trophy": "Когти и клыки",
    "trophy_weight": 0,
-   "trophy_cents": 450
+   "trophy_cents": 500
   },
   "alligator": {
    "name": "Аллигатор",
@@ -231,7 +231,7 @@
    "name": "Скунс",
    "meat": 0,
    "hide_tenths": 1,
-   "hide_cents": 75,
+   "hide_cents": 100,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -351,10 +351,10 @@
    },
    {
     "weight": 6,
-    "name": "Часы или украшение",
+    "name": "Ценная находка",
     "count": "1",
     "load": 0,
-    "value_cents": 1200
+    "value_cents": 450
    },
    {
     "weight": 4,
