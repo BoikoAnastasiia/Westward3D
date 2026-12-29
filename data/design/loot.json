@@ -364,6 +364,15 @@
    "herbs": 5
   }
  },
+ "healing_root_percent": 10,
+ "kitchen": {
+  "whiskey": {
+   "cost": {
+    "corn": 2
+   },
+   "hours": 3
+  }
+ },
  "laboratory": {
   "medkit": {
    "cost": {
@@ -372,17 +381,42 @@
    },
    "hours": 4
   },
-  "healing_root": {
+  "root_brew": {
+   "cost": {
+    "healing_root": 1,
+    "healing_herbs": 2
+   },
+   "hours": 2
+  },
+  "balm_1": {
+   "cost": {
+    "healing_herbs": 1
+   },
+   "hours": 1
+  },
+  "balm_2": {
    "cost": {
     "healing_herbs": 2
    },
    "hours": 1
   },
-  "tonic": {
+  "balm_3": {
    "cost": {
     "healing_herbs": 3
    },
    "hours": 2
+  },
+  "balm_4": {
+   "cost": {
+    "healing_herbs": 4
+   },
+   "hours": 3
+  },
+  "balm_5": {
+   "cost": {
+    "healing_herbs": 6
+   },
+   "hours": 4
   },
   "antidote": {
    "cost": {

@@ -50,7 +50,7 @@ class BattleTrial(unittest.TestCase):
             self.assertAlmostEqual(u['hp'], 10 + health * .35)
 
     def test_vials_heal_a_fixed_number(self):
-        for kind, gain in (('tonic', 60), ('elixir', 100)):
+        for kind, gain in (('balm_1', 30), ('balm_5', 125)):
             for endurance, health in ((2, 85), (10, 125)):
                 man = dict(battle.fighter(), endurance=endurance, health=health, medicine=kind)
                 u = battle.Battle([man], [battle.foe('bandit')], 1).units[0]
@@ -69,6 +69,36 @@ class BattleTrial(unittest.TestCase):
         for _ in range(5):
             fight.tick(u)
         self.assertAlmostEqual(u['hp'], 10 + u['health'] * .3)
+
+    def test_brew_heals_everything_but_takes_the_action(self):
+        fight = battle.Battle([dict(battle.fighter(), medicine='brew')], [battle.foe('bandit')], 1)
+        u = fight.units[0]
+        u.update(hp=5, focus=2)
+        self.assertTrue(fight.help(u))
+        for _ in range(3):
+            fight.tick(u)
+        self.assertEqual(u['hp'], u['health'])
+
+    def test_whiskey_is_a_shield_that_spoils_the_aim(self):
+        fight = battle.Battle([dict(battle.fighter(), medicine='whiskey')], [battle.foe('bandit')], 1)
+        u, e = fight.units
+        fight.cover, u['at'], e['at'], u['focus'] = {}, (3, 3), (5, 3), 2
+        before = fight.hit(u, u['at'], e, e['at'])
+        self.assertFalse(fight.help(u))
+        self.assertEqual(fight.hit(u, u['at'], e, e['at']), before - 20)
+        fight.hurt(u, u['health'] * .5)
+        self.assertEqual(u['hp'], u['health'])
+        u['extra'] = 10
+        for _ in range(3):
+            fight.tick(u)
+        self.assertEqual((u['extra'], u['hp']), (0, u['health']))
+        self.assertEqual(fight.hit(u, u['at'], e, e['at']), before)
+
+    def test_better_balm_heals_more(self):
+        heal = battle.HEAL
+        for key in ('balm_health', 'balm_cents', 'balm_chapter'):
+            self.assertEqual(heal[key], sorted(set(heal[key])))
+            self.assertEqual(len(heal[key]), 5)
 
     def test_foes_carry_medicine_too(self):
         seen = {battle.foe('bandit', rng=battle.Random(s))['medicine'] for s in range(60)}

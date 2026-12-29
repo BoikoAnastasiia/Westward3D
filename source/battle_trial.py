@@ -148,7 +148,8 @@ class Battle:
         if any(self.cover.get(c) == 'rock' or c in bodies for c in path):
             return 0
         cover = self.cover.get(path[-1], 'open') if path else 'open'
-        return chance(COMBAT, u['weapon'], d, mode, u['shoot'], u.get('quality', 'standard'), cover) or 0
+        p = chance(COMBAT, u['weapon'], d, mode, u['shoot'], u.get('quality', 'standard'), cover) or 0
+        return max(1, p - HEAL['whiskey']['aim_less']) if p and u.get('drunk') else p
 
     def power(self, u, target):
         raw = u['bite'] if u['weapon'] == 'bite' else DAMAGE[u['weapon']]
@@ -167,7 +168,10 @@ class Battle:
         return total
 
     def hurt(self, target, amount, bleeding=False):
-        target['hp'] -= amount
+        soaked = min(target.get('extra', 0), amount)
+        if soaked:
+            target['extra'] -= soaked
+        target['hp'] -= amount - soaked
         target['bleed'] |= bleeding
         if target['hp'] <= 0 and not target['down']:
             target['down'], target['falls'] = True, target['falls'] + 1
@@ -189,7 +193,11 @@ class Battle:
         """Bleeding at the end of the own turn. A fallen fighter loses a mark instead."""
         if u.get('chewing') and not u['down'] and not u['gone']:
             u['chewing'] -= 1
-            u['hp'] = min(u['health'], u['hp'] + u['health'] * HEAL['root_percent'] / 100)
+            u['hp'] = min(u['health'], u['hp'] + u['health'] * u['chew_percent'] / 100)
+        if u.get('drunk'):
+            u['drunk'] -= 1
+            if not u['drunk']:
+                u['extra'] = 0
         if u['bleed'] and not u['gone']:
             if u['down']:
                 u['marks'] -= 1
@@ -198,10 +206,16 @@ class Battle:
                 self.hurt(u, FOES['bleed'])
 
     def help(self, u):
-        """True when the turn went on medicine. The root costs focus, not the action."""
+        """True when the turn went on medicine. The root and whiskey cost focus, not the action."""
         kind = u.get('medicine')
         if kind == 'root' and u['hp'] <= .7 * u['health'] and u['focus']:
-            u.update(medicine=None, chewing=HEAL['root_turns'][0], focus=u['focus'] - 1)
+            u.update(medicine=None, chewing=HEAL['root_turns'][0], chew_percent=HEAL['root_percent'], focus=u['focus'] - 1)
+        if kind == 'brew' and u['hp'] <= .5 * u['health']:
+            u.update(medicine=None, chewing=HEAL['brew_turns'], chew_percent=HEAL['brew_percent'])
+            return True
+        if kind == 'whiskey' and u['focus'] and self.threat(u, u['at']) > 0:
+            w = HEAL['whiskey']
+            u.update(medicine=None, drunk=w['turns'], extra=u['health'] * w['extra_percent'] / 100, focus=u['focus'] - 1)
         if kind == 'bandage':
             cells = self.reachable(u)
             for v in self.units:
@@ -212,7 +226,8 @@ class Battle:
                         v.update(down=False, hp=v['health'] * BANDAGE / 100, bleed=False)
                         u['medicine'] = None
                         return True
-        gain = {'bandage': u['health'] * BANDAGE / 100, 'tonic': HEAL['tonic_health'], 'elixir': HEAL['elixir_health']}.get(kind)
+        balms = {f'balm_{i}': n for i, n in enumerate(HEAL['balm_health'], 1)}
+        gain = u['health'] * BANDAGE / 100 if kind == 'bandage' else balms.get(kind)
         if gain and u['hp'] <= .4 * u['health']:
             u.update(hp=min(u['health'], u['hp'] + gain), medicine=None, bleed=u['bleed'] and kind != 'bandage')
             return True

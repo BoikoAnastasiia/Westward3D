@@ -231,10 +231,12 @@
     "bandage_percent": [35, 45, 55],
     "root_percent": 10,
     "root_turns": [3, 4, 5],
-    "tonic_health": 60,
-    "elixir_health": 100,
-    "tonic_cents": 40,
-    "elixir_cents": 120
+    "brew_percent": 34,
+    "brew_turns": 3,
+    "balm_health": [30, 50, 70, 95, 125],
+    "balm_cents": [15, 30, 50, 80, 120],
+    "balm_chapter": [1, 3, 5, 7, 9],
+    "whiskey": {"extra_percent": 50, "turns": 3, "aim_less": 20, "cents": 20}
   },
   "close_combat": {
     "shaken": 40,
