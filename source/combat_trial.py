@@ -36,12 +36,11 @@ def options(kind, wildlife_success=False, negotiation_success=False, spotted_ear
     return choices
 
 
-def equipped(weapon, arrows, cartridges, *, rules, strength=5):
-    if weapon == 'knife':
-        return True
+def equipped(weapon, *, rules, strength=5):
+    """Ammunition is endless, only the strength for a bow matters."""
     if weapon == 'bow':
-        return arrows > 0 and strength >= rules['weapons']['bow']['strength_required']
-    return weapon in ('revolver','shotgun','rifle') and cartridges > 0
+        return strength >= rules['weapons']['bow']['strength_required']
+    return weapon in rules['weapons']
 
 
 def sand_allowed(rules, known, terrain, distance, ap, uses=0, blocked=False):

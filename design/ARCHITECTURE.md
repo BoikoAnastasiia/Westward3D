@@ -46,18 +46,18 @@ Godot 4.8 Standard, GDScript, Compatibility. В project.godot основной �
 |---|---|
 | CampaignState | save_version, catalog_revision, campaign_id, seed, rng_state, campaign_day, first_hunt_won, owner, ranch, personnel, expeditions_log, active_expedition, applied_ids |
 | Owner | owner_id, veteran, recovery_days_left, hunger. У владельца нет походной роли |
-| Ranch | house_condition, completed_project_ids, food, water, ammo, hides, treasury_cents, upkeep_priority |
+| Ranch | house_condition, completed_project_ids, food, water, hides, treasury_cents, upkeep_priority |
 | Contract | contract_id, client_transport, requirements, itinerary_id |
 | Hunt | battle_id, owner_id, animal_ids, tutorial_step, loot_pending |
 | Expedition | expedition_id, contract_id, day, phase, journey, member_ids, clients, supplies, orders, pending |
 | Journey | itinerary_id, stage_index от 0, progress на текущем участке, arrived |
 | PersonState | person_id, role_id, background_id, visual_id, stats, injuries, xp, perk_ids, employment, missed_days, equipment, health, fatigue, cold |
-| Supplies | food, water, ammo, arrows, money, wage_reserve_cents |
+| Supplies | food, water, money, wage_reserve_cents |
 | Orders | pace_id, camp_type, watch_person_id, assignments |
 | PendingEncounter | encounter_id, resume_phase, participant_ids, help_roll, resolved_choices |
 | BattleState | battle_id, layout_id, round, turn_order, active_unit_id, units, occupied_cells, cover_cells |
-| BattleUnit | unit_id, person_id при наличии, side, occupation, cell, stance, health, strength, initiative, ap, next_ap_delta, dazed, unconscious, weapon_id, loaded, ammo, arrows, techniques, effects, reaction |
-| BattleResult | battle_id, outcome, changes_by_person_id, ammo_spent, offered_loot |
+| BattleUnit | unit_id, person_id при наличии, side, occupation, cell, stance, health, strength, initiative, ap, next_ap_delta, dazed, unconscious, weapon_id, loaded, techniques, effects, reaction |
+| BattleResult | battle_id, outcome, changes_by_person_id, offered_loot |
 | DayReport | day, stage_before, stage_after, cost, checks, incidents, changes |
 
 Коллекции сохраняем как JSON. Клетка — пара целых чисел. В начале active_expedition пуст. Данные наёмника хранятся в personnel, отряд ссылается на него по ID. Переселенцы относятся к контракту. Денежные средства похода учитываются отдельно от кассы ранчо. Дни похода отсчитываются с 1. Для повторяющихся номеров дней используем ключ из expedition_id и day. ID людей уникальны в партии. Несколько переселенцев могут иметь один role_id. ID модели используется только для визуализации. Состояние случайного генератора и длинные идентификаторы сериализуем строками без потери точности. Числа из JSON проверяем на целочисленность перед переводом в int.
@@ -82,7 +82,7 @@ Godot 4.8 Standard, GDScript, Compatibility. В project.godot основной �
 
 После отправки отряд сразу оказывается в начальной точке назначенного пути. После завершения похода выжившие сразу возвращаются на ранчо. Дороги к старту и обратно не занимают дней, не расходуют ресурсы и не создают событий. dispatch и finish_expedition не вызывают commit_day для этих переходов. Расходы самого контракта учитываются как прежде.
 
-Ресурсы описаны в [каталоге](../data/design/resources.json). В пробе храним количества по ID. food, water, ammo, hides и treasury_cents — представления тех же остатков food, water, ammo, hide, money. У каждого остатка один источник. Продажа, распределение продуктов и работа списывают исходные предметы один раз после проверки. Для хозяйства считаем еду в половинах порций. Пять отдельных яиц составляют одну партию каталога. Храним число яиц и несушек, режим кладки, идентификатор коня и его назначение. В начале выращивания резервируем места и родителя, сохраняем остаток дней и размер выводка. Раз в сытые сутки уменьшаем срок на единицу, при нуле добавляем молодняк и закрываем цикл. Пробные расчёты в ranch_trial.py и combat_trial.py. Дерево строит python3 source/ranch_tree.py.
+Ресурсы описаны в [каталоге](../data/design/resources.json). В пробе храним количества по ID. food, water, hides и treasury_cents — представления тех же остатков food, water, hide, money. У каждого остатка один источник. Продажа, распределение продуктов и работа списывают исходные предметы один раз после проверки. Для хозяйства считаем еду в половинах порций. Пять отдельных яиц составляют одну партию каталога. Храним число яиц, кур и цыплят, яйцо в гнезде, идентификатор коня и его назначение. В начале выращивания резервируем места и родителя, сохраняем остаток дней и размер выводка. Раз в сытые сутки уменьшаем срок на единицу, при нуле добавляем молодняк и закрываем цикл. Пробные расчёты в ranch_trial.py и combat_trial.py. Дерево строит python3 source/ranch_tree.py.
 
 В Ranch добавляем состояния home_slots, cleared_debris_ids, dirt_by_zone, grumbled, nest, egg_policy. Случайные следы и реплики используют отдельный генератор, чтобы уборка не меняла результаты боя. Переустановка предмета возвращает заменённый предмет в сундук. Новый цвет сохраняется у конкретного окна. Подтверждение работы списывает её стоимость в часах, уборка не вызывает commit_day.
 

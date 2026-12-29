@@ -8,97 +8,53 @@
       3,
       4
     ],
-    "compost_per_new_plot": 1,
-    "compost_days": 4,
     "plots_per_action": 4,
     "crops": {
-      "corn": {
-        "days": 8,
-        "seed_cents": 30,
-        "sale_cents": 135
-      },
-      "beans": {
-        "days": 7,
-        "seed_cents": 40,
-        "sale_cents": 150
-      },
-      "peas": {
-        "days": 5,
-        "seed_cents": 30,
-        "sale_cents": 90
-      },
-      "potato": {
-        "days": 9,
-        "seed_cents": 50,
-        "sale_cents": 150
-      },
-      "tomato": {
-        "days": 8,
-        "seed_cents": 50,
-        "sale_cents": 200
-      },
-      "pumpkin": {
-        "days": 10,
-        "seed_cents": 40,
-        "sale_cents": 150
-      },
-      "carrot": {
-        "days": 6,
-        "seed_cents": 20,
-        "sale_cents": 90
-      },
-      "turnip": {
-        "days": 4,
-        "seed_cents": 20,
-        "sale_cents": 50
-      },
-      "onion": {
-        "days": 6,
-        "seed_cents": 20,
-        "sale_cents": 120
-      },
-      "cabbage": {
-        "days": 8,
-        "seed_cents": 30,
-        "sale_cents": 120
-      },
-      "beet": {
-        "days": 7,
-        "seed_cents": 30,
-        "sale_cents": 100
-      },
-      "radish": {
-        "days": 3,
-        "seed_cents": 10,
-        "sale_cents": 40
-      },
-      "cucumber": {
-        "days": 5,
-        "seed_cents": 30,
-        "sale_cents": 100
-      },
-      "pepper": {
-        "days": 9,
-        "seed_cents": 50,
-        "sale_cents": 220
-      },
-      "melon": {
-        "days": 10,
-        "seed_cents": 60,
-        "sale_cents": 250
-      },
-      "squash": {
-        "days": 6,
-        "seed_cents": 30,
-        "sale_cents": 100
-      }
+      "corn": {"days": 8, "sale_cents": 137},
+      "beans": {"days": 7, "sale_cents": 148},
+      "peas": {"days": 5, "sale_cents": 92},
+      "potato": {"days": 9, "sale_cents": 146},
+      "tomato": {"days": 8, "sale_cents": 207},
+      "pumpkin": {"days": 10, "sale_cents": 153},
+      "carrot": {"days": 6, "sale_cents": 87},
+      "turnip": {"days": 4, "sale_cents": 52},
+      "onion": {"days": 6, "sale_cents": 118},
+      "cabbage": {"days": 8, "sale_cents": 123},
+      "beet": {"days": 7, "sale_cents": 104},
+      "radish": {"days": 3, "sale_cents": 38},
+      "cucumber": {"days": 5, "sale_cents": 97},
+      "pepper": {"days": 9, "sale_cents": 223},
+      "melon": {"days": 10, "sale_cents": 256},
+      "squash": {"days": 6, "sale_cents": 97}
     },
     "rare_crops": {
-      "alfalfa": {"name": "Люцерна", "use": "stable", "days": 8},
-      "healing_herb": {"name": "Эхинацея", "use": "medkit", "days": 7, "herbs": 2},
-      "red_wheat": {"name": "Красная пшеница", "use": "food", "days": 10, "food": 9, "sale_cents": 270},
-      "hops": {"name": "Хмель", "use": "sale", "days": 10, "sale_cents": 450}
-    }
+      "alfalfa": {
+        "name": "Люцерна",
+        "use": "stable",
+        "days": 8,
+        "sale_cents": 186
+      },
+      "healing_herb": {
+        "name": "Эхинацея",
+        "use": "medkit",
+        "days": 7,
+        "herbs": 2
+      },
+      "red_wheat": {
+        "name": "Красная пшеница",
+        "use": "food",
+        "days": 10,
+        "food": 9,
+        "sale_cents": 274
+      },
+      "hops": {
+        "name": "Хмель",
+        "use": "sale",
+        "days": 10,
+        "sale_cents": 463
+      }
+    },
+    "free_planting": true
   },
   "library": {
     "lesson_days": 3,
@@ -129,5 +85,19 @@
     "lessons": 3,
     "ordinary_xp": 800,
     "hard_xp": 2800
+  },
+  "orchard": {
+    "opens_with_plots": 9,
+    "places": 8,
+    "first_days": 14,
+    "every_days": 7,
+    "trees": {
+      "apple": {"sale_cents": 187, "plant_cents": 135},
+      "pear": {"sale_cents": 204, "plant_cents": 135},
+      "plum": {"sale_cents": 213, "plant_cents": 145},
+      "peach": {"sale_cents": 236, "plant_cents": 160},
+      "lemon": {"sale_cents": 268, "plant_cents": 240},
+      "orange": {"sale_cents": 317, "plant_cents": 275}
+    }
   }
 }

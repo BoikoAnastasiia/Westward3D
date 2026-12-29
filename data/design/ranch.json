@@ -9,7 +9,6 @@
     "candidates": 2,
     "students_per_lesson": 1,
     "reserve_food": 16,
-    "reserve_ammo": 0,
     "treatment_beds": 0,
     "reserve_water": 16,
     "private_stalls": 0,
@@ -27,7 +26,6 @@
     "candidates": 4,
     "students_per_lesson": 2,
     "reserve_food": 96,
-    "reserve_ammo": 80,
     "treatment_beds": 1,
     "reserve_water": 96,
     "private_stalls": 8,
@@ -100,7 +98,6 @@
       "requires": [],
       "add": {
         "reserve_food": 32,
-        "reserve_ammo": 40,
         "reserve_water": 32
       },
       "area": "house",
@@ -111,7 +108,7 @@
         "board": 3,
         "nails": 2
       },
-      "effect": "По 48 еды и воды, 40 патронов"
+      "effect": "По 48 еды и воды"
     },
     "coop": {
       "name": "Курятник",
@@ -129,7 +126,7 @@
         "nails": 1,
         "reeds": 2
       },
-      "effect": "5 мест и первые 5 несушек"
+      "effect": "5 мест и первая курица"
     },
     "stable": {
       "name": "Первая конюшня",
@@ -285,8 +282,7 @@
       "action": "expand",
       "add": {
         "reserve_food": 48,
-        "reserve_water": 48,
-        "reserve_ammo": 40
+        "reserve_water": 48
       },
       "area": "depot",
       "chapter": "II",
@@ -298,7 +294,7 @@
         "nails": 3,
         "stone": 2
       },
-      "effect": "По 96 еды и воды, 80 патронов"
+      "effect": "По 96 еды и воды"
     },
     "barracks": {
       "name": "Казарма",
@@ -366,7 +362,7 @@
         "nails": 2,
         "reeds": 2
       },
-      "effect": "До 10 несушек. Новых птиц покупаем отдельно"
+      "effect": "До 10 кур. Новых птиц покупаем отдельно"
     },
     "stall_plus": {
       "name": "Второе стойло",
@@ -552,14 +548,15 @@
     "starting_water": 0
   },
   "poultry": {
-    "included_hens": 5,
     "max_hens": 10,
     "daily_product": "eggs",
     "default_choice": "food",
     "eggs_per_hen": 1,
     "eggs_per_batch": 5,
     "batch_price_cents": 15,
-    "hen_price_cents": 100
+    "hen_price_cents": 57,
+    "first_capacity": 5,
+    "start_hens": 1
   },
   "clock": {
     "start": 8,
@@ -852,7 +849,7 @@
     }
   },
   "livestock": {
-    "half_units_per_coop": 1,
+    "half_units_per_coop": 0,
     "half_units_per_horse": 1,
     "postal_days": [
       2,
@@ -862,9 +859,11 @@
     "horse_price_cents": 10000,
     "pack_slots": 4,
     "brood": {
-      "days": 7,
-      "eggs": 5,
-      "young": 2
+      "eggs": 1,
+      "hatch_days": 1,
+      "grow_days": 2,
+      "days": 3,
+      "young": 1
     },
     "foal": {
       "days": 14,

@@ -203,7 +203,6 @@ def harvest_trial(garden, resources, planted, sold, side):
     cash = food = 0
     for i, crop_id in enumerate(planted):
         crop = garden['crops'][crop_id]
-        cash -= crop['seed_cents']
         if i in sold:
             cash += crop['sale_cents']
         else:

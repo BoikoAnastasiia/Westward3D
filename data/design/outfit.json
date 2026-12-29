@@ -8,7 +8,7 @@
   "kinds": {
     "bullet": {"name": "Стёганая подкладка", "against": "Пули и дробь", "less": 1},
     "blow": {"name": "Дублёная кожа", "against": "Ножи, удары и укусы", "less": 3},
-    "fire": {"name": "Плотное сукно", "against": "Огонь и взрывы", "less": 5},
+    "fire": {"name": "Пропитка от огня", "against": "Огонь и взрывы", "less": 5},
     "bleed": {"name": "Тугие ремни", "against": "Кровотечение", "chance_less": 30}
   },
   "later_kinds": {

@@ -52,7 +52,7 @@ class EconomyTest(unittest.TestCase):
 
     def test_hunted_deer_matches_recovery(self):
         deer, r = e.read('loot')['animals']['deer'], e.read('ranch')['recovery']
-        self.assertEqual((deer['meat'], deer['hide_cents'] + deer['trophy_cents']), (r['hunt_meat'], r['hide_price_cents']))
+        self.assertEqual((deer['meat'], round((deer['hide_cents'] + deer['trophy_cents']) * e.read('loot')['trade']['price_percent']['ranch'] / 100)), (r['hunt_meat'], r['hide_price_cents']))
 
     def test_garden_has_food_and_cash_crops(self):
         crops, food = e.read('homestead')['garden']['crops'], e.read('resources')['food_yield']
@@ -60,7 +60,7 @@ class EconomyTest(unittest.TestCase):
         eat = {k for k, c in crops.items() if food[k] * portion > c['sale_cents']}
         self.assertTrue({'corn', 'potato'} <= eat)
         self.assertTrue({'pepper', 'melon', 'tomato'} <= set(crops) - eat)
-        self.assertTrue(all(c['sale_cents'] > c['seed_cents'] for c in crops.values()))
+        self.assertFalse(any('seed_cents' in c for c in crops.values()))
 
 
 if __name__ == '__main__':

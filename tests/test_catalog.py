@@ -18,7 +18,7 @@ class CatalogTest(unittest.TestCase):
 
     def test_same_price_in_other_files(self):
         goods, prices = c.read('goods'), c.read('prices')['supplies']
-        for mine, theirs in (('food', 'food_day'), ('ammo', 'cartridge'), ('bandage', 'bandage'), ('antidote', 'antidote'), ('medkit', 'medkit')):
+        for mine, theirs in (('food', 'food_day'), ('bandage', 'bandage'), ('antidote', 'antidote'), ('medkit', 'medkit')):
             self.assertEqual(goods['priced'][mine], prices[theirs])
         gear = {i['name']: i['cents'] for i in goods['groups']['gear']['items']}
         self.assertEqual((gear['Пороховая бомба'], gear['Динамит']), (prices['powder_bomb'], prices['dynamite']))

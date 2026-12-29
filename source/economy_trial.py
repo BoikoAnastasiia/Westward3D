@@ -28,12 +28,13 @@ def comeback(plots, ranch=None, homestead=None, food_yield=None):
     r, u, crops = ranch['recovery'], ranch['upkeep'], homestead['garden']['crops']
     rations = 2 * 7 * u['food_per_person_day']
     money = 2 * u['hire_cents'] + 2 * 7 * u['base_travel_cents']
-    price = ranch['quote_trial']['food_value_cents']
+    trade = read('loot')['trade']
+    price = ranch['quote_trial']['food_value_cents'] * trade['buy_percent']['ranch'] / 100
     for day in range(30):
         for potatoes in range(plots + 1):
             food = potatoes * food_yield['potato'] - day * r['owner_food_per_active_day']
             meat = day * r['hunt_meat']
-            cash = (plots - potatoes) * crops['melon']['sale_cents'] + day * r['hunt_hides'] * r['hide_price_cents']
+            cash = (plots - potatoes) * crops['melon']['sale_cents'] * trade['price_percent']['ranch'] / 100 + day * r['hunt_hides'] * r['hide_price_cents']
             eaten = min(meat, max(0, rations - food))
             short = max(0, rations - food - eaten)
             if cash + (meat - eaten) * r['meat_price_cents'] - short * price >= money:
@@ -83,12 +84,12 @@ def render():
               'Не учтены гибель людей, лечение, покупка материалов, продажа жеребят и другие заказы. [Опыт](JOURNEY.md#опыт) пока рассчитан на 16 рейсов: выживший боец станет асом уже в четвёртой главе.', '',
               '## Если погиб весь отряд', '',
               '**Решено автором.** Хозяин всегда может сам собрать на новый поход: охотой, огородом и продажей. Числа — предложение. '
-              'Нужны двое новичков на неделю: $6 за наём, $14 жалованья и 14 порций еды. Провизию можно вырастить, добыть или купить по $0,50 за порцию.', '',
+              'Нужны двое новичков на неделю: $6 за наём, $14 жалованья и 14 порций еды. Провизию можно вырастить, добыть или купить по $0,55 за порцию.', '',
               'Худший случай: касса и кладовая пустые. Каждый удачный день охоты приносит оленя — 4 порции мяса, шкуру и рога на $4.', '',
               '| Готовых грядок | Дней охоты до нового похода |', '|---:|---:|']
     lines += [f"| {n or 'Нет'} | {comeback(n) or 'Сразу'} |" for n in (0, 4, 9, 16)]
-    lines += ['', 'Считаем, что урожай уже созрел: картофель идёт в провизию, дыню продаём. Одна проданная лошадь, даже мустанг за $70, оплачивает поход сразу. '
-              'Неудачные дни охоты и цена семян не учтены.', '',
+    lines += ['', 'Считаем, что урожай уже созрел: картофель идёт в провизию, дыню продаём. Одна проданная лошадь, даже мустанг за $90, оплачивает поход сразу. '
+              'Продажа и покупка посчитаны с коэффициентами ранчо. Неудачные дни охоты не учтены.', '',
               'Файл собирается командой python3 source/economy_trial.py.', '']
     return '\n'.join(lines)
 

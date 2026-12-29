@@ -170,20 +170,20 @@ class DesignTests(unittest.TestCase):
     def test_livestock_week(self):
         r = design.read('ranch')
         built = ['stable','coop','coop_plus']
-        for policy,net,cash in [('food',14,500),('sell',-14,710)]:
+        for policy,net,cash,left in [('food',15,500,15),('sell',-7,710,0)]:
             halves, eggs, money = 16,0,0
             for day in range(1,8):
                 out = livestock_day(r,built,day,hens=10,horses=1,halves=halves,
                                     eggs=eggs,rent=1,policy=policy)
                 halves,eggs = out['halves'],out['eggs']
                 money += out['egg_sales']+out['rent']
-            self.assertEqual((halves-16,money,eggs),(net,cash,0))
+            self.assertEqual((halves-16,money,eggs),(net,cash,left))
 
     def test_breeding(self):
         from ranch_trial import start_breeding
         r = design.read('ranch')
         b = ['coop','coop_plus','stable','stall_plus']
-        self.assertEqual(start_breeding(r,b,'brood',5,5,0),dict(days=7,young=2,eggs=0,cents=0))
+        self.assertEqual(start_breeding(r,b,'brood',5,5,0),dict(days=3,young=1,eggs=4,cents=0))
         self.assertEqual(start_breeding(r,b,'brood',9,5,0)['young'],1)
         self.assertEqual(start_breeding(r,b,'foal',1,0,600),dict(days=14,young=1,eggs=0,cents=0))
         for kind,n in [('foal',2),('brood',10)]:
@@ -191,7 +191,7 @@ class DesignTests(unittest.TestCase):
                 start_breeding(r,b,kind,n,5,600)
         for feed in (0,2):
             o=livestock_day(r,b,2,hens=5,horses=1,halves=feed,brooding=True,raising=True)
-            self.assertEqual((o['eggs'],o['brood_tick'],o['foal_tick']),(4,1,1) if feed else (0,0,0))
+            self.assertEqual((o['eggs'],o['brood_tick'],o['foal_tick']),(4,1,1) if feed else (4,1,0))
         with self.assertRaises(ValueError):
             livestock_day(r,b,2,hens=5,horses=1,halves=4,raising=True,rent=1)
 
@@ -231,7 +231,7 @@ class DesignTests(unittest.TestCase):
         self.assertEqual(farm(4,0,halves=6,eggs=4)['eggs'],3)
         self.assertEqual(farm(5,2,halves=6)['rent'],500)
         self.assertEqual(farm(5,2,halves=4,reserved=4)['feed'],0)
-        self.assertEqual(farm(5,2,halves=4,reserved=4)['produced'],0)
+        self.assertEqual(farm(5,2,halves=4,reserved=4)['produced'],2)
         self.assertEqual(farm(5,2,halves=0)['rent'],0)
         self.assertEqual(farm(5,0,halves=32)['eggs'],5)
         with self.assertRaises(ValueError):
@@ -241,9 +241,9 @@ class DesignTests(unittest.TestCase):
         garden = design.read('homestead')['garden']
         resources = design.read('resources')
         crops = ['potato','potato','tomato','corn']
-        self.assertEqual(harvest_trial(garden,resources,crops,{2},2),(20,13))
-        self.assertEqual(harvest_trial(garden,resources,crops,set(),2),(-180,15))
-        self.assertEqual(harvest_trial(garden,resources,['potato']*16,set(),4),(-800,80))
+        self.assertEqual(harvest_trial(garden,resources,crops,{2},2),(207,13))
+        self.assertEqual(harvest_trial(garden,resources,crops,set(),2),(0,15))
+        self.assertEqual(harvest_trial(garden,resources,['potato']*16,set(),4),(0,80))
         with self.assertRaises(ValueError):
             harvest_trial(garden,resources,['corn']*17,set(),4)
 
@@ -323,7 +323,7 @@ class DesignTests(unittest.TestCase):
         rare = g['rare_crops']
         self.assertFalse(set(rare) & set(g['crops']))
         self.assertEqual({c['use'] for c in rare.values()},{'stable','medkit','food','sale'})
-        shop = max((c['sale_cents']-c['seed_cents'])/c['days'] for c in g['crops'].values())
+        shop = max(c['sale_cents']/c['days'] for c in g['crops'].values())
         self.assertGreater(rare['hops']['sale_cents']/rare['hops']['days'],shop)
         self.assertGreater(rare['red_wheat']['food']/rare['red_wheat']['days'],5/9)
 
@@ -427,10 +427,9 @@ class DesignTests(unittest.TestCase):
         self.assertEqual(battle.options('ambush',True,True,True),{'fight'})
         self.assertIn('avoid',battle.options('animals',True))
         self.assertNotIn('avoid',battle.options('animals'))
-        self.assertFalse(battle.equipped(None,6,6,rules=design.read('combat')))
-        self.assertFalse(battle.equipped('bow',0,6,rules=design.read('combat')))
-        self.assertTrue(battle.equipped('bow',6,0,rules=design.read('combat')))
-        self.assertTrue(battle.equipped('knife',0,0,rules=design.read('combat')))
+        self.assertFalse(battle.equipped(None,rules=design.read('combat')))
+        self.assertTrue(battle.equipped('bow',rules=design.read('combat')))
+        self.assertTrue(battle.equipped('knife',rules=design.read('combat')))
 
     def test_skill_bounds(self):
         stats = self.p['backgrounds']['trapper']['stats']
@@ -500,7 +499,7 @@ class DesignTests(unittest.TestCase):
 
     def test_strength(self):
         c = design.read('combat')
-        self.assertFalse(battle.equipped('bow',6,0,rules=c,strength=2))
+        self.assertFalse(battle.equipped('bow',rules=c,strength=2))
         self.assertIsNone(battle.chance(c,'bow',3,strength=2))
         self.assertEqual(battle.chance(c,'bow',3,strength=3),82)
         self.assertEqual(battle.chance(c,'revolver',3,strength=1),battle.chance(c,'revolver',3,strength=10))

@@ -38,8 +38,7 @@
         "aimed"
       ],
       "damage": 30,
-      "capacity": 6,
-      "ammo": "ammo"
+      "capacity": 6
     },
     "shotgun": {
       "base": [
@@ -54,8 +53,7 @@
         "aimed"
       ],
       "damage": 55,
-      "capacity": 2,
-      "ammo": "ammo"
+      "capacity": 2
     },
     "rifle": {
       "base": [
@@ -75,8 +73,7 @@
         "aimed"
       ],
       "damage": 45,
-      "capacity": 1,
-      "ammo": "ammo"
+      "capacity": 1
     },
     "bow": {
       "base": [
@@ -94,7 +91,6 @@
       ],
       "damage": 35,
       "capacity": 1,
-      "ammo": "arrows",
       "strength_required": 3
     },
     "knife": {
@@ -257,9 +253,9 @@
     "brew_percent": 34,
     "brew_turns": 3,
     "balm_health": [30, 50, 70, 95, 125],
-    "balm_cents": [100, 200, 350, 500, 800],
+    "balm_cents": [87, 215, 465, 840, 1475],
     "balm_chapter": [1, 2, 4, 6, 8],
-    "whiskey": {"extra_percent": 50, "turns": 3, "aim_less": 20, "cents": 100}
+    "whiskey": {"extra_percent": 50, "turns": 3, "aim_less": 20, "cents": 63}
   },
   "close_combat": {
     "shaken": 40,

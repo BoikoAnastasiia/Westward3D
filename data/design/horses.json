@@ -16,6 +16,6 @@
     "percheron": {"name": "Першерон", "chapter": 6, "load": 90, "speed": 40, "spirit": 120},
     "thoroughbred": {"name": "Чистокровная скаковая", "chapter": 7, "load": 25, "speed": 70, "spirit": 90}
   },
-  "price": {"base": 2500, "load_cubed": 0.05, "speed_from": 40, "speed_cubed": 3.6, "spirit_from": 90, "spirit": 100, "step_percent": 4, "sell_percent": 70},
+  "price": {"base": 2500, "load_cubed": 0.05, "speed_from": 40, "speed_cubed": 3.6, "spirit_from": 90, "spirit": 100, "step_percent": 4, "sell_percent": 90},
   "wild": {"meet_percent": 10, "tame_percent": 50, "beast_friend_percent": 75, "one_better": {"load": 15, "speed": 6, "spirit": 10}}
 }

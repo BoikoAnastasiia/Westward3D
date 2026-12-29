@@ -221,7 +221,7 @@ def validate_ranch(rules, ranch):
             'Срок простоя и шанс новой встречи')
     require(all(c['risk'] in u['risk_bonus'] for c in ranch['contract_examples'].values()),
             'Надбавка за риск')
-    require(u['grace_days']==2 and u['can_rehire_departed'] and projects['coop']['add']['hen_capacity']==ranch['poultry']['included_hens'],
+    require(u['grace_days']==2 and u['can_rehire_departed'] and projects['coop']['add']['hen_capacity']==ranch['poultry']['first_capacity'],
             'Содержание наёмников')
     require(min(start['staff_capacity'],start['candidates'])>=2 and start['students_per_lesson']>=1
             and min(start['reserve_food'],start['reserve_water'])>0, 'Базовые наём и обучение')
@@ -251,7 +251,7 @@ def validate_resources(rules, ranch, data):
     require(hen['max_hens']==ranch['limits']['hen_capacity'] and hen['eggs_per_batch']>0
             and data['food_yield'][hen['daily_product']]==1,'Порция яиц')
     animals = ranch['livestock']
-    require(animals['half_units_per_coop']==animals['half_units_per_horse']==1
+    require(animals['half_units_per_coop']==0 and animals['half_units_per_horse']==1
             and set(animals['postal_days'])<=set(range(1,8)), 'Содержание животных')
     decor = {j['decor'] for j in data['jobs'].values() if 'decor' in j}
     for key,job in data['jobs'].items():
@@ -273,8 +273,9 @@ def validate_homestead(data, resources, people):
     for k,c in g['crops'].items():
         require(k in resources['food_yield'],k+' порции')
         number(c['days'],[1,100],k+' days')
-        for field in ('seed_cents','sale_cents'):
-            number(c[field],[1,1000],k+' '+field)
+        number(c['sale_cents'],[1,1000],k+' sale_cents')
+    for k,t in data['orchard']['trees'].items():
+        require('orchard' in resources['items'][k]['sources'] and k in resources['food_yield'],k+' сад')
     require(0 < lib['with_manual_days'] < lib['lesson_days'], 'Срок обучения')
     for k,book in lib['books'].items():
         require(('passive' in book) != ('language' in book), k+' тип книги')
@@ -291,7 +292,7 @@ def validate_combat(rules, data, resources):
         number(cost,[1,data['ap']],action)
     for name,w in data['weapons'].items():
         if 'shots' in w:
-            require(w['ammo'] in resources['items'],name+' боезапас')
+            require('ammo' not in w,name+' боезапас не считаем')
             require(set(w['shots'])<=set(data['cost']) & set(data['aim']['mode']),name+' выстрелы')
             require(w['base']==sorted(w['base'],reverse=True),name+' дистанция')
     for key,unit in data['examples'].items():

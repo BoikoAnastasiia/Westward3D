@@ -30,9 +30,11 @@ class HorsePriceTest(unittest.TestCase):
         wagon = json.loads((ROOT / 'data/design/journey.json').read_text())['speed']['clients']['family_wagon']['speed']
         self.assertTrue(all(h.cells(b['speed']) >= wagon for b in BREEDS.values()))
 
-    def test_buying_training_and_reselling_never_pays(self):
+    def test_reselling_without_training_never_pays(self):
+        trade = json.loads((ROOT / 'data/design/loot.json').read_text())['trade']
+        self.assertEqual(h.DATA['price']['sell_percent'], trade['price_percent']['ranch'])
         for b in BREEDS.values():
-            self.assertLess(h.sale(b, FULL), h.price(b))
+            self.assertLess(h.sale(b), h.price(b))
 
     def test_foal_takes_each_stat_from_a_parent(self):
         a, b = BREEDS['percheron'], BREEDS['thoroughbred']
@@ -47,7 +49,7 @@ class HorsePriceTest(unittest.TestCase):
 
     def test_repeat_sales_are_cheaper(self):
         horse = BREEDS['thoroughbred']
-        self.assertEqual([h.sale(horse, sold=n) for n in range(3)], [70000, 35000, 17500])
+        self.assertEqual([h.sale(horse, sold=n) for n in range(3)], [90000, 45000, 22500])
 
 
 if __name__ == '__main__':
