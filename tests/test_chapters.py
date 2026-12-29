@@ -43,7 +43,7 @@ class ChaptersTest(unittest.TestCase):
         skills = set(read('people')['perks']) | set(PLAN['skill_names'])
         weapons = set(read('combat')['weapons']) | set(PLAN['new_weapons'])
         self.assertLessEqual(skills | weapons | set(PLAN['guards']), known)
-        self.assertEqual(len(skills), 18)
+        self.assertEqual(len(skills), 19)
 
     def test_enemies_do_not_carry_weapons_too_early(self):
         foes, opened = read('enemies'), set(PLAN['start']['weapons'])
@@ -52,6 +52,16 @@ class ChaptersTest(unittest.TestCase):
                 if first == number:
                     self.assertIn(foes['people'][kind]['weapon'], opened, kind)
             opened |= set(chapter['after_win'].get('weapons', []))
+
+    def test_models_open_in_order_and_after_their_weapon(self):
+        combat, opened = read('combat'), dict.fromkeys(PLAN['start']['weapons'], 1)
+        for number, chapter in enumerate(PLAN['chapters'], 1):
+            opened |= dict.fromkeys(chapter['after_win'].get('weapons', []), number + 1)
+        for weapon, names in combat['models'].items():
+            chapters, damage = combat['model_from_chapter'][weapon], list(combat['model_damage'][weapon].values())
+            self.assertEqual((len(names), len(chapters), len(damage)), (3, 3, 3))
+            self.assertEqual((chapters, damage), (sorted(set(chapters)), sorted(set(damage))))
+            self.assertEqual(chapters[0], opened[weapon])
 
     def test_workbench_keeps_up_with_ranks(self):
         limit = {b['level']: b['outfit_max'] for b in read('outfit')['workbench']}
@@ -75,7 +85,7 @@ class ChaptersTest(unittest.TestCase):
 
     def test_some_projects_stay_optional(self):
         needed = {p for c in PLAN['chapters'] for p in c['projects']}
-        self.assertEqual(set(PROJECTS) - needed, {'coop', 'coop_plus', 'depot', 'annex'})
+        self.assertEqual(set(PROJECTS) - needed, {'kitchen', 'coop', 'coop_plus', 'depot', 'annex'})
 
 
 if __name__ == '__main__':

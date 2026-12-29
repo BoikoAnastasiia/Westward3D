@@ -100,6 +100,26 @@ class BattleTrial(unittest.TestCase):
             self.assertEqual(heal[key], sorted(set(heal[key])))
             self.assertEqual(len(heal[key]), 5)
 
+    def test_parts_raise_damage_and_aim(self):
+        man, enemy = battle.fighter(), battle.foe('bandit')
+        fight = battle.Battle([man], [enemy], 1)
+        u, e = fight.units
+        fight.cover, u['at'], e['at'] = {}, (3, 3), (8, 3)
+        power, hit = fight.power(u, e), fight.hit(u, u['at'], e, e['at'])
+        u['parts'] = ('damage', 'aim')
+        self.assertEqual((fight.power(u, e), fight.hit(u, u['at'], e, e['at'])), (power + 3, hit + 8))
+
+    def test_thrown_knife_costs_focus_and_runs_out(self):
+        fight = battle.Battle([dict(battle.fighter(), perks={'throw'})], [battle.foe('bandit')], 1)
+        u, e = fight.units
+        fight.cover, u['at'], e['at'], e['hp'] = {}, (3, 3), (5, 3), 1000
+        for _ in range(5):
+            u['focus'] = 2
+            fight.throw(u)
+        self.assertEqual(u['thrown'], 3)
+        self.assertFalse(e['bleed'])
+        self.assertLess(e['hp'], 1000)
+
     def test_foes_carry_medicine_too(self):
         seen = {battle.foe('bandit', rng=battle.Random(s))['medicine'] for s in range(60)}
         self.assertEqual(seen, set(battle.FOES['medicine_percent']))

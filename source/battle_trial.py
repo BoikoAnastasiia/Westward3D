@@ -17,7 +17,7 @@ PEOPLE = json.loads((DATA / 'people.json').read_text(encoding='utf-8'))
 OUTFIT = json.loads((DATA / 'outfit.json').read_text(encoding='utf-8'))
 HEAL = COMBAT['healing']
 BANDAGE = HEAL['bandage_percent'][0]
-DAMAGE = COMBAT['turn_trial']['damage']
+MODELS, PARTS, THROW = COMBAT['model_damage'], COMBAT['weapon_parts'], COMBAT['throwing_knife']
 BLEEDS = {'knife', 'shotgun', 'bite'}
 GROWTH = ('shoot', 'endurance', 'shoot', 'mobility', 'endurance', 'initiative')
 PERKS = ((2, 'aim'), (4, 'hip'), (6, 'fast_reload'))
@@ -149,10 +149,13 @@ class Battle:
             return 0
         cover = self.cover.get(path[-1], 'open') if path else 'open'
         p = chance(COMBAT, u['weapon'], d, mode, u['shoot'], u.get('quality', 'standard'), cover) or 0
+        if p and 'aim' in u.get('parts', ()):
+            p = min(99, p + PARTS['aim'])
         return max(1, p - HEAL['whiskey']['aim_less']) if p and u.get('drunk') else p
 
     def power(self, u, target):
-        raw = u['bite'] if u['weapon'] == 'bite' else DAMAGE[u['weapon']]
+        raw = u['bite'] if u['weapon'] == 'bite' else MODELS[u['weapon']][u.get('quality', 'standard')]
+        raw += PARTS['damage'] * ('damage' in u.get('parts', ()))
         if u['weapon'] == 'knife':
             raw += 2 * (u['strength'] - 5)
         return max(1, raw - target['armor']['blow' if u['weapon'] in ('knife', 'bite') else 'bullet'])
@@ -286,11 +289,26 @@ class Battle:
         if mode == 'aimed':
             u['focus'] -= 1
         self.attack(u, foes[target], mode)
+        self.throw(u)
         if 'hip' in u['perks'] and u['weapon'] == 'revolver' and u['focus'] >= 3 and u['loaded']:
             left = [e for e in self.others(u) if self.hit(u, u['at'], e, e['at'], 'hip') >= 40]
             if left:
                 u['focus'] -= 3
                 self.attack(u, max(left, key=lambda e: self.hit(u, u['at'], e, e['at'], 'hip')), 'hip')
+
+    def throw(self, u):
+        """A knife costs focus, not the action. It stays in the target, so no bleeding."""
+        if 'throw' not in u['perks'] or u['focus'] < THROW['focus'] or u.get('thrown', 0) >= THROW['carried']:
+            return
+        spot = dict(u, weapon='revolver', parts=())
+        near = [(self.hit(spot, u['at'], e, e['at']), e) for e in self.others(u) if distance(u['at'], e['at']) <= THROW['range']]
+        near = [(p, e) for p, e in near if p]
+        if near:
+            p, e = max(near, key=lambda x: x[0])
+            u['focus'] -= THROW['focus']
+            u['thrown'] = u.get('thrown', 0) + 1
+            if self.rng.random() * 100 < p:
+                self.hurt(e, max(1, THROW['damage'] - e['armor']['blow']))
 
     def reload(self, u):
         n = min(COMBAT['weapons'][u['weapon']]['capacity'] - u['loaded'], u['spare'])

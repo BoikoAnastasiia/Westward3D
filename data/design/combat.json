@@ -227,6 +227,29 @@
       }
     }
   },
+  "model_damage": {
+    "revolver": {"crude": 22, "standard": 24, "fine": 27},
+    "rifle": {"crude": 31, "standard": 34, "fine": 38},
+    "shotgun": {"crude": 34, "standard": 38, "fine": 42},
+    "bow": {"crude": 26, "standard": 28, "fine": 31},
+    "knife": {"crude": 23, "standard": 25, "fine": 28}
+  },
+  "weapon_parts": {"damage": 3, "aim": 8},
+  "models": {
+    "revolver": ["Попутчик", "Капитан", "Шериф"],
+    "rifle": ["Горец", "Пехотинец", "Бизон"],
+    "shotgun": ["Фермер", "Кучер", "Судья"],
+    "bow": ["Ясеневый лук", "Лук из гикори", "Лук из маклюры"],
+    "knife": ["Охотничий нож", "Нож Боуи", "Арканзасский кинжал"]
+  },
+  "model_from_chapter": {
+    "revolver": [1, 4, 7],
+    "rifle": [2, 5, 8],
+    "shotgun": [4, 6, 9],
+    "bow": [1, 4, 7],
+    "knife": [1, 4, 7]
+  },
+  "throwing_knife": {"focus": 2, "range": 4, "damage": 15, "carried": 3},
   "healing": {
     "bandage_percent": [35, 45, 55],
     "root_percent": 10,

@@ -365,6 +365,7 @@
   }
  },
  "healing_root_percent": 10,
+ "healing_root_cents": 40,
  "kitchen": {
   "whiskey": {
    "cost": {

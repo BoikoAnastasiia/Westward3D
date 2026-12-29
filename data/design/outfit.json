@@ -11,6 +11,9 @@
     "fire": {"name": "Плотное сукно", "against": "Огонь и взрывы", "less": 5},
     "bleed": {"name": "Тугие ремни", "against": "Кровотечение", "chance_less": 30}
   },
+  "later_kinds": {
+    "poison": {"name": "Толстые краги", "against": "Яд", "chance_less": 30, "from_chapter": 6}
+  },
   "workbench": [
     {"level": 1, "outfit_max": 2, "harness_max": 1},
     {"level": 2, "outfit_max": 4, "harness_max": 2},
