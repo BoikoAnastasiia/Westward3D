@@ -49,6 +49,31 @@ class BattleTrial(unittest.TestCase):
             self.assertTrue(fight.help(u))
             self.assertAlmostEqual(u['hp'], 10 + health * .35)
 
+    def test_vials_heal_a_fixed_number(self):
+        for kind, gain in (('tonic', 60), ('elixir', 100)):
+            for endurance, health in ((2, 85), (10, 125)):
+                man = dict(battle.fighter(), endurance=endurance, health=health, medicine=kind)
+                u = battle.Battle([man], [battle.foe('bandit')], 1).units[0]
+                u.update(hp=10, bleed=True)
+                fight = battle.Battle([man], [battle.foe('bandit')], 1)
+                self.assertTrue(fight.help(u))
+                self.assertEqual(u['hp'], min(health, 10 + gain))
+                self.assertTrue(u['bleed'])
+
+    def test_root_heals_slowly_and_keeps_the_action(self):
+        fight = battle.Battle([dict(battle.fighter(), medicine='root')], [battle.foe('bandit')], 1)
+        u = fight.units[0]
+        u.update(hp=10, focus=2)
+        self.assertFalse(fight.help(u))
+        self.assertEqual(u['focus'], 1)
+        for _ in range(5):
+            fight.tick(u)
+        self.assertAlmostEqual(u['hp'], 10 + u['health'] * .3)
+
+    def test_foes_carry_medicine_too(self):
+        seen = {battle.foe('bandit', rng=battle.Random(s))['medicine'] for s in range(60)}
+        self.assertEqual(seen, set(battle.FOES['medicine_percent']))
+
     def test_more_people_help(self):
         for chapter in (1, 10):
             few, many = (battle.chapter_trial(chapter, '3-4', n, 50)['won'] for n in (2, 4))

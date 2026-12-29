@@ -6,6 +6,7 @@
   "bleed": 5,
   "outfit": {"level_shift_percent": {"-1": 25, "0": 60, "1": 15}, "upgrade_percent": [40, 30, 20, 10]},
   "quality_from_rank": {"crude": 1, "standard": 3, "fine": 6},
+  "medicine_percent": {"none": 50, "bandage": 30, "root": 20},
   "leader_flee_percent": 70,
   "ambush_distance": 5,
   "dynamite_health_percent": [80, 30],

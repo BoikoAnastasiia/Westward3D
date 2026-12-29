@@ -378,6 +378,12 @@
    },
    "hours": 1
   },
+  "tonic": {
+   "cost": {
+    "healing_herbs": 3
+   },
+   "hours": 2
+  },
   "antidote": {
    "cost": {
     "healing_herbs": 3

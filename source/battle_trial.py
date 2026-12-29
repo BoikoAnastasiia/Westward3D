@@ -15,7 +15,8 @@ FOES = json.loads((DATA / 'enemies.json').read_text(encoding='utf-8'))
 COMBAT = json.loads((DATA / 'combat.json').read_text(encoding='utf-8'))
 PEOPLE = json.loads((DATA / 'people.json').read_text(encoding='utf-8'))
 OUTFIT = json.loads((DATA / 'outfit.json').read_text(encoding='utf-8'))
-BANDAGE = COMBAT['healing']['bandage_percent'][0]
+HEAL = COMBAT['healing']
+BANDAGE = HEAL['bandage_percent'][0]
 DAMAGE = COMBAT['turn_trial']['damage']
 BLEEDS = {'knife', 'shotgun', 'bite'}
 GROWTH = ('shoot', 'endurance', 'shoot', 'mobility', 'endurance', 'initiative')
@@ -54,7 +55,7 @@ def fighter(background='soldier', rank=1, weapon='revolver', quality=None, outfi
         s[GROWTH[i % len(GROWTH)]] += 1
     return dict(s, name=background, health=75 + 5 * s['endurance'], weapon=weapon,
                 quality=quality or gun_quality(rank), armor=armor(*(outfit or (rank,))),
-                care=0.7, bandage=1, perks={p for r, p in PERKS if rank >= r})
+                care=0.7, medicine='bandage', perks={p for r, p in PERKS if rank >= r})
 
 
 def gun_quality(rank):
@@ -84,7 +85,8 @@ def foe(kind, rank=1, rng=None):
     o = FOES['outfit']
     outfit = (shifted(rank, o['level_shift_percent'], rng),
               tuple(rng.choices(list(OUTFIT['kinds']), k=rng.choices(range(OUTFIT['upgrades'] + 1), o['upgrade_percent'])[0])))
-    return dict(record, **stats, name=kind, rank=rank, outfit=outfit, armor=armor(*outfit),
+    meds = FOES['medicine_percent']
+    return dict(record, **stats, medicine=rng.choices(list(meds), list(meds.values()))[0], name=kind, rank=rank, outfit=outfit, armor=armor(*outfit),
                 health=75 + 5 * stats['endurance'], quality=gun_quality(rank),
                 perks={p for r, p in PERKS if rank >= r})
 
@@ -185,6 +187,9 @@ class Battle:
 
     def tick(self, u):
         """Bleeding at the end of the own turn. A fallen fighter loses a mark instead."""
+        if u.get('chewing') and not u['down'] and not u['gone']:
+            u['chewing'] -= 1
+            u['hp'] = min(u['health'], u['hp'] + u['health'] * HEAL['root_percent'] / 100)
         if u['bleed'] and not u['gone']:
             if u['down']:
                 u['marks'] -= 1
@@ -193,19 +198,23 @@ class Battle:
                 self.hurt(u, FOES['bleed'])
 
     def help(self, u):
-        if not u.get('bandage'):
-            return False
-        cells = self.reachable(u)
-        for v in self.units:
-            if v['side'] == u['side'] and v['down'] and not v['gone'] and v['bleed'] and v['marks'] <= 2:
-                near = [c for c in cells if distance(c, v['at']) == 1]
-                if near:
-                    u['at'] = min(near, key=lambda c: self.threat(u, c))
-                    v.update(down=False, hp=v['health'] * BANDAGE / 100, bleed=False)
-                    u['bandage'] = 0
-                    return True
-        if u['hp'] <= .4 * u['health']:
-            u.update(bleed=False, hp=min(u['health'], u['hp'] + u['health'] * BANDAGE / 100), bandage=0)
+        """True when the turn went on medicine. The root costs focus, not the action."""
+        kind = u.get('medicine')
+        if kind == 'root' and u['hp'] <= .7 * u['health'] and u['focus']:
+            u.update(medicine=None, chewing=HEAL['root_turns'][0], focus=u['focus'] - 1)
+        if kind == 'bandage':
+            cells = self.reachable(u)
+            for v in self.units:
+                if v['side'] == u['side'] and v['down'] and not v['gone'] and v['bleed'] and v['marks'] <= 2:
+                    near = [c for c in cells if distance(c, v['at']) == 1]
+                    if near:
+                        u['at'] = min(near, key=lambda c: self.threat(u, c))
+                        v.update(down=False, hp=v['health'] * BANDAGE / 100, bleed=False)
+                        u['medicine'] = None
+                        return True
+        gain = {'bandage': u['health'] * BANDAGE / 100, 'tonic': HEAL['tonic_health'], 'elixir': HEAL['elixir_health']}.get(kind)
+        if gain and u['hp'] <= .4 * u['health']:
+            u.update(hp=min(u['health'], u['hp'] + gain), medicine=None, bleed=u['bleed'] and kind != 'bandage')
             return True
         return False
 
