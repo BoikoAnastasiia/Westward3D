@@ -78,12 +78,16 @@ class ChaptersTest(unittest.TestCase):
             bench = max(level['workbench'] for level in PLAN['buildings']['workshop']['levels'] if level['chapter'] <= number)
             self.assertEqual(chapter['workbench'], bench)
 
-    def test_stable_levels_shorten_horse_work(self):
+    def test_stable_levels_improve_breeding(self):
         stable = PLAN['buildings']['stable']['levels']
         self.assertEqual([level['stalls'] for level in stable], [4, 6, 6, 8])
-        days = [level['train_days'] for level in stable]
-        self.assertEqual(days, sorted(set(days), reverse=True))
         self.assertEqual([level['foals_per_week'] for level in stable], [0, 1, 1, 2])
+        self.assertEqual([level['choose_parents'] for level in stable], [False, False, True, True])
+
+    def test_each_chapter_costs_more_than_the_last(self):
+        money = [sum(LEVELS[p]['cost'].get('money', 0) for p in c['projects']) for c in PLAN['chapters'][:-1]]
+        self.assertEqual(money, sorted(money))
+        self.assertGreaterEqual(money[1], 500)
 
     def test_every_level_costs_materials_the_player_can_buy(self):
         materials = read('loot')['materials']
