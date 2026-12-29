@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "agreed": ["boss_letter_waits_for_player", "boss_letter_needs_key_project", "boss_attack_needs_counter", "some_projects_optional"],
+  "stage_opens_after_chapter": {"I": 1, "II": 6, "III": 8},
+  "new_projects": {"lab": {"name": "Лаборатория", "requires": ["infirmary"], "chapter": "I"}},
+  "chapters": [
+    {"projects": ["roof", "office"], "key": "office", "attack": "Шквал", "counter": "Залечь за укрытие"},
+    {"projects": ["quarters"], "key": "quarters", "attack": "Окружение", "counter": "Спина к спине"},
+    {"projects": ["workshop"], "key": "workshop", "attack": "Щепки", "counter": "Переносной щит"},
+    {"projects": ["yard"], "key": "yard", "attack": "Таран", "counter": "Устоять на ногах"},
+    {"projects": ["infirmary"], "key": "infirmary", "attack": "Рваная рана", "counter": "Жгут"},
+    {"projects": ["lab"], "key": "lab", "attack": "Поджог", "counter": "Раствор от огня"},
+    {"projects": ["frame", "upper"], "key": "upper", "attack": "Выстрел с высоты", "counter": "Засечь стрелка"},
+    {"projects": ["loft", "store"], "key": "loft", "attack": "Дымовая завеса", "counter": "Стрельба на слух"},
+    {"projects": ["barracks"], "key": "barracks", "attack": "Подкрепление", "counter": "Вторая группа"},
+    {"projects": ["stable", "stall_plus", "meadow", "stud"], "key": "stud", "attack": "Конный наскок", "counter": "Остановить лошадь"}
+  ]
+}
