@@ -372,6 +372,12 @@
    },
    "hours": 4
   },
+  "healing_root": {
+   "cost": {
+    "healing_herbs": 2
+   },
+   "hours": 1
+  },
   "antidote": {
    "cost": {
     "healing_herbs": 3

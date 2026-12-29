@@ -15,6 +15,7 @@ FOES = json.loads((DATA / 'enemies.json').read_text(encoding='utf-8'))
 COMBAT = json.loads((DATA / 'combat.json').read_text(encoding='utf-8'))
 PEOPLE = json.loads((DATA / 'people.json').read_text(encoding='utf-8'))
 OUTFIT = json.loads((DATA / 'outfit.json').read_text(encoding='utf-8'))
+BANDAGE = COMBAT['healing']['bandage_percent'][0]
 DAMAGE = COMBAT['turn_trial']['damage']
 BLEEDS = {'knife', 'shotgun', 'bite'}
 GROWTH = ('shoot', 'endurance', 'shoot', 'mobility', 'endurance', 'initiative')
@@ -200,11 +201,11 @@ class Battle:
                 near = [c for c in cells if distance(c, v['at']) == 1]
                 if near:
                     u['at'] = min(near, key=lambda c: self.threat(u, c))
-                    v.update(down=False, hp=13, bleed=False)
+                    v.update(down=False, hp=v['health'] * BANDAGE / 100, bleed=False)
                     u['bandage'] = 0
                     return True
-        if u['bleed'] and u['hp'] <= 35:
-            u.update(bleed=False, hp=min(u['health'], u['hp'] + 13), bandage=0)
+        if u['hp'] <= .4 * u['health']:
+            u.update(bleed=False, hp=min(u['health'], u['hp'] + u['health'] * BANDAGE / 100), bandage=0)
             return True
         return False
 

@@ -227,6 +227,11 @@
       }
     }
   },
+  "healing": {
+    "bandage_percent": [35, 45, 55],
+    "root_percent": 10,
+    "root_turns": [3, 4, 5]
+  },
   "close_combat": {
     "shaken": 40,
     "stun_per_strength": 5,

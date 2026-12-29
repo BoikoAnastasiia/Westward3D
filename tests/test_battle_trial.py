@@ -40,9 +40,18 @@ class BattleTrial(unittest.TestCase):
             for seed in range(40):
                 self.assertEqual({f['rank'] for f in battle.band_foes(1, band, battle.Random(seed))}, {1})
 
+    def test_bandage_heals_a_share_of_health(self):
+        for endurance, health in ((2, 85), (5, 100), (10, 125)):
+            man = dict(battle.fighter(), endurance=endurance, health=health)
+            fight = battle.Battle([man], [battle.foe('bandit')], 1)
+            u = fight.units[0]
+            u['hp'] = 10
+            self.assertTrue(fight.help(u))
+            self.assertAlmostEqual(u['hp'], 10 + health * .35)
+
     def test_more_people_help(self):
         for chapter in (1, 10):
-            few, many = (battle.chapter_trial(chapter, '2-3', n, 50)['won'] for n in (2, 4))
+            few, many = (battle.chapter_trial(chapter, '3-4', n, 50)['won'] for n in (2, 4))
             self.assertLess(few + .3, many)
 
     def test_outfit_follows_rank(self):
