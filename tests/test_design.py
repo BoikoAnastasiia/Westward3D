@@ -119,7 +119,7 @@ class DesignTests(unittest.TestCase):
 
     def test_opening_stash(self):
         r = design.read('ranch')
-        self.assertEqual(hunting_days(r,0),(10,2))
+        self.assertEqual(hunting_days(r,0),(200,2))
         self.assertEqual(hunting_days(r,0,rebuilding=True),(0,0))
         for cash in (0,2*r['upkeep']['hire_cents']):
             r['start']['treasury_cents'] = cash
@@ -128,14 +128,14 @@ class DesignTests(unittest.TestCase):
 
     def test_first_hunt(self):
         r = design.read('ranch')
-        self.assertFalse(can_hire(r,False,100,10,1))
+        self.assertFalse(can_hire(r,False,2000,10,1))
         self.assertFalse(can_hire(r,True,0,10,1))
-        self.assertFalse(can_hire(r,True,100,0,1))
+        self.assertFalse(can_hire(r,True,2000,0,1))
         cash, food = hunting_days(r,1)
         self.assertTrue(can_hire(r,True,cash,food,1))
-        self.assertEqual(cash-r['upkeep']['hire_cents'],15)
+        self.assertEqual(cash-r['upkeep']['hire_cents'],300)
         self.assertEqual(evening(r,food,1,0),(4,0,0))
-        self.assertFalse(can_hire(r,True,100,5,0))
+        self.assertFalse(can_hire(r,True,2000,5,0))
 
     def test_rebuild_week(self):
         r = design.read('ranch')
@@ -170,7 +170,7 @@ class DesignTests(unittest.TestCase):
     def test_livestock_week(self):
         r = design.read('ranch')
         built = ['stable','coop','coop_plus']
-        for policy,net,cash in [('food',14,28),('sell',-14,84)]:
+        for policy,net,cash in [('food',14,500),('sell',-14,850)]:
             halves, eggs, money = 16,0,0
             for day in range(1,8):
                 out = livestock_day(r,built,day,hens=10,horses=1,halves=halves,
@@ -185,10 +185,10 @@ class DesignTests(unittest.TestCase):
         b = ['coop','coop_plus','stable','stall_plus']
         self.assertEqual(start_breeding(r,b,'brood',5,5,0),dict(days=7,young=2,eggs=0,cents=0))
         self.assertEqual(start_breeding(r,b,'brood',9,5,0)['young'],1)
-        self.assertEqual(start_breeding(r,b,'foal',1,0,30),dict(days=14,young=1,eggs=0,cents=0))
+        self.assertEqual(start_breeding(r,b,'foal',1,0,600),dict(days=14,young=1,eggs=0,cents=0))
         for kind,n in [('foal',2),('brood',10)]:
             with self.assertRaises(ValueError):
-                start_breeding(r,b,kind,n,5,30)
+                start_breeding(r,b,kind,n,5,600)
         for feed in (0,2):
             o=livestock_day(r,b,2,hens=5,horses=1,halves=feed,brooding=True,raising=True)
             self.assertEqual((o['eggs'],o['brood_tick'],o['foal_tick']),(4,1,1) if feed else (0,0,0))
@@ -211,7 +211,7 @@ class DesignTests(unittest.TestCase):
         r = design.read('ranch')
         def trip(n,found):
             return battle.expedition_trial(r,2,7,n,6,found,pack_horse=True)
-        self.assertEqual(trip(2,10),dict(food=17.5,water=14,pay=70,searches=2,loot=8))
+        self.assertEqual(trip(2,10),dict(food=17.5,water=14,pay=1400,searches=2,loot=8))
         self.assertEqual(trip(1,10)['loot'],6)
         self.assertEqual(trip(2,3)['loot'],3)
         self.assertEqual(trip(0,10)['loot'],0)
@@ -229,7 +229,7 @@ class DesignTests(unittest.TestCase):
         self.assertEqual(farm(0,0,halves=6)['feed'],0)
         self.assertEqual(farm(4,0,halves=6)['eggs'],4)
         self.assertEqual(farm(4,0,halves=6,eggs=4)['eggs'],3)
-        self.assertEqual(farm(5,2,halves=6)['rent'],28)
+        self.assertEqual(farm(5,2,halves=6)['rent'],500)
         self.assertEqual(farm(5,2,halves=4,reserved=4)['feed'],0)
         self.assertEqual(farm(5,2,halves=4,reserved=4)['produced'],0)
         self.assertEqual(farm(5,2,halves=0)['rent'],0)
@@ -241,9 +241,9 @@ class DesignTests(unittest.TestCase):
         garden = design.read('homestead')['garden']
         resources = design.read('resources')
         crops = ['potato','potato','tomato','corn']
-        self.assertEqual(harvest_trial(garden,resources,crops,{2},2),(-3,13))
-        self.assertEqual(harvest_trial(garden,resources,crops,set(),2),(-18,15))
-        self.assertEqual(harvest_trial(garden,resources,['potato']*16,set(),4),(-80,80))
+        self.assertEqual(harvest_trial(garden,resources,crops,{2},2),(-30,13))
+        self.assertEqual(harvest_trial(garden,resources,crops,set(),2),(-180,15))
+        self.assertEqual(harvest_trial(garden,resources,['potato']*16,set(),4),(-800,80))
         with self.assertRaises(ValueError):
             harvest_trial(garden,resources,['corn']*17,set(),4)
 
@@ -509,7 +509,7 @@ class DesignTests(unittest.TestCase):
     def test_trip_size(self):
         r = design.read('ranch')
         self.assertEqual(battle.expedition_trial(r,4,7,3,2,7),
-                         dict(food=28,water=28,pay=140,searches=2,loot=6))
+                         dict(food=28,water=28,pay=2800,searches=2,loot=6))
         self.assertEqual(battle.expedition_trial(r,1,7,0,3,7)['loot'],0)
 
     def test_owner_income(self):
@@ -518,20 +518,20 @@ class DesignTests(unittest.TestCase):
             n = contract['recommended']
             self.assertGreater(contract_quote(r,client,n,n)['profit'],0)
         self.assertEqual([contract_quote(r,'farmers',n,n)['profit'] for n in range(1,5)],
-                         [155,70,-15,-100])
+                         [3450,2100,750,-600])
         stocked = contract_quote(r,'farmers',2,2,stored_food=14)
-        self.assertEqual((stocked['cash_required'],stocked['cash_change'],stocked['profit']),(100,140,70))
-        self.assertEqual(contract_quote(r,'farmers',2,0)['profit'],100)
-        self.assertEqual(contract_quote(r,'farmers',2,0,extra_cents=20)['profit'],80)
+        self.assertEqual((stocked['cash_required'],stocked['cash_change'],stocked['profit']),(2000,2800,2100))
+        self.assertEqual(contract_quote(r,'farmers',2,0)['profit'],2700)
+        self.assertEqual(contract_quote(r,'farmers',2,0,extra_cents=400)['profit'],2300)
 
     def test_payroll(self):
         r = design.read('ranch')
-        self.assertEqual(travel_rate(r,'normal',0,()),5)
-        self.assertEqual(travel_rate(r,'hard',800,['tracks','tracks']),9)
-        self.assertEqual(travel_rate(r,'extreme',2800,['a','b','c']),13)
+        self.assertEqual(travel_rate(r,'normal',0,()),100)
+        self.assertEqual(travel_rate(r,'hard',800,['tracks','tracks']),180)
+        self.assertEqual(travel_rate(r,'extreme',2800,['a','b','c']),260)
         pair = [(0,()),(800,('tracks',))]
         quote = contract_quote(r,'farmers',2,0,profiles=pair)
-        self.assertEqual((quote['wages'],quote['profit']),(84,86))
+        self.assertEqual((quote['wages'],quote['profit']),(1680,2420))
         for key in ('bank_trial','bankers'):
             n = r['contract_examples'][key]['recommended']
             self.assertGreater(contract_quote(r,key,n,n,profiles=[(2800,('a','b'))]*n)['profit'],0)
@@ -626,8 +626,8 @@ class DesignTests(unittest.TestCase):
             self.assertEqual(rank_index(r,xp),tier)
             if tier:
                 self.assertEqual(rank_index(r,xp-1),tier-1)
-        self.assertEqual(travel_rate(r,'extreme',7000,['a','b']),15)
-        self.assertEqual(contract_quote(r,'bankers',4,4,profiles=[(7000,('a','b'))]*4)['profit'],180)
+        self.assertEqual(travel_rate(r,'extreme',7000,['a','b']),300)
+        self.assertEqual(contract_quote(r,'bankers',4,4,profiles=[(7000,('a','b'))]*4)['profit'],5000)
         r['recruitment']['weights']['ruins']=[84,15,0,0,1,0,0]
         with self.assertRaisesRegex(ValueError,'Порог'):
             design.validate_ranch(self.r,r)
@@ -688,14 +688,14 @@ class DesignTests(unittest.TestCase):
     def test_construction(self):
         r = design.read('ranch')
         state = dict(built={'roof'},chapters=set(),remaining={},hours=12,
-                     cash=100,items=dict(r['projects']['quarters']['materials']))
+                     cash=2000,items=dict(r['projects']['quarters']['materials']))
         with self.assertRaises(ValueError):
             work(r,state,'quarters',12)
         state['chapters'].add('I')
         state['items']['glass'] = 1
         with self.assertRaises(ValueError):
             work(r,state,'quarters',12)
-        self.assertEqual(state['cash'],100)
+        self.assertEqual(state['cash'],2000)
         state['items']['glass'] = 2
         work(r,state,'quarters',12)
         self.assertNotIn('quarters',state['built'])

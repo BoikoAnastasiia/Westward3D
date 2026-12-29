@@ -10,13 +10,13 @@ STATS = ('load', 'speed', 'spirit')
 def price(born, steps=(0, 0, 0)):
     """Shop price in cents: born stats set the price, every trained step adds a share."""
     p = DATA['price']
-    value = (p['load_cubed'] * born['load'] ** 3 + p['speed_cubed'] * max(0, born['speed'] - p['speed_from']) ** 3
+    value = (p['base'] + p['load_cubed'] * born['load'] ** 3 + p['speed_cubed'] * max(0, born['speed'] - p['speed_from']) ** 3
              + p['spirit'] * max(0, born['spirit'] - p['spirit_from']))
-    return round(value * (1 + p['step_percent'] * sum(steps) / 100) / 10) * 10
+    return round(value * (1 + p['step_percent'] * sum(steps) / 100) / 1000) * 1000
 
 
 def sale(born, steps=(0, 0, 0)):
-    return round(price(born, steps) * DATA['price']['sell_percent'] / 1000) * 10
+    return price(born, steps) * DATA['price']['sell_percent'] // 100 // 500 * 500
 
 
 def trained(born, steps):
@@ -39,4 +39,4 @@ if __name__ == '__main__':
         breed = DATA['breeds'][key]
         now = trained(breed, steps)
         print(f"{breed['name']}: вес {now['load']}, клеток в день {cells(now['speed'])}, сила наскока {now['spirit']}%, "
-              f"цена {price(breed, steps)} ¢, продадим за {sale(breed, steps)} ¢")
+              f"цена ${price(breed, steps) // 100}, продадим за ${sale(breed, steps) // 100}")

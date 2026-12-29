@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "agreed": ["real_prices", "first_horse_near_100", "racehorse_near_1000", "tile_roof_near_200"],
+  "weapons": {
+    "revolver": {"name": "Револьвер", "cents": [1200, 2000, 4000]},
+    "rifle": {"name": "Винтовка", "cents": [1600, 3000, 5000]},
+    "shotgun": {"name": "Дробовик", "cents": [2500, 4000, 6000]},
+    "bow": {"name": "Лук", "cents": [400, 800, 1500]},
+    "knife": {"name": "Нож", "cents": [200, 400, 800]}
+  },
+  "made_weapons": {"club": 300, "axe": 800, "whip": 600, "machete": 1200, "sabre": 2500, "maul": 1500},
+  "weapon_upgrades": {"aim": 1000, "damage": 2000, "special": 4000},
+  "outfit_levels": [500, 1000, 1800, 3000, 4500, 6500, 9000],
+  "outfit_upgrade_percent": 30,
+  "supplies": {"cartridge": 5, "bandage": 50, "antidote": 200, "medkit": 2000, "powder_bomb": 300, "dynamite": 500, "food_day": 50},
+  "trial": {
+    "family_fee_cents": [4800, 7200, 11000, 13000, 15000, 17000, 22000, 24000, 28000, 32000],
+    "guards": [2, 3, 4, 4, 4, 4, 4, 4, 4, 4],
+    "guard_rank": [1, 1, 2, 2, 3, 4, 5, 5, 6, 7],
+    "days": [7, 7, 7, 5, 5, 5, 5, 5, 5, 5],
+    "loot_cents": 1000,
+    "ranch_week_cents": [200, 500, 800, 1000, 1200, 1500, 1500, 1500, 1500, 1500],
+    "other_cents": [1500, 6000, 30000, 14000, 16000, 20000, 30000, 30000, 30000, 100000]
+  }
+}

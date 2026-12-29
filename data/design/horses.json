@@ -5,7 +5,7 @@
   "max_step": 3,
   "training_days": 1,
   "grow_days": 7,
-  "buyer_every_days": 14,
+  "buyer_every_days": 28,
   "step": {"load": 10, "speed": 4, "spirit": 5},
   "names": {"load": "Выносливость", "speed": "Скорость", "spirit": "Боевой дух"},
   "breeds": {
@@ -15,6 +15,6 @@
     "percheron": {"name": "Першерон", "chapter": 6, "load": 90, "speed": 40, "spirit": 120},
     "thoroughbred": {"name": "Чистокровная скаковая", "chapter": 7, "load": 25, "speed": 70, "spirit": 90}
   },
-  "price": {"load_cubed": 0.0012, "speed_from": 40, "speed_cubed": 0.06, "spirit_from": 90, "spirit": 2, "step_percent": 4, "sell_percent": 70},
+  "price": {"base": 2500, "load_cubed": 0.05, "speed_from": 40, "speed_cubed": 3.6, "spirit_from": 90, "spirit": 100, "step_percent": 4, "sell_percent": 70},
   "wild": {"meet_percent": 10, "tame_percent": 50, "beast_friend_percent": 75, "one_better": {"load": 15, "speed": 6, "spirit": 10}}
 }

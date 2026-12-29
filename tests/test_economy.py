@@ -1,0 +1,49 @@
+from pathlib import Path
+import importlib.util
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location(name, ROOT / f'source/{name}.py')
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+e, h = load('economy_trial'), load('horse_price')
+
+
+class EconomyTest(unittest.TestCase):
+    def test_document_is_current(self):
+        self.assertEqual((ROOT / 'design/PRICES.md').read_text(encoding='utf-8'), e.render())
+
+    def test_agreed_prices(self):
+        self.assertEqual(h.price(h.DATA['breeds']['mustang']), 10000)
+        self.assertEqual(h.price(h.DATA['breeds']['thoroughbred']), 100000)
+        roof = e.read('chapters')['buildings']['home']['levels'][2]
+        self.assertEqual((roof['gives'], roof['cost']['money']), ('Черепичная крыша', 20000))
+
+    def test_better_goods_cost_more(self):
+        p = e.read('prices')
+        for row in [w['cents'] for w in p['weapons'].values()] + [p['outfit_levels'], list(p['weapon_upgrades'].values())]:
+            self.assertEqual(row, sorted(set(row)))
+
+    def test_every_chapter_is_affordable(self):
+        chapters = [e.chapter(n) for n in range(1, 11)]
+        profit = [c['trip'] for c in chapters]
+        self.assertEqual(profit, sorted(profit))
+        self.assertGreater(profit[0], 0)
+        self.assertTrue(all(2 <= c['trips'] <= 7 for c in chapters))
+
+    def test_same_price_everywhere(self):
+        p, loot = e.read('prices')['supplies'], e.read('loot')
+        found = {r['name']: r['value_cents'] for r in loot['chest']['table']}
+        self.assertEqual(p['antidote'], found['Противоядие'])
+        self.assertEqual(p['medkit'], found['Аптечка'])
+        self.assertEqual(p['food_day'], e.read('ranch')['quote_trial']['food_value_cents'])
+
+
+if __name__ == '__main__':
+    unittest.main()

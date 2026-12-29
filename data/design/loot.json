@@ -6,7 +6,7 @@
    "name": "Заяц, кролик",
    "meat": 1,
    "hide_tenths": 1,
-   "hide_cents": 3,
+   "hide_cents": 50,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -15,7 +15,7 @@
    "name": "Суслик, луговая собачка",
    "meat": 1,
    "hide_tenths": 1,
-   "hide_cents": 3,
+   "hide_cents": 50,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -24,7 +24,7 @@
    "name": "Сурок",
    "meat": 1,
    "hide_tenths": 1,
-   "hide_cents": 4,
+   "hide_cents": 50,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -33,7 +33,7 @@
    "name": "Ондатра",
    "meat": 0,
    "hide_tenths": 1,
-   "hide_cents": 5,
+   "hide_cents": 75,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -42,7 +42,7 @@
    "name": "Енот",
    "meat": 1,
    "hide_tenths": 2,
-   "hide_cents": 12,
+   "hide_cents": 175,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -51,7 +51,7 @@
    "name": "Лисица",
    "meat": 0,
    "hide_tenths": 2,
-   "hide_cents": 12,
+   "hide_cents": 175,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -60,43 +60,43 @@
    "name": "Койот",
    "meat": 0,
    "hide_tenths": 3,
-   "hide_cents": 8,
+   "hide_cents": 125,
    "trophy": "Клыки",
    "trophy_weight": 0,
-   "trophy_cents": 4
+   "trophy_cents": 50
   },
   "badger": {
    "name": "Барсук",
    "meat": 0,
    "hide_tenths": 2,
-   "hide_cents": 12,
+   "hide_cents": 175,
    "trophy": "Когти",
    "trophy_weight": 0,
-   "trophy_cents": 5
+   "trophy_cents": 75
   },
   "bobcat": {
    "name": "Рысь",
    "meat": 0,
    "hide_tenths": 2,
-   "hide_cents": 14,
+   "hide_cents": 200,
    "trophy": "Когти",
    "trophy_weight": 0,
-   "trophy_cents": 6
+   "trophy_cents": 100
   },
   "beaver": {
    "name": "Бобр",
    "meat": 2,
    "hide_tenths": 3,
-   "hide_cents": 20,
+   "hide_cents": 300,
    "trophy": "Бобровая струя",
    "trophy_weight": 0,
-   "trophy_cents": 15
+   "trophy_cents": 225
   },
   "otter": {
    "name": "Выдра",
    "meat": 0,
    "hide_tenths": 2,
-   "hide_cents": 20,
+   "hide_cents": 300,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -105,109 +105,109 @@
    "name": "Олень",
    "meat": 4,
    "hide_tenths": 5,
-   "hide_cents": 15,
+   "hide_cents": 225,
    "trophy": "Рога",
    "trophy_weight": 1,
-   "trophy_cents": 8
+   "trophy_cents": 125
   },
   "pronghorn": {
    "name": "Вилорог",
    "meat": 4,
    "hide_tenths": 5,
-   "hide_cents": 15,
+   "hide_cents": 225,
    "trophy": "Рога",
    "trophy_weight": 1,
-   "trophy_cents": 8
+   "trophy_cents": 125
   },
   "hog": {
    "name": "Одичавшая свинья",
    "meat": 4,
    "hide_tenths": 5,
-   "hide_cents": 10,
+   "hide_cents": 150,
    "trophy": "Клыки",
    "trophy_weight": 0,
-   "trophy_cents": 8
+   "trophy_cents": 125
   },
   "bighorn": {
    "name": "Толсторог",
    "meat": 5,
    "hide_tenths": 10,
-   "hide_cents": 25,
+   "hide_cents": 375,
    "trophy": "Витые рога",
    "trophy_weight": 2,
-   "trophy_cents": 20
+   "trophy_cents": 300
   },
   "elk": {
    "name": "Вапити",
    "meat": 8,
    "hide_tenths": 10,
-   "hide_cents": 28,
+   "hide_cents": 425,
    "trophy": "Клыки вапити",
    "trophy_weight": 0,
-   "trophy_cents": 12
+   "trophy_cents": 175
   },
   "bison": {
    "name": "Бизон",
    "meat": 16,
    "hide_tenths": 40,
-   "hide_cents": 60,
+   "hide_cents": 900,
    "trophy": "Рога",
    "trophy_weight": 1,
-   "trophy_cents": 15
+   "trophy_cents": 225
   },
   "wolf": {
    "name": "Волк",
    "meat": 0,
    "hide_tenths": 5,
-   "hide_cents": 25,
+   "hide_cents": 375,
    "trophy": "Клыки",
    "trophy_weight": 0,
-   "trophy_cents": 10
+   "trophy_cents": 150
   },
   "cougar": {
    "name": "Пума",
    "meat": 0,
    "hide_tenths": 5,
-   "hide_cents": 28,
+   "hide_cents": 425,
    "trophy": "Когти",
    "trophy_weight": 0,
-   "trophy_cents": 15
+   "trophy_cents": 225
   },
   "bear": {
    "name": "Медведь",
    "meat": 0,
    "hide_tenths": 20,
-   "hide_cents": 40,
+   "hide_cents": 600,
    "trophy": "Когти и клыки",
    "trophy_weight": 0,
-   "trophy_cents": 30
+   "trophy_cents": 450
   },
   "alligator": {
    "name": "Аллигатор",
    "meat": 0,
    "hide_tenths": 10,
-   "hide_cents": 35,
+   "hide_cents": 525,
    "trophy": "Зубы",
    "trophy_weight": 0,
-   "trophy_cents": 20
+   "trophy_cents": 300
   },
   "rattlesnake": {
    "name": "Гремучая змея",
    "meat": 0,
    "hide_tenths": 1,
-   "hide_cents": 10,
+   "hide_cents": 150,
    "trophy": "Погремушка",
    "trophy_weight": 0,
-   "trophy_cents": 8
+   "trophy_cents": 125
   },
   "cottonmouth": {
    "name": "Щитомордник",
    "meat": 0,
    "hide_tenths": 1,
-   "hide_cents": 8,
+   "hide_cents": 125,
    "trophy": "Клыки",
    "trophy_weight": 0,
-   "trophy_cents": 5
+   "trophy_cents": 75
   },
   "snapping_turtle": {
    "name": "Каймановая черепаха",
@@ -216,7 +216,7 @@
    "hide_cents": 0,
    "trophy": "Панцирь",
    "trophy_weight": 1,
-   "trophy_cents": 6
+   "trophy_cents": 100
   },
   "porcupine": {
    "name": "Дикобраз",
@@ -225,13 +225,13 @@
    "hide_cents": 0,
    "trophy": "Иглы",
    "trophy_weight": 0,
-   "trophy_cents": 6
+   "trophy_cents": 100
   },
   "skunk": {
    "name": "Скунс",
    "meat": 0,
    "hide_tenths": 1,
-   "hide_cents": 5,
+   "hide_cents": 75,
    "trophy": "",
    "trophy_weight": 0,
    "trophy_cents": 0
@@ -243,7 +243,7 @@
    "hide_cents": 0,
    "trophy": "Перья",
    "trophy_weight": 0,
-   "trophy_cents": 1
+   "trophy_cents": 25
   },
   "duck": {
    "name": "Кряква",
@@ -252,7 +252,7 @@
    "hide_cents": 0,
    "trophy": "Перья",
    "trophy_weight": 0,
-   "trophy_cents": 2
+   "trophy_cents": 25
   },
   "goose": {
    "name": "Казарка",
@@ -261,7 +261,7 @@
    "hide_cents": 0,
    "trophy": "Перья",
    "trophy_weight": 0,
-   "trophy_cents": 3
+   "trophy_cents": 50
   },
   "turkey": {
    "name": "Индейка",
@@ -270,7 +270,7 @@
    "hide_cents": 0,
    "trophy": "Перья",
    "trophy_weight": 0,
-   "trophy_cents": 3
+   "trophy_cents": 50
   },
   "eagle": {
    "name": "Беркут",
@@ -279,7 +279,7 @@
    "hide_cents": 0,
    "trophy": "Редкое перо",
    "trophy_weight": 0,
-   "trophy_cents": 25
+   "trophy_cents": 375
   }
  },
  "chest": {
@@ -296,72 +296,72 @@
    {
     "weight": 25,
     "name": "Деньги",
-    "count": "20–40 центов",
+    "count": "$4–8",
     "load": 0,
-    "value_cents": 30
+    "value_cents": 600
    },
    {
     "weight": 15,
     "name": "Ткань",
     "count": "2",
     "load": 1,
-    "value_cents": 20
+    "value_cents": 200
    },
    {
     "weight": 5,
     "name": "Гвозди",
     "count": "4",
     "load": 1,
-    "value_cents": 20
+    "value_cents": 100
    },
    {
     "weight": 5,
     "name": "Сера, с пятой главы",
     "count": "2",
     "load": 1,
-    "value_cents": 20
+    "value_cents": 100
    },
    {
     "weight": 15,
     "name": "Бинты",
     "count": "3",
     "load": 0,
-    "value_cents": 15
+    "value_cents": 150
    },
    {
     "weight": 10,
     "name": "Патроны",
     "count": "10",
     "load": 1,
-    "value_cents": 10
+    "value_cents": 50
    },
    {
     "weight": 8,
     "name": "Противоядие",
     "count": "1",
     "load": 0,
-    "value_cents": 20
+    "value_cents": 200
    },
    {
     "weight": 7,
     "name": "Пороховая бомба, с пятой главы",
     "count": "1",
     "load": 1,
-    "value_cents": 25
+    "value_cents": 300
    },
    {
     "weight": 6,
     "name": "Часы или украшение",
     "count": "1",
     "load": 0,
-    "value_cents": 50
+    "value_cents": 1200
    },
    {
     "weight": 4,
     "name": "Аптечка",
     "count": "1",
     "load": 2,
-    "value_cents": 150
+    "value_cents": 2000
    }
   ]
  },
@@ -374,12 +374,12 @@
    "poison_herbs": 15
   },
   "sale_cents": {
-   "healing_herbs": 3,
-   "herbs": 5
+   "healing_herbs": 30,
+   "herbs": 50
   }
  },
  "healing_root_percent": 10,
- "healing_root_cents": 40,
+ "healing_root_cents": 200,
  "kitchen": {
   "whiskey": {
    "cost": {
@@ -472,7 +472,7 @@
     "medium": 15,
     "danger": 5
    },
-   "cash_cents": 60,
+   "cash_cents": 1200,
    "stock": [
     "патроны",
     "бинты",
@@ -494,31 +494,31 @@
  },
  "materials": {
   "wood": {
-   "price_cents": 5,
+   "price_cents": 50,
    "load": 3,
    "ranch_outing": 6,
    "camp": 3
   },
   "clay": {
-   "price_cents": 5,
+   "price_cents": 25,
    "load": 3,
    "ranch_outing": 6,
    "camp": 3
   },
   "nails": {
-   "price_cents": 5,
+   "price_cents": 25,
    "load": 0,
    "ranch_outing": 0,
    "camp": 0
   },
   "cloth": {
-   "price_cents": 10,
+   "price_cents": 100,
    "load": 0.5,
    "ranch_outing": 0,
    "camp": 0
   },
   "sulfur": {
-   "price_cents": 10,
+   "price_cents": 50,
    "load": 0.5,
    "ranch_outing": 0,
    "camp": 3

@@ -257,9 +257,9 @@
     "brew_percent": 34,
     "brew_turns": 3,
     "balm_health": [30, 50, 70, 95, 125],
-    "balm_cents": [15, 30, 50, 80, 120],
+    "balm_cents": [100, 200, 350, 500, 800],
     "balm_chapter": [1, 2, 4, 6, 8],
-    "whiskey": {"extra_percent": 50, "turns": 3, "aim_less": 20, "cents": 20}
+    "whiskey": {"extra_percent": 50, "turns": 3, "aim_less": 20, "cents": 100}
   },
   "close_combat": {
     "shaken": 40,

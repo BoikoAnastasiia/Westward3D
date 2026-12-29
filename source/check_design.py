@@ -177,7 +177,7 @@ def validate_ranch(rules, ranch):
     for code, record in projects.items():
         require(record['action'] in campaign['ranch_actions'],code+' тип работы')
         require(set(record['requires'])<=set(projects),code+' неизвестная предпосылка')
-        number(record['cost_cents'],[1,10000],code+' цена')
+        number(record['cost_cents'],[1,100000],code+' цена')
         number(record['hours'],[1,500],code+' часы')
         require(record['materials'],code+' материалы')
         for n in record['materials'].values():
@@ -272,8 +272,9 @@ def validate_homestead(data, resources, people):
         k for k,v in resources['items'].items() if 'garden' in v['sources']}, 'Список культур')
     for k,c in g['crops'].items():
         require(k in resources['food_yield'],k+' порции')
-        for field in ('days','seed_cents','sale_cents'):
-            number(c[field],[1,100],k+' '+field)
+        number(c['days'],[1,100],k+' days')
+        for field in ('seed_cents','sale_cents'):
+            number(c[field],[1,1000],k+' '+field)
     require(0 < lib['with_manual_days'] < lib['lesson_days'], 'Срок обучения')
     for k,book in lib['books'].items():
         require(('passive' in book) != ('language' in book), k+' тип книги')
