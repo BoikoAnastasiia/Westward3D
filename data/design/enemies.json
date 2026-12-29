@@ -8,6 +8,7 @@
   "quality_from_rank": {"crude": 1, "standard": 3, "fine": 6},
   "leader_flee_percent": 70,
   "ambush_distance": 5,
+  "dynamite_health_percent": [80, 30],
   "chapters": [
     {"ranks": [1, 1], "fewer_percent": 70}, {"ranks": [1, 2]}, {"ranks": [2, 2]}, {"ranks": [2, 3]}, {"ranks": [3, 3]},
     {"ranks": [3, 4]}, {"ranks": [4, 5]}, {"ranks": [5, 5]}, {"ranks": [5, 6]}, {"ranks": [6, 7]}

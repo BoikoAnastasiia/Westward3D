@@ -43,7 +43,7 @@ class ChaptersTest(unittest.TestCase):
         skills = set(read('people')['perks']) | set(PLAN['skill_names'])
         weapons = set(read('combat')['weapons']) | set(PLAN['new_weapons'])
         self.assertLessEqual(skills | weapons | set(PLAN['guards']), known)
-        self.assertEqual(len(skills), 16)
+        self.assertEqual(len(skills), 18)
 
     def test_enemies_do_not_carry_weapons_too_early(self):
         foes, opened = read('enemies'), set(PLAN['start']['weapons'])
@@ -58,6 +58,13 @@ class ChaptersTest(unittest.TestCase):
         for number, chapter in enumerate(PLAN['chapters'][1:], 2):
             top = read('enemies')['chapters'][number - 1]['ranks'][1]
             self.assertGreaterEqual(limit[chapter['workbench']], top, number)
+
+    def test_third_stable_level_gives_a_horse_to_everyone(self):
+        stalls = [RANCH['projects'][k]['add']['private_stalls'] for k in PLAN['stable_levels']]
+        self.assertEqual([sum(stalls[:n]) for n in range(1, 6)], [1, 2, 4, 6, 8])
+
+    def test_second_party_comes_with_the_barracks(self):
+        self.assertEqual([k for k, p in RANCH['projects'].items() if p['add'].get('contracts')], ['barracks'])
 
     def test_some_projects_stay_optional(self):
         needed = {p for c in PLAN['chapters'] for p in c['projects']}

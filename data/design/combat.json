@@ -223,7 +223,7 @@
       "powder": {
         "name": "Пороховая бомба",
         "rounds": 0,
-        "damage": 25
+        "health_percent": [33, 10]
       }
     }
   }

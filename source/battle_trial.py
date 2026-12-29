@@ -279,7 +279,7 @@ class Battle:
                 self.fuses.remove((at, when))
                 for v in self.up():
                     if distance(v['at'], at) <= 1:
-                        self.hurt(v, max(1, (25 if v['at'] == at else 10) - v['armor']['fire']))
+                        self.hurt(v, max(1, v['health'] * FOES['dynamite_health_percent'][v['at'] != at] / 100 - v['armor']['fire']))
             queue = sorted((u for u in self.units if not u['gone']),
                            key=lambda u: (self.round > 1 or u['side'] != self.first, -u['initiative']))
             for u in queue:
