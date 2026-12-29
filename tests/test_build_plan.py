@@ -18,29 +18,41 @@ class BuildPlanTest(unittest.TestCase):
             self.assertLessEqual(len(used), 6, key)
 
     def test_first_chapter_needs_no_workshop(self):
-        total, _ = b.chapter(1)
+        total = b.chapter(1)
         self.assertFalse({'beam', 'leather', 'stone', 'metal'} & set(total))
         workshop = next(v for k, _, v in b.levels() if k == 'workshop_1')
         self.assertNotIn('beam', workshop['cost'])
 
     def test_most_stone_comes_after_the_quarry_opens(self):
         opened = next(v['chapter'] for k, _, v in b.levels() if k == b.read('crafting')['quarry']['needs'])
-        early = sum(b.chapter(n)[0].get('stone', 0) for n in range(1, opened + 1))
-        late = sum(b.chapter(n)[0].get('stone', 0) for n in range(opened + 1, 10))
+        early = sum(b.chapter(n).get('stone', 0) for n in range(1, opened + 1))
+        late = sum(b.chapter(n).get('stone', 0) for n in range(opened + 1, 10))
         self.assertGreater(late, 4 * early)
 
     def test_two_horses_carry_the_stone(self):
         q = b.read('crafting')['quarry']
         self.assertLessEqual(q['stone'] * q['stone_load'], q['people'] * b.read('horses')['breeds']['mustang']['load'])
 
-    def test_sawing_bought_wood_is_not_a_business(self):
+    def test_instant_work_never_prints_money(self):
+        """Best possible trade is buying and selling at the base price."""
         own, t = b.read('goods')['priced'], b.read('loot')['trade']
-        wood = b.read('loot')['materials']['wood']['price_cents'] * t['buy_percent']['ranch'] / 100
-        for job in ('saw', 'saw_workshop', 'beam'):
+        wood = b.read('loot')['materials']['wood']['price_cents'] * t['buy_min'] / 100
+        for job in ('saw', 'beam'):
             j = b.read('resources')['jobs'][job]
+            self.assertEqual(j['hours'], 0)
             (item, n), = j['output'].items()
-            gain = own[item] * n * t['price_percent']['ranch'] / 100 - wood * j['cost']['wood']
-            self.assertLess(gain, 100, job)
+            self.assertLessEqual(own[item] * n * t['sell_max'] / 100, wood * j['cost']['wood'], job)
+
+    def test_first_builds_are_our_own_and_the_tile_roof_is_hired(self):
+        by = {key: v['build']['by'] for key, _, v in b.levels()}
+        self.assertTrue(all(v['build']['by'] == 'self' for _, _, v in b.levels() if v['chapter'] < 4))
+        self.assertEqual((by['home_3'], by['home_4']), ('crew', 'crew'))
+
+    def test_building_fits_into_a_chapter(self):
+        for n in range(1, 10):
+            days = b.building_days(n)
+            self.assertLessEqual(max(days.values()), 16, n)
+        self.assertTrue(all(v['build']['days'] >= 1 for _, _, v in b.levels()))
 
 
 if __name__ == '__main__':

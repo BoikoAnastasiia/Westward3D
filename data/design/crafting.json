@@ -63,6 +63,6 @@
    "cost": {"leather": 8}
   }
  ],
- "day_work": {"tan_hides": 3, "note": "One resident, one day, one kind of work"},
+ "construction": {"helpers_max": 2, "own_at_once": 1, "crew_at_once": 1, "stages": 4},
  "quarry": {"needs": "office_3", "people": 2, "days": 3, "stone": 16, "stone_load": 4}
 }

@@ -82,7 +82,7 @@
         "find",
         "buy"
       ],
-      "where": "ручная пила во дворе, мастерская, лавка",
+      "where": "пила во дворе или лавка",
       "use": "Полы, стены, полки, мебель, заплатки",
       "buyer": null
     },
@@ -828,25 +828,14 @@
   },
   "jobs": {
     "saw": {
-      "name": "Распилить стволы ручной пилой во дворе",
+      "name": "Распилить ствол на доски",
       "cost": {
-        "wood": 3
+        "wood": 1
       },
       "output": {
-        "board": 6
+        "board": 2
       },
-      "hours": 8
-    },
-    "saw_workshop": {
-      "name": "Распилить стволы в мастерской",
-      "cost": {
-        "wood": 6
-      },
-      "output": {
-        "board": 12
-      },
-      "hours": 8,
-      "requires_project": "workshop"
+      "hours": 0
     },
     "split": {
       "name": "Наколоть дров",
@@ -1001,13 +990,13 @@
       }
     },
     "beam": {
-      "name": "Вытесать балки в мастерской",
+      "name": "Вытесать балку",
       "cost": {
-        "wood": 8
+        "wood": 2
       },
-      "hours": 8,
+      "hours": 0,
       "output": {
-        "beam": 4
+        "beam": 1
       },
       "requires_project": "workshop"
     }
