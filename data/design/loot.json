@@ -301,8 +301,22 @@
     "value_cents": 30
    },
    {
-    "weight": 20,
+    "weight": 15,
     "name": "Ткань",
+    "count": "2",
+    "load": 1,
+    "value_cents": 20
+   },
+   {
+    "weight": 5,
+    "name": "Гвозди",
+    "count": "4",
+    "load": 1,
+    "value_cents": 20
+   },
+   {
+    "weight": 5,
+    "name": "Сера, с пятой главы",
     "count": "2",
     "load": 1,
     "value_cents": 20
@@ -315,7 +329,7 @@
     "value_cents": 15
    },
    {
-    "weight": 15,
+    "weight": 10,
     "name": "Патроны",
     "count": "10",
     "load": 1,
@@ -464,6 +478,10 @@
     "бинты",
     "ткань",
     "противоядие",
+    "дерево",
+    "глина",
+    "гвозди",
+    "сера",
     "еда и вода"
    ]
   },
@@ -472,6 +490,38 @@
    "40": 10,
    "70": 15,
    "100": 20
+  }
+ },
+ "materials": {
+  "wood": {
+   "price_cents": 5,
+   "load": 3,
+   "ranch_outing": 6,
+   "camp": 3
+  },
+  "clay": {
+   "price_cents": 5,
+   "load": 3,
+   "ranch_outing": 6,
+   "camp": 3
+  },
+  "nails": {
+   "price_cents": 5,
+   "load": 0,
+   "ranch_outing": 0,
+   "camp": 0
+  },
+  "cloth": {
+   "price_cents": 10,
+   "load": 0.5,
+   "ranch_outing": 0,
+   "camp": 0
+  },
+  "sulfur": {
+   "price_cents": 10,
+   "load": 0.5,
+   "ranch_outing": 0,
+   "camp": 3
   }
  }
 }

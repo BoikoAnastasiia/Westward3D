@@ -242,7 +242,7 @@ def validate_resources(rules, ranch, data):
     require(data['status']=='draft' and set(rules['draft']['resources'])<=set(items), 'Базовые ресурсы')
     for key,item in items.items():
         require(item['sources'] and set(item['sources'])<=set(data['sources']),key+' источник')
-    require(items['nails']['sources']==['buy'], 'Гвозди только из лавки')
+    require('craft' not in items['nails']['sources'], 'Гвозди сами не делаем')
     for key,n in data['food_yield'].items():
         require(key in items and key!='food', 'Продукт '+key)
         number(n,[1,100],key)

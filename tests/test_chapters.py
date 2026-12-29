@@ -78,10 +78,29 @@ class ChaptersTest(unittest.TestCase):
             bench = max(level['workbench'] for level in PLAN['buildings']['workshop']['levels'] if level['chapter'] <= number)
             self.assertEqual(chapter['workbench'], bench)
 
-    def test_stable_grows(self):
+    def test_stable_levels_shorten_horse_work(self):
         stable = PLAN['buildings']['stable']['levels']
-        self.assertEqual([level['stalls'] for level in stable], [4, 4, 6, 8])
-        self.assertEqual(stable[2]['chapter'], 7)
+        self.assertEqual([level['stalls'] for level in stable], [4, 6, 6, 8])
+        days = [level['train_days'] for level in stable]
+        self.assertEqual(days, sorted(set(days), reverse=True))
+        self.assertEqual([level['foals_per_week'] for level in stable], [0, 1, 1, 2])
+
+    def test_every_level_costs_materials_the_player_can_buy(self):
+        materials = read('loot')['materials']
+        for key, building in PLAN['buildings'].items():
+            money = [level['cost'].get('money', 0) for level in building['levels']]
+            self.assertEqual(money, sorted(set(money)), key)
+            for level in building['levels']:
+                used = set(level['cost']) - {'money'}
+                self.assertTrue(used <= set(materials) - {'sulfur'} and level['cost']['wood'] > 0)
+        self.assertNotIn('money', PLAN['buildings']['home']['levels'][0]['cost'])
+        for key in materials:
+            self.assertTrue({'buy', 'journey'} <= set(read('resources')['items'][key]['sources']), key)
+        names = ' '.join(row['name'] for row in read('loot')['chest']['table'])
+        self.assertNotRegex(names, 'Глина|Древесина|Дерево')
+
+    def test_player_never_sees_a_chapter_number(self):
+        self.assertNotRegex(PLAN['locked_text'], r'\d|глав')
 
     def test_four_riders_by_the_third_boss(self):
         best = lambda field: max(level.get(field, 0) for level in LEVELS.values() if level['chapter'] <= 3)

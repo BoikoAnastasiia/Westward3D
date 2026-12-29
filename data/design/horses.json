@@ -1,0 +1,42 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "agreed": [
+    "horses_are_trained",
+    "no_sex",
+    "two_horses_for_a_foal",
+    "weekly_foal",
+    "stable_levels_shorten_time",
+    "horse_lost_only_with_whole_party",
+    "only_leader_horse_can_be_won_back"
+  ],
+  "max_level": 3,
+  "lesson_hours": 2,
+  "grow_days": 7,
+  "qualities": {
+    "stamina": {
+      "name": "Выносливость",
+      "load": 10
+    },
+    "speed": {
+      "name": "Скорость",
+      "charge_cells": 1,
+      "journey_cells_at_max": 1
+    },
+    "spirit": {
+      "name": "Боевой дух",
+      "charge_damage_percent": 10
+    }
+  },
+  "bought_levels": {
+    "working": 0,
+    "select": 1,
+    "exceptional": 2
+  },
+  "mustang": {
+    "meet_percent": 10,
+    "tame_percent": 50,
+    "beast_friend_percent": 75,
+    "random_quality_level": 2
+  }
+}

@@ -23,7 +23,10 @@
     "taming_for_everyone",
     "mask_in_chapter_8",
     "four_horses_in_chapter_3",
-    "foals_in_chapter_7",
+    "two_horses_make_a_foal",
+    "horses_have_no_sex",
+    "stable_levels_speed_up_horses",
+    "no_chapter_numbers_for_player",
     "whiskey_made_from_chapter_6",
     "horses_trained_for_sale",
     "sulfur_bought_then_mined",
@@ -34,44 +37,45 @@
   ],
   "buildings": {
     "home": {"name": "Дом", "levels": [
-      {"chapter": 1, "gives": "Своя крыша", "beds": 3},
-      {"chapter": 2, "gives": "Жилое крыло", "beds": 5},
-      {"chapter": 4, "gives": "Черепичная крыша", "beds": 5},
-      {"chapter": 9, "gives": "Второй этаж", "beds": 8}
+      {"chapter": 1, "gives": "Своя крыша", "beds": 3, "cost": {"wood": 6, "clay": 4, "nails": 2}},
+      {"chapter": 2, "gives": "Жилое крыло", "beds": 5, "cost": {"money": 100, "wood": 12, "clay": 6, "nails": 4, "cloth": 2}},
+      {"chapter": 4, "gives": "Черепичная крыша", "beds": 5, "cost": {"money": 200, "wood": 6, "clay": 20, "nails": 4}},
+      {"chapter": 9, "gives": "Второй этаж", "beds": 8, "cost": {"money": 300, "wood": 20, "clay": 24, "nails": 8, "cloth": 4}}
     ]},
     "office": {"name": "Кабинет", "levels": [
-      {"chapter": 1, "gives": "Стол с картами, больше кандидатов"},
-      {"chapter": 3, "gives": "Книги с походными умениями"},
-      {"chapter": 7, "gives": "Зал карт, задания без нас", "parties": 2}
+      {"chapter": 1, "gives": "Стол с картами, больше кандидатов", "cost": {"money": 50, "wood": 4, "nails": 1}},
+      {"chapter": 3, "gives": "Книги с походными умениями", "cost": {"money": 75, "wood": 6, "nails": 2, "cloth": 2}},
+      {"chapter": 7, "gives": "Зал карт, задания без нас", "parties": 2, "cost": {"money": 150, "wood": 8, "nails": 3, "cloth": 4}}
     ]},
     "kitchen": {"name": "Кухня", "levels": [
-      {"chapter": 2, "gives": "Кладовая и вяленое мясо"},
-      {"chapter": 6, "gives": "Сытный ужин и виски"},
-      {"chapter": 8, "gives": "Погреб"}
+      {"chapter": 2, "gives": "Кладовая и вяленое мясо", "cost": {"money": 50, "wood": 5, "clay": 4, "nails": 2}},
+      {"chapter": 6, "gives": "Сытный ужин и виски", "cost": {"money": 100, "wood": 4, "clay": 10, "nails": 2}},
+      {"chapter": 8, "gives": "Погреб", "cost": {"money": 125, "wood": 6, "clay": 12, "nails": 2}}
     ]},
     "workshop": {"name": "Мастерская", "levels": [
-      {"chapter": 2, "gives": "Дубинка, одежда, меткость оружия", "workbench": 1},
-      {"chapter": 4, "gives": "Топор, урон оружия", "workbench": 2},
-      {"chapter": 5, "gives": "Бомбы, особое улучшение", "workbench": 3},
-      {"chapter": 7, "gives": "Сабля, лучшая одежда", "workbench": 4}
+      {"chapter": 2, "gives": "Дубинка, одежда, меткость оружия", "workbench": 1, "cost": {"money": 75, "wood": 8, "clay": 4, "nails": 3}},
+      {"chapter": 4, "gives": "Топор, урон оружия", "workbench": 2, "cost": {"money": 125, "wood": 6, "clay": 8, "nails": 4}},
+      {"chapter": 5, "gives": "Бомбы, особое улучшение", "workbench": 3, "cost": {"money": 175, "wood": 6, "clay": 8, "nails": 5, "cloth": 2}},
+      {"chapter": 7, "gives": "Сабля, лучшая одежда", "workbench": 4, "cost": {"money": 250, "wood": 10, "clay": 12, "nails": 8}}
     ]},
     "stable": {"name": "Конюшня", "levels": [
-      {"chapter": 3, "gives": "Стойла", "stalls": 4},
-      {"chapter": 5, "gives": "Загон для мустангов", "stalls": 4},
-      {"chapter": 7, "gives": "Жеребята", "stalls": 6},
-      {"chapter": 8, "gives": "Скачки", "stalls": 8}
+      {"chapter": 3, "gives": "Стойла и тренировка", "stalls": 4, "train_days": 6, "foals_per_week": 0, "cost": {"money": 150, "wood": 14, "nails": 5}},
+      {"chapter": 5, "gives": "Жеребята", "stalls": 6, "train_days": 5, "foals_per_week": 1, "cost": {"money": 175, "wood": 12, "nails": 4, "cloth": 2}},
+      {"chapter": 7, "gives": "Загон для мустангов", "stalls": 6, "train_days": 4, "foals_per_week": 1, "cost": {"money": 250, "wood": 18, "nails": 6}},
+      {"chapter": 8, "gives": "Двойной приплод", "stalls": 8, "train_days": 3, "foals_per_week": 2, "cost": {"money": 300, "wood": 20, "clay": 8, "nails": 8}}
     ]},
     "yard": {"name": "Учебный двор", "levels": [
-      {"chapter": 3, "gives": "Смена перка"},
-      {"chapter": 4, "gives": "Урок «Укрепление»"},
-      {"chapter": 6, "gives": "Опыт тем, кто дома"}
+      {"chapter": 3, "gives": "Смена перка", "cost": {"money": 50, "wood": 5, "nails": 1, "cloth": 1}},
+      {"chapter": 4, "gives": "Урок «Укрепление»", "cost": {"money": 75, "wood": 8, "nails": 3}},
+      {"chapter": 6, "gives": "Опыт тем, кто дома", "cost": {"money": 125, "wood": 8, "nails": 3, "cloth": 3}}
     ]},
     "infirmary": {"name": "Лазарет", "levels": [
-      {"chapter": 5, "gives": "Лечение травм, жгут, бальзамы"},
-      {"chapter": 6, "gives": "Противоядие, отвар"},
-      {"chapter": 8, "gives": "Сильные бальзамы, травма за день"}
+      {"chapter": 5, "gives": "Лечение травм, жгут, бальзамы", "cost": {"money": 100, "wood": 8, "clay": 4, "nails": 3, "cloth": 6}},
+      {"chapter": 6, "gives": "Противоядие, отвар", "cost": {"money": 125, "wood": 4, "clay": 6, "nails": 2, "cloth": 4}},
+      {"chapter": 8, "gives": "Сильные бальзамы, травма за день", "cost": {"money": 200, "wood": 6, "clay": 6, "nails": 3, "cloth": 6}}
     ]}
   },
+  "locked_text": "Продвиньтесь дальше по сюжету",
   "optional": ["coop", "garden"],
   "final_trigger": "buy_september",
   "start": {
