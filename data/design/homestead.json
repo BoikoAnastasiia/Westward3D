@@ -85,13 +85,6 @@
       }
     }
   },
-  "leadership_course": {
-    "perk": "expedition_leader",
-    "project": "office_1",
-    "lessons": 3,
-    "ordinary_xp": 800,
-    "hard_xp": 2800
-  },
   "orchard": {
     "opens_with_plots": 9,
     "places": 8,

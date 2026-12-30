@@ -94,15 +94,20 @@ def idle_day(ranch, days, *, deployed=False, available=True, bonus=0):
     return days, state
 
 
-def check_free(member, day):
-    """One errand a day, a hunt counts as one."""
-    if (member['status'] != 'home' or member.get('hunt_day', -1) >= day
-            or member.get('is_owner', False)):
+def spend_hours(ranch, member, day, hours):
+    """Everybody has a day of their own. Returns the hours left today."""
+    if member['status'] != 'home' or member.get('is_owner', False) or member.get('work_day', day) > day:
         raise ValueError('Боец занят')
+    used = hours + (member['used_hours'] if member.get('work_day') == day else 0)
+    left = ranch['clock']['end'] - ranch['clock']['start'] - used
+    if left < 0:
+        raise ValueError('Сегодня не успеет')
+    member.update(work_day=day, used_hours=used)
+    return left
 
 
 def start_errand(ranch, member, day, name):
-    check_free(member, day)
+    spend_hours(ranch, member, day, ranch['errands'][name]['hours'])
     member.update(status='errand', hunt_day=day, pending_loot=ranch['errands'][name]['brings'].copy())
 
 
@@ -125,7 +130,7 @@ def day_of_duties(ranch, duties):
 
 
 def start_local_hunt(ranch, member, day, rng):
-    check_free(member, day)
+    spend_hours(ranch, member, day, ranch['duties']['hours']['hunt'])
     roll = rng.randrange(100)
     for outcome in ranch['local_hunt']['outcomes']:
         roll -= outcome['weight']
@@ -314,17 +319,3 @@ def weekly_visit(ranch, backgrounds, visits, day, built, rng, rating=0):
                                r['tier_xp'][min(recruit_tier(ranch,rating,rng.randrange(100)), rank_limit(ranch,built)-1)])
                               for i in range(n))
     return visits[start]
-
-
-def complete_leadership_lesson(course, built, xp, manual_wins, lessons):
-    if (course['project'] not in built or xp < course['ordinary_xp']
-            or not manual_wins or lessons >= course['lessons']):
-        return lessons, None
-    lessons += 1
-    return lessons, course['perk'] if lessons == course['lessons'] else None
-
-
-def can_delegate(course, perks, xp, hard_manual_wins, contract_type, *, story, hard):
-    if story or course['perk'] not in perks:
-        return False
-    return not hard or (xp >= course['hard_xp'] and contract_type in hard_manual_wins)

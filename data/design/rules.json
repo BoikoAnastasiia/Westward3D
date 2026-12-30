@@ -68,9 +68,7 @@
       "transfer": "instant_both_ways",
       "cleaning": "cosmetic_only",
       "ranch_raids": false,
-      "story_manual_only": true,
-      "delegation_requires_training": true,
-      "parallel_contracts_planned": true
+      "all_trips_manual": true
     },
     "combat": {
       "turns": "individual",

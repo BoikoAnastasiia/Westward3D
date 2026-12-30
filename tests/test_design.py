@@ -156,7 +156,7 @@ class DesignTests(unittest.TestCase):
         self.assertEqual(r['water']['sources']['pump']['chapter'], 6)
 
     def test_errands(self):
-        from ranch_trial import finish_errand, start_errand, water_need
+        from ranch_trial import finish_errand, spend_hours, start_errand, water_need
         r = design.read('ranch')
         m = dict(status='home', idle=5)
         start_errand(r, m, 3, 'water')
@@ -167,8 +167,11 @@ class DesignTests(unittest.TestCase):
         self.assertLess(loot['water'], r['water']['sources']['well']['per_day'])
         self.assertEqual((finish_errand(m, 3), m['status']), ({}, 'home'))
         self.assertEqual((member_day(r, m, 3), m['idle']), ('stay', 5))
+        start_errand(r, m, 3, 'wood')  # 2 + 8 hours of 12
+        finish_errand(m, 3)
         with self.assertRaises(ValueError):
-            start_errand(r, m, 3, 'wood')
+            spend_hours(r, m, 3, r['clock']['hours']['perk_swap'])
+        self.assertEqual(spend_hours(r, m, 4, r['clock']['hours']['perk_swap']), 9)
         start_errand(r, m, 4, 'wood')
         outings, items = design.read('outings')['places'], design.read('resources')['items']
         for name in ('wood', 'clay', 'stone'):
@@ -689,27 +692,9 @@ class DesignTests(unittest.TestCase):
         self.assertEqual(award_trip_xp(r,2700,400,activity='ordinary'),3100)
         self.assertEqual(award_trip_xp(r,6900,400,activity='ordinary'),7000)
         self.assertEqual(award_trip_xp(r,4400,3000,activity='manual_hard'),6999)
-        self.assertEqual(award_trip_xp(r,6999,500,activity='delegated_hard'),6999)
         for kwargs in ({'success':False},{'returned':False}):
             self.assertEqual(award_trip_xp(r,6999,500,activity='manual_hard',**kwargs),6999)
         self.assertEqual(award_trip_xp(r,6999,1,activity='manual_hard'),7000)
-
-    def test_leadership_course(self):
-        from ranch_trial import complete_leadership_lesson as lesson, can_delegate
-        c = design.read('homestead')['leadership_course']
-        wins = {'family'}
-        self.assertEqual(lesson(c,[],7000,wins,0),(0,None))
-        self.assertEqual(lesson(c,['office_1'],7000,set(),0),(0,None))
-        self.assertFalse(can_delegate(c,set(),7000,wins,'family',story=False,hard=False))
-        progress = 0
-        for expected in [None,None,c['perk']]:
-            progress, perk = lesson(c,['office_1'],800,wins,progress)
-            self.assertEqual(perk,expected)
-        for story,hard,xp,job,expected in [(False,False,800,'family',True),
-                (True,False,7000,'family',False),(True,True,7000,'family',False),
-                (False,True,2799,'family',False),(False,True,2800,'bank',False),
-                (False,True,2800,'family',True)]:
-            self.assertEqual(can_delegate(c,{perk},xp,wins,job,story=story,hard=hard),expected)
 
     def test_story_horses(self):
         for name,tier in (('blizzard','working'),('september','missing')):

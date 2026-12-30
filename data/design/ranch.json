@@ -108,6 +108,7 @@
       "help_neighbours": 8,
       "water": 1,
       "lesson": 2,
+      "perk_swap": 3,
       "garden": 2,
       "clean": 0,
       "trade": 0,
@@ -159,16 +160,15 @@
     "rank_gates": {"office_2": 4, "office_3": 6},
     "progression_caps": {
       "ordinary": 7000,
-      "delegated_hard": 6999,
       "manual_hard": 7000
     }
   },
   "errands": {
     "status": "draft",
-    "water": {"name": "Принести воды", "brings": {"water": 10}},
-    "wood": {"name": "Собрать дерево", "brings": {"wood": 6}},
-    "clay": {"name": "Накопать глины", "brings": {"clay": 6}},
-    "stone": {"name": "Набрать камня", "brings": {"stone": 3}}
+    "water": {"name": "Принести воды", "hours": 2, "brings": {"water": 10}},
+    "wood": {"name": "Собрать дерево", "hours": 8, "brings": {"wood": 6}},
+    "clay": {"name": "Накопать глины", "hours": 8, "brings": {"clay": 6}},
+    "stone": {"name": "Набрать камня", "hours": 8, "brings": {"stone": 3}}
   },
   "duties": {
     "status": "draft",
