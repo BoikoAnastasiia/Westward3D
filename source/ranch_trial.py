@@ -114,6 +114,16 @@ def finish_errand(member, day):
     return member.pop('pending_loot')
 
 
+def day_of_duties(ranch, duties):
+    """What one person gets done today. The list order is the order of work, what does not fit is skipped."""
+    left, done = ranch['clock']['end'] - ranch['clock']['start'], []
+    for name in duties:
+        if name not in done and ranch['duties']['hours'][name] <= left:
+            left -= ranch['duties']['hours'][name]
+            done.append(name)
+    return done
+
+
 def start_local_hunt(ranch, member, day, rng):
     check_free(member, day)
     roll = rng.randrange(100)

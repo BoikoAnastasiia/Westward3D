@@ -170,6 +170,11 @@
     "clay": {"name": "Накопать глины", "brings": {"clay": 6}},
     "stone": {"name": "Набрать камня", "brings": {"stone": 3}}
   },
+  "duties": {
+    "status": "draft",
+    "opens": "office_2",
+    "hours": {"coop": 1, "stable": 2, "clean": 3, "water": 2, "hunt": 8}
+  },
   "local_hunt": {
     "bonus_days": 3,
     "outcomes": [

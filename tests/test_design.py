@@ -176,6 +176,15 @@ class DesignTests(unittest.TestCase):
             self.assertIn(name, items)
             self.assertIn(n, [p['finds'].get(name) for p in outings.values()])
 
+    def test_duties(self):
+        from ranch_trial import day_of_duties
+        r = design.read('ranch')
+        chores = ['coop', 'stable', 'water', 'clean']
+        self.assertEqual(day_of_duties(r, chores), chores)
+        self.assertEqual(day_of_duties(r, chores + ['hunt']), chores)
+        self.assertEqual(day_of_duties(r, ['hunt', 'coop', 'stable', 'clean']), ['hunt', 'coop', 'stable'])
+        self.assertIn(r['duties']['opens'], [f'office_{i}' for i in (1, 2, 3)])
+
     def test_unconscious_days(self):
         r = design.read('ranch')
         self.assertEqual(evening(r,1,1,1),(0,0,0))
