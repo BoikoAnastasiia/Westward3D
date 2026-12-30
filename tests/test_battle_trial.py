@@ -153,8 +153,11 @@ class BattleTrial(unittest.TestCase):
     def test_outfit_upgrades(self):
         plain, leather = battle.armor(2), battle.armor(2, ('tough',))
         self.assertEqual(leather['blow'] - plain['blow'], 3)
-        self.assertEqual(leather['bullet'] - plain['bullet'], 2)
-        self.assertEqual(leather['fire'], plain['fire'])
+        self.assertEqual(leather['bullet'], leather['blow'])
+        rows = [[battle.armor(n, u) for n in range(1, 8)] for u in ((), ('tough',))]
+        self.assertEqual([a['blow'] for a in rows[0]], [1, 2, 3, 5, 6, 8, 9])
+        self.assertEqual([a['blow'] for a in rows[1]], [4, 5, 6, 8, 9, 11, 12])
+        self.assertEqual([a['bullet'] for a in rows[1]], [4, 5, 6, 11, 12, 14, 15])
         with self.assertRaises(ValueError):
             battle.armor(1, ('guard',) * 2)
         guard = battle.armor(2, ('guard',))

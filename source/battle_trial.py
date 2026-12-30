@@ -98,14 +98,15 @@ def steps(mobility):
 
 
 def armor(level, upgrades=()):
-    """Damage an outfit takes off by source, plus percent points off bleeding."""
+    """Damage an outfit takes off by source, plus percent points off bleeding. Silk stops only bullets."""
     kinds = OUTFIT['kinds']
     if len(set(upgrades)) != len(upgrades):
         raise ValueError('Каждое улучшение ставим один раз')
-    base, tough = (level - 1) * OUTFIT['per_level'], upgrades.count('tough')
-    worn = dict(bullet=base + tough * kinds['tough']['less'], blow=base + tough * kinds['tough']['blow_less'],
-                fire=base + upgrades.count('guard') * kinds['guard']['less'])
-    return dict(worn, bleed=upgrades.count('guard') * kinds['guard']['chance_less'])
+    tough, silk = 'tough' in upgrades, kinds['tough']['silk']
+    base = OUTFIT['armor_by_level'][level - 1] + tough * kinds['tough']['less']
+    return dict(bullet=base + (tough and level >= silk['from_level']) * silk['bullet_less'], blow=base,
+                fire=base + upgrades.count('guard') * kinds['guard']['less'],
+                bleed=upgrades.count('guard') * kinds['guard']['chance_less'])
 
 
 def vials(level, upgrades=()):

@@ -34,7 +34,7 @@ class CraftingTest(unittest.TestCase):
             worth = [self.value(s) for s in steps]
             self.assertEqual(worth, sorted(worth))
         armor = self.craft['outfit_armor_by_level']
-        self.assertEqual([len(set(s) - common) for s in armor], [0, 0, 0, 0, 1, 1, 2])
+        self.assertEqual([len(set(s) - common) for s in armor], [0, 0, 0, 1, 2, 2, 2])
         self.assertEqual(['metal' in s for s in armor], [False] * 2 + [True] * 5)
         worth = [self.value(s) for s in armor]
         self.assertEqual(worth, sorted(worth))
