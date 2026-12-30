@@ -104,8 +104,14 @@ def armor(level, upgrades=()):
         raise ValueError('Каждое улучшение ставим один раз')
     base, tough = (level - 1) * OUTFIT['per_level'], upgrades.count('tough')
     worn = dict(bullet=base + tough * kinds['tough']['less'], blow=base + tough * kinds['tough']['blow_less'],
-                fire=base + upgrades.count('fire') * kinds['fire']['less'])
-    return dict(worn, bleed=upgrades.count('wounds') * kinds['wounds']['chance_less'])
+                fire=base + upgrades.count('guard') * kinds['guard']['less'])
+    return dict(worn, bleed=upgrades.count('guard') * kinds['guard']['chance_less'])
+
+
+def vials(upgrades=()):
+    """How many small bottles fit on the belt."""
+    more = OUTFIT['kinds']['pouch']['vials_percent'] * ('pouch' in upgrades)
+    return OUTFIT['belt']['vials'] * (100 + more) // 100
 
 
 def fighter(background='soldier', rank=1, weapon='revolver', quality=None, outfit=None):

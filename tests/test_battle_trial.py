@@ -156,7 +156,10 @@ class BattleTrial(unittest.TestCase):
         self.assertEqual(leather['bullet'] - plain['bullet'], 2)
         self.assertEqual(leather['fire'], plain['fire'])
         with self.assertRaises(ValueError):
-            battle.armor(1, ('fire',) * 2)
+            battle.armor(1, ('guard',) * 2)
+        guard = battle.armor(2, ('guard',))
+        self.assertEqual((guard['fire'] - plain['fire'], guard['bleed'], guard['bullet']), (8, 50, plain['bullet']))
+        self.assertEqual((battle.vials(), battle.vials(('pouch',))), (5, 7))
 
     def test_rock_blocks_and_cover_helps(self):
         b = battle.Battle([battle.fighter()], [battle.foe('bandit')], 1)
