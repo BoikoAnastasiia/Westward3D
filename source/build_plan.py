@@ -34,8 +34,8 @@ def longest(n):
 
 
 def render():
-    craft, jobs = read('crafting'), read('resources')['jobs']
-    saw, beam, q = jobs['saw'], jobs['beam'], craft['quarry']
+    craft, made = read('crafting'), read('recipes')['recipes']
+    saw, beam, q = made['board'], made['beam'], craft['quarry']
     roof = read('chapters')['buildings']['home']['levels'][2]
     lines = ['# Дом: как выглядит и из чего строим', '',
              '[Ранчо](RANCH.md#короткий-список-построек) · [Главы](CHAPTERS.md) · [Цены](CATALOG.md) · [Данные](../data/design/chapters.json)', '',
@@ -56,8 +56,8 @@ def render():
              '## Делаем сами', '',
              '**Решено автором:** доски, балки и кожу делаем сами и сразу, ждать не надо. Нажали кнопку — материал превратился. Это игровая условность.', '',
              '| Дело | Кладём | Получаем | Где |', '|---|---|---|---|',
-             f"| Доски | Дерево {saw['cost']['wood']} | Доски {saw['output']['board']} | Пила во дворе, с самого начала |",
-             f"| Балки | Дерево {beam['cost']['wood']} | Балка {beam['output']['beam']} | Мастерская 1 |",
+             f"| Доски | Дерево {saw['need']['wood']} | Доски {saw['makes']} | Пила во дворе, с самого начала |",
+             f"| Балки | Дерево {beam['need']['wood']} | Балка {beam.get('makes', 1)} | Мастерская 1 |",
              "| Кожа | Любая шкура | [Сколько даёт зверь](LOOT.md#со-зверей), с медведя 20 | Мастерская 1 |", '',
              'Покупать дерево, пилить и продавать доски невыгодно: доски и балки стоят не дороже дерева, из которого сделаны. Иначе мгновенная работа печатала бы деньги.', '',
              'По-настоящему шкуру держали в яме с дубовой корой [около трёх месяцев](https://www.nps.gov/jame/learn/historyculture/tanning-in-the-seventeenth-century.htm). Кору не собираем.', '',

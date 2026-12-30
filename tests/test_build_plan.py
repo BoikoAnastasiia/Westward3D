@@ -37,10 +37,10 @@ class BuildPlanTest(unittest.TestCase):
         """Best possible trade is buying and selling at the base price."""
         own, t = b.read('goods')['priced'], b.read('loot')['trade']
         wood = b.read('loot')['materials']['wood']['price_cents'] * t['buy_min'] / 100
-        for job in ('saw', 'beam'):
-            j = b.read('resources')['jobs'][job]
-            (item, n), = j['output'].items()
-            self.assertLessEqual(own[item] * n * t['sell_max'] / 100, wood * j['cost']['wood'], job)
+        for job in ('board', 'beam'):
+            j = b.read('recipes')['recipes'][job]
+            item, n = job, j.get('makes', 1)
+            self.assertLessEqual(own[item] * n * t['sell_max'] / 100, wood * j['need']['wood'], job)
 
     def test_simple_builds_first_and_visiting_workers_later(self):
         """`by` only picks who is shown working, the window is always the same."""

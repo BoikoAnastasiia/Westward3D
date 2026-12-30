@@ -1,5 +1,7 @@
 """Offline check of plot, supply chains, milestone reachability and progress."""
+import json
 from itertools import combinations
+from pathlib import Path
 
 
 def check_site(ranch, resources):
@@ -40,6 +42,9 @@ def check_site(ranch, resources):
             for job in resources['jobs'].values():
                 if job.get('requires_project') in done and set(job['cost'])<=available:
                     available.update(job.get('output',{}))
+            for k,made in json.loads((Path(__file__).resolve().parents[1]/'data/design/recipes.json').read_text(encoding='utf-8'))['recipes'].items():
+                if k in resources['items'] and made['place'] in done and set(made['need'])<=available:
+                    available.add(k)
             for k,job in projects.items():
                 if (job['area'] in areas and job['chapter'] in unlocked and
                         set(job['requires'])<=done and set(job['materials'])<=available):

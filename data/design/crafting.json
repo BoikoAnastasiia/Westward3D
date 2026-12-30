@@ -9,26 +9,6 @@
   "metal_from_ore_old_guns_shop",
   "hides_to_leather"
  ],
- "weapon_upgrades": {
-  "guns": {"name": "Револьвер, винтовка, дробовик", "by_level": [
-   {"metal": 3, "glass": 1},
-   {"metal": 8},
-   {"metal": 8, "gun_oil": 1},
-   {"metal": 8, "gun_oil": 1, "steel": 1}
-  ]},
-  "bow": {"name": "Лук", "by_level": [
-   {"wood": 2, "leather": 1},
-   {"wood": 2, "leather": 6},
-   {"wood": 2, "leather": 6, "gun_oil": 1},
-   {"wood": 2, "gun_oil": 1, "ram_horn": 1}
-  ]},
-  "melee": {"name": "Ближний бой", "by_level": [
-   {"wood": 1, "leather": 3},
-   {"metal": 6},
-   {"metal": 6, "gun_oil": 1},
-   {"metal": 6, "gun_oil": 1, "steel": 1}
-  ]}
- },
  "weapon_limits": {"damage": 1, "aim": 1},
  "weapon_fire": {"chance_percent": 30, "damage": 6, "turns": 2, "from_chapter": 6},
  "dismantle": {
@@ -37,15 +17,6 @@
   "Топор, мачете, сабля, кувалда": 4,
   "Нож": 1
  },
- "outfit_levels": [
-  {"leather": 12, "cloth": 3},
-  {"leather": 24, "cloth": 4},
-  {"leather": 40, "cloth": 6},
-  {"leather": 60, "cloth": 8, "metal": 5},
-  {"leather": 92, "cloth": 11, "metal": 10},
-  {"leather": 140, "cloth": 15, "metal": 13},
-  {"leather": 200, "cloth": 21, "metal": 21}
- ],
  "trophy_outfit": {
   "protection_divisor": 3,
   "scrap": [
@@ -58,19 +29,6 @@
    {"leather": 33, "metal": 3}
   ]
  },
- "outfit_armor_by_level": [
-  {"leather": 8},
-  {"leather": 10},
-  {"leather": 12, "metal": 2},
-  {"leather": 14, "metal": 3},
-  {"leather": 16, "metal": 4, "tan_solution": 1},
-  {"leather": 20, "metal": 5, "tan_solution": 1},
-  {"leather": 24, "metal": 6, "tan_solution": 1, "silk": 1}
- ],
- "outfit_upgrades": [
-  {"name": "Пропитка от огня", "cost": {"cloth": 1, "fire_solution": 1}},
-  {"name": "Краги с ремнями", "cost": {"leather": 8}}
- ],
  "construction": {"parallel": true, "one_level_per_building": true, "stages": 4},
  "quarry": {"needs": "office_3", "people": 2, "days": 3, "stone": 16, "stone_load": 4}
 }

@@ -3,12 +3,13 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).parent.parent / 'source'))
+import craft_table as craft
 import price_catalog as c
 
 
 class CraftingTest(unittest.TestCase):
     def setUp(self):
-        self.craft, self.loot, self.prices = c.read('crafting'), c.read('loot'), c.read('prices')
+        self.craft, self.loot, self.prices = c.read('crafting') | c.read('recipes')['upgrades'] | {'outfit_levels': craft.outfits()}, c.read('loot'), c.read('prices')
         self.cents = c.read('goods')['priced'] | {k: v['price_cents'] for k, v in self.loot['materials'].items()} | {
             'ram_horn': self.loot['animals']['bighorn']['trophy_cents'],
             'fire_solution': next(i['cents'] for i in c.read('goods')['groups']['gear']['items'] if i['name'] == 'Раствор от огня')}
@@ -50,10 +51,33 @@ class CraftingTest(unittest.TestCase):
         made += [(res['jobs'][k]['cost'], named[n]) for k, n in decor.items()]
         made += [(j['cost'], sum(own[k] * n for k, n in j['output'].items())) for j in res['jobs'].values()
                  if 'output' in j and all('buy' in res['items'][k]['sources'] for k in j['cost'])]
-        self.assertGreater(len(made), 11)
+        self.assertGreater(len(made), 9)
         for cost, price in made:
             spent = sum(own[k] * n for k, n in cost.items())
             self.assertGreater(spent * trade['buy_min'], price * trade['sell_max'], cost)
+
+    def test_craft_document_is_current(self):
+        self.assertEqual((c.ROOT / 'design/CRAFT.md').read_text(encoding='utf-8'), craft.render())
+
+    def test_every_recipe_is_complete(self):
+        name, chapters = craft.names(), c.read('chapters')['buildings']
+        for k, r in craft.DATA['recipes'].items():
+            self.assertTrue(set(r['need']) <= set(name) and all(n > 0 for n in r['need'].values()), k)
+            self.assertTrue(r['group'] in craft.DATA['groups'] and r['place'] in craft.DATA['places'], k)
+            if r['level']:
+                opened = next(x['chapter'] for i, x in enumerate(chapters[r['place']]['levels'], 1) if i == r['level'])
+                self.assertGreaterEqual(r['chapter'], opened, k)
+
+    def test_no_recipe_prints_money(self):
+        """Buy every part at the best discount, sell at the best price: still a loss."""
+        cents, shop, trade = craft.prices(), craft.buyable(), self.loot['trade']
+        checked = 0
+        for k, r in craft.DATA['recipes'].items():
+            if set(r['need']) <= shop:
+                spent = sum(cents[i] * n for i, n in r['need'].items())
+                self.assertGreater(spent * trade['buy_min'], cents[k] * r.get('makes', 1) * trade['sell_max'], k)
+                checked += 1
+        self.assertGreater(checked, 40)
 
     def test_same_outfit_upgrades_everywhere(self):
         kinds = c.read('outfit')
@@ -68,8 +92,7 @@ class CraftingTest(unittest.TestCase):
             self.assertLessEqual(a['leather'] * self.cents['leather'], a['hide_cents'], a['name'])
 
     def test_crafting_takes_no_time(self):
-        recipes = [r for g in ('infirmary', 'workshop', 'kitchen') for r in self.loot[g].values()]
-        for r in recipes + list(c.read('resources')['jobs'].values()):
+        for r in list(craft.DATA['recipes'].values()) + list(c.read('resources')['jobs'].values()):
             self.assertNotIn('hours', r)
 
     def test_enemy_outfit_is_worse_than_a_new_one(self):

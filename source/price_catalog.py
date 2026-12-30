@@ -55,7 +55,8 @@ def sections():
 
 def improvements():
     """Workshop recipes next to the town price."""
-    c, p, res, outfit = read('crafting'), read('prices'), read('resources')['items'], read('outfit')
+    from craft_table import outfits
+    c, p, res, outfit = read('crafting') | read('recipes')['upgrades'] | {'outfit_levels': outfits()}, read('prices'), read('resources')['items'], read('outfit')
     name = lambda k: 'Раствор от огня' if k == 'fire_solution' else res[k]['name']
     cost = lambda need: ', '.join(f'{name(k).lower()} {n}' for k, n in need.items())
     w = c['weapon_upgrades']

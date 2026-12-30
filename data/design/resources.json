@@ -911,24 +911,6 @@
     "orange": 2
   },
   "jobs": {
-    "saw": {
-      "name": "Распилить ствол на доски",
-      "cost": {
-        "wood": 1
-      },
-      "output": {
-        "board": 2
-      }
-    },
-    "split": {
-      "name": "Наколоть дров",
-      "cost": {
-        "wood": 1
-      },
-      "output": {
-        "firewood": 1
-      }
-    },
     "fence": {
       "name": "Поставить секцию ограды",
       "cost": {
@@ -1045,25 +1027,6 @@
         "nails": 1
       },
       "decor": "bookshelf"
-    },
-    "bow": {
-      "name": "Самодельный лук",
-      "cost": {
-        "wood": 5
-      },
-      "output": {
-        "bow": 1
-      }
-    },
-    "beam": {
-      "name": "Вытесать балку",
-      "cost": {
-        "wood": 2
-      },
-      "output": {
-        "beam": 1
-      },
-      "requires_project": "workshop"
     }
   }
 }

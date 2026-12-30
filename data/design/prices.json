@@ -25,7 +25,7 @@
  "outfit_upgrade": 450,
  "outfit_levels": [685, 1190, 1960, 3070, 4680, 6890, 9950],
  "supplies": {
-  "bandage": 37,
+  "bandage": 31,
   "antidote": 235,
   "medkit": 2150,
   "powder_bomb": 315,
