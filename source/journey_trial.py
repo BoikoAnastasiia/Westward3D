@@ -260,9 +260,13 @@ def order_xp(rules, chapter, order='ordinary'):
 
 
 def lesson(rules, earned, rank, order_rank):
-    """Hidden rule: work far below the fighter's rank teaches little. The order rank is its strongest usual enemy."""
-    steps = rules['xp']['outgrown_percent']
-    return round(earned * steps[min(max(rank - order_rank, 0), len(steps) - 1)] / 100)
+    """Hidden scale: weaker fighters learn more, stronger ones less. The order rank is its strongest usual enemy."""
+    xp, gap = rules['xp'], rank - order_rank
+    if gap > 0:
+        percent = xp['stronger_percent'][min(gap, len(xp['stronger_percent']) - 1)]
+    else:
+        percent = 100 + xp['weaker_bonus_percent'] * min(-gap, xp['weaker_ranks_max'])
+    return round(earned * percent / 100)
 
 
 def trip_xp(rules, chapter, fights=(), *, peaceful=(), hunts=(), order='ordinary'):

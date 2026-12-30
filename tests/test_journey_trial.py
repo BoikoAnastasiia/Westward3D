@@ -165,9 +165,9 @@ class JourneyTests(unittest.TestCase):
             whole = journey.trip_xp(self.r, chapter, fights)
             self.assertGreater(journey.order_xp(self.r, chapter) / whole, 2 / 3)
 
-    def test_outgrown_orders_teach_little(self):
-        self.assertEqual([journey.lesson(self.r, 100, rank, 3) for rank in range(1, 8)], [100, 100, 100, 100, 50, 10, 10])
-        self.assertEqual(journey.lesson(self.r, 500, 6, 7), 500)
+    def test_experience_scales_with_rank(self):
+        self.assertEqual([journey.lesson(self.r, 100, rank, 4) for rank in range(1, 8)], [175, 150, 125, 100, 50, 25, 10])
+        self.assertEqual(journey.lesson(self.r, 100, 1, 7), 175)
 
     def test_ranks_keep_up_with_chapters(self):
         import economy_trial as economy
@@ -176,7 +176,7 @@ class JourneyTests(unittest.TestCase):
         grown = journey.career(self.r, ranch, trips)
         rank = lambda xp: sum(xp >= t for t in ranch['recruitment']['tier_xp'])
         self.assertEqual((rank(grown[9]), rank(grown[10])), (6, 7))
-        for share in (1, .9):
+        for share in (1, .9, .75):
             ready = journey.career(self.r, ranch, trips, share=share, before_last_boss=True)
             self.assertEqual((rank(ready[9]), rank(ready[10])), (6, 7))
         for chapter in range(2, 10):
