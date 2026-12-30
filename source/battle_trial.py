@@ -61,6 +61,12 @@ def refill(u):
     u['focus'] = min(u['focus'], COMBAT['focus']['carry']) + focus_gain(u['initiative'])
 
 
+def one_more(wounds):
+    """Each wound or dose runs its own three turns, a new one over the limit replaces the oldest."""
+    w = FOES['wound']
+    return sorted(wounds + [w['turns']])[-w['most_wounds']:]
+
+
 def bleeding(u):
     """Every open wound takes a share of full health, poison takes a fixed number."""
     return round(u['health'] * len(u['bleed']) * FOES['wound']['bleed_percent'] / 100)
@@ -144,7 +150,7 @@ class Battle:
             for u, at in zip(group, self.rng.sample(free, len(group))):
                 gun = COMBAT['weapons'].get(u['weapon'], {})
                 self.units.append(dict(u, side=side, at=at, hp=u['health'], loaded=gun.get('capacity', 0),
-                                       spare=12, focus=0, marks=3, bleed=[], down=False, gone=False,
+                                       spare=12, focus=0, marks=3, bleed=[], poison=[], down=False, gone=False,
                                        falls=0, perks=u.get('perks', set())))
         self.round = 0
 
@@ -228,8 +234,7 @@ class Battle:
             target['extra'] -= soaked
         target['hp'] -= amount - soaked
         if bleeding:
-            w = FOES['wound']
-            target['bleed'] = sorted(target['bleed'] + [w['turns']])[-w['most_wounds']:]
+            target['bleed'] = one_more(target['bleed'])
         if target['hp'] <= 0 and not target['down']:
             target['down'], target['falls'] = True, target['falls'] + 1
             if target['side'] == 'foe':
@@ -251,7 +256,7 @@ class Battle:
                 raw = raw * COMBAT['mark']['damage_percent'] // 100
             self.hurt(target, self.roll(raw, target['armor']['blow' if close else 'bullet']), bleeds)
             if u.get('coated'):
-                target['poison'] = FOES['wound']['turns']
+                target['poison'] = one_more(target['poison'])
                 u['coated'] = False
         if u['weapon'] == 'bow':
             u['coated'] = False
@@ -273,10 +278,11 @@ class Battle:
                 blood = bleeding(u)
                 u['bleed'] = [n - 1 for n in u['bleed'] if n > 1]
                 self.hurt(u, blood)
-        if u.get('poison') and not u['gone']:
-            u['poison'] -= 1
+        if u['poison'] and not u['gone']:
+            dose = len(u['poison']) * FOES['wound']['poison']
+            u['poison'] = [n - 1 for n in u['poison'] if n > 1]
             if not u['down']:
-                self.hurt(u, FOES['wound']['poison'])
+                self.hurt(u, dose)
 
     def help(self, u):
         """True when medicine took most of the turn. The root and whiskey still leave a shot."""
@@ -370,7 +376,7 @@ class Battle:
             return
         if gun and not u['loaded']:
             self.reload(u, load)
-        if u.get('vials') and u['weapon'] in ('knife', 'bow') and not u.get('coated') and not e.get('poison') and u['focus'] >= attack + SKILL['poison']:
+        if u.get('vials') and u['weapon'] in ('knife', 'bow') and not u.get('coated') and u['focus'] >= attack + SKILL['poison']:
             u.update(vials=u['vials'] - 1, coated=True, focus=u['focus'] - SKILL['poison'])
             mode = 'shot'
         u['focus'] -= attack + SKILL['aim'] * (mode == 'aimed')

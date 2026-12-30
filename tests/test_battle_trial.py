@@ -172,7 +172,7 @@ class BattleTrial(unittest.TestCase):
 class WeaponTest(unittest.TestCase):
     def test_blood_takes_a_share_and_poison_a_number_for_three_turns(self):
         for health in (85, 100, 200):
-            for wound, value, turn in (('bleed', [3], round(health / 20)), ('bleed', [3, 3], round(health / 10)), ('poison', 3, 10)):
+            for wound, value, turn in (('bleed', [3], round(health / 20)), ('bleed', [3, 3], round(health / 10)), ('poison', [3], 10), ('poison', [3, 3], 20)):
                 b, u, e = self.fight('revolver')
                 u.update(hp=health, health=health, **{wound: value})
                 for _ in range(5):
@@ -196,11 +196,14 @@ class WeaponTest(unittest.TestCase):
         e.update(hp=10000)
         e['marked'] = u['side']
         b.attack(u, e)
-        self.assertEqual((e['poison'], u['coated']), (3, False))
-        e['poison'] = 0
+        self.assertEqual((e['poison'], u['coated']), ([3], False))
         e['marked'] = u['side']
         b.attack(u, e)
-        self.assertEqual(e['poison'], 0)
+        self.assertEqual(e['poison'], [3])
+        u['coated'] = True
+        e['marked'] = u['side']
+        b.attack(u, e)
+        self.assertEqual(e['poison'], [3, 3])
 
     def test_mark_makes_the_next_shot_sure_and_stronger(self):
         b, u, e = self.fight('revolver', perks={'mark'})
