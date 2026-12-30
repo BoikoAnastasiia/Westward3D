@@ -54,7 +54,7 @@ class BattleTrial(unittest.TestCase):
             for endurance, health in ((2, 85), (10, 125)):
                 man = dict(battle.fighter(), endurance=endurance, health=health, medicine=kind)
                 u = battle.Battle([man], [battle.foe('bandit')], 1).units[0]
-                u.update(hp=10, bleed=True)
+                u.update(hp=10, bleed=[3])
                 fight = battle.Battle([man], [battle.foe('bandit')], 1)
                 self.assertTrue(fight.help(u))
                 self.assertEqual(u['hp'], min(health, 10 + gain))
@@ -172,12 +172,21 @@ class BattleTrial(unittest.TestCase):
 class WeaponTest(unittest.TestCase):
     def test_blood_takes_a_share_and_poison_a_number_for_three_turns(self):
         for health in (85, 100, 200):
-            for wound, turn in (('bleed', round(health / 10)), ('poison', 10)):
+            for wound, value, turn in (('bleed', [3], round(health / 20)), ('bleed', [3, 3], round(health / 10)), ('poison', 3, 10)):
                 b, u, e = self.fight('revolver')
-                u.update(hp=health, health=health, **{wound: 3})
+                u.update(hp=health, health=health, **{wound: value})
                 for _ in range(5):
                     b.tick(u)
                 self.assertEqual(health - u['hp'], 3 * turn)
+
+    def test_wounds_add_up_to_three_and_a_bandage_closes_all(self):
+        b, u, e = self.fight('revolver')
+        for n in (1, 2, 3, 3):
+            b.hurt(u, 0, True)
+            self.assertEqual(len(u['bleed']), n)
+        u.update(hp=10, medicine='bandage', focus=6)
+        b.help(u)
+        self.assertFalse(u['bleed'])
 
     def test_one_vial_poisons_one_hit(self):
         b, u, e = self.fight('bow')

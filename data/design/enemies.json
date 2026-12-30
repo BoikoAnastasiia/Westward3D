@@ -3,7 +3,7 @@
   "status": "draft",
   "field": {"width": 12, "height": 10, "low_cover": 12, "high_cover": 4, "rocks": 4},
   "melee": {"base": 75, "step": 5, "minimum": 40, "maximum": 95},
-  "wound": {"turns": 3, "bleed_percent": 10, "poison": 10},
+  "wound": {"turns": 3, "bleed_percent": 5, "most_wounds": 3, "poison": 10},
   "outfit": {"level_shift_percent": {"-1": 25, "0": 60, "1": 15}, "upgrade_percent": [40, 30, 20, 10]},
   "quality_from_rank": {"crude": 1, "standard": 3, "fine": 5, "master": 6},
   "medicine_percent": {"none": 50, "bandage": 35, "balm_1": 15},

@@ -226,7 +226,7 @@
         "name": "Бомба с гвоздями",
         "rounds": 0,
         "health_percent": [10, 0],
-        "bleed_percent_chance": [100, 50]
+        "wounds": [2, 1]
       }
     }
   },

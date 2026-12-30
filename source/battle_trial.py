@@ -62,8 +62,8 @@ def refill(u):
 
 
 def bleeding(u):
-    """Blood takes a share of full health, poison a fixed number."""
-    return round(u['health'] * FOES['wound']['bleed_percent'] / 100)
+    """Every open wound takes a share of full health, poison takes a fixed number."""
+    return round(u['health'] * len(u['bleed']) * FOES['wound']['bleed_percent'] / 100)
 
 
 def steps(mobility):
@@ -144,7 +144,7 @@ class Battle:
             for u, at in zip(group, self.rng.sample(free, len(group))):
                 gun = COMBAT['weapons'].get(u['weapon'], {})
                 self.units.append(dict(u, side=side, at=at, hp=u['health'], loaded=gun.get('capacity', 0),
-                                       spare=12, focus=0, marks=3, bleed=False, down=False, gone=False,
+                                       spare=12, focus=0, marks=3, bleed=[], down=False, gone=False,
                                        falls=0, perks=u.get('perks', set())))
         self.round = 0
 
@@ -228,7 +228,8 @@ class Battle:
             target['extra'] -= soaked
         target['hp'] -= amount - soaked
         if bleeding:
-            target['bleed'] = FOES['wound']['turns']
+            w = FOES['wound']
+            target['bleed'] = sorted(target['bleed'] + [w['turns']])[-w['most_wounds']:]
         if target['hp'] <= 0 and not target['down']:
             target['down'], target['falls'] = True, target['falls'] + 1
             if target['side'] == 'foe':
@@ -269,8 +270,9 @@ class Battle:
                 u['marks'] -= 1
                 u['gone'] = u['dead'] = u['marks'] <= 0
             else:
-                u['bleed'] -= 1
-                self.hurt(u, bleeding(u))
+                blood = bleeding(u)
+                u['bleed'] = [n - 1 for n in u['bleed'] if n > 1]
+                self.hurt(u, blood)
         if u.get('poison') and not u['gone']:
             u['poison'] -= 1
             if not u['down']:
@@ -294,13 +296,13 @@ class Battle:
                     near = [c for c in cells if distance(c, v['at']) == 1]
                     if near:
                         u['at'] = min(near, key=lambda c: self.threat(u, c))
-                        v.update(down=False, hp=v['health'] * BANDAGE / 100, bleed=False)
+                        v.update(down=False, hp=v['health'] * BANDAGE / 100, bleed=[])
                         u.update(medicine=None, focus=u['focus'] - COST['bandage'])
                         return True
         balms = {f'balm_{i}': n for i, n in enumerate(HEAL['balm_health'], 1)}
         gain = u['health'] * BANDAGE / 100 if kind == 'bandage' else balms.get(kind)
         if gain and u['hp'] <= .4 * u['health']:
-            u.update(hp=min(u['health'], u['hp'] + gain), medicine=None, bleed=0 if kind == 'bandage' else u['bleed'],
+            u.update(hp=min(u['health'], u['hp'] + gain), medicine=None, bleed=[] if kind == 'bandage' else u['bleed'],
                      focus=u['focus'] - COST['bandage' if kind == 'bandage' else 'balm'])
             return True
         return False
