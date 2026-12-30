@@ -37,13 +37,9 @@
   "sabre": 2475,
   "maul": 1430
  },
- "weapon_upgrades": {
-  "aim": 1135,
-  "damage": 2280,
-  "special": 4350
- },
+ "weapon_steps": [1135, 2280, 3390, 4640],
+ "outfit_steps": [600, 1100, 2400, 4500],
  "outfit_levels": [685, 1190, 1960, 3070, 4680, 6890, 9950],
- "outfit_upgrade_percent": 30,
  "supplies": {
   "bandage": 37,
   "antidote": 235,

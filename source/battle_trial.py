@@ -61,8 +61,10 @@ def armor(level, upgrades=()):
     """Damage an outfit takes off by source, plus percent points off bleeding."""
     kinds = OUTFIT['kinds']
     if len(upgrades) > OUTFIT['upgrades']:
-        raise ValueError('Не больше трёх улучшений')
-    worn = {k: (level - 1) * OUTFIT['per_level'] + upgrades.count(k) * kinds[k]['less'] for k in ('bullet', 'blow', 'fire')}
+        raise ValueError('Слишком много улучшений')
+    base, tough = (level - 1) * OUTFIT['per_level'], upgrades.count('tough')
+    worn = dict(bullet=base + tough * kinds['tough']['less'], blow=base + tough * kinds['tough']['blow_less'],
+                fire=base + upgrades.count('fire') * kinds['fire']['less'])
     return dict(worn, bleed=upgrades.count('bleed') * kinds['bleed']['chance_less'])
 
 

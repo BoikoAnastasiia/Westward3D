@@ -143,18 +143,19 @@ class BattleTrial(unittest.TestCase):
             self.assertTrue(all(2 <= v <= 10 for v in stats))
             self.assertEqual(e['rank'], 1 + seed % 7)
             self.assertLessEqual(abs(e['outfit'][0] - e['rank']), 1)
-            self.assertLessEqual(len(e['outfit'][1]), 3)
+            self.assertLessEqual(len(e['outfit'][1]), 4)
 
     def test_foes_do_not_depend_on_the_party(self):
         self.assertEqual(battle.foe('leader', 3, battle.Random(5)), battle.foe('leader', 3, battle.Random(5)))
         self.assertEqual(battle.foe('wolf', 7), battle.foe('wolf', 1))
 
     def test_outfit_upgrades(self):
-        plain, leather = battle.armor(2), battle.armor(2, ('blow', 'blow'))
-        self.assertEqual(leather['blow'] - plain['blow'], 6)
-        self.assertEqual(leather['bullet'], plain['bullet'])
+        plain, leather = battle.armor(2), battle.armor(2, ('tough', 'tough'))
+        self.assertEqual(leather['blow'] - plain['blow'], 4)
+        self.assertEqual(leather['bullet'] - plain['bullet'], 2)
+        self.assertEqual(leather['fire'], plain['fire'])
         with self.assertRaises(ValueError):
-            battle.armor(1, ('fire',) * 4)
+            battle.armor(1, ('fire',) * 5)
 
     def test_rock_blocks_and_cover_helps(self):
         b = battle.Battle([battle.fighter()], [battle.foe('bandit')], 1)

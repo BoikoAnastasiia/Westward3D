@@ -27,7 +27,7 @@ class EconomyTest(unittest.TestCase):
 
     def test_better_goods_cost_more(self):
         p = e.read('prices')
-        for row in [w['cents'] for w in p['weapons'].values()] + [p['outfit_levels'], list(p['weapon_upgrades'].values())]:
+        for row in [w['cents'] for w in p['weapons'].values()] + [p['outfit_levels'], p['weapon_steps'], p['outfit_steps']]:
             self.assertEqual(row, sorted(set(row)))
 
     def test_every_chapter_is_affordable(self):

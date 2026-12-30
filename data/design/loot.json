@@ -419,6 +419,11 @@
   }
  },
  "infirmary": {
+  "tan_solution": {
+   "cost": {
+    "tan_root": 2
+   }
+  },
   "medkit": {
    "cost": {
     "cloth": 2,
@@ -463,6 +468,11 @@
   }
  },
  "workshop": {
+  "gun_oil": {
+   "cost": {
+    "fat": 1
+   }
+  },
   "poison": {
    "cost": {
     "poison_herbs": 2

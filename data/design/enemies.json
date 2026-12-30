@@ -4,7 +4,7 @@
   "field": {"width": 12, "height": 10, "low_cover": 12, "high_cover": 4, "rocks": 4},
   "melee": {"base": 75, "step": 5, "minimum": 40, "maximum": 95},
   "bleed": 5,
-  "outfit": {"level_shift_percent": {"-1": 25, "0": 60, "1": 15}, "upgrade_percent": [40, 30, 20, 10]},
+  "outfit": {"level_shift_percent": {"-1": 25, "0": 60, "1": 15}, "upgrade_percent": [40, 30, 15, 10, 5]},
   "quality_from_rank": {"crude": 1, "standard": 3, "fine": 6},
   "medicine_percent": {"none": 50, "bandage": 35, "balm_1": 15},
   "leader_flee_percent": 70,

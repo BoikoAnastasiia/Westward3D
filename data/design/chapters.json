@@ -53,10 +53,10 @@
    {"chapter": 8, "gives": "Погреб", "cost": {"money": 20000, "board": 16, "beam": 8, "clay": 24, "stone": 30, "nails": 8}, "look": "Дверь в каменный погреб, внутри бочки и ящики", "build": {"by": "crew", "days": 5}}
   ]},
   "workshop": {"name": "Мастерская", "levels": [
-   {"chapter": 2, "gives": "Дубинка, одежда, меткость оружия", "workbench": 1, "cost": {"money": 6000, "wood": 12, "board": 24, "clay": 12, "nails": 9}, "look": "Навес с верстаком, пилой и чаном для шкур", "build": {"by": "self", "days": 4}},
-   {"chapter": 4, "gives": "Топор, урон оружия", "workbench": 2, "cost": {"money": 10000, "board": 20, "beam": 4, "clay": 24, "metal": 8, "nails": 12}, "look": "Стены вместо навеса, точильный камень и стойка для оружия", "build": {"by": "self", "days": 4}},
-   {"chapter": 5, "gives": "Бомбы, особое улучшение", "workbench": 3, "cost": {"money": 15000, "board": 24, "beam": 6, "clay": 32, "stone": 8, "metal": 12, "nails": 20}, "look": "Каменный горн с трубой, из неё идёт дым", "build": {"by": "crew", "days": 4}},
-   {"chapter": 7, "gives": "Сабля, лучшая одежда", "workbench": 4, "cost": {"money": 25000, "board": 32, "beam": 12, "clay": 48, "metal": 20, "nails": 32, "glass": 6}, "look": "Большая мастерская с окнами и отдельным столом для бомб", "build": {"by": "crew", "days": 5}}
+   {"chapter": 2, "gives": "Дубинка, одежда, улучшения: ступень 1", "workbench": 1, "cost": {"money": 6000, "wood": 12, "board": 24, "clay": 12, "nails": 9}, "look": "Навес с верстаком, пилой и чаном для шкур", "build": {"by": "self", "days": 4}},
+   {"chapter": 4, "gives": "Топор, улучшения: ступень 2", "workbench": 2, "cost": {"money": 10000, "board": 20, "beam": 4, "clay": 24, "metal": 8, "nails": 12}, "look": "Стены вместо навеса, точильный камень и стойка для оружия", "build": {"by": "self", "days": 4}},
+   {"chapter": 5, "gives": "Бомбы, улучшения: ступень 3", "workbench": 3, "cost": {"money": 15000, "board": 24, "beam": 6, "clay": 32, "stone": 8, "metal": 12, "nails": 20}, "look": "Каменный горн с трубой, из неё идёт дым", "build": {"by": "crew", "days": 4}},
+   {"chapter": 7, "gives": "Сабля, лучшая одежда, улучшения: ступень 4", "workbench": 4, "cost": {"money": 25000, "board": 32, "beam": 12, "clay": 48, "metal": 20, "nails": 32, "glass": 6}, "look": "Большая мастерская с окнами и отдельным столом для бомб", "build": {"by": "crew", "days": 5}}
   ]},
   "stable": {"name": "Конюшня", "levels": [
    {"chapter": 3, "gives": "Стойла и тренировка", "stalls": 4, "foals_per_week": 0, "cost": {"money": 10000, "wood": 20, "board": 28, "beam": 4, "nails": 15}, "choose_parents": false, "look": "Простая конюшня на четыре стойла", "build": {"by": "self", "days": 6}},
@@ -71,7 +71,7 @@
   ]},
   "infirmary": {"name": "Лазарет", "levels": [
    {"chapter": 5, "gives": "Лечение травм, жгут, бальзамы", "cost": {"money": 11000, "board": 32, "beam": 8, "clay": 16, "nails": 12, "glass": 3, "cloth": 12}, "look": "Светлая комната, две кровати и шкаф с бинтами", "build": {"by": "crew", "days": 5}},
-   {"chapter": 6, "gives": "Противоядие, отвар", "cost": {"money": 15000, "board": 32, "clay": 24, "nails": 8, "glass": 3, "cloth": 8}, "look": "Стол для отваров, сушатся травы", "build": {"by": "self", "days": 4}},
+   {"chapter": 6, "gives": "Противоядие, отвар, особая пропитка", "cost": {"money": 15000, "board": 32, "clay": 24, "nails": 8, "glass": 3, "cloth": 8}, "look": "Стол для отваров, сушатся травы", "build": {"by": "self", "days": 4}},
    {"chapter": 8, "gives": "Сильные бальзамы, травма за день", "cost": {"money": 20000, "board": 32, "beam": 4, "clay": 24, "nails": 12, "glass": 4, "cloth": 12}, "look": "Отдельная палата и полка с бальзамами", "build": {"by": "crew", "days": 4}}
   ]}
  },

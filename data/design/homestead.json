@@ -40,6 +40,12 @@
         "days": 7,
         "herbs": 2
       },
+      "canaigre": {
+        "name": "Канегра",
+        "use": "outfit",
+        "days": 10,
+        "roots": 2
+      },
       "red_wheat": {
         "name": "Красная пшеница",
         "use": "food",

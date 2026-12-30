@@ -9,8 +9,8 @@ import price_catalog as c
 class CraftingTest(unittest.TestCase):
     def setUp(self):
         self.craft, self.loot, self.prices = c.read('crafting'), c.read('loot'), c.read('prices')
-        self.cents = {k: v['price_cents'] for k, v in self.loot['materials'].items()} | {
-            'glass': c.read('goods')['priced']['glass'],
+        self.cents = c.read('goods')['priced'] | {k: v['price_cents'] for k, v in self.loot['materials'].items()} | {
+            'ram_horn': self.loot['animals']['bighorn']['trophy_cents'],
             'fire_solution': next(i['cents'] for i in c.read('goods')['groups']['gear']['items'] if i['name'] == 'Раствор от огня')}
 
     def value(self, cost):
@@ -18,8 +18,23 @@ class CraftingTest(unittest.TestCase):
 
     def test_workshop_upgrades_are_cheaper_than_town(self):
         for w in self.craft['weapon_upgrades'].values():
-            for key, town in self.prices['weapon_upgrades'].items():
-                self.assertLess(self.value(w[key]), town)
+            self.assertEqual(len(w['steps']), self.craft['upgrade_places'])
+            for need, town in zip(w['steps'], self.prices['weapon_steps'], strict=True):
+                self.assertLess(self.value(need), town)
+            for key in {'special', 'fire'} & set(w):
+                self.assertLess(self.value(w[key]), self.prices['weapon_steps'][2])
+        for need, town in zip(self.craft['outfit_steps'], self.prices['outfit_steps'], strict=True):
+            self.assertLess(self.value(need), town)
+
+    def test_late_steps_need_something_special(self):
+        common = {'wood', 'leather', 'metal', 'glass', 'cloth'}
+        rows = [w['steps'] for w in self.craft['weapon_upgrades'].values()] + [self.craft['outfit_steps']]
+        for steps in rows:
+            self.assertEqual([len(set(s) - common) for s in steps], [0, 0, 1, 2])
+            worth = [self.value(s) for s in steps]
+            self.assertEqual(worth, sorted(worth))
+        self.assertEqual(self.craft['upgrade_places'], c.read('outfit')['upgrades'])
+        self.assertNotIn('fire', self.craft['weapon_upgrades']['guns'])
 
     def test_buying_materials_to_resell_never_pays(self):
         """One price for made and bought things. Even with every trade bonus."""
@@ -39,7 +54,7 @@ class CraftingTest(unittest.TestCase):
     def test_same_outfit_upgrades_everywhere(self):
         kinds = c.read('outfit')
         self.assertEqual({u['name'] for u in self.craft['outfit_upgrades']},
-                         {k['name'] for k in (kinds['kinds'] | kinds['later_kinds']).values()})
+                         {k['name'] for k in (kinds['kinds'] | kinds['later_kinds']).values()} - {'Прочность'})
 
     def test_whole_hide_is_worth_its_leather(self):
         animals = self.loot['animals']

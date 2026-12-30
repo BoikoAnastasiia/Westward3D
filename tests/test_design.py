@@ -320,7 +320,7 @@ class DesignTests(unittest.TestCase):
         g = design.read('homestead')['garden']
         rare = g['rare_crops']
         self.assertFalse(set(rare) & set(g['crops']))
-        self.assertEqual({c['use'] for c in rare.values()},{'stable','medkit','food','sale'})
+        self.assertEqual({c['use'] for c in rare.values()},{'stable','medkit','food','sale','outfit'})
         shop = max(c['sale_cents']/c['days'] for c in g['crops'].values())
         self.assertGreater(rare['hops']['sale_cents']/rare['hops']['days'],shop)
         self.assertGreater(rare['red_wheat']['food']/rare['red_wheat']['days'],5/9)

@@ -4,7 +4,7 @@ import json
 
 ROOT = Path(__file__).resolve().parents[1]
 # These resource entries are priced below as animals, crops, weapons or horses.
-ELSEWHERE = {'money', 'hide', 'feathers', 'antler', 'meat', 'eggs', 'horse', 'bow'}
+ELSEWHERE = {'money', 'hide', 'feathers', 'antler', 'meat', 'eggs', 'horse', 'bow', 'ram_horn'}
 
 
 def read(n):
@@ -59,13 +59,15 @@ def improvements():
     c, p, res, outfit = read('crafting'), read('prices'), read('resources')['items'], read('outfit')
     name = lambda k: 'Раствор от огня' if k == 'fire_solution' else res[k]['name']
     cost = lambda need: ', '.join(f'{name(k).lower()} {n}' for k, n in need.items())
-    up = p['weapon_upgrades']
+    w = c['weapon_upgrades']
     lines = ['## Улучшение оружия', '',
-             '**Решено автором.** Два способа: сделать у себя в мастерской из материалов или заплатить мастеру в городе. Рецепты и цены — предложение.', '',
-             '| Оружие | Меткость | Урон | Особое |', '|---|---|---|---|']
-    lines += [f"| {w['name']} | {cost(w['aim'])} | {cost(w['damage'])} | {cost(w['special'])} |" for w in c['weapon_upgrades'].values()]
-    lines += [f"| За деньги в городе, любое оружие | {usd(up['aim'])} | {usd(up['damage'])} | {usd(up['special'])} |", '',
-              'Стекло идёт на прицел, металл на толстый ствол или закалку клинка. Что именно ставим, см. [арсенал](ARSENAL.md#улучшения-оружия). '
+             '**Решено автором.** У каждого оружия четыре ступени, на верхних нужны [особые ингредиенты](ARSENAL.md#особые-ингредиенты). Делаем в мастерской из материалов или платим мастеру в городе. Количество и цены — предложение.', '',
+             '| Ступень | ' + ' | '.join(x['name'] for x in w.values()) + ' | В городе, любое оружие |', '|---:|---|---|---|---:|']
+    lines += [f"| {n + 1} | " + ' | '.join(cost(x['steps'][n]) for x in w.values()) + f" | {usd(cents)} |" for n, cents in enumerate(p['weapon_steps'])]
+    lines += ['', 'Так платим за урон или меткость. У особого улучшения и огня рецепт свой, на любой ступени один и тот же.', '',
+              '| С третьей ступени | ' + ' | '.join(x['name'] for x in w.values()) + ' |', '|---|---|---|---|',
+              '| Особое | ' + ' | '.join(cost(x['special']) for x in w.values()) + ' |',
+              '| Огонь | ' + ' | '.join(cost(x['fire']) if 'fire' in x else '—' for x in w.values()) + ' |', '',
               'Работа мастера стоит одинаково везде, коэффициент на неё не действует. Город делает только то, что уже [открыто](CHAPTERS.md) по игре.', '',
               '**Откуда металл, решено автором.** Находим куски железной руды у воды и на холмах, как грибы и ягоды. Разбираем старое оружие. Покупаем. '
               'Руду для простоты сразу считаем металлом. Комки болотной руды правда лежат у поверхности: [Penn State](https://www.engr.psu.edu/MTAH/articles/iron_beginnings.htm).', '',
@@ -73,9 +75,12 @@ def improvements():
     lines += [f'| {k} | {n} |' for k, n in c['dismantle'].items()]
     lines += ['', '## Одежда: что нужно', '',
               '**Решено автором.** Одежду и её улучшения делаем дома из кожи и ткани или покупаем за деньги в городе. Количество — предложение.', '',
-              '| Комплект | Дома | Базовая цена | Улучшить один раз в городе |', '|---|---|---:|---:|']
-    lines += [f"| {n} | {cost(need)} | {usd(cents)} | {usd(cents * p['outfit_upgrade_percent'] // 100)} |"
+              '| Комплект | Дома | Базовая цена |', '|---|---|---:|']
+    lines += [f"| {n} | {cost(need)} | {usd(cents)} |"
               for n, need, cents in zip(outfit['levels'], c['outfit_levels'], p['outfit_levels'])]
+    lines += ['', '**Улучшаем одежду.** Прочность на каждой ступени требует больше, у остальных улучшений рецепт не меняется.', '',
+              '| Ступень | Прочность | Любое улучшение в городе |', '|---:|---|---:|']
+    lines += [f"| {n} | {cost(need)} | {usd(cents)} |" for n, (need, cents) in enumerate(zip(c['outfit_steps'], p['outfit_steps']), 1)]
     lines += ['', '| Улучшение дома | Нужно |', '|---|---|']
     lines += [f"| {u['name']} | {cost(u['cost'])} |" for u in c['outfit_upgrades']]
     lines += ['', '**Решено автором.** Шьём и улучшаем сразу, ждать не надо.', '',
