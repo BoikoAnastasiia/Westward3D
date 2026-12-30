@@ -1,3 +1,13 @@
 .godot/
 .DS_Store
 *.blend1
+unity/Library/
+unity/Temp/
+unity/Logs/
+unity/obj/
+unity/Build/
+unity/UserSettings/
+unity/*.csproj
+unity/*.sln
+unity/*.slnx
+unity/.vscode/

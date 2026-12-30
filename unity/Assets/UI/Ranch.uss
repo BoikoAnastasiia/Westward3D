@@ -1,0 +1,32 @@
+.root { flex-grow: 1; font-size: 17px; color: #3b2a1c; }
+.paper { background-color: rgba(250, 241, 222, 0.95); border-radius: 12px; border-width: 1px; border-color: #c9ac7c; padding: 12px 16px; }
+.top { position: absolute; left: 20px; top: 20px; flex-direction: row; align-items: center; }
+.day { font-size: 24px; -unity-font-style: bold; margin-right: 22px; }
+.stock { margin-right: 18px; }
+.low { color: #b3402a; -unity-font-style: bold; }
+.bottom { position: absolute; left: 20px; right: 20px; bottom: 20px; flex-direction: row; align-items: flex-end; }
+.card { width: 250px; margin-right: 12px; }
+.row { flex-direction: row; justify-content: space-between; align-items: center; }
+.name { -unity-font-style: bold; font-size: 18px; }
+.soft { color: #7a644a; font-size: 15px; white-space: normal; }
+.bar { flex-direction: row; margin-top: 8px; margin-bottom: 6px; }
+.cell { flex-grow: 1; height: 12px; margin-right: 3px; border-radius: 3px; background-color: #5f8f4e; }
+.used { background-color: #dcc9a4; }
+.button { background-color: #b5653c; color: #fff6e6; border-width: 0; border-radius: 9px; padding: 9px 16px; margin: 0; font-size: 17px; -unity-font-style: bold; transition-property: background-color; transition-duration: 0.12s; }
+.button:hover { background-color: #cc7747; }
+.button:active { background-color: #96502d; }
+.quiet { background-color: #e8d6b2; color: #3b2a1c; }
+.quiet:hover { background-color: #f1e3c4; }
+.end { position: absolute; right: 0; bottom: 0; font-size: 20px; padding: 15px 24px; }
+.panel { position: absolute; right: 20px; top: 20px; width: 380px; }
+.title { font-size: 22px; -unity-font-style: bold; }
+.choice { margin-top: 8px; }
+.group { margin-top: 14px; -unity-font-style: bold; }
+.close { width: 34px; height: 34px; padding: 0; }
+.message { position: absolute; left: 20px; top: 92px; max-width: 620px; white-space: normal; }
+.help { position: absolute; left: 24px; bottom: 134px; color: #fff6e6; font-size: 14px; text-shadow: 1px 1px 3px rgba(40, 25, 10, 0.8); }
+.label { position: absolute; background-color: rgba(59, 42, 28, 0.72); color: #fff6e6; font-size: 14px; padding: 3px 9px; border-radius: 8px; translate: -50% -100%; }
+.label-hot { background-color: #b5653c; }
+.night { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgba(22, 18, 38, 0.96); align-items: center; justify-content: center; opacity: 0; transition-property: opacity; transition-duration: 0.45s; }
+.night-on { opacity: 1; }
+.night-text { color: #fff6e6; font-size: 28px; white-space: normal; -unity-text-align: middle-center; max-width: 760px; }

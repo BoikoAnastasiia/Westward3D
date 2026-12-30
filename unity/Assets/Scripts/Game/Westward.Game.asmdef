@@ -1,0 +1,1 @@
+{"name": "Westward.Game", "rootNamespace": "Westward", "references": ["Westward.Rules", "Unity.InputSystem"], "autoReferenced": true}

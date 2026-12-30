@@ -1,0 +1,58 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Westward
+{
+    /// <summary>Q and E or the right button turn, the wheel zooms, WASD or arrows move, space resets.</summary>
+    public class YardCamera : MonoBehaviour
+    {
+        public float Turn = -28, Tilt = 40, Distance = 50;
+        public Vector3 Look = new Vector3(3.5f, 0, 2.5f);
+        float turn, tilt, distance;
+        Vector3 look;
+
+        void Start() { Snap(); }
+        public void Snap() { turn = Turn; tilt = Tilt; distance = Distance; look = Look; Apply(); }
+
+        public void ResetView() { Turn = -28; Tilt = 40; Distance = 50; Look = new Vector3(3.5f, 0, 2.5f); }
+
+        void Update()
+        {
+            var keys = Keyboard.current; var mouse = Mouse.current;
+            float dt = Time.unscaledDeltaTime;
+            if (keys != null)
+            {
+                if (keys.qKey.isPressed) Turn += 90 * dt;
+                if (keys.eKey.isPressed) Turn -= 90 * dt;
+                float x = (keys.dKey.isPressed || keys.rightArrowKey.isPressed ? 1 : 0) - (keys.aKey.isPressed || keys.leftArrowKey.isPressed ? 1 : 0);
+                float z = (keys.wKey.isPressed || keys.upArrowKey.isPressed ? 1 : 0) - (keys.sKey.isPressed || keys.downArrowKey.isPressed ? 1 : 0);
+                Look += Quaternion.Euler(0, Turn, 0) * new Vector3(x, 0, z) * (Distance * 0.7f * dt);
+                if (keys.equalsKey.isPressed || keys.numpadPlusKey.isPressed) Distance -= 30 * dt;
+                if (keys.minusKey.isPressed || keys.numpadMinusKey.isPressed) Distance += 30 * dt;
+                if (keys.spaceKey.wasPressedThisFrame) ResetView();
+            }
+            if (mouse != null)
+            {
+                if (mouse.rightButton.isPressed)
+                {
+                    var d = mouse.delta.ReadValue();
+                    Turn += d.x * 0.25f; Tilt -= d.y * 0.18f;
+                }
+                float wheel = mouse.scroll.ReadValue().y;
+                if (wheel != 0) Distance *= Mathf.Exp(-Mathf.Clamp(wheel, -3, 3) * 0.06f);
+            }
+            Tilt = Mathf.Clamp(Tilt, 18, 75); Distance = Mathf.Clamp(Distance, 12, 62);
+            Look = new Vector3(Mathf.Clamp(Look.x, -22, 24), 0, Mathf.Clamp(Look.z, -16, 30));
+            float k = 1 - Mathf.Exp(-10 * dt);
+            turn = Mathf.Lerp(turn, Turn, k); tilt = Mathf.Lerp(tilt, Tilt, k);
+            distance = Mathf.Lerp(distance, Distance, k); look = Vector3.Lerp(look, Look, k);
+            Apply();
+        }
+
+        void Apply()
+        {
+            transform.rotation = Quaternion.Euler(tilt, turn, 0);
+            transform.position = look + Vector3.up - transform.forward * distance;
+        }
+    }
+}
