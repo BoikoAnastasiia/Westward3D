@@ -232,15 +232,12 @@ def contract_quote(ranch, client, count, new_hires, *, stored_food=0, extra_cent
     return dict(fee=fee, wages=wages, hiring=hiring, supplies=supplies,
                 cash_required=cost-stock, cash_change=fee-cost+stock, profit=fee-cost)
 
-def recruit_tier(ranch, built, roll):
-    if not 0 <= roll < 100:
-        raise ValueError('Неверный бросок')
-    stage = 'ruins'
-    for upgrade in ranch['recruitment']['stages'][1:]:
-        if upgrade not in built:
-            break
-        stage = upgrade
-    for tier, weight in enumerate(ranch['recruitment']['weights'][stage]):
+def recruit_tier(ranch, rating, roll):
+    """The rating is the number of finished building levels. Furniture does not count."""
+    if not 0 <= roll < 100 or rating < 0:
+        raise ValueError('Неверный бросок или рейтинг')
+    row = [r for r in ranch['recruitment']['by_rating'] if rating >= r['from']][-1]
+    for tier, weight in enumerate(row['weights']):
         if roll < weight:
             return tier
         roll -= weight
@@ -260,7 +257,7 @@ def novice_stats(people, background, rng):
     return stats
 
 
-def weekly_visit(ranch, backgrounds, visits, day, built, rng):
+def weekly_visit(ranch, backgrounds, visits, day, built, rng, rating=0):
     """Call on each campaign morning, including skipped days. Store once per week."""
     r = ranch['recruitment']
     elapsed = day-r['first_visit_day']
@@ -273,7 +270,7 @@ def weekly_visit(ranch, backgrounds, visits, day, built, rng):
         n = ranch['start']['candidates'] + sum(ranch['projects'][p]['add'].get('candidates',0)
                                               for p in set(built))
         visits[start] = tuple((f'visit-{start}-{i}',rng.choice(sorted(backgrounds)),
-                               r['tier_xp'][recruit_tier(ranch,built,rng.randrange(100))])
+                               r['tier_xp'][recruit_tier(ranch,rating,rng.randrange(100))])
                               for i in range(n))
     return visits[start]
 

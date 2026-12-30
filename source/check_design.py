@@ -207,14 +207,11 @@ def validate_ranch(rules, ranch):
     xp = rec['tier_xp']
     require(rec['interval_days']==7 and len(rec['tiers'])==len(u['level_bonus'])==len(xp)>=7
             and xp==sorted(set(xp)) and xp[0]==0 and xp[-1]>0, 'Ранги найма')
-    require(rec['stages'][0]=='ruins' and rec['stages'][1]=='roof'
-            and set(rec['stages'])==set(rec['weights'])
-            and set(rec['stages'][1:])<=set(projects),'Этапы найма')
-    for index,stage in enumerate(rec['stages']):
-        weights = rec['weights'][stage]
-        cap = min(index+2,len(xp)-1)
-        require(not any(weights[cap:]) and weights[cap-1]>0,'Порог найма '+stage)
-    for weights in rec['weights'].values():
+    starts = [row['from'] for row in rec['by_rating']]
+    require(starts[0]==0 and starts==sorted(set(starts)),'Рейтинг ранчо')
+    require(not any(rec['by_rating'][0]['weights'][1:])
+            and not any(row['weights'][-1] for row in rec['by_rating']),'Порог найма')
+    for weights in (row['weights'] for row in rec['by_rating']):
         require(len(weights)==len(rec['tiers'])==len(rec['tier_xp']) and sum(weights)==100
                 and all(0<=w<=100 for w in weights),'Вероятности кандидатов')
     require(0 < u['idle_warning_days'] < u['idle_exit_days'] and u['bar_return_pct']==20,

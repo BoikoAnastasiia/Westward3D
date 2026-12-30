@@ -608,24 +608,21 @@ class DesignTests(unittest.TestCase):
         built = ['roof','office','quarters']
         self.assertEqual(batch,weekly_visit(r,self.p['backgrounds'],visits,7,built,rng))
         self.assertEqual(len(weekly_visit(r,self.p['backgrounds'],visits,8,built,rng)),4)
-        stages = r['recruitment']['stages']
-        for index, stage in enumerate(stages):
-            works = stages[1:index+1]
-            tiers = [recruit_tier(r,works,i) for i in range(100)]
-            self.assertEqual([tiers.count(i) for i in range(7)],r['recruitment']['weights'][stage])
+        for row in r['recruitment']['by_rating']:
+            tiers = [recruit_tier(r,row['from'],i) for i in range(100)]
+            self.assertEqual([tiers.count(i) for i in range(7)],row['weights'])
 
     def test_rank_gates(self):
         r = design.read('ranch')
-        missing_roof = set(r['projects'])-{'roof'}
-        self.assertEqual(max(recruit_tier(r,missing_roof,i) for i in range(100)),1)
-        self.assertEqual(recruit_tier(r,set(r['projects']),99),5)
+        self.assertEqual({recruit_tier(r,0,i) for i in range(100)},{0})
+        self.assertEqual(recruit_tier(r,24,99),5)
         for tier,xp in enumerate(r['recruitment']['tier_xp']):
             self.assertEqual(rank_index(r,xp),tier)
             if tier:
                 self.assertEqual(rank_index(r,xp-1),tier-1)
         self.assertEqual(travel_rate(r,'extreme',7000,['a','b']),300)
         self.assertEqual(contract_quote(r,'bankers',4,4,profiles=[(7000,('a','b'))]*4)['profit'],5000)
-        r['recruitment']['weights']['ruins']=[84,15,0,0,1,0,0]
+        r['recruitment']['by_rating'][0]['weights']=[99,0,0,0,1,0,0]
         with self.assertRaisesRegex(ValueError,'Порог'):
             design.validate_ranch(self.r,r)
 
