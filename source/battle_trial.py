@@ -68,6 +68,14 @@ def one_more(wounds):
     return sorted(wounds + [w['turns']])[-w['most_wounds']:]
 
 
+def cover_loss(damage, weapon, made_of):
+    """Wood takes the full blow and twice as much from an axe, stone a quarter unless hit by a maul."""
+    r = COMBAT['cover_damage']
+    if made_of == 'stone':
+        return damage * r['maul_stone_percent' if weapon == 'maul' else 'stone_percent'] // 100
+    return damage * r['axe_wood_percent'] // 100 if weapon == 'axe' and made_of == 'wood' else damage
+
+
 def aims(u):
     """Only the listed weapons give the aimed shot."""
     return 'aim' in u['perks'] and u['weapon'] in COMBAT['weapon_skills']['aimed_shot']
@@ -157,6 +165,7 @@ class Battle:
         for kind, n in (('rock', f['rocks']), ('high', f['high_cover']), ('low', f['low_cover'])):
             for _ in range(n):
                 self.cover[cells.pop()] = kind
+        self.worn, self.broken = {}, 0
         self.units, self.fuses = [], []
         for side, group, columns in (('us', party, (0, 1)), ('foe', foes, (FOES['ambush_distance'], FOES['ambush_distance'] + 1) if ambush else (self.w - 2, self.w - 1))):
             free = [(x, y) for x in columns for y in range(2, self.h - 2) if (x, y) not in self.cover]
@@ -321,8 +330,23 @@ class Battle:
             if u.get('coated'):
                 target['poison'] = one_more(target['poison'])
                 u['coated'] = False
+        else:
+            self.wear(u, target)
         if u['weapon'] == 'bow':
             u['coated'] = False
+
+    def wear(self, u, target):
+        """A shot that misses somebody behind cover always lands in that cover."""
+        path = line(u['at'], target['at'])
+        kind = self.cover.get(path[-1]) if path else None
+        if not COMBAT['cover_damage']['misses_hit_cover'] or u['weapon'] in ('knife', 'bite') or kind not in ('low', 'high') or target.get('exposed'):
+            return
+        cell, what = path[-1], COMBAT['cover_kinds']['crate' if kind == 'low' else 'stack']
+        damage = self.roll(self.raw(u, distance(u['at'], cell)), 0)
+        self.worn[cell] = self.worn.get(cell, 0) + cover_loss(damage, u['weapon'], what['made_of'])
+        if self.worn[cell] >= what['strength']:
+            del self.cover[cell]
+            self.broken += 1
 
     def gun_skill(self, u, target):
         """Buckshot may finish a neighbour at once, an arrow may pin the target. A leader never dies at once."""

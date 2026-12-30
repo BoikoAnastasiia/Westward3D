@@ -246,6 +246,19 @@
     "bow": {"pin_percent": 30},
     "machete": {"cut_percent": 30, "leader_aim_less": 30, "leader_damage_percent": 200, "speed_percent": 50, "big_animals": ["bear", "grizzly", "bison", "alligator", "elk", "bighorn"], "no_limbs": ["rattlesnake", "scorpion"], "most_limbs": 4}
   },
+  "cover_kinds": {
+    "bush": {"name": "Куст, высокая трава, солома", "height": "hides", "strength": 0, "made_of": "plant", "burns": true},
+    "fence": {"name": "Деревянный забор, перевёрнутый стол", "height": "low", "strength": 40, "made_of": "wood", "burns": true},
+    "crate": {"name": "Ящик, бочка", "height": "low", "strength": 60, "made_of": "wood", "burns": true},
+    "stack": {"name": "Штабель ящиков", "height": "high", "strength": 100, "made_of": "wood", "burns": true},
+    "log": {"name": "Поваленное дерево", "height": "low", "strength": 120, "made_of": "wood", "burns": true},
+    "sandbags": {"name": "Мешки с песком", "height": "low", "strength": 100, "made_of": "sand", "burns": false},
+    "barricade_wood": {"name": "Наша баррикада из дерева", "height": "low", "strength": 40, "made_of": "wood", "burns": true},
+    "barricade_stone": {"name": "Наша баррикада из камней", "height": "low", "strength": 110, "made_of": "stone", "burns": false},
+    "wall": {"name": "Кирпичная или каменная стена", "height": "high", "strength": 200, "made_of": "stone", "burns": false},
+    "rock": {"name": "Скала, повозка клиента", "height": "full", "strength": null, "made_of": "stone", "burns": false}
+  },
+  "cover_damage": {"stone_percent": 25, "axe_wood_percent": 200, "maul_stone_percent": 100, "powder_bomb": 60, "dynamite": 120, "fire_per_turn": 20, "fire_to_neighbour": 10, "misses_hit_cover": true},
   "random_fire": {"shots": 4, "weapon": "revolver", "mode": "hip"},
   "bomb_range": 4,
   "weapon_parts": {"damage": 3, "aim": 8},

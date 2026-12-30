@@ -378,6 +378,19 @@ class WeaponTest(unittest.TestCase):
         for x in battle.FOES['prey'].values():
             self.assertLess(battle.chance(battle.COMBAT, 'revolver', 3, dodge=x['dodge']), 65)
 
+    def test_a_miss_wears_the_cover_out(self):
+        b, u, e = self.fight('revolver')
+        u['at'], e['at'], b.cover = (0, 0), (3, 0), {(2, 0): 'low'}
+        with mock.patch.object(b, 'hit', return_value=0):
+            shots = 0
+            while b.cover and shots < 9:
+                b.attack(u, e)
+                shots += 1
+        self.assertIn(shots, (2, 3, 4))
+        self.assertEqual(e['hp'], e['health'])
+        for weapon, wood, stone in (('revolver', 40, 10), ('axe', 80, 10), ('maul', 40, 40)):
+            self.assertEqual([battle.cover_loss(40, weapon, x) for x in ('wood', 'stone')], [wood, stone])
+
     def test_only_a_rifle_gives_the_aimed_shot(self):
         self.assertEqual([w for w in ('revolver', 'rifle', 'shotgun', 'bow') if battle.aims(dict(weapon=w, perks={'aim'}))], ['rifle'])
 

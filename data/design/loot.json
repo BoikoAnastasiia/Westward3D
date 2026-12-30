@@ -467,6 +467,14 @@
    }
   }
  },
+  "bombs": [
+    {"name": "Зажигательная бутылка", "workshop": 1, "chapter": 2, "cost": {"pitch": 3, "cloth": 1}},
+    {"name": "Пороховая бомба", "workshop": 3, "chapter": 5, "cost": {"sulfur": 3, "firewood": 2, "metal": 2}},
+    {"name": "Бомба с гвоздями", "workshop": 3, "chapter": 5, "cost": {"nails": 1}, "bombs": {"Пороховая бомба": 1}},
+    {"name": "Ослепляющая бомба", "workshop": 4, "chapter": 7, "cost": {"sulfur": 4, "puffball": 3, "metal": 1, "firewood": 1}},
+    {"name": "Ядовитая бомба", "workshop": 4, "chapter": 8, "cost": {"poison": 2, "sulfur": 4, "metal": 1, "firewood": 1}},
+    {"name": "Дымовая шашка", "workshop": 4, "chapter": 8, "cost": {"pitch": 3, "reeds": 3, "cloth": 1, "firewood": 2}}
+  ],
  "workshop": {
   "fire_grease": {
    "cost": {
