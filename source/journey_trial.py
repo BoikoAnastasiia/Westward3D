@@ -267,8 +267,8 @@ def trip_xp(rules, chapter, fights=(), *, peaceful=(), hunts=(), order='ordinary
                  + xp['peaceful_share'] * sum(worth(g) for g in peaceful) + sum(hunts))
 
 
-def career(rules, ranch, trips, hired=1, share=1):
-    """Total experience after every chapter. Easy order first, one long in the middle, the boss last."""
+def career(rules, ranch, trips, hired=1, share=1, before_last_boss=False):
+    """Total experience after every chapter, or just before the last boss. Easy order first, one long in the middle, the boss last."""
     from ranch_trial import award_trip_xp
     total, result, turn = 0, {}, 0.0
     for chapter in range(hired, len(trips) + 1):
@@ -278,6 +278,8 @@ def career(rules, ranch, trips, hired=1, share=1):
             if turn < 1:
                 continue
             turn -= 1
+            if before_last_boss and chapter == len(trips) and i == n - 1:
+                break
             order = 'boss' if i == n - 1 else 'easy' if i == 0 else 'long' if i == 2 else 'ordinary'
             foes = ('common' if chapter < 4 else 'seasoned',) * (2 if chapter < 3 else 3)
             earned = trip_xp(rules, chapter, [foes] * (1 if order == 'easy' else 2), order=order)

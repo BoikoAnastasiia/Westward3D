@@ -147,7 +147,7 @@
     "hire_by_rank_cents": [300, 1500, 4000, 9000, 16000, 26000, 40000],
     "hire_chapter": {"base": 5, "step_percent": 10},
     "progression_caps": {
-      "ordinary": 6999,
+      "ordinary": 7000,
       "delegated_hard": 6999,
       "manual_hard": 7000
     }

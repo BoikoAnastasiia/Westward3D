@@ -157,7 +157,7 @@ class JourneyTests(unittest.TestCase):
         self.assertEqual(journey.trip_xp(self.r, 1, [fight]), 52)
         self.assertEqual(journey.trip_xp(self.r, 1, [fight], hunts=[2, 1]), 55)
         self.assertEqual(journey.trip_xp(self.r, 1, peaceful=[('common',) * 3]), 43)
-        self.assertEqual(journey.trip_xp(self.r, 10, order='boss'), 600)
+        self.assertEqual(journey.trip_xp(self.r, 10, order='boss'), 1000)
 
     def test_orders_teach_more_than_killing(self):
         for chapter in range(1, 11):
@@ -172,6 +172,9 @@ class JourneyTests(unittest.TestCase):
         grown = journey.career(self.r, ranch, trips)
         rank = lambda xp: sum(xp >= t for t in ranch['recruitment']['tier_xp'])
         self.assertEqual((rank(grown[9]), rank(grown[10])), (6, 7))
+        for share in (1, .9):
+            ready = journey.career(self.r, ranch, trips, share=share, before_last_boss=True)
+            self.assertEqual((rank(ready[9]), rank(ready[10])), (6, 7))
         for chapter in range(2, 10):
             self.assertGreaterEqual(rank(grown[chapter]), economy.read('enemies')['chapters'][chapter]['ranks'][0])
 
