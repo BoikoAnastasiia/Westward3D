@@ -55,6 +55,16 @@ class StatsTests(unittest.TestCase):
         self.assertAlmostEqual(sum(plain) / len(plain), 24, delta=.3)
         self.assertEqual(fight.roll(5, 50), 1)
 
+    def test_one_page_lists_every_skill_and_perk(self):
+        page = (ROOT / 'design/FIGHTER.md').read_text(encoding='utf-8')
+        arsenal = (ROOT / 'design/ARSENAL.md').read_text(encoding='utf-8')
+        for title, count in (('## Активные приёмы', 19), ('## Пассивные перки', 10)):
+            part = arsenal.split(title + '\n')[1].split('\n## ')[0]
+            names = [l.split('|')[1].strip(' *') for l in part.split('\n') if l.startswith('| ')][1:]
+            self.assertEqual(len(names), count)
+            for name in names:
+                self.assertIn(name, page)
+
     def test_example(self):
         man = battle.fighter()
         self.assertEqual(man['health'], 95)
