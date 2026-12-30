@@ -378,6 +378,13 @@ class WeaponTest(unittest.TestCase):
         for x in battle.FOES['prey'].values():
             self.assertLess(battle.chance(battle.COMBAT, 'revolver', 3, dodge=x['dodge']), 65)
 
+    def test_prey_is_shot_from_afar(self):
+        b, (man,), (hare,) = self.beast('rat')
+        hare.update(prey=True, dodge=battle.FOES['prey']['rabbit']['dodge'])
+        close, far = (b.hit(man, (0, 0), hare, (x, 0)) for x in (1, 3))
+        self.assertEqual(close, battle.FOES['prey_close_percent'])
+        self.assertGreater(far, 5 * close)
+
     def test_a_miss_wears_the_cover_out(self):
         b, u, e = self.fight('revolver')
         u['at'], e['at'], b.cover = (0, 0), (3, 0), {(2, 0): 'low'}

@@ -445,7 +445,7 @@
  },
  "healing_root_percent": 10,
  "healing_root_cents": 185,
- "hunting": {"skill": "survival", "hide_percent": [25, 40, 55, 70, 85, 95], "trophy_percent": [15, 25, 40, 55, 70, 85], "friend_of_beasts": 10, "owner_skill": 5, "always": ["meat", "guts", "fat"], "guts_cents": 1},
+ "hunting": {"skill": "survival", "hide_percent": [25, 40, 55, 70, 85, 95], "trophy_percent": [15, 25, 40, 55, 70, 85], "hide_most": 95, "hide_by_weapon": {"bow": 20, "knife": 10, "rifle": 0, "club": 0, "whip": 0, "revolver": -10, "axe": -20, "machete": -20, "sabre": -20, "maul": -20}, "hide_ruined_by": ["shotgun", "bomb", "fire"], "hide_shotgun_friend_percent": 5, "friend_of_beasts": 10, "owner_skill": 5, "owner_weapon": "revolver", "always": ["meat", "guts", "fat"], "guts_cents": 1},
  "mushrooms": {"count": 2, "xp": 5, "chance_percent": {"mushrooms": 60, "puffball": 20, "fly_agaric": 20}},
  "trade": {
   "price_percent": {

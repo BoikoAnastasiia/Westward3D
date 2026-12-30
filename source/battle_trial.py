@@ -207,6 +207,8 @@ class Battle:
 
     def aim(self, u, start, target, end, mode):
         d = distance(start, end)
+        if d == 1 and target.get('prey'):
+            return FOES['prey_close_percent']
         if u['weapon'] in ('knife', 'bite'):
             m = FOES['melee']
             blade = COMBAT['aim']['quality'][u.get('quality', 'standard')] + PARTS['aim'] * ('aim' in u.get('parts', ())) if u['weapon'] == 'knife' else 0

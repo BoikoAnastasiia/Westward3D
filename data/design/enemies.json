@@ -62,6 +62,7 @@
     "snapping_turtle": {"name": "Каймановая черепаха", "health": 80, "strength": 7, "initiative": 1, "melee": 6, "mobility": 1, "bite": 26, "xp": 20, "skills": ["grab"], "from_chapter": 1}
   },
   "animal_skills": {"pack_hit": 10, "leader_bite": 12, "rage_below_percent": 50, "rage_bite_percent": 150, "charge_cells": 2, "charge_bite_percent": 150, "charge_focus_less": 2, "spines_damage": 8, "stink_turns": 2, "stink_aim_less": 20},
+  "prey_close_percent": 5,
   "prey": {
     "rabbit": {"name": "Заяц, кролик", "dodge": 35},
     "ground_squirrel": {"name": "Суслик, луговая собачка", "dodge": 35},

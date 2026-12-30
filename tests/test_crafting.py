@@ -84,6 +84,14 @@ class CraftingTest(unittest.TestCase):
         self.assertTrue(all(a['guts'] in ('guts', 'deer_guts', 'bear_guts') for a in self.loot['animals'].values()))
         self.assertEqual({c.read('goods')['priced'][k] for k in ('guts', 'deer_guts', 'bear_guts')}, {h['guts_cents']})
 
+    def test_the_weapon_decides_if_the_hide_is_whole(self):
+        from loot_table import hide_chance
+        for s in range(6):
+            row = [hide_chance(s, w) for w in ('bow', 'knife', 'rifle', 'revolver', 'axe', 'shotgun')]
+            self.assertEqual(row, sorted(row, reverse=True))
+            self.assertEqual((row[-1], hide_chance(s, 'shotgun', True), hide_chance(s, 'bomb', True)), (0, 5, 0))
+        self.assertEqual(hide_chance(5, 'bow', True), 95)
+
     def test_no_recipe_prints_money(self):
         """Buy every part at the best discount, sell at the best price: still a loss."""
         cents, shop, trade = craft.prices(), craft.buyable(), self.loot['trade']
