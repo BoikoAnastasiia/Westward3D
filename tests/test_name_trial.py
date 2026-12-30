@@ -20,6 +20,15 @@ class NameTests(unittest.TestCase):
         self.assertEqual(len(made), len(set(made)))
         self.assertEqual(taken, set(made))
 
+    def test_first_names_differ_side_by_side(self):
+        every = {n for o in names.DATA['origins'] for key in 'mf' for n in o[key]}
+        self.assertGreaterEqual(len(every), 200)
+        for seed in range(100):
+            rng, taken, squad = Random(seed), set(), []
+            for _ in range(12):
+                squad.append(names.person(names.DATA, rng, taken, squad)['name'])
+            self.assertEqual(len({n.split()[0] for n in squad}), 12)
+
     def test_women_are_rare(self):
         rng, taken = Random(2), set()
         women = sum(names.person(names.DATA, rng, taken)['gender'] == 'f' for _ in range(1000))

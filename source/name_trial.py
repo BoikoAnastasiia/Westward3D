@@ -21,13 +21,15 @@ def pick_origin(data, rng):
     return rng.choices(kinds, [o['weight'] for o in kinds])[0]
 
 
-def person(data, rng, taken):
-    """First name and surname from one origin, never used twice."""
+def person(data, rng, taken, near=()):
+    """First name and surname from one origin, never used twice. near holds names of people already around."""
     gender = 'f' if rng.random() < data['women_share']['guards'] else 'm'
+    busy = {name.split()[0] for name in near}
 
     def make():
         origin = pick_origin(data, rng)
-        return {'name': rng.choice(origin[gender]) + ' ' + rng.choice(origin['surnames']),
+        first = rng.choice([n for n in origin[gender] if n not in busy] or origin[gender])
+        return {'name': first + ' ' + rng.choice(origin['surnames']),
                 'gender': gender, 'origin': origin['id']}
     return draw(rng, make, taken)
 

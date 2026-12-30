@@ -186,18 +186,21 @@ def add_tiles(rules, world, rng, limit=200):
 def shown(rules, tile, squad=()):
     """Percent the player sees. The best fighter counts. 0 and 100 never change."""
     how, result = rules['tile_skill'], {}
-    for key in ('beasts', 'bandits', 'water', 'plants'):
+    for key in ('beasts', 'bandits', 'water', 'food', 'plants'):
         base, (skill, sign) = rules['tiles'][tile][key], how[key]
         extra = max(0, max((m.get(skill, 0) for m in squad), default=0) - how['from'])
         result[key] = base if base in (0, 100) else min(how['max'], max(how['min'], base + sign * extra * how['step']))
     return result
 
 
-def thirsty(rules, stats, dry_days):
-    """Values while there is no water. One drink restores the original values."""
-    t = rules['thirst']
-    return {k: max(min(v, t['min']), v - t['loss_per_day'] * dry_days) if k in t['stats'] else v
-            for k, v in stats.items()}
+def hardship(rules, stats, days, rng):
+    """Days without food, water or both. Like an injury, but endurance is safe: nobody starves to death."""
+    h, stats = rules['hardship'], dict(stats)
+    for _ in range(days * h['stats_lowered_per_day']):
+        can = [k for k in h['stats'] if stats[k] > h['min']]
+        if can:
+            stats[rng.choice(can)] -= h['by']
+    return stats
 
 
 def camp(rules, tile, rng, squad=(), fights=0, boss=False):
@@ -218,11 +221,13 @@ def generate(seed, rules=RULES, limit=2000):
     raise RuntimeError('Не удалось собрать карту')
 
 
-def hunt(rules, kind, roll):
-    """Loot and experience for one hunter. A village has no hunting. Roll is from 0 to 99."""
-    if kind == 'village':
+def hunt(rules, tile, luck, roll, squad=()):
+    """Loot and experience for one hunter. Luck is compared with the food percent of the cell. Rolls are 0 to 99."""
+    if tile == 'village':
         raise ValueError('В селе не охотятся')
-    for row in rules['hunt'][kind]:
+    if luck >= shown(rules, tile, squad)['food']:
+        return {}, rules['hunt']['nothing_xp']
+    for row in rules['hunt'][rules['tiles'][tile]['risk']]:
         if roll < row['weight']:
             return dict(row['loot']), row['xp']
         roll -= row['weight']

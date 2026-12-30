@@ -54,16 +54,20 @@ class JourneyTests(unittest.TestCase):
         scout, trapper = dict(notice=4, survival=2), dict(notice=3, survival=5)
         self.assertEqual(journey.shown(self.r, 'canyon', [scout])['bandits'], 48)
         self.assertEqual(journey.shown(self.r, 'canyon', [scout, trapper]),
-                         dict(beasts=5, bandits=48, water=35, plants=30))
+                         dict(beasts=5, bandits=48, water=35, food=60, plants=30))
         self.assertEqual(journey.shown(self.r, 'village', [trapper])['beasts'], 0)
         self.assertEqual(journey.shown(self.r, 'river', [trapper])['water'], 100)
         self.assertEqual(journey.shown(self.r, 'forest', [trapper])['plants'], 95)
 
-    def test_thirst(self):
-        man = dict(strength=3, endurance=4, shoot=5, initiative=1, notice=3)
-        self.assertEqual(journey.thirsty(self.r, man, 0), man)
-        self.assertEqual(journey.thirsty(self.r, man, 1), dict(strength=2, endurance=4, shoot=4, initiative=1, notice=2))
-        self.assertEqual(journey.thirsty(self.r, man, 9)['endurance'], 4)
+    def test_no_food_or_water(self):
+        man = dict(strength=3, endurance=1, initiative=1, shoot=5, melee=2, mobility=4)
+        self.assertEqual(journey.hardship(self.r, man, 0, Random(1)), man)
+        for seed in range(50):
+            weak = journey.hardship(self.r, man, 1, Random(seed))
+            self.assertEqual(sum(man.values()) - sum(weak.values()), 1)
+            self.assertEqual(journey.hardship(self.r, man, 30, Random(seed)), dict.fromkeys(man, 1))
+        for kind, cents in self.r['village_prices_cents'].items():
+            self.assertGreater(cents, 0, kind)
 
     def test_camp_follows_the_shown_percent(self):
         rng = Random(4)
@@ -132,16 +136,19 @@ class JourneyTests(unittest.TestCase):
         self.assertEqual(journey.trip_xp(self.r, [], contract='hard'), 250)
 
     def test_hunt(self):
-        day_cost = 20
         for kind in ('medium', 'danger'):
             self.assertEqual(sum(x['weight'] for x in self.r['hunt'][kind]), 100)
-            worth = sum(5 * loot.get('meat', 0) + 20 * loot.get('hide', 0)
-                        for loot, _ in (journey.hunt(self.r, kind, n) for n in range(100))) / 100
-            self.assertLess(worth, day_cost)
-            # Even a miss is practice.
-            self.assertTrue(all(journey.hunt(self.r, kind, n)[1] > 0 for n in range(100)))
+        found = {}
+        for tile, t in self.r['tiles'].items():
+            if tile == 'village':
+                continue
+            rolls = [journey.hunt(self.r, tile, luck, roll) for luck in range(100) for roll in range(0, 100, 5)]
+            self.assertTrue(all(xp > 0 for _, xp in rolls))
+            found[tile] = 100 * sum(bool(loot) for loot, _ in rolls) / len(rolls)
+            self.assertEqual(found[tile], t['food'])
+        self.assertEqual(min(found, key=found.get), 'wasteland')
         with self.assertRaises(ValueError):
-            journey.hunt(self.r, 'village', 0)
+            journey.hunt(self.r, 'village', 0, 0)
 
 
 if __name__ == '__main__':

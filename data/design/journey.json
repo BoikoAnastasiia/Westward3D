@@ -21,16 +21,19 @@
     "family_wagon_percent": 75
   },
   "rivers": [4, 6],
-  "thirst": {"loss_per_day": 1, "min": 1, "stats": ["strength", "shoot", "initiative", "notice"]},
-  "tile_skill": {"from": 0, "step": 3, "min": 5, "max": 95, "beasts": ["survival", -1], "bandits": ["notice", -1], "water": ["survival", 1], "plants": ["survival", 1]},
+  "hardship": {"when": ["no_food", "no_water"], "stats_lowered_per_day": 1, "by": 1, "min": 1, "stats": ["strength", "initiative", "shoot", "melee", "mobility"], "health_recovers": false, "ends": "after_food_and_water"},
+  "village_prices_cents": {"food": 150, "water": 50},
+  "camp_makes": ["food", "water"],
+  "escape_from_ambush": false,
+  "tile_skill": {"from": 0, "step": 3, "min": 5, "max": 95, "beasts": ["survival", -1], "bandits": ["notice", -1], "water": ["survival", 1], "food": ["survival", 1], "plants": ["survival", 1]},
   "tiles": {
-    "village": {"name": "Село", "risk": "village", "beasts": 0, "bandits": 0, "water": 100, "plants": 0},
-    "river": {"name": "Река", "risk": "medium", "beasts": 25, "bandits": 10, "water": 100, "plants": 60},
-    "plain": {"name": "Равнина", "risk": "medium", "beasts": 15, "bandits": 20, "water": 30, "plants": 60},
-    "forest": {"name": "Лес", "risk": "medium", "beasts": 25, "bandits": 10, "water": 50, "plants": 80},
-    "canyon": {"name": "Каньон", "risk": "danger", "beasts": 20, "bandits": 60, "water": 20, "plants": 15},
-    "pass": {"name": "Горный перевал", "risk": "danger", "beasts": 50, "bandits": 30, "water": 60, "plants": 10},
-    "wasteland": {"name": "Сухая пустошь", "risk": "danger", "beasts": 30, "bandits": 50, "water": 10, "plants": 20}
+    "village": {"name": "Село", "risk": "village", "beasts": 0, "bandits": 0, "water": 100, "food": 100, "plants": 0},
+    "river": {"name": "Река", "risk": "medium", "beasts": 25, "bandits": 10, "water": 100, "food": 80, "plants": 60},
+    "plain": {"name": "Равнина", "risk": "medium", "beasts": 15, "bandits": 20, "water": 30, "food": 70, "plants": 60},
+    "forest": {"name": "Лес", "risk": "medium", "beasts": 25, "bandits": 10, "water": 50, "food": 85, "plants": 80},
+    "canyon": {"name": "Каньон", "risk": "danger", "beasts": 20, "bandits": 60, "water": 20, "food": 45, "plants": 15},
+    "pass": {"name": "Горный перевал", "risk": "danger", "beasts": 50, "bandits": 30, "water": 60, "food": 60, "plants": 10},
+    "wasteland": {"name": "Сухая пустошь", "risk": "danger", "beasts": 30, "bandits": 50, "water": 10, "food": 20, "plants": 20}
   },
   "danger_band": 1.5,
   "surprise": 0.15,
@@ -42,15 +45,14 @@
     "delivery": {"ordinary": 100, "hard": 250}
   },
   "hunt": {
+    "nothing_xp": 5,
     "medium": [
-      {"weight": 20, "xp": 5, "loot": {}},
-      {"weight": 25, "xp": 10, "loot": {"meat": 1}},
-      {"weight": 55, "xp": 20, "loot": {"meat": 2}}
+      {"weight": 30, "xp": 10, "loot": {"meat": 1}},
+      {"weight": 70, "xp": 20, "loot": {"meat": 2}}
     ],
     "danger": [
-      {"weight": 30, "xp": 5, "loot": {}},
-      {"weight": 40, "xp": 20, "loot": {"meat": 2}},
-      {"weight": 30, "xp": 40, "loot": {"meat": 2, "hide": 1}}
+      {"weight": 55, "xp": 20, "loot": {"meat": 2}},
+      {"weight": 45, "xp": 40, "loot": {"meat": 2, "hide": 1}}
     ]
   }
 }
