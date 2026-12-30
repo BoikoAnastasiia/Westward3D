@@ -412,7 +412,7 @@ class DesignTests(unittest.TestCase):
 
     def test_range_and_cover(self):
         c = design.read('combat')
-        self.assertEqual([battle.chance(c,k,5) for k in ('revolver','shotgun','rifle','bow')],[65,35,84,67])
+        self.assertEqual([battle.chance(c,k,5) for k in ('revolver','shotgun','rifle','bow')],[65,35,84,57])
         self.assertIsNone(battle.chance(c,'shotgun',6))
         self.assertEqual(battle.chance(c,'revolver',5,cover='low'),45)
         for k,w in c['weapons'].items():
@@ -499,7 +499,7 @@ class DesignTests(unittest.TestCase):
         c = design.read('combat')
         self.assertFalse(battle.equipped('bow',rules=c,strength=4))
         self.assertIsNone(battle.chance(c,'bow',3,strength=4))
-        self.assertEqual(battle.chance(c,'bow',3,strength=5),82)
+        self.assertEqual(battle.chance(c,'bow',3,strength=5),72)
         self.assertEqual(battle.chance(c,'revolver',3,strength=1),battle.chance(c,'revolver',3,strength=10))
         self.assertEqual([battle.melee_damage(c,s) for s in (1,5,10)],[27,35,45])
 

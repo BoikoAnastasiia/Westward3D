@@ -58,6 +58,7 @@ def focus_pool(initiative):
 
 
 def refill(u):
+    u['exposed'] = False
     u['focus'] = min(u['focus'], COMBAT['focus']['carry']) + focus_gain(u['initiative'])
 
 
@@ -194,6 +195,8 @@ class Battle:
         if any(self.cover.get(c) == 'rock' or c in bodies for c in path):
             return 0
         cover = self.cover.get(path[-1], 'open') if path else 'open'
+        if target.get('exposed'):
+            cover = 'open'
         p = chance(COMBAT, u['weapon'], d, mode, u['shoot'], u.get('quality', 'standard'), cover) or 0
         if p and 'aim' in u.get('parts', ()):
             p = min(99, p + PARTS['aim'])
@@ -347,6 +350,9 @@ class Battle:
         needed = attack + load * (gun and not u['loaded'])
         ready = u['focus'] >= needed
         mode = 'aimed' if gun and 'aim' in u['perks'] and u['focus'] >= needed + SKILL['aim'] else 'shot'
+        # An archer steps out to shoot and stays in the open until the next own turn.
+        steps_out = ready and COMBAT['weapons'].get(u['weapon'], {}).get('leaves_cover', False)
+        u['exposed'] = steps_out
         best = None
         for c in sorted(cells):
             danger = u.get('care', 0) * self.threat(u, c) if u.get('care') else 0
@@ -363,6 +369,7 @@ class Battle:
             if best is None or value > best[0]:
                 best = value, c, target
         _, u['at'], target = best
+        u['exposed'] = steps_out and target is not None
         if target is None:
             if gun and u['loaded'] < COMBAT['weapons'][u['weapon']]['capacity'] and u['spare'] and u['focus'] >= load:
                 self.reload(u, load)
@@ -372,6 +379,9 @@ class Battle:
         if 'mark' in u['perks'] and gun and u['loaded'] and e.get('marked') != u['side'] and self.hit(u, u['at'], e, e['at'], mode) <= 65 and u['focus'] >= SKILL['mark']:
             e['marked'] = u['side']
             u['focus'] -= SKILL['mark']
+            self.throw(u)
+            return
+        if self.spray(u, e, mode):
             self.throw(u)
             return
         if gun and not u['loaded']:
@@ -389,6 +399,24 @@ class Battle:
                 u['focus'] -= SKILL['hip']
                 self.attack(u, max(left, key=lambda e: self.hit(u, u['at'], e, e['at'], 'hip')), 'hip')
         self.throw(u)
+
+    def spray(self, u, target, mode):
+        """Shots at random from cover, when they promise more than one good shot."""
+        rule = COMBAT['random_fire']
+        if 'random_fire' not in u['perks'] or u['weapon'] != rule['weapon'] or u['loaded'] < rule['shots'] or u['focus'] < SKILL['random_fire']:
+            return False
+        seen = [e for e in self.others(u) if self.hit(u, u['at'], e, e['at'], rule['mode'])]
+        blind = rule['shots'] * sum(self.hit(u, u['at'], e, e['at'], rule['mode']) * self.power(u, e) for e in seen) / max(1, len(seen))
+        if blind <= self.hit(u, u['at'], target, target['at'], mode) * self.power(u, target):
+            return False
+        u['focus'] -= SKILL['random_fire']
+        for _ in range(rule['shots']):
+            seen = [e for e in self.others(u) if self.hit(u, u['at'], e, e['at'], rule['mode'])]
+            if seen:
+                self.attack(u, self.rng.choice(seen), rule['mode'])
+            else:
+                u['loaded'] -= 1
+        return True
 
     def throw(self, u):
         """A knife or a bottle is cheap enough to add to a shot. Knives run out, bottles do not."""

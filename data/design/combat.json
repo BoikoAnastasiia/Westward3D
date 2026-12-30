@@ -53,8 +53,7 @@
         "aimed"
       ],
       "damage": 55,
-      "damage_percent": [240, 100, 55, 35, 20],
-      "capacity": 2
+      "damage_percent": [180, 50, 25, 10, 5], "capacity": 1
     },
     "rifle": {
       "base": [
@@ -77,25 +76,17 @@
       "capacity": 1
     },
     "bow": {
-      "base": [
-        95,
-        89,
-        82,
-        75,
-        67,
-        57,
-        45
-      ],
+      "base": [85, 79, 72, 65, 57, 47, 35],
       "shots": [
         "shot",
         "aimed"
       ],
       "damage": 35,
       "capacity": 1,
-      "strength_required": 5,
+      "leaves_cover": true, "strength_required": 5,
       "reload": false,
       "skill_step": 8,
-      "strength_damage": 4
+      "strength_damage": 3
     },
     "knife": {
       "damage": 35
@@ -236,19 +227,20 @@
     "shotgun": {"crude": 34, "standard": 38, "fine": 43, "master": 48},
     "bow": {"crude": 24, "standard": 28, "fine": 32, "master": 37},
     "knife": {"crude": 22, "standard": 25, "fine": 29, "master": 33},
-    "club": {"crude": 28, "standard": 32, "fine": 36, "master": 41},
-    "axe": {"crude": 33, "standard": 38, "fine": 43, "master": 49},
-    "whip": {"crude": 17, "standard": 20, "fine": 23, "master": 27},
-    "machete": {"crude": 31, "standard": 36, "fine": 41, "master": 47},
-    "sabre": {"crude": 37, "standard": 42, "fine": 48, "master": 54},
-    "maul": {"crude": 44, "standard": 50, "fine": 56, "master": 63}
+    "club": {"crude": 36, "standard": 40, "fine": 44, "master": 49},
+    "axe": {"crude": 41, "standard": 46, "fine": 51, "master": 57},
+    "whip": {"crude": 25, "standard": 28, "fine": 31, "master": 35},
+    "machete": {"crude": 39, "standard": 44, "fine": 49, "master": 55},
+    "sabre": {"crude": 45, "standard": 50, "fine": 56, "master": 62},
+    "maul": {"crude": 49, "standard": 55, "fine": 61, "master": 68}
   },
   "damage_roll": {"spread_percent": 25},
   "focus": {"base": 5, "more_from_initiative": [3, 6, 9], "carry": 2},
-  "action_cost": {"shot": 4, "shot_rifle": 5, "shot_shotgun": 5, "strike": 4, "knife_strike": 3, "maul_strike": 5, "reload": 4, "watch": 4, "bandage": 4, "tourniquet": 3, "balm": 3, "brew": 3, "antidote": 3, "herbs": 2, "root": 2, "whiskey": 2, "bomb": 5},
+  "action_cost": {"shot": 4, "shot_rifle": 5, "shot_shotgun": 5, "shot_bow": 5, "strike": 4, "knife_strike": 3, "maul_strike": 5, "reload": 4, "watch": 4, "bandage": 4, "tourniquet": 3, "balm": 3, "brew": 3, "antidote": 3, "herbs": 2, "root": 2, "whiskey": 2, "bomb": 5},
   "skill_cost": {"dash": 2, "push": 2, "aim": 2, "poison": 2, "throw_knife": 2, "fast_reload": 2, "throw_bottle": 3, "sand": 3, "hip": 3, "mark": 3, "lasso": 4, "smoke_screen": 4, "gash": 5, "arson": 5, "high_shot": 6, "knockout": 6, "mounted_charge": 6, "ram": 6, "random_fire": 7, "two_guns": 8, "volley": 8},
-  "big_actions": ["shot", "shot_rifle", "shot_shotgun", "strike", "knife_strike", "maul_strike", "watch", "bandage", "tourniquet", "balm", "brew", "antidote", "bomb", "mark", "lasso", "smoke_screen", "gash", "arson", "high_shot", "knockout", "mounted_charge", "ram", "random_fire", "two_guns", "volley"],
+  "big_actions": ["shot", "shot_rifle", "shot_shotgun", "shot_bow", "strike", "knife_strike", "maul_strike", "watch", "bandage", "tourniquet", "balm", "brew", "antidote", "bomb", "mark", "lasso", "smoke_screen", "gash", "arson", "high_shot", "knockout", "mounted_charge", "ram", "random_fire", "two_guns", "volley"],
   "mark": {"hit_percent": 100, "damage_percent": 150},
+  "random_fire": {"shots": 4, "weapon": "revolver", "mode": "hip"},
   "bomb_range": 4,
   "weapon_parts": {"damage": 3, "aim": 8},
   "models": {
@@ -284,6 +276,7 @@
   "close_combat": {
     "shaken": 40,
     "stun_per_strength": 5,
+    "heavy_strength_damage": 3,
     "stun_twice_in_a_row": false,
     "heavy_hand_percent": [60, 90]
   }

@@ -45,8 +45,8 @@ class Trial(unittest.TestCase):
             self.assertEqual(sum(xp>=v for v in limits['perk_unlock_xp']),n)
 
     def test_hunt(self):
-        self.assertEqual(chance(rules,'bow',5,small=True,grass=True),37)
-        self.assertEqual(chance(rules,'bow',2,'aimed',small=True),84)
+        self.assertEqual(chance(rules,'bow',5,small=True,grass=True),27)
+        self.assertEqual(chance(rules,'bow',2,'aimed',small=True),74)
         t=Turn(perks=('aim','fast_reload'),loaded=1,capacity=1,spare=5)
         for move in ('step','step','step','aim','end'):t=t.play(move)
         t=t.next_turn().play('fast_reload').play('shot')

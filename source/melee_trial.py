@@ -10,6 +10,7 @@ from battle_trial import COMBAT, FOES, PEOPLE, Battle, band_foes, distance, figh
 
 GROWTH = ('strength', 'mobility', 'melee', 'mobility', 'endurance', 'strength')
 CLOSE = COMBAT['close_combat']
+HEAVY_STEP = CLOSE['heavy_strength_damage']  # knives keep the common step
 CLUB, STUN_PER_STRENGTH, SHAKEN = COMBAT['model_damage']['club']['standard'], CLOSE['stun_per_strength'], CLOSE['shaken']
 
 
@@ -34,7 +35,7 @@ class CloseBattle(Battle):
         return max(u.get('stun', 0), STUN_PER_STRENGTH * u['strength'])
 
     def heavy(self, u):
-        return u['club'] + 2 * (u['strength'] - 5)
+        return u['club'] + HEAVY_STEP * (u['strength'] - 5)
 
     def blow(self, u, target):
         return max(1, self.heavy(u) - target['armor']['blow'])

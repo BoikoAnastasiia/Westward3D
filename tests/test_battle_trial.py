@@ -253,18 +253,39 @@ class WeaponTest(unittest.TestCase):
         b, u, e = self.fight('shotgun')
         raw = [b.raw(u, d) for d in range(1, 6)]
         self.assertEqual(raw, sorted(raw, reverse=True))
-        self.assertGreaterEqual(raw[0], 90)
+        self.assertGreaterEqual(raw[0], 65)
         self.assertLess(raw[-1], 20)
         b, u, e = self.fight('rifle')
         self.assertEqual(b.raw(u, 1), b.raw(u, 9))
 
     def test_bow_wants_strength_and_aim(self):
-        for weapon, stronger, better in (('bow', 12, 24), ('rifle', 0, 12)):
+        for weapon, stronger, better in (('bow', 9, 24), ('rifle', 0, 12)):
             b, u, e = self.fight(weapon, strength=5, shoot=5)
             u['at'], e['at'] = (0, 0), (6, 0)
             raw, hit = b.raw(u), b.hit(u, u['at'], e, e['at'])
             u.update(strength=8, shoot=8)
             self.assertEqual((b.raw(u) - raw, b.hit(u, u['at'], e, e['at']) - hit), (stronger, better))
+
+    def test_archer_shoots_in_the_open(self):
+        for weapon, open_after in (('bow', True), ('rifle', False)):
+            b, u, e = self.fight(weapon)
+            u['at'], e['at'] = (0, 0), (3, 0)
+            b.act(u)
+            self.assertEqual(u['exposed'], open_after)
+        b, u, e = self.fight('rifle')
+        u['at'], e['at'] = (0, 0), (3, 0)
+        b.cover = {(2, 0): 'high'}
+        hidden = b.hit(u, u['at'], e, e['at'])
+        e['exposed'] = True
+        self.assertGreater(b.hit(u, u['at'], e, e['at']), hidden)
+
+    def test_only_a_revolver_fires_at_random(self):
+        for weapon, fires in (('revolver', True), ('rifle', False), ('bow', False)):
+            b, u, e = self.fight(weapon, perks={'random_fire'})
+            u['at'], e['at'], u['focus'], u['loaded'] = (0, 0), (2, 0), 8, 6
+            e['hp'] = 10 ** 6
+            self.assertEqual(b.spray(u, e, 'shot'), fires)
+            self.assertEqual((u['loaded'], u['focus']), (2, 1) if fires else (6, 8))
 
     def test_bow_needs_no_reload(self):
         for weapon, left in (('bow', 1), ('rifle', 0)):
