@@ -48,8 +48,15 @@ public class RanchDayTests
         Assert.AreEqual(Refusal.Busy, d.Check(d.People[1], d.JobOf("wood")));
         Assert.AreEqual(10, d.Finish(d.People[1]).water);
         Assert.AreEqual(16, d.Stock.water);
-        Assert.AreEqual(Refusal.BarrelsFull, d.Check(d.People[2], d.JobOf("water")));
         Assert.AreEqual(0, d.Finish(d.People[1]).water);
+    }
+
+    [Test] public void WaterHasNoLimit()
+    {
+        var d = New();
+        for (int i = 0; i < 6; i++) Do(d, 1, "water");
+        Do(d, 2, "water");
+        Assert.AreEqual(76, d.Stock.water);
     }
 
     [Test] public void NightFeedsAllOnceAndReturnsEverybody()
@@ -64,7 +71,7 @@ public class RanchDayTests
         Assert.AreEqual(0, d.Stock.water);
     }
 
-    [Test] public void WellTakesTwoDaysThenFillsBarrels()
+    [Test] public void WellTakesTwoDaysThenGivesWater()
     {
         var d = New();
         Assert.IsFalse(d.CanDigWell);

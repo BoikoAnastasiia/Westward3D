@@ -22,6 +22,7 @@ namespace Westward
         readonly List<Walker> walkers = new List<Walker>();
         Place hot, open, pressed;
         bool night, pressedYard;
+        Vector2 pressedAt;
         float sunHour;
 
         void Start()
@@ -35,8 +36,8 @@ namespace Westward
             walkers.Add(Walker.Make(yard.transform, ranch.People[0], new Vector3(-2.2f, 0, 1), "#B8AFA0", "#5A4A3C", "#4A3526", true));
             walkers.Add(Walker.Make(yard.transform, ranch.People[1], new Vector3(1, 0, -1.5f), "#4F7C8A", "#6B5138", "#A9824F", false));
             walkers.Add(Walker.Make(yard.transform, ranch.People[2], new Vector3(4.2f, 0, 0.5f), "#B4533A", "#3F4A55", "#5B3B26", false));
-            Hud.Build(ranch, yard.Places, EndDay);
-            Hud.Say("Нажми на родник, лес, ручей или холмы и выбери, кто пойдёт.");
+            Hud.Build(ranch, yard.Places, EndDay, by => Eye.Turn += by);
+            Hud.Say("Нажми на родник или указатель и выбери, кто пойдёт.");
             Redraw();
             SetSun(8);
             var args = Environment.GetCommandLineArgs();
@@ -56,8 +57,10 @@ namespace Westward
                 bool ui = Hud.OverUi(at);
                 if (!ui && Physics.Raycast(cam.ScreenPointToRay(at), out var hit, 300)) now = hit.collider.GetComponent<Place>();
                 // Open on release: a panel opened on press would catch the same click with its buttons.
-                if (mouse.leftButton.wasPressedThisFrame) { pressed = now; pressedYard = !ui; }
-                if (mouse.leftButton.wasReleasedThisFrame && pressedYard && !ui && pressed == now) { if (now) Open(now); else Close(); }
+                if (mouse.leftButton.wasPressedThisFrame) { pressed = now; pressedYard = !ui; pressedAt = at; }
+                if (mouse.leftButton.isPressed && pressedYard && (at - pressedAt).magnitude > 8) Eye.Dragging = true;
+                if (mouse.leftButton.wasReleasedThisFrame && pressedYard && !Eye.Dragging && !ui && pressed == now) { if (now) Open(now); else Close(); }
+                if (!mouse.leftButton.isPressed) Eye.Dragging = false;
             }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Close();
             if (now != hot) { if (hot) hot.Glow(hot == open); hot = now; if (hot) hot.Glow(true); }
@@ -77,7 +80,6 @@ namespace Westward
         void Redraw()
         {
             Hud.Refresh(ranch);
-            yard.ShowWater(ranch.Stock.water, ranch.Numbers.WaterRoom);
             yard.ShowWell(ranch.WellGrowing ? 1 + ranch.Numbers.WellDays - ranch.WellDaysLeft : 0, ranch.WellBuilt);
             if (open) Show(open);
         }
@@ -93,9 +95,8 @@ namespace Westward
 
         void Show(Place p)
         {
-            if (p == yard.Well) Hud.ShowWell(ranch, Dig, Close);
-            else if (p.Jobs.Length > 0) Hud.AskWho(ranch, p, (who, job) => Send(who, job, p), Close);
-            else Hud.Info(p, Close);
+            if (p == yard.Well) Hud.ShowWell(ranch, p, Dig, Close);
+            else Hud.AskWho(ranch, p, (who, job) => Send(who, job, p), Close);
         }
 
         void Dig()
@@ -112,7 +113,6 @@ namespace Westward
             switch (ranch.Check(who, job))
             {
                 case Refusal.Busy: Hud.Say(who.Name + " ещё не вернулся."); return;
-                case Refusal.BarrelsFull: Hud.Say("Бочки полные, воду лить некуда."); return;
                 case Refusal.NoHours:
                     Hud.Say($"{who.Name} сегодня уже не успеет: нужно {Hud.Hours(job.Hours(who))}, осталось {who.HoursLeft}. Можно завтра.");
                     return;
@@ -120,7 +120,7 @@ namespace Westward
             var walker = walkers.Find(w => w.Who == who);
             if (walker.Busy) { Hud.Say(who.Name + " ещё не вернулся."); return; }
             ranch.Start(who, job);
-            Hud.Say($"{who.Name}: {job.Name.ToLower()}. Осталось {Hud.Hours(who.HoursLeft)}, у остальных ничего не изменилось.");
+            Hud.Say($"{who.Name}: {job.Name.ToLower()}. Осталось {Hud.Hours(who.HoursLeft)}.");
             walker.Go(place, job.Id == "water", yard.BarrelSpot, () =>
             {
                 var got = ranch.Finish(who);
@@ -178,17 +178,34 @@ namespace Westward
                 InputSystem.QueueStateEvent(m, new MouseState { position = at });
                 yield return null; yield return null;
             }
+            // A drag that starts on the spring turns the yard and opens nothing.
+            var spot = (Vector2)cam.WorldToScreenPoint(P("Родник").transform.position);
+            float turned = Eye.Turn;
+            for (int i = 0; i <= 12; i++)
+            {
+                InputSystem.QueueStateEvent(Mouse.current, new MouseState { position = spot + Vector2.left * i * 10, delta = Vector2.left * 10 }.WithButton(MouseButton.Left));
+                yield return null;
+            }
+            InputSystem.QueueStateEvent(Mouse.current, new MouseState { position = spot + Vector2.left * 120 });
+            yield return null; yield return null;
+            Debug.Log($"SHOTS drag turns by {Eye.Turn - turned:0}, opens: {(open ? open.Title : "nothing")}");
+            turned = Eye.Turn;
+            yield return Tap(Hud.TurnSpot);
+            Debug.Log($"SHOTS button turns by {Eye.Turn - turned:0}");
+            Eye.ResetView();
+            yield return new WaitForSeconds(1);
             yield return Tap(cam.WorldToScreenPoint(P("Родник").transform.position + Vector3.up * 0.3f));
             Debug.Log($"SHOTS click on the spring opens: {(open ? open.Title : "nothing")}, nobody sent: {ranch.People.TrueForAll(p => p.Doing == null)}");
             yield return Shot("who-goes");
             yield return Tap(Hud.ButtonSpot("Эли"));
             Debug.Log("SHOTS click on Eli gives: " + (Eli.Doing == null ? "nothing" : Eli.Doing.Name));
             if (Eli.Doing == null) Order(Eli, "water", "Родник");
+            Open(P("Лес")); yield return Shot("forest"); Open(P("Ручей")); yield return Shot("stream");
             Order(Owner, "hunt", "Лес"); Order(Tom, "wood", "Лес");
             Close();
             yield return new WaitForSeconds(1.6f);
             yield return Shot("walking");
-            Eye.Turn = 60; Eye.Distance = 26; Eye.Look = new Vector3(2, 0, 6);
+            Eye.Turn = 60; Eye.Distance = 38; Eye.Look = new Vector3(2, 0, 6);
             Time.timeScale = 4;
             yield return new WaitForSeconds(20);
             Time.timeScale = 1;
@@ -204,7 +221,7 @@ namespace Westward
             yield return new WaitForSeconds(1.5f);
             for (int d = 0; d < 6 && !ranch.WellBuilt; d++)
             {
-                if (!ranch.WellGrowing && ranch.CanDigWell) { Open(yard.Well); yield return Shot("well-ready"); Dig(); }
+                if (!ranch.WellGrowing && ranch.CanDigWell) { Open(yard.Well); yield return Shot("well-ready"); yield return Tap(Hud.ButtonSpot("Построить")); Debug.Log("SHOTS click on build: " + ranch.WellGrowing); }
                 Order(Owner, "hunt", "Лес");
                 Order(Eli, ranch.Stock.stone < 8 && !ranch.WellGrowing ? "stone" : "hunt", ranch.Stock.stone < 8 && !ranch.WellGrowing ? "Холмы" : "Лес");
                 Order(Tom, d == 0 ? "wood" : d == 1 ? "clay" : "stone", d == 0 ? "Лес" : d == 1 ? "Ручей" : "Холмы");

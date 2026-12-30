@@ -201,7 +201,7 @@ def validate_ranch(rules, ranch):
     require(wages==sorted(wages) and all(low<high for low,high in u['wage_cents']), 'Ставки по рангам')
     require(u['grace_days']==2 and u['can_rehire_departed'],
             'Содержание наёмников')
-    require(min(start['beds'],start['candidates'])>=2 and min(start['reserve_food'],start['reserve_water'])>0, 'Базовые наём и обучение')
+    require(min(start['beds'],start['candidates'])>=2 and start['reserve_food']>0, 'Базовые наём и обучение')
 
 
 def validate_resources(rules, ranch, data):

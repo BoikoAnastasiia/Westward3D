@@ -134,25 +134,26 @@ class DesignTests(unittest.TestCase):
     def test_rebuild_week(self):
         r = design.read('ranch')
         u = r['upkeep']
-        self.assertGreaterEqual(r['start']['reserve_water'],14*u['water_per_person_day'])
         for sold,remaining in enumerate([1,0,-1]):
             cash, food = hunting_days(r,5,sold,rebuilding=True)
             self.assertGreaterEqual(cash,2*u['hire_cents'])
             self.assertEqual(food-14*u['food_per_person_day'],remaining)
 
     def test_water(self):
-        from ranch_trial import fill_barrels, water_need
+        from ranch_trial import carry_water, water_need
         r, levels = design.read('ranch'), design.read('chapters')['buildings']
         top = lambda name, field, n: max((l[field] for l in levels[name]['levels'] if l['chapter'] <= n and field in l), default=0)
         spare = r['clock']['end'] - r['clock']['start'] - r['clock']['hours']['outing']
         for n in range(1, 6):  # a full ranch drinks no more than a day of hunting leaves time to carry
             need = water_need(r, 1 + top('home', 'beds', n), top('stable', 'stalls', n), coop=True)
-            self.assertLessEqual(need, fill_barrels(r, 'spring', 0, 99, spare), n)
+            self.assertLessEqual(need, carry_water(r, 'spring', 0, spare), n)
             if n >= r['water']['sources']['well']['chapter']:
-                self.assertLessEqual(need, fill_barrels(r, 'well', 0, 99), n)
-        self.assertGreaterEqual(fill_barrels(r, 'spring', 0, r['start']['reserve_water'], spare), 14)
-        self.assertEqual(fill_barrels(r, 'spring', 14, 16, 1), 16)
-        self.assertEqual(fill_barrels(r, 'pump', 0, 48), 48)
+                self.assertLessEqual(need, carry_water(r, 'well', 0), n)
+        self.assertGreaterEqual(carry_water(r, 'spring', 0, spare), 14)
+        self.assertEqual(carry_water(r, 'spring', 14, 1), 19)
+        self.assertEqual(carry_water(r, 'pump', 0), float('inf'))
+        for place in [r['start'], *(l for b in levels.values() for l in b['levels'])]:
+            self.assertNotIn('reserve_water', place)
         self.assertEqual(r['water']['sources']['pump']['chapter'], 6)
 
     def test_errands(self):

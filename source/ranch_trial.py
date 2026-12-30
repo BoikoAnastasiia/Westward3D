@@ -21,12 +21,12 @@ def evening(ranch, food, water, missed):
     return food - u['food_per_person_day'], water - u['water_per_person_day'], 0
 
 
-def fill_barrels(ranch, source, stored, room, hours=0):
-    """Water in the barrels after one day of carrying. Walks to the spring still help beside a well."""
+def carry_water(ranch, source, stored, hours=0):
+    """Water at home after one day of carrying, there is no upper limit. Walks to the spring still help beside a well."""
     s = ranch['water']['sources']
     if s[source].get('endless'):
-        return room
-    return min(room, stored + s[source].get('per_day', 0) + hours * s['spring']['per_hour'])
+        return float('inf')
+    return stored + s[source].get('per_day', 0) + hours * s['spring']['per_hour']
 
 
 def water_need(ranch, people, horses=0, coop=False):

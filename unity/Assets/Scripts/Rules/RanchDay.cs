@@ -48,12 +48,12 @@ namespace Westward.Rules
     /// <summary>Numbers of the ranch. The game fills them from data/design/ranch.json.</summary>
     public class RanchNumbers
     {
-        public int HoursInDay = 12, WaterRoom = 16, WellPerDay = 16, WellDays = 2;
+        public int HoursInDay = 12, WellPerDay = 16, WellDays = 2;
         public Goods WellCost = new Goods();
         public List<Job> Jobs = new List<Job>();
     }
 
-    public enum Refusal { None, Busy, NoHours, BarrelsFull }
+    public enum Refusal { None, Busy, NoHours }
 
     public class NightReport
     {
@@ -87,7 +87,6 @@ namespace Westward.Rules
         {
             if (who.Doing != null) return Refusal.Busy;
             if (job.Hours(who) > who.HoursLeft) return Refusal.NoHours;
-            if (job.Brings(who).water > 0 && Stock.water >= Numbers.WaterRoom) return Refusal.BarrelsFull;
             return Refusal.None;
         }
 
@@ -105,10 +104,8 @@ namespace Westward.Rules
             if (who.Doing == null) return new Goods();
             var got = who.Doing.Brings(who);
             who.Doing = null;
-            int before = Stock.water;
             Stock.Add(got);
-            Stock.water = Math.Min(Stock.water, Numbers.WaterRoom);
-            return new Goods { food = got.food, wood = got.wood, clay = got.clay, stone = got.stone, water = Stock.water - before };
+            return got;
         }
 
         public bool CanDigWell => !WellBuilt && !WellGrowing && Stock.Covers(Numbers.WellCost);
@@ -135,7 +132,7 @@ namespace Westward.Rules
                 WellBuilt = night.WellDone = WellDaysLeft == 0;
                 night.WellCloser = !WellBuilt;
             }
-            if (WellBuilt) Stock.water = Math.Min(Numbers.WaterRoom, Stock.water + Numbers.WellPerDay);
+            if (WellBuilt) Stock.water += Numbers.WellPerDay;
             foreach (var who in People) who.HoursLeft = Numbers.HoursInDay;
             Day++;
             return night;

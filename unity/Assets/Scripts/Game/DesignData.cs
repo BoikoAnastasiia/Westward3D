@@ -30,7 +30,6 @@ namespace Westward
             var n = new RanchNumbers
             {
                 HoursInDay = f.clock.end - f.clock.start,
-                WaterRoom = 16,
                 WellPerDay = f.water.sources.well.per_day,
                 WellDays = f.water.sources.well.days,
                 WellCost = f.water.sources.well.cost

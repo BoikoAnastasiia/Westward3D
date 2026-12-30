@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "draft",
-  "start": {"building": "ruined_brick_house", "built": [], "treasury_cents": 200, "beds": 2, "candidates": 2, "reserve_food": 16, "reserve_water": 16, "parties": 1, "stalls": 0, "grazing": 0, "hen_capacity": 0},
+  "start": {"building": "ruined_brick_house", "built": [], "treasury_cents": 200, "beds": 2, "candidates": 2, "reserve_food": 16, "parties": 1, "stalls": 0, "grazing": 0, "hen_capacity": 0},
   "recovery": {
     "cash_required_cents": 0,
     "required_projects": [],
@@ -211,7 +211,7 @@
       }
     ]
   },
-  "plot": {"width": 64, "height": 104, "areas": {"house": [25, 19, 14, 10], "west": [15, 19, 10, 10], "east": [39, 19, 9, 10], "clinic": [15, 13, 10, 6], "yard": [2, 2, 11, 13], "garden": [2, 50, 60, 52], "coop": [51, 18, 10, 9], "store": [51, 30, 10, 8], "stable": [2, 31, 17, 7], "spring": [41, 4, 6, 6], "court": [22, 31, 24, 10], "gate": [29, 41, 6, 7], "paddock": [2, 38, 17, 8], "breeding": [2, 18, 10, 10]}, "buildings": {"home": ["house", "west"], "office": ["house"], "kitchen": ["house", "store"], "workshop": ["east"], "infirmary": ["clinic"], "stable": ["stable", "paddock", "breeding"], "yard": ["yard"], "coop": ["coop"]}},
+  "plot": {"width": 64, "height": 104, "areas": {"house": [24, 16, 18, 13], "west": [14, 16, 10, 13], "east": [42, 16, 9, 13], "clinic": [14, 10, 10, 6], "yard": [2, 2, 11, 13], "garden": [2, 50, 60, 52], "coop": [53, 18, 10, 9], "store": [53, 30, 10, 8], "stable": [2, 31, 17, 7], "spring": [41, 4, 6, 6], "court": [22, 31, 24, 10], "gate": [29, 41, 6, 7], "paddock": [2, 38, 17, 8], "breeding": [2, 18, 10, 10]}, "buildings": {"home": ["house", "west"], "office": ["house"], "kitchen": ["house", "store"], "workshop": ["east"], "infirmary": ["clinic"], "stable": ["stable", "paddock", "breeding"], "yard": ["yard"], "coop": ["coop"]}},
   "livestock": {"half_units_per_coop": 0, "half_units_per_horse": 1, "postal_days": [2, 5], "rental_cents": 250, "horse_price_cents": 10000, "pack_slots": 4, "brood": {"eggs": 1, "hatch_days": 1, "grow_days": 2, "days": 3, "young": 1}, "postal_limit": 2, "purchase_cents": {"working": 10000, "select": 42000, "exceptional": 100000}},
   "story_horses": {
     "spark": {

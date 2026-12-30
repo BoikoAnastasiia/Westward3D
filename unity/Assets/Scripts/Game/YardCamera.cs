@@ -3,18 +3,20 @@ using UnityEngine.InputSystem;
 
 namespace Westward
 {
-    /// <summary>Q and E or the right button turn, the wheel zooms, WASD or arrows move, space resets.</summary>
+    /// <summary>A drag over the ground turns, also Q and E or the right button, the wheel zooms, WASD or arrows move, space resets.</summary>
     public class YardCamera : MonoBehaviour
     {
-        public float Turn = -28, Tilt = 40, Distance = 50;
-        public Vector3 Look = new Vector3(3.5f, 0, 2.5f);
+        public float Turn = -28, Tilt = 40, Distance = 54;
+        public Vector3 Look = new Vector3(3.5f, 0, 3.5f);
+        /// <summary>The left button was pressed on the yard and moved. RanchGame tells clicks from drags.</summary>
+        [System.NonSerialized] public bool Dragging;
         float turn, tilt, distance;
         Vector3 look;
 
         void Start() { Snap(); }
         public void Snap() { turn = Turn; tilt = Tilt; distance = Distance; look = Look; Apply(); }
 
-        public void ResetView() { Turn = -28; Tilt = 40; Distance = 50; Look = new Vector3(3.5f, 0, 2.5f); }
+        public void ResetView() { Turn = -28; Tilt = 40; Distance = 54; Look = new Vector3(3.5f, 0, 3.5f); }
 
         void Update()
         {
@@ -33,7 +35,7 @@ namespace Westward
             }
             if (mouse != null)
             {
-                if (mouse.rightButton.isPressed)
+                if (mouse.rightButton.isPressed || Dragging)
                 {
                     var d = mouse.delta.ReadValue();
                     Turn += d.x * 0.25f; Tilt -= d.y * 0.18f;
@@ -41,7 +43,7 @@ namespace Westward
                 float wheel = mouse.scroll.ReadValue().y;
                 if (wheel != 0) Distance *= Mathf.Exp(-Mathf.Clamp(wheel, -3, 3) * 0.06f);
             }
-            Tilt = Mathf.Clamp(Tilt, 18, 75); Distance = Mathf.Clamp(Distance, 12, 62);
+            Tilt = Mathf.Clamp(Tilt, 18, 75); Distance = Mathf.Clamp(Distance, 12, 74);
             Look = new Vector3(Mathf.Clamp(Look.x, -22, 24), 0, Mathf.Clamp(Look.z, -16, 30));
             float k = 1 - Mathf.Exp(-10 * dt);
             turn = Mathf.Lerp(turn, Turn, k); tilt = Mathf.Lerp(tilt, Tilt, k);

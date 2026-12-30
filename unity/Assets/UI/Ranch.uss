@@ -18,10 +18,19 @@
 .quiet { background-color: #e8d6b2; color: #3b2a1c; }
 .quiet:hover { background-color: #f1e3c4; }
 .end { position: absolute; right: 0; bottom: 0; font-size: 20px; padding: 15px 24px; }
-.panel { position: absolute; right: 20px; top: 20px; width: 380px; }
+.panel { position: absolute; left: 0; top: 0; min-width: 250px; max-width: 440px; }
+.icon { width: 24px; height: 24px; margin-right: 6px; }
+.goods { flex-direction: row; align-items: center; margin-top: 10px; }
+.needs { justify-content: space-between; }
+.men { flex-direction: row; margin-top: 6px; }
+.man { width: 124px; margin-right: 6px; padding: 7px 4px; -unity-text-align: middle-center; }
+.faded { opacity: 0.6; }
+.turns { position: absolute; right: 20px; bottom: 92px; flex-direction: row; }
+.turn { width: 46px; height: 46px; padding: 0; margin-left: 8px; align-items: center; justify-content: center; }
+.turn > .icon { margin: 0; }
 .title { font-size: 22px; -unity-font-style: bold; }
 .choice { margin-top: 8px; }
-.group { margin-top: 14px; -unity-font-style: bold; }
+.group { -unity-font-style: bold; }
 .close { width: 34px; height: 34px; padding: 0; }
 .message { position: absolute; left: 20px; top: 92px; max-width: 620px; white-space: normal; }
 .help { position: absolute; left: 24px; bottom: 134px; color: #fff6e6; font-size: 14px; text-shadow: 1px 1px 3px rgba(40, 25, 10, 0.8); }

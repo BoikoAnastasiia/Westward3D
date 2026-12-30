@@ -48,9 +48,9 @@
    {"chapter": 7, "gives": "Ранги VI и VII, зал карт, задания без нас, торгуем ещё выгоднее", "parties": 2, "cost": {"money": 20000, "board": 40, "beam": 6, "nails": 36, "glass": 4, "cloth": 8}, "look": "Большой стол с картой края и широкое окно", "build": {"by": "crew", "days": 4}}
   ]},
   "kitchen": {"name": "Кухня", "levels": [
-   {"chapter": 2, "gives": "Склад у дома и вяленое мясо", "reserve_food": 48, "reserve_water": 48, "cost": {"money": 4000, "wood": 5, "board": 20, "clay": 12, "nails": 18}, "look": "Глиняная печь на кухне, рядом с домом деревянный склад, под его крышей вялится мясо", "build": {"by": "self", "days": 3}},
+   {"chapter": 2, "gives": "Склад у дома и вяленое мясо", "reserve_food": 48, "cost": {"money": 4000, "wood": 5, "board": 20, "clay": 12, "nails": 18}, "look": "Глиняная печь на кухне, рядом с домом деревянный склад, под его крышей вялится мясо", "build": {"by": "self", "days": 3}},
    {"chapter": 6, "gives": "Сытный ужин, +10 здоровья на первый бой, и виски", "cost": {"money": 13000, "board": 20, "beam": 3, "clay": 40, "stone": 8, "metal": 6, "nails": 24}, "look": "Каменный очаг с железной плитой и длинный общий стол", "build": {"by": "crew", "days": 4}},
-   {"chapter": 8, "gives": "Погреб под складом на большой запас", "reserve_food": 96, "reserve_water": 96, "cost": {"money": 20000, "board": 16, "beam": 8, "clay": 24, "stone": 30, "nails": 24}, "look": "В складе каменный спуск в погреб, внутри бочки и ящики", "build": {"by": "crew", "days": 5}}
+   {"chapter": 8, "gives": "Погреб под складом на большой запас еды", "reserve_food": 96, "cost": {"money": 20000, "board": 16, "beam": 8, "clay": 24, "stone": 30, "nails": 24}, "look": "В складе каменный спуск в погреб, внутри бочки и ящики", "build": {"by": "crew", "days": 5}}
   ]},
   "workshop": {"name": "Мастерская", "levels": [
    {"chapter": 2, "gives": "Дубинка, одежда, улучшения оружия ★", "workbench": 1, "cost": {"money": 6000, "wood": 12, "board": 24, "clay": 12, "nails": 27}, "look": "Навес с верстаком, пилой и чаном для шкур", "build": {"by": "self", "days": 4}},
