@@ -8,7 +8,7 @@ import check_design as design
 from construction_trial import check_site, work
 from ranch_trial import road_skills
 from ranch_trial import start_local_hunt, finish_local_hunt, member_day
-from ranch_trial import award_trip_xp, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier
+from ranch_trial import award_trip_xp, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier, hire_price
 import combat_trial as battle
 import interior_trial as room
 from reputation_trial import Standing
@@ -612,16 +612,25 @@ class DesignTests(unittest.TestCase):
             tiers = [recruit_tier(r,row['from'],i) for i in range(100)]
             self.assertEqual([tiers.count(i) for i in range(7)],row['weights'])
 
+    def test_hire_price(self):
+        r = design.read('ranch')
+        self.assertEqual(hire_price(r,6,5),40000)  # the author's example
+        self.assertEqual({hire_price(r,0,n) for n in range(1,11)},{300})
+        for tier in range(1,7):
+            row = [hire_price(r,tier,n) for n in range(1,11)]
+            self.assertEqual(row,sorted(set(row)))
+            self.assertGreater(row[0],hire_price(r,tier-1,1))
+
     def test_rank_gates(self):
         r = design.read('ranch')
         self.assertEqual({recruit_tier(r,0,i) for i in range(100)},{0})
-        self.assertEqual(recruit_tier(r,24,99),5)
+        self.assertEqual(recruit_tier(r,24,99),6)
         for tier,xp in enumerate(r['recruitment']['tier_xp']):
             self.assertEqual(rank_index(r,xp),tier)
             if tier:
                 self.assertEqual(rank_index(r,xp-1),tier-1)
         self.assertEqual(travel_rate(r,'extreme',7000,['a','b']),300)
-        self.assertEqual(contract_quote(r,'bankers',4,4,profiles=[(7000,('a','b'))]*4)['profit'],5000)
+        self.assertEqual(contract_quote(r,'bankers',4,0,profiles=[(7000,('a','b'))]*4)['profit'],6200)
         r['recruitment']['by_rating'][0]['weights']=[99,0,0,0,1,0,0]
         with self.assertRaisesRegex(ValueError,'Порог'):
             design.validate_ranch(self.r,r)

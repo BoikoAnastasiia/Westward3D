@@ -244,6 +244,15 @@ def recruit_tier(ranch, rating, roll):
     raise ValueError('Неполная таблица кандидатов')
 
 
+def hire_price(ranch, tier, chapter):
+    """Strong people cost more as the game goes on. A novice never does, so a ruined ranch can start again."""
+    rec = ranch['recruitment']
+    cents, grow = rec['hire_by_rank_cents'][tier], rec['hire_chapter']
+    if tier == 0:
+        return cents
+    return round(cents * (100 + grow['step_percent'] * (chapter - grow['base'])) / 10000) * 100
+
+
 def novice_stats(people, background, rng):
     """Move single points between two stats, keeping bounds and the total."""
     limits = people['limits']

@@ -611,14 +611,16 @@
     "by_rating": [
       {"from": 0, "weights": [100, 0, 0, 0, 0, 0, 0]},
       {"from": 2, "weights": [80, 20, 0, 0, 0, 0, 0]},
-      {"from": 5, "weights": [50, 50, 0, 0, 0, 0, 0]},
-      {"from": 8, "weights": [25, 50, 25, 0, 0, 0, 0]},
-      {"from": 11, "weights": [15, 35, 50, 0, 0, 0, 0]},
-      {"from": 14, "weights": [10, 25, 45, 20, 0, 0, 0]},
-      {"from": 17, "weights": [5, 15, 35, 35, 10, 0, 0]},
-      {"from": 20, "weights": [5, 10, 25, 35, 25, 0, 0]},
-      {"from": 23, "weights": [5, 10, 15, 30, 30, 10, 0]}
+      {"from": 5, "weights": [50, 45, 5, 0, 0, 0, 0]},
+      {"from": 8, "weights": [25, 47, 25, 3, 0, 0, 0]},
+      {"from": 11, "weights": [15, 33, 40, 8, 2, 1, 1]},
+      {"from": 14, "weights": [8, 22, 38, 22, 7, 2, 1]},
+      {"from": 17, "weights": [5, 13, 30, 33, 14, 3, 2]},
+      {"from": 20, "weights": [5, 8, 22, 32, 25, 6, 2]},
+      {"from": 23, "weights": [5, 8, 14, 27, 30, 13, 3]}
     ],
+    "hire_by_rank_cents": [300, 1500, 4000, 9000, 16000, 26000, 40000],
+    "hire_chapter": {"base": 5, "step_percent": 10},
     "progression_caps": {
       "ordinary": 2799,
       "delegated_hard": 6999,

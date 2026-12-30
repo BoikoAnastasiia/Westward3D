@@ -210,7 +210,9 @@ def validate_ranch(rules, ranch):
     starts = [row['from'] for row in rec['by_rating']]
     require(starts[0]==0 and starts==sorted(set(starts)),'Рейтинг ранчо')
     require(not any(rec['by_rating'][0]['weights'][1:])
-            and not any(row['weights'][-1] for row in rec['by_rating']),'Порог найма')
+            and all(row['weights'][-1]<=3 for row in rec['by_rating']),'Порог найма')
+    prices = rec['hire_by_rank_cents']
+    require(len(prices)==len(xp) and prices==sorted(set(prices)) and prices[0]==ranch['upkeep']['hire_cents'],'Цена найма')
     for weights in (row['weights'] for row in rec['by_rating']):
         require(len(weights)==len(rec['tiers'])==len(rec['tier_xp']) and sum(weights)==100
                 and all(0<=w<=100 for w in weights),'Вероятности кандидатов')

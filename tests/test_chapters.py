@@ -16,13 +16,12 @@ class ChaptersTest(unittest.TestCase):
         self.assertEqual(len({c['key'] for c in PLAN['chapters']}), 10)
 
     def test_ranch_rating_opens_fighters_in_time(self):
-        """Newcomers never outrank the enemies of the chapter."""
+        """Someone stronger than the enemies of the chapter comes rarely."""
         table, rating = read('ranch')['recruitment']['by_rating'], 0
         for chapter, foes in zip(PLAN['chapters'], read('enemies')['chapters']):
             row = [r for r in table if rating >= r['from']][-1]['weights']
-            best = max(n for n, w in enumerate(row, 1) if w)
-            self.assertLessEqual(best, foes['ranks'][1])
-            self.assertGreaterEqual(best, foes['ranks'][0])
+            self.assertGreaterEqual(max(n for n, w in enumerate(row, 1) if w), foes['ranks'][0])
+            self.assertLessEqual(sum(row[foes['ranks'][1]:]), 12)  # stronger than the enemies is luck
             rating += len(chapter['projects'])
         self.assertEqual(rating, 24)
 
