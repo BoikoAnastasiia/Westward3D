@@ -43,16 +43,20 @@ class BuildPlanTest(unittest.TestCase):
             (item, n), = j['output'].items()
             self.assertLessEqual(own[item] * n * t['sell_max'] / 100, wood * j['cost']['wood'], job)
 
-    def test_first_builds_are_our_own_and_the_tile_roof_is_hired(self):
+    def test_simple_builds_first_and_visiting_workers_later(self):
+        """`by` only picks who is shown working, the window is always the same."""
         by = {key: v['build']['by'] for key, _, v in b.levels()}
         self.assertTrue(all(v['build']['by'] == 'self' for _, _, v in b.levels() if v['chapter'] < 4))
         self.assertEqual((by['home_3'], by['home_4']), ('crew', 'crew'))
 
-    def test_building_fits_into_a_chapter(self):
+    def test_buildings_grow_at_the_same_time(self):
+        rules = b.read('crafting')['construction']
+        self.assertTrue(rules['parallel'] and rules['one_level_per_building'])
         for n in range(1, 10):
-            days = b.building_days(n)
-            self.assertLessEqual(max(days.values()), 16, n)
-        self.assertTrue(all(v['build']['days'] >= 1 for _, _, v in b.levels()))
+            self.assertTrue(1 <= b.longest(n) <= 8, n)
+
+    def test_window_never_says_crew(self):
+        self.assertNotRegex(b.render().lower(), 'бригад')
 
 
 if __name__ == '__main__':
