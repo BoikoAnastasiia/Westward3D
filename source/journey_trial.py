@@ -204,23 +204,32 @@ def hardship(rules, stats, days, rng):
     return stats
 
 
-def notices(rules, kind, squad=()):
-    """Percent to spot the enemies before they spot us. The best fighter counts."""
-    a = rules['arrival']
-    best = max((m.get(a['notice_skill'][kind], 0) for m in squad), default=0)
-    return min(a['notice_max'], a['notice_base'] + a['notice_step'] * best)
+def choices(rules, kind, squad=(), passed=False):
+    """Percent for every button of the meeting card. The best fighter counts, paying always works."""
+    meeting, result = rules['meeting'], {}
+    for name, c in meeting[kind].items():
+        if name == 'pay':
+            result[name] = 100
+        elif name != 'pass' or not passed:
+            fit = lambda m: (c['step'] * m.get(c['skill'], 0)
+                             + c.get('initiative_step', 0) * max(0, m.get('initiative', 0) - c.get('initiative_from', 0)))
+            result[name] = min(meeting['max'], c['base'] + max(map(fit, squad), default=0))
+    return result
+
+
+def other_stops(rules, world, was, skipped):
+    """Passed by: back to the map, the same day and the same cells, without the one we left."""
+    return reach(rules, world['rocks'], was) - {skipped}
 
 
 def arrive(rules, tile, rng, squad=(), fights=0, boss=False):
     """What waits at a stop. Enemies are met on arrival or never, the night is always calm.
-    Water and plants are separate rolls. first tells which side moves first."""
+    Water and plants are separate rolls."""
     t, roll = shown(rules, tile, squad), rng.randrange(100)
     if fights >= rules['max_fights'] - boss:
         t = {**t, 'beasts': 0, 'bandits': 0}
     attack = 'beasts' if roll < t['beasts'] else 'bandits' if roll < t['beasts'] + t['bandits'] else None
-    place = {'attack': attack, 'water': rng.randrange(100) < t['water'], 'plants': rng.randrange(100) < t['plants']}
-    place['first'] = attack and ('us' if rng.randrange(100) < notices(rules, attack, squad) else 'foe')
-    return place
+    return {'attack': attack, 'water': rng.randrange(100) < t['water'], 'plants': rng.randrange(100) < t['plants']}
 
 
 def generate(seed, rules=RULES, limit=2000):

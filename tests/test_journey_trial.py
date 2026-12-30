@@ -75,15 +75,23 @@ class JourneyTests(unittest.TestCase):
         for kind, cents in self.r['village_prices_cents'].items():
             self.assertGreater(cents, 0, kind)
 
-    def test_who_moves_first(self):
-        man = dict(survival=1, notice=3)
-        self.assertEqual(journey.notices(self.r, 'beasts', [man]), 40)
-        self.assertEqual(journey.notices(self.r, 'bandits', [man]), 70)
-        self.assertEqual(journey.notices(self.r, 'bandits', [man, dict(notice=5)]), 95)
-        rng = Random(5)
-        met = [p for p in (journey.arrive(self.r, 'canyon', rng, [man]) for _ in range(5000)) if p['attack'] == 'bandits']
-        self.assertAlmostEqual(100 * sum(p['first'] == 'us' for p in met) / len(met), 70, delta=3)
-        self.assertIsNone(journey.arrive(self.r, 'village', rng)['first'])
+    def test_meeting_choices(self):
+        self.assertEqual(journey.choices(self.r, 'bandits'), dict(attack=25, talk=30, pay=100, **{'pass': 30}))
+        squad = [dict(notice=3, survival=1), dict(talk=3, initiative=8)]
+        self.assertEqual(journey.choices(self.r, 'bandits', squad), dict(attack=70, talk=90, pay=100, **{'pass': 75}))
+        self.assertEqual(journey.choices(self.r, 'beasts', squad), dict(attack=40, scare=40, **{'pass': 60}))
+        self.assertNotIn('pass', journey.choices(self.r, 'bandits', squad, passed=True))
+
+    def test_passing_by_always_leaves_another_stop(self):
+        for seed in range(40):
+            world, _ = journey.generate(seed)
+            for was in world['land']:
+                if was in world['rocks']:
+                    continue
+                near = journey.reach(self.r, world['rocks'], was)
+                for skipped in near:
+                    self.assertTrue(journey.other_stops(self.r, world, was, skipped))
+                    self.assertNotIn(skipped, journey.other_stops(self.r, world, was, skipped))
 
     def test_camp_follows_the_shown_percent(self):
         rng = Random(4)

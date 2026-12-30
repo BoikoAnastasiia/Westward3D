@@ -25,7 +25,22 @@
   "village_prices_cents": {"food": 150, "water": 50},
   "camp_makes": ["food", "water"],
   "escape_from_ambush": false,
-  "arrival": {"fight": "on_arrival_or_never", "night_attack": false, "notice_base": 25, "notice_step": 15, "notice_max": 95, "notice_skill": {"beasts": "survival", "bandits": "notice"}, "noticed": "us_first", "missed": "foe_first"},
+  "arrival": {"fight": "on_arrival_or_never", "night_attack": false, "choice": "always_except_boss"},
+  "meeting": {
+    "max": 95,
+    "bandits": {
+      "attack": {"base": 25, "step": 15, "skill": "notice", "fail": "foe_first"},
+      "talk": {"base": 30, "step": 15, "skill": "talk", "initiative_from": 3, "initiative_step": 3, "fail": "usual_order", "stay": true},
+      "pay": {"percent_of_order": 15, "stay": true, "xp_share": 0},
+      "pass": {"base": 30, "step": 15, "skill": "notice", "fail": "foe_first", "stay": false}
+    },
+    "beasts": {
+      "attack": {"base": 25, "step": 15, "skill": "survival", "fail": "foe_first"},
+      "scare": {"base": 30, "step": 10, "skill": "survival", "fail": "foe_first", "stay": true},
+      "pass": {"base": 50, "step": 10, "skill": "survival", "fail": "foe_first", "stay": false}
+    },
+    "passes_per_day": 1
+  },
   "gather_after_fight": {"when": "field_is_clear", "how": "point_and_click", "turns": false, "finds": ["water", "plants"], "beasts": false},
   "tile_skill": {"from": 0, "step": 3, "min": 5, "max": 95, "beasts": ["survival", -1], "bandits": ["notice", -1], "water": ["survival", 1], "food": ["survival", 1], "plants": ["survival", 1]},
   "tiles": {
