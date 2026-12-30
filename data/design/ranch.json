@@ -96,7 +96,7 @@
     "drinks_per_day": {"person": 1, "horse": 1, "coop": 1},
     "sources": {
       "spring": {"name": "Родник", "chapter": 1, "per_hour": 5},
-      "well": {"name": "Колодец", "chapter": 2, "opens": "first_spring_walk", "per_day": 16, "days": 2, "cost": {"wood": 8, "stone": 6}},
+      "well": {"name": "Колодец", "chapter": 2, "opens": "first_spring_walk", "per_day": 16, "days": 2, "cost": {"stone": 8, "wood": 8, "clay": 6}},
       "pump": {"name": "Колонка", "chapter": 6, "endless": true, "days": 1, "cost": {"money": 3000, "metal": 6}}
     }
   },

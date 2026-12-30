@@ -511,6 +511,7 @@
  "materials": {
   "wood": {"price_cents": 47, "load": 3, "ranch_outing": 6, "camp": 3},
   "clay": {"price_cents": 23, "load": 3, "ranch_outing": 6, "camp": 3},
+  "stone": {"price_cents": 135, "load": 4, "ranch_outing": 3, "camp": 2},
   "nails": {"price_cents": 10, "load": 0, "ranch_outing": 0, "camp": 0},
   "cloth": {"price_cents": 94, "load": 0.5, "ranch_outing": 0, "camp": 0},
   "sulfur": {"price_cents": 53, "load": 0.5, "ranch_outing": 0, "camp": 3},
