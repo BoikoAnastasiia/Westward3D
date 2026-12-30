@@ -65,7 +65,7 @@ namespace Westward.Rules
     /// <summary>Numbers of the ranch. The game fills them from data/design/ranch.json.</summary>
     public class RanchNumbers
     {
-        public int HoursInDay = 12, WellPerDay = 16, WellDays = 2, FenceWood = 2;
+        public int HoursInDay = 12, WellPerDay = 16, WellDays = 2, FenceWood = 2, Trees, TreeWood, TreeHours, TreeDays;
         public Goods WellCost = new Goods();
         public List<Job> Jobs = new List<Job>();
     }
@@ -96,6 +96,10 @@ namespace Westward.Rules
         public readonly List<Person> People = new List<Person>();
         public readonly Goods Stock = new Goods();
         public readonly List<Find> Found = new List<Find>();
+        /// <summary>Trees by the yard: days until each is grown, 0 is a tree that can be felled.</summary>
+        public readonly int[] Growing;
+        readonly HashSet<int> beingCut = new HashSet<int>();
+        public Person Owner => People[0];
         public int Day { get; private set; } = 1;
         public int WellDaysLeft { get; private set; }
         public bool WellBuilt { get; private set; }
@@ -104,7 +108,7 @@ namespace Westward.Rules
 
         public RanchDay(RanchNumbers numbers, Random random, params string[] names)
         {
-            Numbers = numbers; dice = random;
+            Numbers = numbers; dice = random; Growing = new int[numbers.Trees];
             foreach (var name in names)
                 People.Add(new Person { Name = name, IsOwner = People.Count == 0, HoursLeft = numbers.HoursInDay });
         }
@@ -144,6 +148,25 @@ namespace Westward.Rules
             return haul;
         }
 
+        public Refusal CheckTree(int tree) => Owner.Doing != null || Growing[tree] > 0 || beingCut.Contains(tree) ? Refusal.Busy
+            : Numbers.TreeHours > Owner.HoursLeft ? Refusal.NoHours : Refusal.None;
+
+        /// <summary>Only the owner works in the yard. The hours go at once, the wood comes with <see cref="Fell"/>.</summary>
+        public void StartTree(int tree)
+        {
+            var no = CheckTree(tree);
+            if (no != Refusal.None) throw new InvalidOperationException(no.ToString());
+            Owner.HoursLeft -= Numbers.TreeHours;
+            beingCut.Add(tree);
+        }
+
+        public void Fell(int tree)
+        {
+            if (!beingCut.Remove(tree)) return;
+            Growing[tree] = Numbers.TreeDays;
+            Stock.wood += Numbers.TreeWood;
+        }
+
         public bool CanMendFence => Stock.wood >= Numbers.FenceWood;
         public void MendFence() => Stock.Take(new Goods { wood = Numbers.FenceWood });
 
@@ -161,6 +184,8 @@ namespace Westward.Rules
         {
             var night = new NightReport();
             foreach (var who in People) if (who.Doing != null) night.Late.Add(Finish(who));
+            foreach (int tree in beingCut.ToList()) Fell(tree);
+            for (int i = 0; i < Growing.Length; i++) if (Growing[i] > 0) Growing[i]--;
             night.HungryNight = Stock.food < People.Count;
             night.ThirstyNight = Stock.water < People.Count;
             night.Food = Math.Min(Stock.food, People.Count);

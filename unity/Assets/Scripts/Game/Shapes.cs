@@ -3,40 +3,53 @@ using UnityEngine;
 
 namespace Westward
 {
-    /// <summary>Plain shapes for the rough yard. Blender models will replace them.</summary>
+    /// <summary>What a thing is made of. Every kind has its own painted material in Resources/Look.</summary>
+    public enum Kind { Plain, Wood, Bark, Stone, Brick, Leaf, Cloth, Metal, Glow, Ground, Water, Smoke }
+
+    /// <summary>Single parts of the yard. Bigger things are put together by Sculpt.</summary>
     public static class Shapes
     {
-        static readonly Dictionary<Color, Material> paints = new Dictionary<Color, Material>();
-        static Material paint;
+        static readonly Dictionary<Kind, Material> looks = new Dictionary<Kind, Material>();
+        static readonly HashSet<string> wood = new HashSet<string> { "#7A5A3C", "#B58A56", "#8A6238", "#8B6A48", "#6E5139", "#59412E", "#B08A5A", "#A07A4C", "#C79E68",
+            "#857B6D", "#76695A", "#938877", "#A89A84", "#9A6B40", "#B9854F", "#5B3B26" };
+        static readonly HashSet<string> stone = new HashSet<string> { "#9A8F82", "#8F857A", "#A79C8E", "#93897C", "#A98F68", "#B26B4A", "#9D8F80", "#A85F43", "#BE7550", "#A5583D", "#CB8A5E" };
+        static readonly HashSet<string> metal = new HashSet<string> { "#4B4B4B", "#8A8F92", "#6F7478", "#3D3A38", "#55504C", "#C9CDCF", "#A9AEB1" };
 
         public static Color Hex(string hex) { ColorUtility.TryParseHtmlString(hex, out var c); return c; }
 
-        public static Material Paint(string hex)
+        static Kind KindOf(string hex) => wood.Contains(hex) ? Kind.Wood : stone.Contains(hex) ? Kind.Stone : metal.Contains(hex) ? Kind.Metal
+            : hex == "#FFD66B" || hex == "#FFD98A" ? Kind.Glow : Kind.Plain;
+
+        public static Material Look(Kind kind)
         {
-            var c = Hex(hex);
-            if (paints.TryGetValue(c, out var m) && m) return m;
-            if (!paint) paint = Resources.Load<Material>("Paint");
-            m = new Material(paint) { color = c };
-            m.SetColor("_BaseColor", c);
-            return paints[c] = m;
+            if (looks.TryGetValue(kind, out var m) && m) return m;
+            return looks[kind] = Resources.Load<Material>("Look/" + kind);
         }
 
-        public static GameObject Make(PrimitiveType type, Transform parent, Vector3 at, Vector3 size, string hex, bool solid = false)
+        public static GameObject Put(string name, Transform parent, Mesh mesh, Kind kind)
         {
-            var go = GameObject.CreatePrimitive(type);
-            if (!solid) Object.DestroyImmediate(go.GetComponent<Collider>());
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = at;
-            go.transform.localScale = size;
-            go.GetComponent<Renderer>().sharedMaterial = Paint(hex);
+            go.GetComponent<MeshFilter>().sharedMesh = mesh;
+            go.GetComponent<Renderer>().sharedMaterial = Look(kind);
             return go;
         }
 
-        public static GameObject Box(Transform p, Vector3 at, Vector3 size, string hex) => Make(PrimitiveType.Cube, p, at, size, hex);
-        /// <summary>size.y is the full height.</summary>
-        public static GameObject Post(Transform p, Vector3 at, float width, float height, string hex) =>
-            Make(PrimitiveType.Cylinder, p, at, new Vector3(width, height / 2, width), hex);
-        public static GameObject Ball(Transform p, Vector3 at, Vector3 size, string hex) => Make(PrimitiveType.Sphere, p, at, size, hex);
+        static int seed = 100;
+
+        public static GameObject Box(Transform p, Vector3 at, Vector3 size, string hex, float skew = 0) =>
+            new Sculpt(KindOf(hex), seed++).Box(Matrix4x4.identity, size, hex, skew).Put("Box", p, at);
+
+        public static GameObject Post(Transform p, Vector3 at, float width, float height, string hex, float taper = 1, string cut = null, Kind? kind = null) =>
+            new Sculpt(kind ?? KindOf(hex), seed++).Post(Matrix4x4.identity, width / 2, height, hex, taper, cut).Put("Post", p, at);
+
+        public static GameObject Ball(Transform p, Vector3 at, Vector3 size, string hex)
+        {
+            if (KindOf(hex) == Kind.Stone) return new Sculpt(Kind.Stone, seed++).Rock(Matrix4x4.identity, size / 2, hex).Put("Rock", p, at);
+            var line = new Vector2[8];
+            for (int i = 0; i < 8; i++) { float a = Mathf.Lerp(-Mathf.PI / 2, Mathf.PI / 2, i / 7f); line[i] = new Vector2(i % 7 == 0 ? 0 : Mathf.Cos(a) / 2, Mathf.Sin(a) / 2); }
+            return new Sculpt(KindOf(hex), seed++).Round(Matrix4x4.Scale(size), hex, 14, line).Put("Ball", p, at);
+        }
 
         public static Transform Group(string name, Transform parent, Vector3 at, float turn = 0)
         {
@@ -47,20 +60,22 @@ namespace Westward
             return t;
         }
 
-        static GameObject FromFaces(string name, Transform parent, Vector3 at, List<Vector3> v, string hex)
+        static GameObject FromFaces(string name, Transform parent, Vector3 at, List<Vector3> v, string hex, Kind? kind = null)
         {
             var mesh = new Mesh { name = name };
-            var tris = new int[v.Count];
-            for (int i = 0; i < tris.Length; i++) tris[i] = i;
+            var tris = new int[v.Count]; var uv = new Vector2[v.Count]; var c = new Color[v.Count];
+            var paint = Hex(hex).linear; paint.a = 0;
+            for (int i = 0; i < tris.Length; i++) { tris[i] = i; c[i] = paint; }
             mesh.SetVertices(v);
             mesh.triangles = tris;
             mesh.RecalculateNormals();
             mesh.RecalculateBounds();
-            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
-            go.transform.SetParent(parent, false);
+            var n = mesh.normals;
+            for (int i = 0; i < uv.Length; i++)
+                uv[i] = Mathf.Abs(n[i].y) > 0.75f ? new Vector2(v[i].x, v[i].z) : Mathf.Abs(n[i].x) > Mathf.Abs(n[i].z) ? new Vector2(v[i].z, v[i].y) : new Vector2(v[i].x, v[i].y);
+            mesh.uv = uv; mesh.colors = c;
+            var go = Put(name, parent, mesh, kind ?? KindOf(hex));
             go.transform.localPosition = at;
-            go.GetComponent<MeshFilter>().sharedMesh = mesh;
-            go.GetComponent<Renderer>().sharedMaterial = Paint(hex);
             return go;
         }
 
@@ -75,29 +90,7 @@ namespace Westward
             return FromFaces("Cone", parent, at, v, hex);
         }
 
-        /// <summary>A rough prism: rocks, cliffs and, when almost flat, patches of ground.</summary>
-        public static GameObject Lump(Transform parent, Vector3 at, float bottom, float top, float height, string hex, int seed, float rough = 0.18f, int sides = 9)
-        {
-            var rnd = new System.Random(seed);
-            var low = new Vector3[sides]; var high = new Vector3[sides];
-            for (int i = 0; i < sides; i++)
-            {
-                float a = i * 2 * Mathf.PI / sides, k = 1 + ((float)rnd.NextDouble() * 2 - 1) * rough;
-                var way = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * k;
-                low[i] = way * bottom;
-                high[i] = way * top + Vector3.up * height * (1 + ((float)rnd.NextDouble() - 0.5f) * rough);
-            }
-            var v = new List<Vector3>();
-            for (int i = 0; i < sides; i++)
-            {
-                int j = (i + 1) % sides;
-                v.AddRange(new[] { low[i], high[i], low[j], high[i], high[j], low[j], high[j], high[i], Vector3.up * height });
-            }
-            return FromFaces("Lump", parent, at, v, hex);
-        }
-
-        /// <summary>A flat band through the points, smoothed: paths, the stream, the ring under a place.</summary>
-        public static GameObject Band(Transform parent, float y, float width, string hex, params Vector3[] points)
+        public static List<Vector3> Smooth(params Vector3[] points)
         {
             var line = new List<Vector3>();
             Vector3 P(int i) => points[Mathf.Clamp(i, 0, points.Length - 1)];
@@ -109,6 +102,13 @@ namespace Westward
                         + (3 * P(i) - P(i - 1) - 3 * P(i + 1) + P(i + 2)) * t * t * t));
                 }
             line.Add(points[points.Length - 1]);
+            return line;
+        }
+
+        /// <summary>A flat band through the points, smoothed: paths, the stream, the ring under a place.</summary>
+        public static GameObject Band(Transform parent, float y, float width, string hex, params Vector3[] points)
+        {
+            var line = Smooth(points);
             var left = new Vector3[line.Count]; var right = new Vector3[line.Count];
             for (int i = 0; i < line.Count; i++)
             {
@@ -129,12 +129,12 @@ namespace Westward
         }
 
         /// <summary>A solid triangle along x, used for gables.</summary>
-        public static GameObject Gable(Transform parent, Vector3 at, float thick, float depth, float height, string hex)
+        public static GameObject Gable(Transform parent, Vector3 at, float thick, float depth, float height, string hex, Kind? kind = null)
         {
             float t = thick / 2, d = depth / 2;
             Vector3 a = new Vector3(-t, 0, -d), b = new Vector3(-t, 0, d), c = new Vector3(-t, height, 0);
             Vector3 e = new Vector3(t, 0, -d), f = new Vector3(t, 0, d), g = new Vector3(t, height, 0);
-            return FromFaces("Gable", parent, at, new List<Vector3> { a, b, c, e, g, f, a, c, g, a, g, e, b, f, g, b, g, c }, hex);
+            return FromFaces("Gable", parent, at, new List<Vector3> { a, b, c, e, g, f, a, c, g, a, g, e, b, f, g, b, g, c }, hex, kind);
         }
     }
 }

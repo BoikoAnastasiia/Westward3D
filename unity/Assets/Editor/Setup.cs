@@ -24,9 +24,34 @@ namespace Westward
         public static void MakeScene()
         {
             CopyData();
-            var paint = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            paint.SetFloat("_Smoothness", 0.06f);
-            Save(paint, "Assets/Resources/Paint.mat");
+            Textures.PaintAll();
+            Directory.CreateDirectory("Assets/Resources/Look");
+            AssetDatabase.DeleteAsset("Assets/Resources/Paint.mat");
+            void Look(Kind kind, string texture, float along, float across, float strength, float wrap, float shine = 0, float glow = 0, float sway = 0, bool bothSides = false)
+            {
+                var m = new Material(Shader.Find("Westward/Painted"));
+                m.SetTexture("_Detail", AssetDatabase.LoadAssetAtPath<Texture2D>(Textures.Folder + texture + ".png"));
+                m.SetVector("_Tile", new Vector4(along, across, 0, 0));
+                m.SetFloat("_Strength", strength); m.SetFloat("_Wrap", wrap); m.SetFloat("_Shine", shine); m.SetFloat("_Glow", glow); m.SetFloat("_Sway", sway);
+                m.SetFloat("_Cull", bothSides ? 0 : 2);
+                m.SetColor("_Mortar", Shapes.Hex("#C2A88C"));
+                int surface = kind == Kind.Ground ? 1 : kind == Kind.Water ? 2 : 0;
+                m.SetFloat("_Surface", surface);
+                if (surface > 0) m.EnableKeyword(surface == 1 ? "_SURFACE_GROUND" : "_SURFACE_WATER");
+                Save(m, "Assets/Resources/Look/" + kind + ".mat");
+            }
+            Save(new Material(Shader.Find("Westward/Smoke")), "Assets/Resources/Look/Smoke.mat");
+            Look(Kind.Plain, "Brush", 2, 2, 0.35f, 0.25f);
+            Look(Kind.Wood, "Wood", 3, 1.1f, 0.95f, 0.15f);
+            Look(Kind.Bark, "Bark", 1.8f, 1.2f, 1, 0.15f);
+            Look(Kind.Stone, "Stone", 3.2f, 3.2f, 1, 0.12f);
+            Look(Kind.Brick, "Brick", 2, 1.6f, 1, 0.12f);
+            Look(Kind.Leaf, "Brush", 1.5f, 1.5f, 0.5f, 0.35f, sway: 1, bothSides: true);
+            Look(Kind.Cloth, "Brush", 1, 1, 0.45f, 0.25f, bothSides: true);
+            Look(Kind.Metal, "Brush", 1.5f, 1.5f, 0.5f, 0.1f, 0.6f);
+            Look(Kind.Glow, "Brush", 2, 2, 0.2f, 0.5f, glow: 0.7f);
+            Look(Kind.Ground, "Brush", 2, 2, 1, 0.12f);
+            Look(Kind.Water, "Brush", 2, 2, 1, 0.3f, 0.35f);
             var panel = ScriptableObject.CreateInstance<PanelSettings>();
             panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/UI/Ranch.tss");
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -42,8 +67,9 @@ namespace Westward
                 return e;
             }
             Effect<Tonemapping>().mode.value = TonemappingMode.Neutral;
-            var bloom = Effect<Bloom>(); bloom.threshold.value = 1.1f; bloom.intensity.value = 0.25f;
-            var colour = Effect<ColorAdjustments>(); colour.saturation.value = -4; colour.contrast.value = 8; colour.postExposure.value = 0.1f;
+            var bloom = Effect<Bloom>(); bloom.threshold.value = 1.05f; bloom.intensity.value = 0.3f;
+            var colour = Effect<ColorAdjustments>(); colour.saturation.value = -4; colour.contrast.value = 14; colour.postExposure.value = 0.12f;
+            var corners = Effect<Vignette>(); corners.intensity.value = 0.2f; corners.smoothness.value = 0.6f;
             EditorUtility.SetDirty(look);
             AssetDatabase.SaveAssets();
 
@@ -52,7 +78,7 @@ namespace Westward
             panel = AssetDatabase.LoadAssetAtPath<PanelSettings>("Assets/UI/Panel.asset");
             look = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/RanchLook.asset");
             var sun = new GameObject("Солнце").AddComponent<Light>();
-            sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.75f;
+            sun.type = LightType.Directional; sun.shadows = LightShadows.Soft; sun.shadowStrength = 0.9f;
             sun.transform.rotation = Quaternion.Euler(50, -45, 0);
             var eye = new GameObject("Камера", typeof(Camera), typeof(AudioListener), typeof(YardCamera));
             eye.tag = "MainCamera";
@@ -70,12 +96,12 @@ namespace Westward
             var game = new GameObject("Ранчо").AddComponent<RanchGame>();
             game.Hud = hud; game.Sun = sun; game.Eye = eye.GetComponent<YardCamera>();
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.62f, 0.66f, 0.72f);
-            RenderSettings.ambientEquatorColor = new Color(0.58f, 0.52f, 0.45f);
-            RenderSettings.ambientGroundColor = new Color(0.42f, 0.34f, 0.26f);
+            RenderSettings.ambientSkyColor = new Color(0.56f, 0.6f, 0.76f);
+            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.47f, 0.5f);
+            RenderSettings.ambientGroundColor = new Color(0.4f, 0.31f, 0.24f);
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = cam.backgroundColor;
-            RenderSettings.fogStartDistance = 50; RenderSettings.fogEndDistance = 125;
+            RenderSettings.fogStartDistance = 72; RenderSettings.fogEndDistance = 175;
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 

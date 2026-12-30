@@ -58,6 +58,8 @@ namespace Westward
             root.AddToClassList("root");
             // A draft: the font is taken from the system, nothing is copied into the project.
             var font = FontAsset.CreateFontAsset("PT Serif", "Bold") ?? FontAsset.CreateFontAsset("Georgia", "Bold");
+            // All letters at once: filled little by little, the sheet of letters was once seen broken.
+            if (font) font.TryAddCharacters("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789 .,:;!?+−-–—%«»()/·×");
             if (font) root.style.unityFontDefinition = FontDefinition.FromSDFFont(font);
             foreach (var p in places) labels[p] = Put(root, new Label(p.Title), "label");
             dusk = Put(root, new VisualElement(), "dusk");
@@ -76,7 +78,7 @@ namespace Westward
             var team = Put(root, new VisualElement(), "team");
             foreach (var who in ranch.People)
             {
-                var card = Put(team, new VisualElement(), "card");
+                var card = Put(team, new VisualElement(), who.IsOwner ? "card card-owner" : "card");
                 Face(card, who);
                 var side = Put(card, new VisualElement(), "card-side");
                 var row = Row(side, "card-top");
@@ -142,6 +144,13 @@ namespace Westward
             Put(line, new Label(h.Who.Name), "news-name");
             foreach (var (icon, n) in Parts(h.Goods).Where(x => x.n > 0)) { line.Add(new Icon(icon)); Put(line, new Label("+" + n), "news-number"); }
             if (h.Find != null) { line.Add(new Icon("find")); Put(line, new Label(h.Find.name), "news-find"); }
+            Untouchable(line);
+        }
+
+        public void Gained(Person who, string item, int n)
+        {
+            var line = News(4);
+            Put(line, new Label(who.Name), "news-name"); line.Add(new Icon(item)); Put(line, new Label("+" + n), "news-number");
             Untouchable(line);
         }
 
@@ -258,13 +267,6 @@ namespace Westward
             OpenPanel(place, "Колодец", $"{r.Numbers.WellDays} дня");
             Needs(r.Stock, r.Numbers.WellCost);
             Click(panel, "Построить", r.CanDigWell ? "do" : "do faded", dig).name = "build";
-        }
-
-        public void ShowFence(RanchDay r, Place place, Action mend)
-        {
-            OpenPanel(place, "Старый забор", "");
-            Needs(r.Stock, new Goods { wood = r.Numbers.FenceWood });
-            Click(panel, "Починить", r.CanMendFence ? "do" : "do faded", mend).name = "mend";
         }
     }
 }

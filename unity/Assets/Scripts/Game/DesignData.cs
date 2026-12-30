@@ -11,13 +11,14 @@ namespace Westward
     /// </summary>
     public static class DesignData
     {
-        [Serializable] class File { public Water water; public Clock clock; public Errands errands; public Trips trips; }
+        [Serializable] class File { public Water water; public Clock clock; public Errands errands; public Trips trips; public Trees trees; }
         [Serializable] class Clock { public int start, end; }
         [Serializable] class Water { public Sources sources; }
         [Serializable] class Sources { public Source well; }
         [Serializable] class Source { public int per_day, days; public Goods cost; }
         [Serializable] class Errands { public Errand water; }
         [Serializable] class Errand { public string name; public int hours; public Goods brings; }
+        [Serializable] class Trees { public int count, wood, hours, grow_days; }
         [Serializable] class Trips { public int hours; public Trip forest, creek, hills; }
         [Serializable] class Trip { public string name; public List<Drop> loot; public List<Find> finds; }
 
@@ -27,7 +28,8 @@ namespace Westward
         {
             var f = JsonUtility.FromJson<File>(json);
             var well = f.water.sources.well;
-            var n = new RanchNumbers { HoursInDay = f.clock.end - f.clock.start, WellPerDay = well.per_day, WellDays = well.days, WellCost = well.cost };
+            var n = new RanchNumbers { HoursInDay = f.clock.end - f.clock.start, WellPerDay = well.per_day, WellDays = well.days, WellCost = well.cost,
+                Trees = f.trees.count, TreeWood = f.trees.wood, TreeHours = f.trees.hours, TreeDays = f.trees.grow_days };
             // The owner's walk is 5 water an hour, so two walks equal one errand of a hired man.
             var water = new Job { Id = "water", Name = f.errands.water.name, Hours = f.errands.water.hours };
             water.Loot.Add(new Drop { item = "water", count = f.errands.water.brings.water, percent = 100 });

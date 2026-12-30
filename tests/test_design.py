@@ -611,6 +611,14 @@ class DesignTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 start_trip(r,dict(status=state),15,'forest',Random(2))
 
+    def test_trees_by_the_yard(self):
+        t, fence = design.read('ranch')['trees'], design.read('resources')['jobs']['fence']['cost']['wood']
+        well = design.read('ranch')['water']['sources']['well']['cost']['wood']
+        self.assertGreaterEqual(t['wood'],2*fence)  # one tree is enough to mend two pieces
+        self.assertLess(t['wood'],well)
+        # Felling everything helps once, after that the trips still bring more wood.
+        self.assertLess(t['count']*t['wood']/t['grow_days'],2*design.read('ranch')['trips']['forest']['loot'][0]['count'])
+
     def test_trip_chances(self):
         from collections import Counter
         r, rng = design.read('ranch'), Random(5)

@@ -169,6 +169,7 @@
     "opens": "office_2",
     "hours": {"coop": 1, "stable": 2, "clean": 3, "water": 2, "hunt": 8}
   },
+  "trees": {"status": "draft", "count": 12, "wood": 5, "hours": 2, "grow_days": 10},
   "trips": {
     "status": "draft", "hours": 8, "bonus_days": 3,
     "forest": {"name": "Лес", "loot": [

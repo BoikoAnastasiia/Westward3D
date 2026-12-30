@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Westward
 {
-    /// <summary>Builds the rough yard. x grows to the east, z to the north, one unit is a metre as on RANCH_PLAN.</summary>
+    /// <summary>Builds the yard. x grows to the east, z to the north, one unit is a metre as on RANCH_PLAN.</summary>
     public class Yard : MonoBehaviour
     {
         public readonly List<Place> Places = new List<Place>();
@@ -15,15 +15,9 @@ namespace Westward
         public void Build()
         {
             var t = transform;
-            Shapes.Make(PrimitiveType.Cube, t, new Vector3(0, -0.5f, 5), new Vector3(150, 1, 130), "#C9A66B", true).name = "Земля";
-            Shapes.Lump(t, new Vector3(1, 0, -1), 15.6f, 15.4f, 0.012f, "#D8B981", 5, 0.05f, 44);
-            Path(new Vector3(11, 0, 1), new Vector3(12, 0, 8), new Vector3(12, 0, 22), new Vector3(14.6f, 0, 28));
-            Path(new Vector3(0, 0, -8), new Vector3(0.6f, 0, -16), new Vector3(-1, 0, -30), new Vector3(1, 0, -46));
-            Path(new Vector3(-10, 0, -2), new Vector3(-19, 0, -2.6f), new Vector3(-40, 0, -2.6f));
-            House(); Porch(); Barrels(); Spring(); WellSite(); Outside(); OldFence(); Greenery();
+            Land.Build(t);
+            House.Build(t); Porch(); Barrels(); Spring(); WellSite(); Outside(); OldFence(); Trees(); Greenery(); Woodpile();
         }
-
-        void Path(params Vector3[] way) => Shapes.Band(transform, 0.016f, 2.1f, "#D8B981", way);
 
         Place Register(Place p, float label, string job, bool away, params Vector3[] way)
         {
@@ -39,7 +33,7 @@ namespace Westward
             var way = to - at;
             var s = Shapes.Group("Указатель", g, Vector3.zero, -Mathf.Atan2(way.z, way.x) * Mathf.Rad2Deg);
             Shapes.Post(s, new Vector3(0, 1, 0), 0.2f, 2, "#7A5A3C");
-            Shapes.Lump(s, Vector3.zero, 0.45f, 0.25f, 0.22f, "#9A8F82", 3);
+            new Sculpt(Kind.Stone, 3).Rock(Sculpt.At(0.12f, 0, 0.1f), new Vector3(0.3f, 0.24f, 0.26f), "#9A8F82").Rock(Sculpt.At(-0.2f, 0, -0.12f), new Vector3(0.24f, 0.17f, 0.2f), "#8F857A").Put("Камни", s);
             var board = Shapes.Group("Доска", s, new Vector3(0.35f, 1.62f, 0)); board.localRotation = Quaternion.Euler(0, 0, -3);
             Shapes.Box(board, Vector3.zero, new Vector3(1.5f, 0.46f, 0.12f), "#B58A56");
             Shapes.Box(board, new Vector3(0.75f, 0, 0), new Vector3(0.325f, 0.325f, 0.118f), "#B58A56").transform.localRotation = Quaternion.Euler(0, 0, 45);
@@ -50,86 +44,47 @@ namespace Westward
 
         public static void Tuft(Transform on, Vector3 at, float size, int seed)
         {
-            var rnd = new System.Random(seed);
-            for (int i = 0; i < 4; i++)
-            {
-                var blade = Shapes.Cone(on, at + new Vector3(((float)rnd.NextDouble() - 0.5f) * 0.3f, 0, ((float)rnd.NextDouble() - 0.5f) * 0.3f) * size,
-                    0.07f * size, (0.4f + (float)rnd.NextDouble() * 0.35f) * size, i % 2 == 0 ? "#A79A55" : "#8B8F4C", 3);
-                blade.transform.localRotation = Quaternion.Euler(rnd.Next(-22, 23), rnd.Next(0, 180), rnd.Next(-22, 23));
-            }
-        }
-
-        void House()
-        {
-            var h = Shapes.Group("Дом", transform, new Vector3(0, 0, 12.5f));
-            const string brick = "#A85F43", dark = "#7A4431", plank = "#8B6A48", glass = "#33424A";
-            const float w = 18, d = 13, high = 3.5f, ridge = 3.7f;
-            Shapes.Box(h, new Vector3(0, 0.15f, 0), new Vector3(w + 0.5f, 0.3f, d + 0.5f), "#8F857A");
-            Shapes.Box(h, new Vector3(0, high / 2, 0), new Vector3(w, high, d), brick);
-            Shapes.Gable(h, new Vector3(-w / 2 + 0.15f, high, 0), 0.3f, d, ridge, brick);
-            Shapes.Gable(h, new Vector3(w / 2 - 0.15f, high, 0), 0.3f, d, ridge, brick);
-            float slope = Mathf.Atan2(ridge, d / 2) * Mathf.Rad2Deg, len = Mathf.Sqrt(ridge * ridge + d * d / 4) + 0.7f;
-            foreach (int s in new[] { -1, 1 })
-            {
-                var side = Shapes.Group("Скат", h, new Vector3(0, high + ridge / 2 - 0.1f, s * (d / 4 + 0.15f)));
-                side.localRotation = Quaternion.Euler(s * slope, 0, 0);
-                Shapes.Box(side, Vector3.zero, new Vector3(w + 1, 0.18f, len), "#6E5139");
-                for (int i = 0; i < 11; i++)
-                    Shapes.Box(side, new Vector3(-9 + i * 1.8f, 0.11f, 0), new Vector3(0.12f, 0.06f, len), "#59412E");
-                if (s < 0)
-                {
-                    Shapes.Box(side, new Vector3(3.6f, 0.12f, -0.6f), new Vector3(1.6f, 0.08f, 1.3f), "#2D2420");
-                    var patch = Shapes.Box(side, new Vector3(-4.5f, 0.17f, 0.4f), new Vector3(1.9f, 0.08f, 1.1f), "#B08A5A");
-                    patch.transform.localRotation = Quaternion.Euler(0, 11, 0);
-                }
-            }
-            Shapes.Box(h, new Vector3(5.4f, 6.6f, 1.8f), new Vector3(1.1f, 3, 1.1f), dark);
-            Shapes.Box(h, new Vector3(5.4f, 8.2f, 1.8f), new Vector3(1.4f, 0.2f, 1.4f), "#8F857A");
-            Shapes.Box(h, new Vector3(0, 1.3f, -d / 2 - 0.05f), new Vector3(1.3f, 2.3f, 0.12f), "#5B3B26");
-            Shapes.Ball(h, new Vector3(0.45f, 1.3f, -d / 2 - 0.15f), Vector3.one * 0.12f, "#D9B24A");
-            foreach (float x in new[] { -7.2f, -4, 4, 7.2f })
-            {
-                Shapes.Box(h, new Vector3(x, 1.8f, -d / 2 - 0.03f), new Vector3(1.9f, 1.5f, 0.1f), plank);
-                Shapes.Box(h, new Vector3(x, 1.8f, -d / 2 - 0.07f), new Vector3(1.6f, 1.2f, 0.1f), glass);
-                Shapes.Box(h, new Vector3(x, 1.8f, -d / 2 - 0.1f), new Vector3(0.08f, 1.2f, 0.1f), plank);
-            }
-            foreach (int s in new[] { -1, 1 })
-                foreach (float z in new[] { -3.2f, 3 })
-                {
-                    Shapes.Box(h, new Vector3(s * (w / 2 + 0.03f), 1.8f, z), new Vector3(0.1f, 1.5f, 1.9f), plank);
-                    Shapes.Box(h, new Vector3(s * (w / 2 + 0.07f), 1.8f, z), new Vector3(0.1f, 1.2f, 1.6f), glass);
-                    Shapes.Box(h, new Vector3(s * (w / 2 + 0.1f), 1.8f, z), new Vector3(0.1f, 1.2f, 0.08f), plank);
-                }
-            Shapes.Box(h, new Vector3(0, 0.2f, -d / 2 - 1.1f), new Vector3(5, 0.25f, 2.1f), plank);
-            foreach (float x in new[] { -2.3f, 2.3f }) Shapes.Box(h, new Vector3(x, 1.45f, -d / 2 - 2), new Vector3(0.18f, 2.5f, 0.18f), plank);
-            var porch = Shapes.Box(h, new Vector3(0, 2.8f, -d / 2 - 1.1f), new Vector3(5.5f, 0.14f, 2.6f), "#6E5139");
-            porch.transform.localRotation = Quaternion.Euler(-9, 0, 0);
+            var s = new Sculpt(Kind.Leaf, seed);
+            Plants.Grass(s, Vector3.zero, size, 7, seed % 3 == 0);
+            s.Put("Трава", on, at);
         }
 
         /// <summary>Only for looks, water has no upper limit.</summary>
         void Barrels()
         {
             var b = Shapes.Group("Бочки", transform, new Vector3(-5.5f, 0, 4.9f));
-            foreach (float x in new[] { -0.65f, 0.65f })
+            foreach (float x in new[] { -0.65f, 0.65f }) Barrel(Shapes.Group("Бочка", b, new Vector3(x, 0, 0), x * 50), 1.25f, true);
+        }
+
+        /// <summary>Staves, hoops and a lid or water.</summary>
+        static void Barrel(Transform on, float tall, bool lid)
+        {
+            var s = new Sculpt(Kind.Wood, 31);
+            for (int i = 0; i < 14; i++)
+                for (int half = 0; half < 2; half++)
+                    s.Box(Matrix4x4.Rotate(Quaternion.Euler(0, i * 360f / 14, 0)) * Sculpt.At(0, tall * (0.25f + half * 0.5f), 0.5f, half == 0 ? 7 : -7), new Vector3(0.225f, tall * 0.51f, 0.06f), s.Pick("#A07A4C", "#8B6A48", "#93703F"), 0, 0.012f);
+            if (lid) for (int i = 0; i < 4; i++) s.Box(Sculpt.At(-0.33f + i * 0.22f, tall - 0.06f, 0), new Vector3(0.21f, 0.05f, i == 0 || i == 3 ? 0.62f : 0.88f), "#B08A5A", 0.01f);
+            s.Put("Клёпка", on);
+            var m = new Sculpt(Kind.Metal, 32);
+            foreach (float k in new[] { 0.12f, 0.36f, 0.64f, 0.88f })
             {
-                Shapes.Post(b, new Vector3(x, 0.6f, 0), 1.05f, 1.2f, "#8B6A48");
-                foreach (float y in new[] { 0.25f, 0.95f }) Shapes.Post(b, new Vector3(x, y, 0), 1.1f, 0.09f, "#4B4B4B");
-                Shapes.Post(b, new Vector3(x, 1.22f, 0), 1.0f, 0.06f, "#B08A5A");
-                Shapes.Box(b, new Vector3(x, 1.28f, 0), new Vector3(0.8f, 0.06f, 0.12f), "#8B6A48");
+                float r = 0.5f + 0.07f * (1 - Mathf.Abs(k - 0.5f) * 2);
+                m.Round(Sculpt.At(0, tall * k, 0), "#4B4B4B", 20, 1, true, null, 0, 360, new Vector2(r + 0.01f, -0.04f), new Vector2(r + 0.02f, -0.03f), new Vector2(r + 0.02f, 0.03f), new Vector2(r + 0.01f, 0.04f));
             }
+            m.Put("Обручи", on);
+            if (!lid) Shapes.Post(on, new Vector3(0, tall - 0.12f, 0), 0.94f, 0.02f, "#4F8FA3");
         }
 
         void Spring()
         {
             var s = Shapes.Group("Родник", transform, new Vector3(15, 0, 30));
-            Shapes.Post(s, new Vector3(0, 0.02f, 0), 4.6f, 0.04f, "#7F9A5A");
-            Shapes.Post(s, new Vector3(0, 0.05f, 0), 3.2f, 0.04f, "#5BA6C4");
             var rnd = new System.Random(4);
             for (int i = 0; i < 11; i++)
             {
                 float a = i * Mathf.PI * 2 / 11, k = 0.5f + (float)rnd.NextDouble() * 0.5f;
                 if (i == 8) continue;
-                Shapes.Ball(s, new Vector3(Mathf.Cos(a) * 1.8f, 0.1f, Mathf.Sin(a) * 1.8f), new Vector3(k, k * 0.7f, k), "#9A8F82");
+                Shapes.Ball(s, new Vector3(Mathf.Cos(a) * 1.95f, -0.08f, Mathf.Sin(a) * 1.95f), new Vector3(k * 1.3f, k * 1.1f, k * 1.2f), i % 2 == 0 ? "#9A8F82" : "#A79C8E");
+                Tuft(s, new Vector3(Mathf.Cos(a + 0.2f) * 2.6f, 0, Mathf.Sin(a + 0.2f) * 2.6f), 1.2f, i * 3 + 1);
             }
             var sign = Sign("Родник", new Vector3(17.6f, 0, 26.6f), new Vector3(15.6f, 0, 29));
             var p = Register(Place.Add(sign, "Родник", new Vector3(0, 1.1f, 0), new Vector3(2.4f, 2.4f, 2.4f), 1.3f), 2.5f, "water", false,
@@ -144,7 +99,7 @@ namespace Westward
                 Shapes.Post(wellSite, c + Vector3.up * 0.35f, 0.1f, 0.7f, "#8B6A48");
             wellHole = Shapes.Group("Яма", wellSite, Vector3.zero);
             Shapes.Post(wellHole, new Vector3(0, 0.03f, 0), 2, 0.05f, "#3A2A1C");
-            Shapes.Ball(wellHole, new Vector3(2.3f, 0, 0.6f), new Vector3(2.2f, 1.6f, 2), "#9C7644");
+            Shapes.Ball(wellHole, new Vector3(2.3f, 0, 0.6f), new Vector3(2.2f, 1.6f, 2), "#A98F68");
             wellStones = Shapes.Group("Стенки", wellSite, Vector3.zero);
             for (int row = 0; row < 3; row++)
                 for (int i = 0; i < 12; i++)
@@ -179,49 +134,61 @@ namespace Westward
             // Forest: a clearing with a stump and logs, then the trees.
             var forest = Register(Place.Add(Sign("Лес", new Vector3(-17.4f, 0, -0.6f), new Vector3(-24, 0, -0.6f)), "Лес", body, size, 1.3f), 2.5f, "forest", true,
                 new Vector3(-12, 0, -2.4f), new Vector3(-19, 0, -2.6f), new Vector3(-33, 0, -2.6f));
-            forest.Also(new Vector3(-8.5f, 2, 0), new Vector3(9, 4, 14));
-            Shapes.Post(transform, new Vector3(-21.4f, 0.3f, 1.2f), 0.9f, 0.6f, "#6B4A33"); Shapes.Post(transform, new Vector3(-21.4f, 0.61f, 1.2f), 0.78f, 0.03f, "#C79E68");
-            for (int i = 0; i < 3; i++)
-                Shapes.Post(transform, new Vector3(-21.8f, i == 2 ? 0.66f : 0.25f, -5.6f + (i == 2 ? 0.27f : i * 0.55f)), 0.52f, 2.6f, "#7A5439").transform.localRotation = Quaternion.Euler(0, 0, 90);
+            forest.Also(new Vector3(-13, 2, -1.8f), new Vector3(8, 4, 9));
+            Shapes.Post(transform, new Vector3(-21.4f, 0.3f, 1.4f), 0.9f, 0.6f, "#6B4A33", 0.88f, null, Kind.Bark); Shapes.Post(transform, new Vector3(-21.4f, 0.61f, 1.4f), 0.76f, 0.03f, "#C79E68");
+            for (int i = 0; i < 3; i++) Log(transform, new Vector3(-21.8f, i == 2 ? 0.72f : 0.26f, -5.9f + (i == 2 ? 0.27f : i * 0.55f)), 2.6f, 0.27f, i);
 
             // Stream: clay banks, water and reeds.
-            var bed = new[] { new Vector3(56, 0, 4), new Vector3(38, 0, 1.5f), new Vector3(28.5f, 0, -2), new Vector3(24, 0, -8.5f), new Vector3(18.5f, 0, -14.5f), new Vector3(15, 0, -25), new Vector3(9, 0, -46) };
-            Shapes.Band(transform, 0.012f, 7.4f, "#A9674A", bed); Shapes.Band(transform, 0.022f, 5.6f, "#8E5440", bed);
-            Shapes.Band(transform, 0.032f, 4.2f, "#4F9DB9", bed); Shapes.Band(transform, 0.04f, 0.9f, "#8CC6D6", bed);
+            var bed = Land.Stream;
             var rnd = new System.Random(12);
             float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
-            for (int i = 0; i < 44; i++)
+            var stones = new Sculpt(Kind.Stone, 33); var reeds = new Sculpt(Kind.Leaf, 34);
+            for (int i = 0; i < 150; i++)
             {
-                int k = rnd.Next(1, bed.Length - 1);
-                var on = Vector3.Lerp(bed[k], bed[k + 1], R(0, 1)); var f = (bed[k + 1] - bed[k]).normalized;
-                var at = on + new Vector3(f.z, 0, -f.x) * (R(2.5f, 3.4f) * (rnd.Next(2) * 2 - 1));
-                if (i % 4 == 0) { Shapes.Lump(transform, at, R(0.4f, 0.8f), 0.3f, R(0.3f, 0.6f), "#9A8F82", i); continue; }
-                for (int n = 0; n < 4; n++)
+                int k = rnd.Next(8, bed.Count - 8);
+                var f = (bed[k + 1] - bed[k]).normalized;
+                var at = Vector3.Lerp(bed[k], bed[k + 1], R(0, 1)) + new Vector3(f.z, 0, -f.x) * (R(2, 3.5f) * (rnd.Next(2) * 2 - 1));
+                at.y = Land.Height(at.x, at.z);
+                if (i % 2 == 0) { float s = i % 10 == 0 ? R(0.6f, 1) : R(0.18f, 0.45f); stones.Rock(Matrix4x4.Translate(at), new Vector3(s, s * R(0.5f, 0.75f), s * R(0.7f, 1)), stones.Pick("#9A8F82", "#A79C8E", "#8C857E", "#A8866C"), 0.22f, 4, 7); continue; }
+                for (int n = 0; n < 6; n++)
                 {
-                    var reed = Shapes.Post(transform, at + new Vector3(R(-0.4f, 0.4f), 0.6f, R(-0.4f, 0.4f)), 0.06f, R(1, 1.5f), "#7F8B45");
-                    reed.transform.localRotation = Quaternion.Euler(R(-9, 9), 0, R(-9, 9));
-                    if (n % 2 == 0) Shapes.Post(reed.transform, new Vector3(0, 1, 0), 2.4f, 0.5f, "#6B4327");
+                    var foot = at + new Vector3(R(-0.35f, 0.35f), -0.1f, R(-0.35f, 0.35f)); var tip = foot + new Vector3(R(-0.25f, 0.25f), R(0.9f, 1.6f), R(-0.25f, 0.25f));
+                    reeds.Leaf(foot, tip, 0.08f, 0.01f, Vector3.up + (tip - foot) * 0.3f, "#5F6E36", reeds.Pick("#9AA052", "#87934A", "#B0A862"), 0, 0.8f, 0.4f);
+                    if (n % 3 == 0) reeds.Round(Matrix4x4.TRS(tip, Quaternion.FromToRotation(Vector3.up, tip - foot), Vector3.one), "#6B4327", 6, new Vector2(0, -0.22f), new Vector2(0.045f, -0.18f), new Vector2(0.045f, 0.06f), new Vector2(0, 0.1f));
                 }
             }
+            stones.Put("Камни у ручья", transform); reeds.Put("Камыш", transform);
             var creek = Register(Place.Add(Sign("Ручей", new Vector3(17.4f, 0, -5.6f), new Vector3(23, 0, -7.6f)), "Ручей", body, size, 1.3f), 2.5f, "creek", false,
                 new Vector3(12, 0, -5), new Vector3(20.6f, 0, -7.8f));
             creek.Also(new Vector3(7, 0.3f, -4), new Vector3(7, 0.8f, 8)); creek.Also(new Vector3(12, 0.3f, 3), new Vector3(8, 0.8f, 6));
 
             // Hills: red layered rocks with rubble at the foot.
+            var cliffs = new Sculpt(Kind.Stone, 35);
             void Cliff(float x, float z, float wide, float high, int seed)
             {
-                string[] layer = { "#A85F43", "#BE7550", "#A5583D", "#CB8A5E" };
-                float y = 0, w = wide;
-                for (int i = 0; y < high; i++)
+                // Tall blocks stand shoulder to shoulder, small ones lie at their feet.
+                int n = 5 + seed % 3;
+                for (int i = 0; i < n; i++)
                 {
-                    float h = high * (i % 2 == 0 ? 0.3f : 0.16f);
-                    Shapes.Lump(transform, new Vector3(x, y, z), w, w * 0.93f, h, layer[(i + seed) % 4], seed + i / 2, 0.14f, 11);
-                    y += h * 0.98f; w *= i % 2 == 0 ? 0.86f : 0.95f;
+                    float a = i * 2 * Mathf.PI / n + seed, far = i == 0 ? 0 : wide * 0.62f, tall = high * (i == 0 ? 1 : cliffs.R(0.42f, 0.85f)), w = wide * cliffs.R(0.75f, 1.05f);
+                    float px = x + Mathf.Cos(a) * far, pz = z + Mathf.Sin(a) * far, y = Land.Height(px, pz) - 0.4f;
+                    string hex = cliffs.Pick("#B0603F", "#BC6C48", "#A5573A", "#C47C55");
+                    for (int step = 0; step < 3 && tall > 0.5f; step++)
+                    {
+                        float h = tall * cliffs.R(0.42f, 0.6f);
+                        cliffs.Box(Sculpt.At(px, y + h / 2, pz, 0, cliffs.R(-18, 18) + seed * 20, 0), new Vector3(w, h, w * cliffs.R(0.8f, 1)), hex, w * 0.07f, w * 0.055f);
+                        y += h * 0.96f; tall -= h; w *= cliffs.R(0.74f, 0.88f); px += cliffs.R(-0.1f, 0.1f) * w; pz += cliffs.R(-0.1f, 0.1f) * w;
+                    }
                 }
             }
-            Cliff(28, 14.5f, 4.2f, 5.5f, 1); Cliff(34, 21, 6.5f, 9, 2); Cliff(35, 10, 4.5f, 7, 3); Cliff(29.5f, 28, 4, 4.5f, 4);
-            Cliff(62, 30, 14, 15, 5); Cliff(60, 4, 12, 12, 6); Cliff(44, 54, 16, 13, 7); Cliff(12, 74, 18, 15, 8); Cliff(-42, 66, 20, 14, 9);
-            for (int i = 0; i < 16; i++) { float k = R(0.3f, 1); Shapes.Lump(transform, new Vector3(R(22.8f, 25), 0, R(8, 21)), k, k * 0.6f, k, i % 2 == 0 ? "#B26B4A" : "#9D8F80", 40 + i, 0.25f, 7); }
+            Cliff(29, 14.5f, 3.6f, 6, 1); Cliff(36, 22, 5.5f, 10, 2); Cliff(36, 10.5f, 4, 7.5f, 3); Cliff(30.5f, 28, 3.6f, 5, 4);
+            Cliff(60, 30, 13, 17, 5); Cliff(58, 12, 9, 12, 6); Cliff(44, 52, 13, 14, 7); Cliff(12, 64, 14, 13, 8); Cliff(-42, 62, 14, 14, 9);
+            for (int i = 0; i < 26; i++)
+            {
+                float k = R(0.25f, 0.95f); var at = new Vector3(R(22.8f, 25.5f), 0, R(8, 24));
+                cliffs.Rock(Matrix4x4.Translate(at), new Vector3(k, k * 0.75f, k * 0.9f), cliffs.Pick("#B0603F", "#BC6C48", "#9D8F80"), 0.24f, 4, 7);
+            }
+            cliffs.Put("Скалы", transform);
             var hills = Register(Place.Add(Sign("Холмы", new Vector3(18.6f, 0, 10), new Vector3(26, 0, 13)), "Холмы", body, size, 1.3f), 2.5f, "hills", false,
                 new Vector3(13, 0, 6), new Vector3(22.4f, 0, 12));
             hills.Also(new Vector3(9.6f, 2.5f, 4.5f), new Vector3(9, 5, 9)); hills.Also(new Vector3(5.6f, 0.6f, 4.5f), new Vector3(3, 1.2f, 13));
@@ -241,7 +208,7 @@ namespace Westward
             Line(new Vector3(21.5f, 0, 14.5f), new Vector3(21.5f, 0, 23.5f)); Line(new Vector3(21.5f, 0, -3), new Vector3(21.5f, 0, 6));
             // The gate has not been closed for years.
             foreach (int s in new[] { -1, 1 })
-                Shapes.Box(f, new Vector3(s * 2.3f, 1, -14), new Vector3(0.26f, 2, 0.26f), "#76695A").transform.localRotation = Quaternion.Euler(4, 0, s * -7);
+                Shapes.Box(f, new Vector3(s * 2.3f, 1, -14), new Vector3(0.26f, 2, 0.26f), "#76695A", 0.03f).transform.localRotation = Quaternion.Euler(4, 0, s * -7);
             var gate = Shapes.Group("Створка", f, new Vector3(-2.2f, 0.72f, -13.7f)); gate.localRotation = Quaternion.Euler(0, -52, -13);
             foreach (float y in new[] { -0.4f, 0, 0.4f }) Shapes.Box(gate, new Vector3(1, y, 0), new Vector3(2, 0.15f, 0.08f), "#857B6D");
             Shapes.Box(gate, new Vector3(1, 0, 0.06f), new Vector3(2.1f, 0.13f, 0.08f), "#938877").transform.localRotation = Quaternion.Euler(0, 0, 24);
@@ -258,8 +225,7 @@ namespace Westward
                 finds[id] = g.gameObject;
                 return g;
             }
-            Shapes.Box(transform, new Vector3(3.4f, 0.4f, 4.9f), new Vector3(1.5f, 0.8f, 0.9f), "#A07A4C");
-            Shapes.Box(transform, new Vector3(3.4f, 0.4f, 4.43f), new Vector3(1.52f, 0.12f, 0.03f), "#7A5A3C");
+            Crate(new Vector3(3.4f, 0, 4.9f), new Vector3(1.5f, 0.8f, 0.9f), 0);
             var t = Thing("kettle", -3.3f, 0, 4.7f);
             Shapes.Ball(t, new Vector3(0, 0.32f, 0), new Vector3(0.62f, 0.55f, 0.62f), "#3D3A38"); Shapes.Ball(t, new Vector3(0, 0.62f, 0), Vector3.one * 0.13f, "#8A6238");
             Shapes.Post(t, new Vector3(0.36f, 0.42f, 0), 0.12f, 0.4f, "#3D3A38").transform.localRotation = Quaternion.Euler(0, 0, -48);
@@ -278,8 +244,7 @@ namespace Westward
             Shapes.Post(t, new Vector3(0, 0.17f, 0), 0.2f, 0.34f, "#4F8A6A"); Shapes.Post(t, new Vector3(0, 0.4f, 0), 0.09f, 0.16f, "#4F8A6A");
             foreach (var (x, hex) in new[] { (-0.12f, "#E8D65C"), (0, "#D9705A"), (0.12f, "#9A86C9") }) { Shapes.Post(t, new Vector3(x / 2, 0.6f, 0), 0.03f, 0.3f, "#7F9A5A"); Shapes.Ball(t, new Vector3(x, 0.77f, 0), Vector3.one * 0.15f, hex); }
             t = Thing("barrel", -8.4f, 0, 4.8f);
-            Shapes.Post(t, new Vector3(0, 0.65f, 0), 1.2f, 1.3f, "#7A5A3C"); foreach (float y in new[] { 0.25f, 1.05f }) Shapes.Post(t, new Vector3(0, y, 0), 1.25f, 0.1f, "#4B4B4B");
-            Shapes.Post(t, new Vector3(0, 1.31f, 0), 1, 0.02f, "#5BA6C4");
+            Barrel(t, 1.3f, false);
             t = Thing("mat", 0, 0.03f, 2.9f);
             for (int i = 0; i < 6; i++) Shapes.Box(t, new Vector3(-0.8f + i * 0.32f, 0, 0), new Vector3(0.3f, 0.05f, 1.1f), i % 2 == 0 ? "#A8A15A" : "#C2B56C");
             t = Thing("horseshoe", 0, 2.75f, 3.1f);
@@ -297,40 +262,106 @@ namespace Westward
 
         public void ShowFind(string id) => finds[id].SetActive(true);
 
+        static void Log(Transform on, Vector3 at, float len, float radius, int seed)
+        {
+            var s = new Sculpt(Kind.Bark, 90 + seed);
+            s.Round(Matrix4x4.identity, "#74523A", 10, new Vector2(radius, -len / 2), new Vector2(radius * 0.96f, 0), new Vector2(radius * 0.9f, len / 2));
+            var log = s.Put("Бревно", on, at); log.transform.localRotation = Quaternion.Euler(0, seed * 1.5f, 90);
+            foreach (int e in new[] { -1, 1 })
+            {
+                Shapes.Post(log.transform, new Vector3(0, e * len / 2, 0), radius * 1.8f, 0.03f, "#C79E68");
+                Shapes.Post(log.transform, new Vector3(0, e * (len / 2 + 0.012f), 0), radius * 0.9f, 0.015f, "#A07A4C");
+            }
+        }
+
+        void Crate(Vector3 at, Vector3 size, float turn)
+        {
+            var s = new Sculpt(Kind.Wood, (int)(at.x * 7) + 50); var h = size / 2;
+            for (int side = 0; side < 4; side++)
+            {
+                float wide = side % 2 == 0 ? size.x : size.z, deep = side % 2 == 0 ? h.z : h.x; var m = Matrix4x4.Rotate(Quaternion.Euler(0, side * 90, 0));
+                for (int i = 0; i < 3; i++) s.Box(m * Sculpt.At(0, size.y * (i + 0.5f) / 3, -deep + 0.03f), new Vector3(wide - 0.04f, size.y / 3 - 0.02f, 0.05f), s.Pick("#A07A4C", "#93703F", "#AD8858"), 0.01f);
+                foreach (int e in new[] { -1, 1 }) s.Box(m * Sculpt.At(e * (wide / 2 - 0.06f), h.y, -deep), new Vector3(0.12f, size.y, 0.05f), "#7A5A3C", 0.01f);
+            }
+            for (int i = 0; i < 4; i++) s.Box(Sculpt.At(-h.x + size.x * (i + 0.5f) / 4, size.y - 0.02f, 0), new Vector3(size.x / 4 - 0.02f, 0.05f, size.z), "#B08A5A", 0.01f);
+            s.Put("Ящик", transform, at).transform.localRotation = Quaternion.Euler(0, turn, 0);
+        }
+
+        /// <summary>Trees the owner can fell. Their number is in ranch.json.</summary>
+        static readonly Vector3[] spots =
+        {
+            new Vector3(-15.6f, 0, -10.4f), new Vector3(-15.8f, 0, 10.2f), new Vector3(-14.4f, 0, 16.2f), new Vector3(-16.4f, 0, 5.8f), new Vector3(22.5f, 0, 28.6f), new Vector3(-22, 0, 8.6f),
+            new Vector3(-22.8f, 0, 13), new Vector3(-21.6f, 0, 17.2f), new Vector3(-22.2f, 0, -9.4f), new Vector3(-23, 0, -13.6f), new Vector3(-8.4f, 0, -17.8f), new Vector3(-25.4f, 0, -17.6f)
+        };
+        public readonly List<Place> Firewood = new List<Place>();
+
+        void Trees()
+        {
+            for (int i = 0; i < spots.Length; i++)
+            {
+                var p = TreeSpot.Make(transform, i, spots[i], i == 1 || i == 6 || i == 11);
+                Places.Add(p); Firewood.Add(p);
+            }
+        }
+
+        readonly List<GameObject> logs = new List<GameObject>();
+
+        /// <summary>The pile by the wall shows how much wood there is.</summary>
+        void Woodpile()
+        {
+            var g = Shapes.Group("Дрова", transform, new Vector3(-11.3f, 0, 8.4f), 90);
+            for (int row = 0, k = 0; row < 4; row++)
+                for (int i = 0; i < 6 - row; i++, k++) { var one = Shapes.Group("Полено", g, Vector3.zero); Log(one, new Vector3(0, 0.2f + row * 0.35f, (i + row * 0.5f) * 0.41f - 1), 1.5f, 0.2f, 3); logs.Add(one.gameObject); }
+            ShowWood(0);
+        }
+
+        public void ShowWood(int wood) { for (int i = 0; i < logs.Count; i++) logs[i].SetActive(i < wood); }
+
         void Greenery()
         {
             var g = Shapes.Group("Зелень", transform, Vector3.zero);
             var rnd = new System.Random(21);
             float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
-            void Pine(Vector3 at)
+            Vector3 On(float x, float z) => new Vector3(x, Land.Height(x, z), z);
+            // The forest: thick firs, a few golden aspens at the edge.
+            for (int i = 0, n = 0; i < 400 && n < 105; i++)
             {
-                var p = Shapes.Group("Сосна", g, at, R(0, 360));
-                float k = R(0.8f, 1.35f); p.localScale = Vector3.one * k;
-                Shapes.Post(p, new Vector3(0, 0.9f, 0), 0.45f, 1.8f, "#6B4A33");
-                for (int i = 0; i < 3; i++) Shapes.Cone(p, new Vector3(0, 1.3f + i * 1.35f, 0), 1.9f - i * 0.45f, 2.3f, i == 1 ? "#5F7F4A" : "#567543");
+                float x = R(-62, -23.5f), z = R(-42, 50);
+                if (Land.ToPath(x, z) < 2.6f || (x > -28 && z > -9 && z < 5)) continue;
+                n++;
+                if (x > -31 && rnd.Next(4) == 0) Plants.Aspen(g, On(x, z), R(0.85f, 1.3f), i); else Plants.Fir(g, On(x, z), R(0.85f, 1.55f), i);
             }
-            for (int i = 0; i < 64; i++)
+            for (int i = 0; i < 17; i++) { float x = R(-20, 26), z = R(35, 48); if (i % 4 == 0) Plants.Aspen(g, On(x, z), R(0.9f, 1.3f), i); else Plants.Fir(g, On(x, z), R(0.8f, 1.4f), i); }
+            foreach (var a in new[] { new Vector3(26, 0, -14), new Vector3(28.5f, 0, -11.5f), new Vector3(25, 0, -20), new Vector3(33, 0, -7) }) Plants.Aspen(g, On(a.x, a.z), R(0.85f, 1.2f), (int)a.x);
+            bool Clear(float x, float z, float yard) => Land.ToYard(x, z) > yard && Land.ToPath(x, z) > 1.5f && Land.ToStream(x, z) > 3.2f;
+            for (int i = 0; i < 90; i++)
             {
-                var at = new Vector3(R(-60, -22.5f), 0, R(-36, 46));
-                if (Mathf.Abs(at.z + 2.6f) > 2.4f && !(at.x > -24 && at.z > -8 && at.z < 3)) Pine(at);
+                float x = R(-30, 45), z = R(-36, 40);
+                if (Clear(x, z, 4) && (x < -21 || x > 23 || z > 25 || z < -16)) Plants.Bush(g, On(x, z), R(0.8f, 1.5f), i);
             }
-            for (int i = 0; i < 9; i++) Pine(new Vector3(R(-18, 24), 0, R(36, 50)));
-            bool Free(Vector3 at) => at.x < -20 || at.z > 33 || (at.z < -15 && at.x < 8) || (at.x > 22.5f && at.z > 1 && at.z < 34);
-            for (int i = 0; i < 60; i++)
+            // Grass grows where the ground is painted green.
+            var grass = new Sculpt(Kind.Leaf, 22); var flowers = new Sculpt(Kind.Leaf, 23);
+            for (int i = 0; i < 19000; i++)
             {
-                var at = new Vector3(R(-24, 40), 0, R(-34, 40));
-                if (!Free(at)) continue;
-                float k = R(0.5f, 1.1f);
-                Shapes.Ball(g, at + Vector3.up * 0.15f, new Vector3(k, k * 0.8f, k), i % 3 == 0 ? "#9AA262" : "#84934F");
+                float x = R(-40, 36), z = R(-36, 40), thick = Land.Grass(x, z);
+                if (thick < R(0.35f, 0.85f) || !Clear(x, z, R(-0.3f, 2))) continue;
+                Plants.Grass(grass, On(x, z), R(0.55f, 1.15f), 4, thick < 0.6f);
+                if (i % 60 != 0) continue;
+                string hex = flowers.Pick("#E9D9B0", "#E0B040", "#B98CC0", "#D8785A");
+                for (int k = 0; k < 4; k++)
+                {
+                    var at = On(x + R(-0.5f, 0.5f), z + R(-0.5f, 0.5f)); var top = at + Vector3.up * R(0.35f, 0.6f);
+                    flowers.Leaf(at, top, 0.03f, 0, Vector3.up, "#6B7336", "#8E9446", 0, 0.9f);
+                    for (int q = 0; q < 5; q++) { float a = q * 1.257f; flowers.Leaf(top, top + new Vector3(Mathf.Cos(a), 0.35f, Mathf.Sin(a)) * 0.12f, 0.09f, 0.01f, Vector3.up, "#C98F2E", hex, 0.9f, 0.9f); }
+                }
             }
-            for (int i = 0; i < 190; i++)
-            {
-                var at = new Vector3(R(-24, 24), 0, R(-34, 32));
-                bool yard = (at - new Vector3(1, 0, -1)).magnitude < 15.5f, house = Mathf.Abs(at.x) < 10 && at.z > 3 && at.z < 20, stream = at.x > 10 && at.z < -5;
-                if (!yard && !house && !stream) Tuft(g, at, R(0.7f, 1.5f), i);
-            }
-            for (int i = 0; i < 9; i++) Tuft(g, new Vector3(R(-9, 9), 0, 5.55f), R(0.8f, 1.3f), 300 + i);
-            for (int i = 0; i < 26; i++) { float k = R(0.1f, 0.24f); Shapes.Lump(g, new Vector3(R(-14, 15), 0, R(-13, 2)), k, k * 0.6f, k * 0.8f, "#A98F68", i, 0.3f, 6); }
+            for (int i = 0; i < 70; i++) { float x = R(-9.2f, 9.2f); if (Mathf.Abs(x) > 2.9f) Plants.Grass(grass, new Vector3(x, 0, 5.5f + R(-0.25f, 0.2f)), R(0.7f, 1.4f), 5, i % 3 == 0); }
+            for (int i = 0; i < 60; i++) Plants.Grass(grass, new Vector3((i % 2 * 2 - 1) * R(9.4f, 9.9f), 0, R(6, 19)), R(0.7f, 1.4f), 5, i % 3 == 0);
+            grass.Put("Трава", g).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            flowers.Put("Цветы", g);
+            var pebbles = new Sculpt(Kind.Stone, 24);
+            for (int i = 0; i < 110; i++) { float k = R(0.05f, 0.17f), x = R(-22, 22), z = R(-24, 26); if (Mathf.Abs(x) > 9.5f || z < 5 || z > 20) if (Land.ToStream(x, z) > 3) pebbles.Rock(Sculpt.At(x, 0, z), new Vector3(k, k * 0.6f, k * 0.8f), pebbles.Pick("#A98F68", "#9A8F82", "#B08A6A"), 0.2f, 3, 6); }
+            pebbles.Put("Камешки", g);
         }
     }
 }

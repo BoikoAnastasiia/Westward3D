@@ -14,9 +14,12 @@
 .news-name { color: #f4c95d; margin-right: 6px; }
 .news-number { margin-right: 6px; }
 .news-find { color: #ffd98a; }
-.team { position: absolute; left: 12px; bottom: 12px; flex-direction: row; }
+.team { position: absolute; left: 12px; bottom: 12px; flex-direction: row; align-items: flex-end; }
 .card { flex-direction: row; align-items: center; width: 146px; height: 44px; margin-right: 7px; padding: 0 8px 0 5px; background-color: rgba(43, 30, 21, 0.88); border-radius: 8px; }
+.card-owner { width: 176px; height: 56px; border-width: 1px; border-color: #c9a24a; }
+.card-owner .name { font-size: 16px; }
 .face { width: 34px; height: 34px; border-radius: 17px; background-color: #6f5a41; overflow: hidden; }
+.card-owner > .face { width: 44px; height: 44px; border-radius: 22px; }
 .card-side { flex-grow: 1; margin-left: 6px; }
 .card-top { height: 20px; }
 .name { font-size: 14px; margin: 0; padding: 0; }

@@ -1,0 +1,204 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Westward
+{
+    /// <summary>Collects many small parts into one mesh. The colour is in the vertices, the pattern lies in metres.</summary>
+    public class Sculpt
+    {
+        readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
+        readonly List<Color> c = new List<Color>();
+        readonly List<Vector2> uv = new List<Vector2>();
+        readonly List<int> t = new List<int>();
+        readonly Kind kind;
+        readonly System.Random rnd;
+
+        public Sculpt(Kind kind, int seed = 1) { this.kind = kind; rnd = new System.Random(seed); }
+        public float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+        public T Pick<T>(params T[] from) => from[rnd.Next(from.Length)];
+
+        /// <summary>The same colour a little lighter or darker.</summary>
+        public static Color Tone(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, c.a);
+        static Color Paint(string hex) { var c = Shapes.Hex(hex).linear; c.a = 0; return c; }
+
+        public void Tri(Vector3 a, Vector3 b, Vector3 d, Vector3 na, Vector3 nb, Vector3 nd, Color ca, Color cb, Color cd, Vector2 ua, Vector2 ub, Vector2 ud)
+        {
+            int k = v.Count;
+            v.Add(a); v.Add(b); v.Add(d); n.Add(na); n.Add(nb); n.Add(nd); c.Add(ca); c.Add(cb); c.Add(cd); uv.Add(ua); uv.Add(ub); uv.Add(ud);
+            t.Add(k); t.Add(k + 1); t.Add(k + 2);
+        }
+
+        /// <summary>A flat convex face, turned away from the centre.</summary>
+        void Face(Matrix4x4 m, Vector3 centre, Vector3 grain, Vector2 shift, Color col, params Vector3[] p)
+        {
+            var mid = Vector3.zero; foreach (var q in p) mid += q / p.Length;
+            var normal = Vector3.zero;
+            for (int i = 1; i < p.Length - 1; i++) normal += Vector3.Cross(p[i] - p[0], p[i + 1] - p[0]);
+            if (normal.sqrMagnitude < 1e-12f) return;
+            normal.Normalize();
+            if (Vector3.Dot(normal, mid - centre) < 0) { Array.Reverse(p); normal = -normal; }
+            Vector3 along = grain, across;
+            if (kind == Kind.Brick || kind == Kind.Stone)
+            {
+                along = Mathf.Abs(normal.y) > 0.75f ? Vector3.right : Vector3.Cross(Vector3.up, normal).normalized;
+                across = Vector3.Cross(normal, along);
+                if (across.y < 0) across = -across;
+            }
+            else
+            {
+                if (Mathf.Abs(Vector3.Dot(normal, grain)) > 0.8f) { along = Mathf.Abs(grain.y) > 0.5f ? Vector3.right : Vector3.up; col = Tone(col, 1.12f); }
+                across = Vector3.Cross(normal, along).normalized;
+            }
+            if (m.determinant < 0) Array.Reverse(p);
+            var wn = m.inverse.transpose.MultiplyVector(normal).normalized;
+            int k = v.Count;
+            foreach (var q in p) { v.Add(m.MultiplyPoint3x4(q)); n.Add(wn); c.Add(col); uv.Add(new Vector2(Vector3.Dot(q, along), Vector3.Dot(q, across)) + shift); }
+            for (int i = 1; i < p.Length - 1; i++) { t.Add(k); t.Add(k + i); t.Add(k + i + 1); }
+        }
+
+        /// <summary>A box with worn lighter edges. Skew moves the corners, so no two boards are the same.</summary>
+        public Sculpt Box(Matrix4x4 m, Vector3 size, string hex, float skew = 0, float bevel = -1, Vector3 grain = default)
+        {
+            var h = size / 2; float small = Mathf.Min(size.x, Mathf.Min(size.y, size.z));
+            float b = bevel < 0 ? Mathf.Min(0.035f, small * 0.16f) : bevel;
+            var col = Tone(Paint(hex), kind == Kind.Plain ? 1 : R(0.9f, 1.1f)); var worn = Tone(col, 1.22f);
+            if (grain == default) grain = size.y >= size.x && size.y >= size.z ? Vector3.up : size.x >= size.z ? Vector3.right : Vector3.forward;
+            var shift = kind == Kind.Brick ? Vector2.zero : new Vector2(R(0, 9), R(0, 9));
+            var move = new Vector3[8];
+            if (skew > 0) for (int i = 0; i < 8; i++) move[i] = new Vector3(R(-skew, skew), R(-skew, skew), R(-skew, skew));
+            Vector3 P(int axis, int sx, int sy, int sz)
+            {
+                var q = new Vector3(sx * (h.x - (axis == 0 ? 0 : b)), sy * (h.y - (axis == 1 ? 0 : b)), sz * (h.z - (axis == 2 ? 0 : b)));
+                return q + move[(sx > 0 ? 1 : 0) + (sy > 0 ? 2 : 0) + (sz > 0 ? 4 : 0)];
+            }
+            Vector3 A(int face, int axis, int s, int other1, int s1, int s2)
+            {
+                var k = new int[3]; k[axis] = s; k[other1] = s1; k[3 - axis - other1] = s2;
+                return P(face, k[0], k[1], k[2]);
+            }
+            for (int axis = 0; axis < 3; axis++)
+            {
+                int o1 = (axis + 1) % 3, o2 = 3 - axis - o1;
+                foreach (int s in new[] { -1, 1 })
+                {
+                    Face(m, Vector3.zero, grain, shift, col, A(axis, axis, s, o1, -1, -1), A(axis, axis, s, o1, 1, -1), A(axis, axis, s, o1, 1, 1), A(axis, axis, s, o1, -1, 1));
+                    if (b > 0) // the edge along o2, between axis and o1
+                        foreach (int s1 in new[] { -1, 1 })
+                            Face(m, Vector3.zero, grain, shift, worn, A(axis, axis, s, o1, s1, -1), A(axis, axis, s, o1, s1, 1), A(o1, axis, s, o1, s1, 1), A(o1, axis, s, o1, s1, -1));
+                }
+            }
+            if (b > 0)
+                for (int i = 0; i < 8; i++)
+                {
+                    int x = (i & 1) * 2 - 1, y = (i & 2) - 1, z = (i & 4) / 2 - 1;
+                    Face(m, Vector3.zero, grain, shift, worn, P(0, x, y, z), P(1, x, y, z), P(2, x, y, z));
+                }
+            return this;
+        }
+
+        /// <summary>A shape turned on a lathe: profile is radius and height, from bottom to top.</summary>
+        public Sculpt Round(Matrix4x4 m, string hex, int sides, float flat, bool sharp, Func<Vector3, Vector3> warp, float from, float to, params Vector2[] profile)
+        {
+            var col = Paint(hex); float lap = R(0, 9);
+            Vector3 P(int ring, int i)
+            {
+                float a = Mathf.Lerp(from, to, i / (float)sides) * Mathf.Deg2Rad;
+                var q = new Vector3(Mathf.Sin(a) * profile[ring].x, profile[ring].y, Mathf.Cos(a) * profile[ring].x * flat);
+                return warp != null ? warp(q) : q;
+            }
+            float up = 0;
+            for (int r = 0; r < profile.Length - 1; r++)
+            {
+                float len = (profile[r + 1] - profile[r]).magnitude, wide = Mathf.Max(profile[r].x, profile[r + 1].x);
+                Vector3 Normal(int ring, int i)
+                {
+                    int r0 = sharp ? r : Mathf.Max(0, ring - 1), r1 = sharp ? r + 1 : Mathf.Min(profile.Length - 1, ring + 1);
+                    var d = profile[r1] - profile[r0]; float a = Mathf.Lerp(from, to, i / (float)sides) * Mathf.Deg2Rad;
+                    return m.MultiplyVector(new Vector3(Mathf.Sin(a) * d.y, -d.x, Mathf.Cos(a) * d.y / Mathf.Max(flat, 0.2f))).normalized;
+                }
+                Vector2 U(int ring, int i) => new Vector2((ring == r ? up : up + len) + lap, i / (float)sides * (to - from) * Mathf.Deg2Rad * wide);
+                for (int i = 0; i < sides; i++)
+                {
+                    Vector3 a = m.MultiplyPoint3x4(P(r, i)), b = m.MultiplyPoint3x4(P(r + 1, i)), d = m.MultiplyPoint3x4(P(r + 1, i + 1)), e = m.MultiplyPoint3x4(P(r, i + 1));
+                    if (profile[r + 1].x > 0) Tri(a, d, b, Normal(r, i), Normal(r + 1, i + 1), Normal(r + 1, i), col, col, col, U(r, i), U(r + 1, i + 1), U(r + 1, i));
+                    if (profile[r].x > 0) Tri(a, e, d, Normal(r, i), Normal(r, i + 1), Normal(r + 1, i + 1), col, col, col, U(r, i), U(r, i + 1), U(r + 1, i + 1));
+                    if (profile[r].x <= 0 && profile[r + 1].x <= 0) break;
+                }
+                up += len;
+            }
+            return this;
+        }
+
+        public Sculpt Round(Matrix4x4 m, string hex, int sides, params Vector2[] profile) => Round(m, hex, sides, 1, false, null, 0, 360, profile);
+
+        /// <summary>A round post or log with lighter cut ends.</summary>
+        public Sculpt Post(Matrix4x4 m, float radius, float height, string hex, float taper = 1, string cut = null)
+        {
+            float h = height / 2, b = Mathf.Min(0.03f, radius * 0.15f), top = radius * taper;
+            Round(m, hex, 12, 1, false, null, 0, 360, new Vector2(radius, -h), new Vector2(top, h - b));
+            Round(m, cut ?? hex, 12, 1, true, null, 0, 360, new Vector2(top, h - b), new Vector2(top - b, h), new Vector2(0, h));
+            return Round(m, cut ?? hex, 12, 1, true, null, 0, 360, new Vector2(0, -h), new Vector2(radius, -h));
+        }
+
+        /// <summary>A boulder with flat chips, lighter on top.</summary>
+        public Sculpt Rock(Matrix4x4 m, Vector3 size, string hex, float rough = 0.2f, int rows = 4, int sides = 8)
+        {
+            var p = new Vector3[rows + 1, sides + 1]; float turn = R(0, 6);
+            for (int r = 0; r <= rows; r++)
+            {
+                float a = Mathf.Lerp(-0.9f, Mathf.PI / 2, r / (float)rows), k0 = R(1 - rough, 1), wide = Mathf.Pow(Mathf.Max(0, Mathf.Cos(a)), 0.55f);
+                for (int i = 0; i < sides; i++)
+                {
+                    float k = r == rows ? k0 : R(1 - rough, 1 + rough * 0.4f), b = turn + (i + (r % 2) * 0.5f) * 2 * Mathf.PI / sides;
+                    // Square the ball a little: rocks are blocks, not eggs.
+                    p[r, i] = Vector3.Scale(new Vector3(Mathf.Cos(b) * wide, Mathf.Sin(a), Mathf.Sin(b) * wide) * k, size);
+                }
+                p[r, sides] = p[r, 0];
+            }
+            var col = Paint(hex); var shift = new Vector2(R(0, 9), R(0, 9));
+            for (int r = 0; r < rows; r++)
+                for (int i = 0; i < sides; i++)
+                {
+                    var tone = Tone(col, Mathf.Lerp(0.82f, 1.2f, (r + 0.5f) / rows) * R(0.92f, 1.08f));
+                    if (r < rows - 1) { Face(m, Vector3.zero, Vector3.up, shift, tone, p[r, i], p[r + 1, i], p[r + 1, i + 1], p[r, i + 1]); }
+                    else Face(m, Vector3.zero, Vector3.up, shift, tone, p[r, i], p[r + 1, 0], p[r, i + 1]);
+                }
+            return this;
+        }
+
+        /// <summary>One leaf or blade: two sides folded along the middle, soft light from the given normal.</summary>
+        public Sculpt Leaf(Vector3 root, Vector3 tip, float width, float fold, Vector3 normal, string dark, string light, float swayRoot = 0, float swayTip = 0, float belly = 0.45f)
+        {
+            var d = tip - root; var side = Vector3.Cross(d, Vector3.up); if (side.sqrMagnitude < 1e-5f) side = Vector3.right; side = side.normalized * width / 2;
+            var mid = root + d * belly; var up = Vector3.Cross(side, d).normalized * fold;
+            Color a = Paint(dark), b = Paint(light); float k = R(0.88f, 1.12f); a = Tone(a, k); b = Tone(b, k);
+            a.a = swayRoot; b.a = swayTip; var m = Color.Lerp(a, b, 0.5f); var u = new Vector2(R(0, 9), R(0, 9));
+            normal.Normalize();
+            void T(Vector3 x, Vector3 y, Vector3 z, Color cx, Color cy, Color cz) => Tri(x, y, z, normal, normal, normal, cx, cy, cz,
+                u + new Vector2(x.x + x.y, x.z), u + new Vector2(y.x + y.y, y.z), u + new Vector2(z.x + z.y, z.z));
+            T(root, mid - side - up, mid, a, Tone(m, 0.9f), m); T(root, mid, mid + side - up, a, m, Tone(m, 1.1f));
+            T(mid - side - up, tip, mid, Tone(m, 0.9f), b, m); T(mid, tip, mid + side - up, m, b, Tone(m, 1.1f));
+            return this;
+        }
+
+        public Mesh ToMesh(string name)
+        {
+            var mesh = new Mesh { name = name };
+            if (v.Count > 65000) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetColors(c); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        public GameObject Put(string name, Transform parent, Vector3 at = default)
+        {
+            var go = Shapes.Put(name, parent, ToMesh(name), kind);
+            go.transform.localPosition = at;
+            return go;
+        }
+
+        public static Matrix4x4 At(float x, float y, float z, float rx = 0, float ry = 0, float rz = 0) =>
+            Matrix4x4.TRS(new Vector3(x, y, z), Quaternion.Euler(rx, ry, rz), Vector3.one);
+    }
+}
