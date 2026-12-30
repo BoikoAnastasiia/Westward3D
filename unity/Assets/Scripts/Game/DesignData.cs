@@ -22,6 +22,8 @@ namespace Westward
         [Serializable] class Trips { public int hours; public Trip forest, creek, hills; }
         [Serializable] class Trip { public string name; public List<Drop> loot; public List<Find> finds; }
 
+        public static LookTables Looks() => JsonUtility.FromJson<LookTables>(Resources.Load<TextAsset>("looks").text);
+
         public static RanchNumbers Load() => Parse(Resources.Load<TextAsset>("ranch").text);
 
         public static RanchNumbers Parse(string json)

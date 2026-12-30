@@ -12,13 +12,14 @@ namespace Westward
     public class Hud : MonoBehaviour
     {
         public StyleSheet Sheet;
-        VisualElement root, panel, dusk, news;
+        VisualElement root, panel, dusk, news, fitting;
+        Action<string> fit;
+        readonly List<Icon> faces = new List<Icon>();
         Place anchor;
         Label day, help;
         readonly Dictionary<string, Label> stock = new Dictionary<string, Label>();
         readonly Dictionary<Person, (VisualElement card, Label left, VisualElement[] cells)> cards = new Dictionary<Person, (VisualElement, Label, VisualElement[])>();
         readonly Dictionary<Place, Label> labels = new Dictionary<Place, Label>();
-        List<Walker> men;
 
         static readonly Dictionary<string, string> Names = new Dictionary<string, string>
             { ["food"] = "Еда", ["meat"] = "Мясо", ["water"] = "Вода", ["wood"] = "Дерево", ["clay"] = "Глина", ["stone"] = "Камень", ["hide"] = "Шкуры", ["find"] = "Для дома" };
@@ -50,9 +51,9 @@ namespace Westward
             foreach (var c in e.Children()) Untouchable(c);
         }
 
-        public void Build(RanchDay ranch, List<Place> places, List<Walker> walkers, Action endDay, Action<float> turn, Action<Person> choose)
+        public void Build(RanchDay ranch, List<Place> places, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit)
         {
-            men = walkers;
+            this.fit = fit;
             root = GetComponent<UIDocument>().rootVisualElement;
             root.styleSheets.Add(Sheet);
             root.AddToClassList("root");
@@ -93,7 +94,7 @@ namespace Westward
                 cards[who] = (card, left, cells);
             }
 
-            help = Put(root, new Label("Нажми на человека или на его карточку, потом на дерево или забор\nПотяни мышкой за землю — двор повернётся\nКолесо приближает, WASD двигает\nПробел возвращает камеру"), "help");
+            help = Put(root, new Label("Нажми на человека или на его карточку\nПотом на землю — он туда пойдёт, на дерево или забор — займётся делом\nПотяни мышкой за землю — двор повернётся\nКолесо приближает, WASD двигает\nПробел возвращает камеру"), "help");
             help.style.display = DisplayStyle.None;
             foreach (var e in new VisualElement[] { root, dusk, news, team, help }) e.pickingMode = PickingMode.Ignore;
             foreach (var l in labels.Values) l.pickingMode = PickingMode.Ignore;
@@ -102,19 +103,35 @@ namespace Westward
             Click(corner, "?", "small", () => help.style.display = help.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None);
             var l1 = Click(corner, "", "small", () => turn(45)); l1.Add(new Icon("left")); l1.name = "turn";
             Click(corner, "", "small", () => turn(-45)).Add(new Icon("right"));
+            Click(corner, "Примерка", "end fit", () => fit("open")).name = "fit";
             Click(corner, "Завершить день", "end", endDay).name = "end";
+            fitting = Put(root, new VisualElement(), "fitting"); fitting.style.display = DisplayStyle.None;
             panel = Put(root, new VisualElement(), "panel");
             panel.style.display = DisplayStyle.None;
         }
 
         Icon Face(VisualElement parent, Person who)
         {
-            var w = men.Find(m => m.Who == who);
-            return Put(parent, new Icon("man", w.Shirt, w.Hat), "face");
+            var icon = Put(parent, new Icon("man", who), "face"); faces.Add(icon);
+            return icon;
         }
+
+        /// <summary>A draft window: shows the upgrades of the clothes and new faces.</summary>
+        public void ShowFitting(Person who)
+        {
+            fitting.Clear(); fitting.style.display = DisplayStyle.Flex;
+            Put(fitting, new Label(who.IsOwner ? "Примерка — для наёмников" : "Примерка: " + who.Name), "title");
+            if (who.IsOwner) return;
+            void Row(string id, string text, bool on) => Click(fitting, text, on ? "fit-row fit-on" : "fit-row", () => fit(id)).name = "fit-" + id;
+            Row("tough", "Прочность: кожа и заклёпки", who.Outfit.Tough); Row("guard", "Пропитка: зелёная, с подтёками", who.Outfit.Guard); Row("pouch", "Подсумок: карманы и бутыльки", who.Outfit.Pouch); Row("face", "Другая внешность", false);
+        }
+
+        public void CloseFitting() => fitting.style.display = DisplayStyle.None;
+        public void Hide() => root.style.display = DisplayStyle.None;
 
         public void Refresh(RanchDay r, Person chosen)
         {
+            faces.RemoveAll(f => f.panel == null); foreach (var f in faces) f.MarkDirtyRepaint();
             day.text = "День " + r.Day;
             foreach (var (icon, n) in Parts(r.Stock))
             {

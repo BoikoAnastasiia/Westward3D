@@ -56,3 +56,8 @@
 .label-hot { background-color: #b5653c; }
 .dusk { position: absolute; left: 0; right: 0; top: 0; bottom: 0; background-color: rgb(24, 18, 44); opacity: 0; transition-property: opacity; transition-duration: 0.5s; }
 .dusk-on { opacity: 0.72; }
+.fit { background-color: #5c6b3c; margin-right: 5px; }
+.fit:hover { background-color: #72844a; }
+.fitting { position: absolute; right: 12px; bottom: 58px; width: 270px; padding: 8px 10px 10px 10px; border-radius: 9px; border-width: 1px; border-color: #8a6238; background-color: rgba(43, 30, 21, 0.94); }
+.fit-row { margin-top: 5px; background-color: #5c4836; -unity-text-align: middle-left; }
+.fit-on { background-color: #72844a; }

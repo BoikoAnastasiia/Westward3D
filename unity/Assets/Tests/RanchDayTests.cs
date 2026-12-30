@@ -18,7 +18,43 @@ public class RanchDayTests
     static Haul Do(RanchDay d, int who, string job) { d.Start(d.People[who], d.JobOf(job)); return d.Finish(d.People[who]); }
 
     [Test] public void CopyOfDataIsFresh() =>
-        Assert.AreEqual(Design("ranch.json"), Resources.Load<TextAsset>("ranch").text);
+        Assert.AreEqual((Design("ranch.json"), Design("looks.json")), (Resources.Load<TextAsset>("ranch").text, Resources.Load<TextAsset>("looks").text));
+
+    [Test] public void EveryOriginHasLooks()
+    {
+        var t = DesignData.Looks(); string names = Design("names.json");
+        foreach (var o in t.origins) StringAssert.Contains($"\"{o.id}\"", names);
+        Assert.AreEqual(7, t.origins.Length);
+        Assert.IsTrue(t.origins.All(o => o.skins.Length > 0 && o.hairs.Length > 0));
+    }
+
+    [Test] public void SameDiceGiveSameLooksAndNeighboursDiffer()
+    {
+        var t = DesignData.Looks();
+        for (int seed = 0; seed < 200; seed++)
+        {
+            Looks a = Looks.Roll(t, new System.Random(seed), "irish", false), b = Looks.Roll(t, new System.Random(seed), "irish", false);
+            Assert.AreEqual(JsonUtility.ToJson(a), JsonUtility.ToJson(b));
+            Assert.AreEqual((a.Build, a.Hair, a.Beard, a.Skin, a.Scarf, a.Height, a.Girth), (b.Build, b.Hair, b.Beard, b.Skin, b.Scarf, b.Height, b.Girth));
+            var c = Looks.Roll(t, new System.Random(seed + 1000), "irish", false, new[] { a });
+            Assert.IsTrue(a.Scarf != c.Scarf && a.Alike(c) <= 1, $"seed {seed}");
+            Assert.AreEqual("none", Looks.Roll(t, new System.Random(seed), "german", true).Beard);
+        }
+        var builds = Enumerable.Range(0, 300).Select(i => Looks.Roll(t, new System.Random(i), "mexican", false).Build).Distinct().Count();
+        Assert.AreEqual(4, builds);
+    }
+
+    [Test] public void WayGoesAroundTheHouse()
+    {
+        var p = new Paths(); p.ShutBox(new Vector3(0, 0, 10), 9, 6);
+        Vector3 at = new Vector3(0, 0, 0), to = new Vector3(0, 0, 21);
+        var way = p.Find(at, to, 0, 0.3f);
+        foreach (var next in way) { for (int i = 0; i <= 50; i++) Assert.IsTrue(p.Free(Vector3.Lerp(at, next, i / 50f))); at = next; }
+        Assert.Less((at - to).magnitude, 0.3f);
+        // A click into the wall leads to the nearest free place.
+        var near = p.Find(Vector3.zero, new Vector3(0, 0, 5), 0, 0.3f).Last();
+        Assert.IsTrue(p.Free(near)); Assert.Less(near.z, 4);
+    }
 
     [Test] public void NumbersComeFromDesign()
     {

@@ -52,6 +52,26 @@ namespace Westward
                 }
             }
 
+            /// <summary>A round drop in the second colour.</summary>
+            public void Drop(float x, float y, float r, float amount)
+            {
+                int q = Mathf.CeilToInt(r);
+                for (int j = -q; j <= q; j++)
+                    for (int i = -q; i <= q; i++)
+                    {
+                        float d = (i * i + j * j) / (r * r); if (d >= 1) continue;
+                        int k = Wrap((int)y + j) * N + Wrap((int)x + i);
+                        G[k] = Mathf.Max(G[k], amount * Mathf.Min(1, (1 - d) * 2.2f));
+                    }
+            }
+
+            /// <summary>Creases of worn cloth and the threads.</summary>
+            public void Weave()
+            {
+                Dabs(90, 120, 17, 0, 0.5f, 0.36f, 0.64f, 0.55f); Dabs(260, 60, 6, 0, 0.8f, 0.32f, 0.68f, 0.45f); Dabs(1400, 9, 3, 0, 3, 0.36f, 0.64f, 0.35f);
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) V[y * N + x] += ((x / 4 + y / 4) % 2 - 0.5f) * 0.03f;
+            }
+
             public void Save(string name, float mean = 0.5f)
             {
                 float sum = 0; foreach (float v in V) sum += v;
@@ -94,6 +114,20 @@ namespace Westward
             c = new Canvas(4); c.Dabs(420, 52, 26, 0.5f, 0.5f, 0.38f, 0.62f, 0.7f); c.Dabs(900, 22, 7, 0.3f, 0.6f, 0.33f, 0.68f, 0.55f); c.Dabs(700, 3, 2, 0, 3, 0.25f, 0.8f, 0.6f);
             for (int i = 0; i < 12; i++) c.Crack(c.R(0, N), c.R(0, N), c.R(0, 6), (int)c.R(12, 40), 0.35f, 2.2f);
             c.Save("Stone");
+            // Cloth, leather with scuffs, and cloth with the drips of the green solution. Down is towards smaller x.
+            c = new Canvas(7); c.Weave(); c.Save("Cloth");
+            c = new Canvas(8); c.Dabs(260, 60, 40, 0, 3, 0.36f, 0.62f, 0.55f); c.Dabs(900, 12, 7, 0, 3, 0.34f, 0.66f, 0.4f); c.Dabs(260, 26, 1.5f, 0.4f, 0.9f, 0.68f, 0.86f, 0.5f);
+            for (int i = 0; i < 26; i++) c.Crack(c.R(0, N), c.R(0, N), c.R(0, 6), (int)c.R(5, 16), 0.4f, 1.4f);
+            c.Save("Leather");
+            c = new Canvas(9); c.Weave();
+            for (int i = 0; i < 44; i++)
+            {
+                float x = c.R(0, N), y = c.R(0, N), r = c.R(4, 8.5f), len = c.R(60, 260), wave = c.R(0, 6);
+                for (int k = 0; k < 4; k++) c.Drop(x + c.R(-6, 14), y + c.R(-12, 12), c.R(6, 13), c.R(0.4f, 0.65f));
+                for (float s = 0; s < len; s += 2) c.Drop(x - s, y + Mathf.Sin(s * 0.03f + wave) * 4, r * Mathf.Lerp(1, 0.55f, s / len), 0.85f);
+                c.Drop(x - len, y + Mathf.Sin(len * 0.03f + wave) * 4, r * 1.15f, 1);
+            }
+            c.Save("Drips");
             // Brick: 4 by 8, every brick its own tone, crumbled corners.
             c = new Canvas(5); int bw = N / 4, bh = N / 8;
             c.Dabs(900, 18, 8, 0, 3, 0.36f, 0.62f, 0.5f);

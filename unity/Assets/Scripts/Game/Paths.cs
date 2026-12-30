@@ -1,0 +1,87 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Westward
+{
+    /// <summary>Finds the way over the yard around the house, the fences and the trees. One cell is half a metre.</summary>
+    public class Paths
+    {
+        const float Step = 0.5f, West = -27, South = -22;
+        const int W = 109, H = 113;
+        readonly bool[] shut = new bool[W * H];
+        /// <summary>Cells next to something: one may pass, but better a little further away.</summary>
+        readonly bool[] tight = new bool[W * H];
+
+        static Vector3 At(int k) => new Vector3(West + k % W * Step, 0, South + k / W * Step);
+        static int Cell(Vector3 p) => Mathf.Clamp(Mathf.RoundToInt((p.z - South) / Step), 0, H - 1) * W + Mathf.Clamp(Mathf.RoundToInt((p.x - West) / Step), 0, W - 1);
+        static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
+
+        public bool Free(Vector3 p) => !shut[Cell(p)];
+        public bool Knows(Vector3 p) => p.x >= West && p.x <= West + (W - 1) * Step && p.z >= South && p.z <= South + (H - 1) * Step;
+
+        public void Shut(Func<Vector3, float> distance, float near)
+        {
+            for (int k = 0; k < shut.Length; k++) { float d = distance(At(k)); if (d < near) shut[k] = true; if (d < near + 0.45f) tight[k] = true; }
+        }
+        public void ShutLine(Vector3 a, Vector3 b) => Shut(p => Flat(p, a + (b - a) * Mathf.Clamp01(Vector3.Dot(p - a, b - a) / (b - a).sqrMagnitude)), 0.4f);
+        public void ShutRound(Vector3 at, float radius) => Shut(p => Flat(p, at), radius);
+        public void ShutBox(Vector3 at, float x, float z) => Shut(p => new Vector2(Mathf.Max(0, Mathf.Abs(p.x - at.x) - x), Mathf.Max(0, Mathf.Abs(p.z - at.z) - z)).magnitude, 0.35f);
+
+        /// <summary>The shortest way to any point whose distance to the goal is between the two numbers.</summary>
+        public List<Vector3> Find(Vector3 from, Vector3 to, float atLeast, float atMost, Func<Vector3, bool> busy = null)
+        {
+            var cost = new int[W * H]; var prev = new int[W * H]; var waves = new List<List<int>>();
+            for (int k = 0; k < cost.Length; k++) cost[k] = int.MaxValue;
+            void Reach(int k, int c, int by)
+            {
+                if (c >= cost[k]) return;
+                cost[k] = c; prev[k] = by;
+                while (waves.Count <= c) waves.Add(null);
+                (waves[c] ??= new List<int>()).Add(k);
+            }
+            // A man may stand in a closed cell, for example on the log: step out first.
+            int start = Cell(from), end = -1, nearest = start; float gap = float.MaxValue;
+            Reach(start, 0, -1);
+            for (int c = 0; c < waves.Count && end < 0; c++)
+                for (int i = 0; waves[c] != null && i < waves[c].Count; i++)
+                {
+                    int k = waves[c][i]; if (cost[k] != c) continue;
+                    float d = Flat(At(k), to); bool stand = !shut[k] && (busy == null || !busy(At(k)));
+                    if (stand && d >= atLeast && d <= atMost) { end = k; break; }
+                    if (stand && d >= atLeast && d < gap - 0.01f) { gap = d; nearest = k; }
+                    int x = k % W, z = k / W;
+                    for (int dz = -1; dz <= 1; dz++)
+                        for (int dx = -1; dx <= 1; dx++)
+                        {
+                            if ((dx == 0 && dz == 0) || x + dx < 0 || x + dx >= W || z + dz < 0 || z + dz >= H) continue;
+                            int n = k + dz * W + dx;
+                            if (shut[n] && !(shut[k] && c < 80)) continue;
+                            if (dx != 0 && dz != 0 && !shut[k] && (shut[k + dx] || shut[k + dz * W])) continue; // no corners
+                            Reach(n, c + (dx != 0 && dz != 0 ? 14 : 10) + (tight[n] ? 6 : 0), k);
+                        }
+                }
+            if (end < 0) end = nearest;
+            var cells = new List<Vector3>();
+            for (int k = end; k >= 0; k = prev[k]) cells.Insert(0, At(k));
+            if (atMost < Step && !shut[Cell(to)] && Cell(to) == end) cells[cells.Count - 1] = new Vector3(to.x, 0, to.z);
+            cells[0] = new Vector3(from.x, 0, from.z);
+            // Pull the string tight.
+            var way = new List<Vector3>();
+            for (int i = 0; i < cells.Count - 1;)
+            {
+                int far = i + 1;
+                for (int j = cells.Count - 1; j > far; j--) if (Clear(cells[i], cells[j])) { far = j; break; }
+                way.Add(cells[far]); i = far;
+            }
+            return way;
+        }
+
+        bool Clear(Vector3 a, Vector3 b)
+        {
+            int n = Mathf.CeilToInt(Flat(a, b) / 0.2f);
+            for (int i = 1; i <= n; i++) if (shut[Cell(Vector3.Lerp(a, b, i / (float)n))]) return false;
+            return true;
+        }
+    }
+}

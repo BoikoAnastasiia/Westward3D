@@ -6,11 +6,12 @@ namespace Westward
     /// <summary>Small pictures drawn by code on a 24 by 24 field. Painted ones will replace them.</summary>
     public class Icon : VisualElement
     {
-        readonly string kind, shirt, hat;
+        readonly string kind;
+        readonly Westward.Rules.Person who;
 
-        public Icon(string kind, string shirt = "#B4533A", string hat = "#5B3B26")
+        public Icon(string kind, Westward.Rules.Person who = null)
         {
-            this.kind = kind; this.shirt = shirt; this.hat = hat;
+            this.kind = kind; this.who = who;
             pickingMode = PickingMode.Ignore;
             AddToClassList("icon");
             generateVisualContent += Draw;
@@ -76,8 +77,24 @@ namespace Westward
                     Shape("#5B3B26", 10, 15, 14, 15, 14, 21, 10, 21);
                     break;
                 case "man":
-                    Dot(shirt, 12, 24, 8); Dot("#D9A27C", 12, 11.5f, 4.8f);
-                    Shape(hat, 8, 8.5f, 8.6f, 2.5f, 15.4f, 2.5f, 16, 8.5f); Stick(hat, 2.4f, 4, 8.6f, 20, 8.6f);
+                    // The same skin, hair, beard and clothes as the figure in the yard.
+                    var l = who.Looks; bool full = l.Beard == "full" || l.Beard == "long";
+                    string hair = "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Shapes.Hex(l.HairColour), Shapes.Hex("#C9C3B8"), l.Grey));
+                    string Dye(string hex) => who.Outfit.Guard ? "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Shapes.Hex(hex), Figure.Green, 0.6f)) : hex;
+                    string coat = who.IsOwner ? "#3B4763" : Dye(Figure.Vest), hat = who.IsOwner ? "#E6D9B8" : Dye(Figure.Felt), shirt = who.IsOwner ? "#E4D8BE" : Dye(Figure.Shirt);
+                    float w = 4.3f * Mathf.Lerp(1, l.Girth, 0.45f), body = 8 * Mathf.Lerp(1, l.Girth, 0.6f);
+                    if (l.Hair == "long" || l.Hair == "braid") Shape(hair, 12 - w - 0.9f, 9, 12 + w + 0.9f, 9, 12 + w + 1.4f, 17.5f, 12 - w - 1.4f, 17.5f);
+                    Dot(coat, 12, 25.5f, body); Shape(shirt, 10, 17, 14, 17, 12.8f, 24, 11.2f, 24); Shape(l.Scarf, 8, 16.2f, 16, 16.2f, 13, 19.6f, 12, 21.4f, 11, 19.6f);
+                    if (l.Hair != "bald") { Dot(hair, 12 - w, 10.6f, l.Hair == "curly" ? 2.1f : 1.5f); Dot(hair, 12 + w, 10.6f, l.Hair == "curly" ? 2.1f : 1.5f); }
+                    Dot(l.Skin, 12, 11.4f, w); Dot(l.Skin, 12, 13.2f, w * 0.86f);
+                    if (full) { Shape(hair, 12 - w, 11.8f, 12 + w, 11.8f, 12 + w * 0.8f, 16.4f, 12, l.Beard == "long" ? 21.5f : 18.4f, 12 - w * 0.8f, 16.4f); Dot(l.Skin, 12, 12, w * 0.55f); }
+                    if (l.Beard == "goatee") Dot(hair, 12, 16.2f, 1.7f);
+                    if (l.Beard == "stubble") Dot("#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Shapes.Hex(l.Skin), Shapes.Hex(hair), 0.35f)), 12, 14.6f, w * 0.62f);
+                    if (l.Beard == "sideburns") { Stick(hair, 1.4f, 12 - w + 0.5f, 10.5f, 12 - w * 0.75f, 14.6f); Stick(hair, 1.4f, 12 + w - 0.5f, 10.5f, 12 + w * 0.75f, 14.6f); }
+                    if (full || l.Beard == "moustache" || l.Beard == "goatee" || l.Beard == "sideburns") { Stick(hair, 1.3f, 12, 13.4f, 9.8f, 14.3f); Stick(hair, 1.3f, 12, 13.4f, 14.2f, 14.3f); }
+                    else Stick("#7A3F35", 0.5f, 11, 14.6f, 13, 14.6f);
+                    Dot("#2B211B", 10.4f, 11, 0.55f); Dot("#2B211B", 13.6f, 11, 0.55f);
+                    Shape(hat, 7.8f, 8.6f, 8.6f, 3, 10.6f, 2.2f, 12, 2.9f, 13.4f, 2.2f, 15.4f, 3, 16.2f, 8.6f); Stick(Dye("#33241A"), 1, 8.2f, 7.4f, 15.8f, 7.4f); Stick(hat, 1.9f, 3.8f, 8.4f, 20.2f, 8.4f);
                     break;
                 default:
                     int s = kind == "left" ? 1 : -1;

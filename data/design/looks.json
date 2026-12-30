@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "status": "draft",
+  "height": {"from": 0.93, "to": 1.07},
+  "nose": {"from": 0.8, "to": 1.4},
+  "jaw": {"from": 0.92, "to": 1.12},
+  "builds": [
+    {"id": "thin", "name": "Худой", "weight": 26, "girth": {"from": 0.78, "to": 0.88}, "shoulders": {"from": 0.92, "to": 0.98}},
+    {"id": "usual", "name": "Обычный", "weight": 38, "girth": {"from": 0.96, "to": 1.06}, "shoulders": {"from": 0.97, "to": 1.03}},
+    {"id": "strong", "name": "Крепкий", "weight": 20, "girth": {"from": 1.08, "to": 1.16}, "shoulders": {"from": 1.12, "to": 1.2}},
+    {"id": "stout", "name": "Толстый", "weight": 16, "girth": {"from": 1.36, "to": 1.58}, "shoulders": {"from": 1.03, "to": 1.1}}
+  ],
+  "ages": [
+    {"id": "young", "name": "Молодой", "weight": 40, "grey": 0},
+    {"id": "middle", "name": "Средних лет", "weight": 42, "grey": 0.18},
+    {"id": "old", "name": "Пожилой", "weight": 18, "grey": 0.75}
+  ],
+  "hair_men": [
+    {"id": "short", "name": "Короткие", "weight": 40},
+    {"id": "long", "name": "До плеч", "weight": 20},
+    {"id": "curly", "name": "Кудри", "weight": 22},
+    {"id": "bald", "name": "Лысый", "weight": 18}
+  ],
+  "hair_women": [
+    {"id": "bun", "name": "Пучок", "weight": 40},
+    {"id": "braid", "name": "Коса", "weight": 35},
+    {"id": "long", "name": "Распущенные", "weight": 25}
+  ],
+  "beards": [
+    {"id": "none", "name": "Без бороды", "weight": 20},
+    {"id": "stubble", "name": "Щетина", "weight": 18},
+    {"id": "moustache", "name": "Усы", "weight": 20},
+    {"id": "goatee", "name": "Бородка", "weight": 12},
+    {"id": "sideburns", "name": "Бакенбарды", "weight": 10},
+    {"id": "full", "name": "Борода", "weight": 14},
+    {"id": "long", "name": "Длинная борода", "weight": 6}
+  ],
+  "scarves": ["#B4533A", "#C99A3E", "#5F8C98", "#8A9A6A", "#8C5A78", "#D8C9A4", "#45618A"],
+  "origins": [
+    {"id": "english", "skins": ["#E2B08C", "#D9A27C", "#CE9470"], "hairs": ["#8A5A32", "#5A3A24", "#2E221B", "#C39A5A"]},
+    {"id": "african_american", "skins": ["#8A5A3E", "#6E4530", "#573524"], "hairs": ["#1E1815", "#2A201B"]},
+    {"id": "irish", "skins": ["#EABB9A", "#E2B08C"], "hairs": ["#A9522A", "#C0652F", "#5A3A24", "#2E221B"]},
+    {"id": "german", "skins": ["#E2B08C", "#D9A27C"], "hairs": ["#C39A5A", "#8A5A32", "#5A3A24"]},
+    {"id": "mexican", "skins": ["#C48A62", "#B17850", "#9C6744"], "hairs": ["#1E1815", "#2E221B", "#43291B"]},
+    {"id": "scandinavian", "skins": ["#EABB9A", "#E6B592"], "hairs": ["#DDBB78", "#C39A5A", "#A97842"]},
+    {"id": "chinese", "skins": ["#DDAE80", "#CF9C6E"], "hairs": ["#1A1614", "#241C18"]}
+  ]
+}

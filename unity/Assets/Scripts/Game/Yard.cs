@@ -10,13 +10,57 @@ namespace Westward
         public Place Well { get; private set; }
         public Vector3 BarrelSpot => new Vector3(-5.5f, 0, 3.4f);
 
+        public readonly Paths Paths = new Paths();
+        public readonly List<Rest> Rests = new List<Rest>();
+
         Transform wellSite, wellHole, wellStones, wellTop;
 
         public void Build()
         {
             var t = transform;
             Land.Build(t);
-            House.Build(t); Porch(); Barrels(); Spring(); WellSite(); Outside(); OldFence(); Trees(); Greenery(); Woodpile();
+            House.Build(t); Porch(); Barrels(); Spring(); WellSite(); Outside(); OldFence(); Trees(); Greenery(); Woodpile(); Ways(); RestPlaces();
+        }
+
+        /// <summary>What cannot be walked through.</summary>
+        void Ways()
+        {
+            Paths.ShutBox(new Vector3(0, 0, 12.5f), 9, 6.5f); Paths.ShutBox(new Vector3(0, 0, 4.8f), 2.5f, 1.2f);
+            Paths.ShutBox(new Vector3(-5.5f, 0, 4.9f), 1.2f, 0.5f); Paths.ShutBox(new Vector3(3.4f, 0, 4.9f), 0.8f, 0.45f); Paths.ShutBox(new Vector3(-11.3f, 0, 8.4f), 0.8f, 1.3f);
+            Paths.ShutBox(wellSite.localPosition, 1.4f, 1.4f); Paths.ShutBox(new Vector3(26, 0, 16), 2.4f, 9);
+            Paths.ShutRound(new Vector3(-21.4f, 0, 1.4f), 0.8f); Paths.ShutBox(new Vector3(-21.8f, 0, -5.6f), 1.4f, 0.4f); Paths.ShutBox(new Vector3(-2.2f, 0, -13), 0.6f, 0.7f);
+            Paths.Shut(p => Land.ToStream(p.x, p.z), 2.9f);
+            foreach (var p in Places) if (p.Named && p != Well) Paths.ShutRound(p.transform.localPosition, 0.4f);
+            foreach (var p in Firewood) Paths.ShutRound(p.transform.localPosition, 0.6f);
+        }
+
+        /// <summary>Where a man spends his free time. Swings and a rocking chair will come here later.</summary>
+        void RestPlaces()
+        {
+            var log = new Vector3(6.6f, 0, 1.6f);
+            Log(transform, log + Vector3.up * 0.25f, 2.8f, 0.27f, 5); Paths.ShutBox(log, 1.4f, 0.15f);
+            Tuft(transform, log + new Vector3(-1.2f, 0, 0.3f), 0.9f, 4); Tuft(transform, log + new Vector3(1.1f, 0, 0.32f), 1.1f, 7);
+            foreach (float x in new[] { -0.65f, 0.6f }) Rests.Add(new Rest { Kind = Rest.Way.Whittle, At = log + new Vector3(x, 0, 0), Turn = 180 + x * 14, Seat = 0.51f });
+            Rests.Add(new Rest { Kind = Rest.Way.Doze, At = new Vector3(4.85f, 0, 5.62f), Turn = 180 });
+            // Thick grass close to the yard, but not on a path.
+            var spots = new List<Vector3>();
+            for (int far = 0; far < 60 && spots.Count < 3; far++)
+                for (int i = 0; i < 40 && spots.Count < 3; i++)
+                {
+                    float a = i * 0.157f, r = 7 + far * 0.25f; var at = new Vector3(Mathf.Cos(a) * r, 0, -2 + Mathf.Sin(a) * r * 0.85f);
+                    if (at.z > 3 || Land.Grass(at.x, at.z) < 0.74f || Land.ToPath(at.x, at.z) < 2.4f || Land.ToYard(at.x, at.z) < 0.3f || Land.ToStream(at.x, at.z) < 5 || spots.Exists(s => (s - at).magnitude < 5)) continue;
+                    bool open = true; for (int k = 0; k < 8; k++) open &= Paths.Free(at + Quaternion.Euler(0, k * 45, 0) * Vector3.forward * 1.3f);
+                    if (open) spots.Add(at);
+                }
+            for (int i = 0; i < spots.Count; i++) Rests.Add(new Rest { Kind = Rest.Way.Lie, At = spots[i], Turn = 150 + i * 50 });
+        }
+
+        /// <summary>A free place, other than the last one, and not the same pastime as somebody has now.</summary>
+        public Rest FreeRest(Walker who)
+        {
+            var free = Rests.FindAll(r => r.By == null); if (free.Count == 0) return null;
+            var other = free.FindAll(r => !Rests.Exists(x => x.By != null && x.Kind == r.Kind)); if (other.Count == 0) other = free;
+            return other[Random.Range(0, other.Count)];
         }
 
         Place Register(Place p, float label, string job, bool away, params Vector3[] way)
@@ -202,6 +246,7 @@ namespace Westward
             {
                 int n = Mathf.RoundToInt((b - a).magnitude / 4.4f);
                 for (int i = 0; i < n; i++) Places.Add(Fence.Make(f, Vector3.Lerp(a, b, i / (float)n), Vector3.Lerp(a, b, (i + 1f) / n), seed++));
+                Paths.ShutLine(a, b);
             }
             Line(new Vector3(-19, 0, -14), new Vector3(-3, 0, -14)); Line(new Vector3(3, 0, -14), new Vector3(12, 0, -14));
             Line(new Vector3(-19, 0, 2.4f), new Vector3(-19, 0, 20)); Line(new Vector3(-19, 0, -14), new Vector3(-19, 0, -5.5f));

@@ -10,13 +10,15 @@ namespace Westward
         public Vector3 Look = new Vector3(5.6f, 0, 2.8f);
         /// <summary>The left button was pressed on the yard and moved. RanchGame tells clicks from drags.</summary>
         [System.NonSerialized] public bool Dragging;
+        /// <summary>Stays with this man until the player moves the view.</summary>
+        [System.NonSerialized] public Transform Follow;
         float turn, tilt, distance;
         Vector3 look;
 
         void Start() { Snap(); }
         public void Snap() { turn = Turn; tilt = Tilt; distance = Distance; look = Look; Apply(); }
 
-        public void ResetView() { Turn = -28; Tilt = 40; Distance = 58; Look = new Vector3(5.6f, 0, 2.8f); }
+        public void ResetView() { Follow = null; Turn = -28; Tilt = 40; Distance = 58; Look = new Vector3(5.6f, 0, 2.8f); }
 
         void Update()
         {
@@ -28,6 +30,7 @@ namespace Westward
                 if (keys.eKey.isPressed) Turn -= 90 * dt;
                 float x = (keys.dKey.isPressed || keys.rightArrowKey.isPressed ? 1 : 0) - (keys.aKey.isPressed || keys.leftArrowKey.isPressed ? 1 : 0);
                 float z = (keys.wKey.isPressed || keys.upArrowKey.isPressed ? 1 : 0) - (keys.sKey.isPressed || keys.downArrowKey.isPressed ? 1 : 0);
+                if (x != 0 || z != 0) Follow = null;
                 Look += Quaternion.Euler(0, Turn, 0) * new Vector3(x, 0, z) * (Distance * 0.7f * dt);
                 if (keys.equalsKey.isPressed || keys.numpadPlusKey.isPressed) Distance -= 30 * dt;
                 if (keys.minusKey.isPressed || keys.numpadMinusKey.isPressed) Distance += 30 * dt;
@@ -43,8 +46,9 @@ namespace Westward
                 float wheel = mouse.scroll.ReadValue().y;
                 if (wheel != 0) Distance *= Mathf.Exp(-Mathf.Clamp(wheel, -3, 3) * 0.06f);
             }
-            Tilt = Mathf.Clamp(Tilt, 18, 75); Distance = Mathf.Clamp(Distance, 12, 74);
-            Look = new Vector3(Mathf.Clamp(Look.x, -22, 24), 0, Mathf.Clamp(Look.z, -16, 30));
+            if (Follow) Look = Follow.position;
+            Tilt = Mathf.Clamp(Tilt, 12, 75); Distance = Mathf.Clamp(Distance, 5, 74);
+            Look = new Vector3(Mathf.Clamp(Look.x, -22, 24), 0, Mathf.Clamp(Look.z, -19, 30));
             float k = 1 - Mathf.Exp(-10 * dt);
             turn = Mathf.Lerp(turn, Turn, k); tilt = Mathf.Lerp(tilt, Tilt, k);
             distance = Mathf.Lerp(distance, Distance, k); look = Vector3.Lerp(look, Look, k);

@@ -11,6 +11,7 @@ Shader "Westward/Painted"
         _Shine ("Shine", Range(0, 1)) = 0
         _Glow ("Glow", Range(0, 3)) = 0
         _Sway ("Wind", Range(0, 1)) = 0
+        _Foot ("Earthy foot", Range(0, 1)) = 1
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
         _Surface ("Surface", Float) = 0
     }
@@ -29,7 +30,7 @@ Shader "Westward/Painted"
 
         TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
         CBUFFER_START(UnityPerMaterial)
-            float4 _Tile; half4 _Mortar; float _Strength, _Wrap, _Shine, _Glow, _Sway, _Cull, _Surface;
+            float4 _Tile; half4 _Mortar; float _Strength, _Wrap, _Shine, _Glow, _Sway, _Foot, _Cull, _Surface;
         CBUFFER_END
 
         struct Input
@@ -79,7 +80,7 @@ Shader "Westward/Painted"
 
             half4 Frag(Drawn i, bool front : SV_IsFrontFace) : SV_Target
             {
-                half3 n = normalize(i.normal);
+                half3 n = SafeNormalize(i.normal);
                 if (!front && _Surface > 0.5) n = -n;
                 half3 paint; half shine = _Shine; half ruts = 1;
                 #if defined(_SURFACE_GROUND)
@@ -118,7 +119,7 @@ Shader "Westward/Painted"
                     paint *= lerp(half3(0.93, 0.95, 1.02), half3(1.07, 1.03, 0.95), patch);
                     // Things grow out of the ground: a little darker and earthier at the foot.
                     half foot = 1 - smoothstep(0, 0.7, i.world.y);
-                    if (_Glow < 0.01) paint *= lerp(half3(1, 1, 1), half3(0.74, 0.66, 0.58), foot * 0.7);
+                    if (_Glow < 0.01) paint *= lerp(half3(1, 1, 1), half3(0.74, 0.66, 0.58), foot * 0.7 * _Foot);
                 #endif
 
                 half ao = 1;
@@ -181,7 +182,7 @@ Shader "Westward/Painted"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment FragNormal
-            half4 FragNormal(Drawn i) : SV_Target { return half4(PackNormalWSToTexture(normalize(i.normal)), 0); }
+            half4 FragNormal(Drawn i) : SV_Target { return half4(PackNormalWSToTexture(SafeNormalize(i.normal)), 0); }
             ENDHLSL
         }
     }

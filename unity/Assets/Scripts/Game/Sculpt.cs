@@ -35,8 +35,8 @@ namespace Westward
             var mid = Vector3.zero; foreach (var q in p) mid += q / p.Length;
             var normal = Vector3.zero;
             for (int i = 1; i < p.Length - 1; i++) normal += Vector3.Cross(p[i] - p[0], p[i + 1] - p[0]);
-            if (normal.sqrMagnitude < 1e-12f) return;
-            normal.Normalize();
+            if (normal.sqrMagnitude < 1e-20f) return;
+            normal = One(normal);
             if (Vector3.Dot(normal, mid - centre) < 0) { Array.Reverse(p); normal = -normal; }
             Vector3 along = grain, across;
             if (kind == Kind.Brick || kind == Kind.Stone)
@@ -179,6 +179,38 @@ namespace Westward
                 u + new Vector2(x.x + x.y, x.z), u + new Vector2(y.x + y.y, y.z), u + new Vector2(z.x + z.y, z.z));
             T(root, mid - side - up, mid, a, Tone(m, 0.9f), m); T(root, mid, mid + side - up, a, m, Tone(m, 1.1f));
             T(mid - side - up, tip, mid, Tone(m, 0.9f), b, m); T(mid, tip, mid + side - up, m, b, Tone(m, 1.1f));
+            return this;
+        }
+
+        /// <summary>Unity turns very short vectors into zero, small parts need them.</summary>
+        static Vector3 One(Vector3 a) { float len = Mathf.Sqrt(a.x * a.x + a.y * a.y + a.z * a.z); return len > 1e-18f ? a / len : Vector3.up; }
+
+        /// <summary>A smooth skin over a net of points: rows from bottom to top, sides from left to right as seen from outside.</summary>
+        public Sculpt Net(Matrix4x4 m, string hex, int rows, int sides, bool closed, Func<int, int, Vector3> at, Func<Vector3, Color, Color> paint = null)
+        {
+            var col = Tone(Paint(hex), R(0.96f, 1.04f)); float lap = R(0, 9), side = R(0, 9); int first = v.Count;
+            var p = new Vector3[rows + 1, sides + 1];
+            for (int r = 0; r <= rows; r++) for (int i = 0; i <= sides; i++) p[r, i] = at(r, i);
+            float wide = 0; for (int i = 0; i < sides; i++) wide = Mathf.Max(wide, (p[rows / 2, i + 1] - p[rows / 2, i]).magnitude);
+            var turn = m.inverse.transpose;
+            // Where a row shrinks into a point, the surface looks along the axis.
+            Vector3 Lid(int r) { var sum = Vector3.zero; for (int i = 0; i < sides; i++) sum += Vector3.Cross(p[r, i] - p[r, 0], p[r, i + 1] - p[r, 0]); return sum; }
+            for (int r = 0; r <= rows; r++)
+                for (int i = 0; i <= sides; i++)
+                {
+                    Vector3 dx = p[r, i < sides ? i + 1 : closed ? 1 : i] - p[r, i > 0 ? i - 1 : closed ? sides - 1 : i], dy = p[Mathf.Min(r + 1, rows), i] - p[Mathf.Max(r - 1, 0), i];
+                    var normal = Vector3.Cross(dx, dy);
+                    if (normal.sqrMagnitude < 1e-20f) normal = r == 0 ? -Lid(1) : r == rows ? Lid(rows - 1) : Vector3.up;
+                    v.Add(m.MultiplyPoint3x4(p[r, i])); n.Add(One(turn.MultiplyVector(One(normal))));
+                    var shade = paint != null ? paint(p[r, i], col) : col; shade.a = 0; c.Add(shade);
+                    uv.Add(new Vector2(p[r, i].y + lap, i * wide + side));
+                }
+            for (int r = 0; r < rows; r++)
+                for (int i = 0; i < sides; i++)
+                {
+                    int a = first + r * (sides + 1) + i, b = a + sides + 1;
+                    t.Add(a); t.Add(b + 1); t.Add(b); t.Add(a); t.Add(a + 1); t.Add(b + 1);
+                }
             return this;
         }
 

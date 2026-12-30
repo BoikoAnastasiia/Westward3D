@@ -16,8 +16,11 @@ namespace Westward
         [MenuItem("Westward/Обновить данные из design")]
         public static void CopyData()
         {
-            File.Copy(Path.Combine(Application.dataPath, "../../data/design/ranch.json"), "Assets/Resources/ranch.json", true);
-            AssetDatabase.ImportAsset("Assets/Resources/ranch.json");
+            foreach (var name in new[] { "ranch.json", "looks.json" })
+            {
+                File.Copy(Path.Combine(Application.dataPath, "../../data/design", name), "Assets/Resources/" + name, true);
+                AssetDatabase.ImportAsset("Assets/Resources/" + name);
+            }
         }
 
         [MenuItem("Westward/Собрать сцену заново")]
@@ -27,14 +30,14 @@ namespace Westward
             Textures.PaintAll();
             Directory.CreateDirectory("Assets/Resources/Look");
             AssetDatabase.DeleteAsset("Assets/Resources/Paint.mat");
-            void Look(Kind kind, string texture, float along, float across, float strength, float wrap, float shine = 0, float glow = 0, float sway = 0, bool bothSides = false)
+            void Look(Kind kind, string texture, float along, float across, float strength, float wrap, float shine = 0, float glow = 0, float sway = 0, bool bothSides = false, float foot = 1, string mortar = "#C2A88C")
             {
                 var m = new Material(Shader.Find("Westward/Painted"));
                 m.SetTexture("_Detail", AssetDatabase.LoadAssetAtPath<Texture2D>(Textures.Folder + texture + ".png"));
                 m.SetVector("_Tile", new Vector4(along, across, 0, 0));
                 m.SetFloat("_Strength", strength); m.SetFloat("_Wrap", wrap); m.SetFloat("_Shine", shine); m.SetFloat("_Glow", glow); m.SetFloat("_Sway", sway);
                 m.SetFloat("_Cull", bothSides ? 0 : 2);
-                m.SetColor("_Mortar", Shapes.Hex("#C2A88C"));
+                m.SetColor("_Mortar", Shapes.Hex(mortar)); m.SetFloat("_Foot", foot);
                 int surface = kind == Kind.Ground ? 1 : kind == Kind.Water ? 2 : 0;
                 m.SetFloat("_Surface", surface);
                 if (surface > 0) m.EnableKeyword(surface == 1 ? "_SURFACE_GROUND" : "_SURFACE_WATER");
@@ -47,7 +50,11 @@ namespace Westward
             Look(Kind.Stone, "Stone", 3.2f, 3.2f, 1, 0.12f);
             Look(Kind.Brick, "Brick", 2, 1.6f, 1, 0.12f);
             Look(Kind.Leaf, "Brush", 1.5f, 1.5f, 0.5f, 0.35f, sway: 1, bothSides: true);
-            Look(Kind.Cloth, "Brush", 1, 1, 0.45f, 0.25f, bothSides: true);
+            Look(Kind.Cloth, "Cloth", 0.8f, 0.8f, 0.75f, 0.22f, bothSides: true, foot: 0);
+            Look(Kind.Soaked, "Drips", 0.8f, 0.8f, 0.9f, 0.18f, 0.22f, bothSides: true, foot: 0, mortar: "#2F4A2A");
+            Look(Kind.Leather, "Leather", 0.6f, 0.6f, 0.9f, 0.15f, 0.12f, bothSides: true, foot: 0);
+            Look(Kind.Skin, "Brush", 0.6f, 0.6f, 0.16f, 0.34f, foot: 0);
+            Look(Kind.Hair, "Bark", 0.3f, 0.16f, 0.75f, 0.28f, bothSides: true, foot: 0);
             Look(Kind.Metal, "Brush", 1.5f, 1.5f, 0.5f, 0.1f, 0.6f);
             Look(Kind.Glow, "Brush", 2, 2, 0.2f, 0.5f, glow: 0.7f);
             Look(Kind.Ground, "Brush", 2, 2, 1, 0.12f);

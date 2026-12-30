@@ -58,6 +58,8 @@ namespace Westward.Rules
     {
         public string Name;
         public bool IsOwner;
+        public Looks Looks = new Looks();
+        public Outfit Outfit = new Outfit();
         public int HoursLeft;
         public Job Doing;
     }
