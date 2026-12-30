@@ -505,7 +505,7 @@ class DesignTests(unittest.TestCase):
         self.assertEqual([contract_quote(r,'farmers',n,n)['profit'] for n in range(1,5)],
                          [3450,2100,750,-600])
         stocked = contract_quote(r,'farmers',2,2,stored_food=14)
-        self.assertEqual((stocked['cash_required'],stocked['cash_change'],stocked['profit']),(2000,2800,2100))
+        self.assertEqual((stocked['cash_required'],stocked['cash_change'],stocked['profit']),(600,2800,2100))
         self.assertEqual(contract_quote(r,'farmers',2,0)['profit'],2700)
         self.assertEqual(contract_quote(r,'farmers',2,0,extra_cents=400)['profit'],2300)
 

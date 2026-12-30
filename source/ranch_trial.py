@@ -204,7 +204,7 @@ def dialogue_available(talk_allowed, required_language, active_speakers):
 
 
 def contract_quote(ranch, client, count, new_hires, *, stored_food=0, extra_cents=0, profiles=None):
-    """Seven-day design example. Stock has value but requires no cash purchase."""
+    """Seven-day design example. Stock has value but requires no cash purchase. Wages come out of the fee."""
     q, u = ranch['quote_trial'], ranch['upkeep']
     person_days = count*q['days']
     food = person_days*u['food_per_person_day']
@@ -222,7 +222,7 @@ def contract_quote(ranch, client, count, new_hires, *, stored_food=0, extra_cent
     stock = stored_food*q['food_value_cents']
     cost = wages+hiring+supplies+extra_cents
     return dict(fee=fee, wages=wages, hiring=hiring, supplies=supplies,
-                cash_required=cost-stock, cash_change=fee-cost+stock, profit=fee-cost)
+                cash_required=cost-stock-wages, cash_change=fee-cost+stock, profit=fee-cost)
 
 def recruit_tier(ranch, rating, roll):
     """The rating is the number of finished building levels. Furniture does not count."""

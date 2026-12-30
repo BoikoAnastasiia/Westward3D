@@ -34,17 +34,16 @@
  },
  "orders": {
   "status": "draft",
-  "agreed": ["faster_pays_more", "slower_pays_less", "same_pay_for_any_party_size", "pay_depends_on_order"],
-  "danger_cents": [700, 750, 900, 1200, 1450, 1700, 2250, 2550, 2950, 3400],
+  "agreed": ["faster_pays_more", "slower_pays_less", "same_pay_for_any_party_size", "pay_depends_on_order", "wages_after_delivery", "pay_covers_wages", "no_pay_when_all_dead", "found_money_at_the_end"],
+  "danger_cents": [800, 850, 900, 1200, 1450, 1700, 2250, 2550, 2950, 3400],
   "leader_counts_as": 2,
-  "early_day_percent": 10, "early_max_percent": 30,
-  "late_day_percent": 15, "late_floor_percent": 50,
+  "day_percent": 10, "most_percent": 30,
   "kinds": {
-   "easy": {"name": "Лёгкий", "days": 2, "fights": 1, "men": [2, 2]},
-   "ordinary": {"name": "Обычный", "days": 4, "fights": 2, "men": [2, 4]},
-   "long": {"name": "Дальний", "days": 6, "fights": 3, "men": [3, 4]},
-   "sheriff": {"name": "От шерифа", "days": 3, "fights": 1, "leader": true, "men": [3, 4]},
-   "boss": {"name": "Письмо с боссом", "days": 4, "fights": 1, "leader": true, "men": [4, 4]}
+   "easy": {"name": "Лёгкий", "days": 2, "longest": 4, "fights": 1, "men": [2, 2]},
+   "ordinary": {"name": "Обычный", "days": 4, "longest": 7, "fights": 2, "men": [2, 4]},
+   "long": {"name": "Дальний", "days": 6, "longest": 10, "fights": 3, "men": [3, 4]},
+   "sheriff": {"name": "От шерифа", "days": 3, "longest": 6, "fights": 1, "leader": true, "men": [3, 4]},
+   "boss": {"name": "Письмо с боссом", "days": 4, "longest": 7, "fights": 1, "leader": true, "men": [4, 4]}
   }
  },
  "trial": {

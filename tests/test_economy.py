@@ -44,13 +44,14 @@ class EconomyTest(unittest.TestCase):
             self.assertEqual(pay, sorted(pay, reverse=True))  # faster never pays less
             full = e.order_pay('ordinary', n, 3)
             self.assertAlmostEqual(pay[0] / full, 1.3, delta=.02)
-            self.assertAlmostEqual(pay[-1] / full, .5, delta=.02)
+            self.assertAlmostEqual(pay[-1] / full, .7, delta=.02)
             for d in (2, 3, 4, 6):  # the same pay is shared by those who went
-                left = [e.order_profit('ordinary', n, 3, party, d) for party in (1, 2, 3, 4)]
+                left = [e.order_left('ordinary', n, 3, party, d) for party in (1, 2, 3, 4)]
                 self.assertEqual(left, sorted(left, reverse=True))
             for key, k in kinds.items():
-                for men in k['men']:
-                    self.assertGreater(e.order_profit(key, n, men, men), 0)
+                for men in k['men']:  # the slowest trip of a full house still pays every fighter
+                    for d in range(1, k['longest'] + 1):
+                        self.assertGreaterEqual(e.order_left(key, n, men, 3 if n == 1 else 4, d), 0, (key, n, men, d))
         for key in kinds:
             pay = [e.order_pay(key, n, 4) for n in range(1, 11)]
             self.assertEqual(pay, sorted(set(pay)))
