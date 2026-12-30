@@ -746,6 +746,9 @@ class DesignTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             start_build(r,state,'home_2')
         self.assertEqual(capacity(r,state['built'],'beds'),3)
+        for _ in range(10):  # the ranch stands still during a trip
+            next_day(state, on_trip=True)
+        self.assertEqual(state['growing'],{'home_2':6})
         for _ in range(6):
             next_day(state)
         self.assertEqual((state['growing'],capacity(r,state['built'],'beds')),({},5))

@@ -69,7 +69,10 @@ def start_build(ranch, state, key):
     state['growing'][key] = level['build']['days']
 
 
-def next_day(state):
+def next_day(state, on_trip=False):
+    """The whole ranch stands still while the player leads a trip."""
+    if on_trip:
+        return
     for key in list(state['growing']):
         state['growing'][key] -= 1
         if not state['growing'][key]:
