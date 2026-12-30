@@ -2,15 +2,17 @@
 from pathlib import Path
 import json
 
+from ranch_trial import hire_price
+
 ROOT = Path(__file__).resolve().parents[1]
 def read(n):
     return json.loads((ROOT / 'data/design' / f'{n}.json').read_text(encoding='utf-8'))
 
 
-def daily(n, prices, ranch):
-    """Wage and food of one fighter for a day, of the rank that fits the chapter."""
-    rank = prices['trial']['guard_rank'][n - 1]
-    return ranch['upkeep']['base_travel_cents'] + ranch['upkeep']['level_bonus'][rank - 1] + prices['supplies']['food_day']
+def daily(n, prices, ranch, risk='normal'):
+    """Average wage and food of one fighter for a day, of the rank that fits the chapter."""
+    low, high = ranch['upkeep']['wage_cents'][prices['trial']['guard_rank'][n - 1] - 1]
+    return (low + high) // 2 + ranch['upkeep']['risk_bonus'][risk] + prices['supplies']['food_day']
 
 
 def order_pay(kind, n, men, days=None, prices=None, ranch=None):
@@ -19,35 +21,48 @@ def order_pay(kind, n, men, days=None, prices=None, ranch=None):
     o = prices['orders']
     k = o['kinds'][kind]
     fights = k['fights'] + o['leader_counts_as'] * k.get('leader', False)
-    full = men * (k['days'] * daily(n, prices, ranch) + fights * o['danger_cents'][n - 1])
+    full = men * (k['days'] * daily(n, prices, ranch, k['risk']) + fights * o['danger_cents'][n - 1])
     early = k['days'] - (days or k['days'])
     percent = 100 + max(-o['most_percent'], min(o['most_percent'], early * o['day_percent']))
     return round(full * percent / 10000) * 100
 
 
-def order_wages(n, party, days):
-    """Settled once, right after the client pays."""
-    prices = read('prices')
-    return party * days * (daily(n, prices, read('ranch')) - prices['supplies']['food_day'])
+def order_wages(kind, n, party, days, dear=False):
+    """Settled once, right after the client pays. dear: the priciest people of the rank with two paid skills."""
+    prices, u = read('prices'), read('ranch')['upkeep']
+    risk = prices['orders']['kinds'][kind]['risk']
+    wage = daily(n, prices, {'upkeep': u}, risk) - prices['supplies']['food_day']
+    if dear:
+        wage = u['wage_cents'][prices['trial']['guard_rank'][n - 1] - 1][1] + u['risk_bonus'][risk] + u['max_paid_skills'] * u['bonus_per_skill']
+    return party * days * wage
 
 
-def order_left(kind, n, men, party, days=None):
+def order_left(kind, n, men, party, days=None, dear=False):
     """What stays with the owner. Food comes from the pantry, loot is not counted."""
     days = days or read('prices')['orders']['kinds'][kind]['days']
-    return order_pay(kind, n, men, days) - order_wages(n, party, days)
+    return order_pay(kind, n, men, days) - order_wages(kind, n, party, days, dear)
 
 
 def chapter(n, prices=None, ranch=None, chapters=None):
-    """Money of one chapter in cents. Fights, deaths and side orders are not counted."""
+    """Money of one chapter in cents: ordinary trips and one letter with the boss at the end."""
     prices, ranch, chapters = prices or read('prices'), ranch or read('ranch'), chapters or read('chapters')
-    t, i = prices['trial'], n - 1
-    men, days = t['guards'][i], prices['orders']['kinds'][t['order']]['days']
-    fee = order_pay(t['order'], n, men, prices=prices, ranch=ranch)
-    trip = fee - men * days * daily(n, prices, ranch) + t['loot_cents'] + t['ranch_week_cents'][i]
+    t, i, kinds = prices['trial'], n - 1, prices['orders']['kinds']
+    men = t['guards'][i]
+    fee, wages, trip = {}, {}, {}
+    for kind in (t['order'], 'boss'):
+        days = kinds[kind]['days']
+        fee[kind] = order_pay(kind, n, men, prices=prices, ranch=ranch)
+        cost = men * days * daily(n, prices, ranch, kinds[kind]['risk'])
+        wages[kind] = cost - men * days * prices['supplies']['food_day']
+        trip[kind] = fee[kind] - cost + t['loot_cents'] + t['ranch_week_cents'][i]
     build = sum(level['cost'].get('money', 0) for b in chapters['buildings'].values()
                 for level in b['levels'] if level['chapter'] == n)
-    need = build + t['other_cents'][i]
-    return dict(fee=fee, trip=trip, build=build, other=t['other_cents'][i], trips=-(-need // trip))
+    # Two rookies at the start, later one man a chapter falls and we hire another, one rank below the rest.
+    hire = 2 * hire_price(ranch, 0, 1) if n == 1 else hire_price(ranch, max(0, t['guard_rank'][i] - 2), n)
+    need = build + t['other_cents'][i] + hire
+    trips = max(2, 1 - (-max(0, need - trip['boss']) // trip[t['order']]))
+    return dict(fee=fee[t['order']], wages=wages[t['order']], trip=trip[t['order']], boss=fee['boss'],
+                build=build, other=t['other_cents'][i], hire=hire, trips=trips)
 
 
 def comeback(plots, ranch=None, homestead=None, food_yield=None):
@@ -78,18 +93,18 @@ def usd(cents):
 def order_lines():
     p, ranch = read('prices'), read('ranch')
     o, show = p['orders'], 3
-    wage = lambda n: usd(order_wages(n, 1, 1))
     days = (2, 3, 4, 6)
     row = lambda name, cells: f"| {name} | {' | '.join(map(usd, cells))} |"
     lines = ['## Сколько платят за заказ', '',
              '**Решено автором.**', '',
              '- Клиент платит одну сумму за весь поход. Сколько бойцов мы взяли, ему неважно.',
              '- Довели быстрее — платит больше, медленнее — меньше.',
-             '- Все расчёты в конце. Довели клиентов — нам приходит плата, и из неё сразу сами выплачиваются деньги бойцам: ставка за каждый день пути. Ставка зависит от ранга.',
+             '- Все расчёты в конце. Довели клиентов — нам приходит плата, и из неё сразу сами выплачиваются деньги бойцам: [ставка](HIRING.md#ставка-за-день) за каждый день пути.',
+             '- Пока боец на ранчо, ему не платим. Погибшему тоже: если остальные дошли, его доля остаётся нам.',
              '- Платы всегда хватает рассчитаться с бойцами, даже если взяли четверых и шли долго. Просто нам останется меньше.',
              '- Деньги, найденные по дороге, общие. На ранчо они попадают, когда поход закончен.',
              '- Все погибли — ни платы, ни жалованья, найденное тоже пропало.', '',
-             f'**Пример.** Третья глава, семья хочет доехать за 4 дня. Боец получает {wage(show)} в день. В таблице — сколько останется нам, когда бойцам уже заплатили:', '',
+             f'**Пример.** Третья глава, семья хочет доехать за 4 дня. Троица обстрелянных бойцов, каждому в среднем $1,15 в день. В таблице — сколько останется нам, когда бойцам уже заплатили:', '',
              '| | За 2 дня | За 3 дня | За 4 дня, в срок | За 6 дней |', '|---|---:|---:|---:|---:|',
              row('**Семья платит**', [order_pay('ordinary', show, 3, d) for d in days])]
     lines += [row(f'Нам, если пошли {word}', [order_left('ordinary', show, 3, party, d) for d in days])
@@ -103,10 +118,10 @@ def order_lines():
         cells = [usd(order_pay(key, n, 2 if n == 1 else men)) if n > 1 or key in ('easy', 'ordinary', 'boss') else '—' for n in (1, 3, 6, 10)]
         lines.append(f"| {k['name']} | {k['days']} | {k['longest']} | {k['fights']}{' и главарь' if key == 'sheriff' else ' и босс' if key == 'boss' else ''} | {' | '.join(cells)} |")
     lines += ['', f"За каждый день быстрее срока +{o['day_percent']}%, за каждый день дольше −{o['day_percent']}%, но не больше {o['most_percent']}% в обе стороны.", '',
-              'Проверено: до «самого долгого» срока платы хватает на четверых бойцов обычного для этой главы ранга, в первой главе на троих, больше в доме мест нет. '
-              'Если бродить ещё дольше или взять бойцов намного дороже, недостающее платим из своей кассы. Об этом предупреждаем до выхода.', '',
+              'Проверено: до «самого долгого» срока платы хватает на четверых самых дорогих бойцов обычного для этой главы ранга, в первой главе на троих, больше в доме мест нет. '
+              'Если бродить ещё дольше или взять бойцов рангом выше, недостающее платим из своей кассы. Об этом предупреждаем до выхода.', '',
               '**Для расчёта, игроку не показываем.** Сумму игра назначает, когда приходит письмо: чем длиннее и опаснее дорога, тем больше. '
-              f"Опасная дорога — это та, куда письмо советует взять больше бойцов. Считаем так: (дни срока × ставка и еда бойца + бои × цена боя) × сколько бойцов советует письмо. Главарь и босс идут за {o['leader_counts_as']} боя. "
+              f"Опасная дорога — это та, куда письмо советует взять больше бойцов. Считаем так: (дни срока × средняя ставка и еда бойца + бои × цена боя) × сколько бойцов советует письмо. Главарь и босс идут за {o['leader_counts_as']} боя. "
               f"Цена боя по главам: {', '.join(usd(c) for c in o['danger_cents'])}."]
     return lines
 
@@ -120,7 +135,7 @@ def render():
              'Прежний масштаб, где деньги были в 20 раз мельче, отменён. Остальные числа — предложение.', '',
              '## Что взято из истории', '',
              '| Что | Тогда | У нас |', '|---|---:|---:|',
-             f"| День рабочего | около $1 | {usd(ranch['upkeep']['base_travel_cents'])} |",
+             f"| День рабочего | около $1 | новичок {'–'.join(usd(c) for c in ranch['upkeep']['wage_cents'][0])} |",
              '| Рабочая лошадь | $150 | $100–210 |',
              '| Хорошая верховая | $200 | $370 |',
              f"| Револьвер Кольт 1873 года | $17 | {usd(p['weapons']['revolver']['cents'][2])}, лучший {usd(p['weapons']['revolver']['cents'][3])} |",
@@ -136,18 +151,18 @@ def render():
              'Цены всех вещей — в [каталоге](CATALOG.md): у каждой одна базовая цена.', '',
               *order_lines(), '',
               '## Хватает ли заработка', '',
-              'Расчёт обычного семейного заказа на 4 дня с [оплатой по формуле](#сколько-платят-за-заказ). Прибыль — это плата заказчика минус жалованье и еда, плюс добыча '
-              f"{usd(p['trial']['loot_cents'])} и доход ранчо за это время. «Остальное» — оружие, одежда и лошади главы.", '',
-              '| Глава | Платит семья | Прибыль рейса | Постройки | Остальное | Рейсов |', '|---:|---:|---:|---:|---:|---:|']
+              'Считаем, что в главе ходим в обычные заказы на 4 дня, а последним идёт письмо с боссом. Идут двое в первой главе, трое во второй, дальше четверо. «Остаётся» — плата минус деньги бойцам и еда, плюс добыча '
+              f"{usd(p['trial']['loot_cents'])} и доход ранчо за это время. «Вещи» — оружие, одежда и лошади главы. «Наём» — двое новичков в начале, потом один новый боец за главу вместо погибшего.", '',
+              '| Глава | Платит семья | Бойцам | Остаётся | Письмо с боссом | Постройки | Вещи | Наём | Рейсов |', '|---:|---:|---:|---:|---:|---:|---:|---:|---:|']
     total = 0
     for n in range(1, 11):
         c = chapter(n, p, ranch, guns)
         total += c['trips']
-        lines.append(f"| {n} | {usd(c['fee'])} | {usd(round(c['trip'], -2))} | "
-                     f"{usd(c['build']) if c['build'] else '—'} | {usd(c['other'])} | {c['trips']} |")
-    lines += ['', f'Всего {total} рейсов на игру. В десятой главе «остальное» — это скаковая за $1000.', '',
+        lines.append(f"| {n} | {usd(c['fee'])} | {usd(round(c['wages'], -2))} | {usd(round(c['trip'], -2))} | {usd(c['boss'])} | "
+                     f"{usd(c['build']) if c['build'] else '—'} | {usd(c['other'])} | {usd(c['hire'])} | {c['trips']} |")
+    lines += ['', f'Всего {total} рейсов на игру. В десятой главе «вещи» — это скаковая за $1000.', '',
               '**Что здесь предположение.** Плата за опасность по главам, добыча, доход ранчо и сумма на оружие с лошадьми назначены на глаз. '
-              'Не учтены гибель людей, лечение, покупка материалов, продажа жеребят и другие заказы. [Опыт](JOURNEY.md#опыт) пока рассчитан на 16 рейсов: выживший боец станет асом уже в четвёртой главе.', '',
+              'Одна гибель за главу — тоже догадка. Не учтены лечение, покупка материалов, продажа жеребят и другие заказы. [Опыт](JOURNEY.md#опыт) пока рассчитан на 16 рейсов: выживший боец станет асом уже в четвёртой главе.', '',
               '## Если погиб весь отряд', '',
               '**Решено автором.** Хозяин всегда может сам собрать на новый поход: охотой, огородом и продажей. Числа — предложение. '
               'Нужны двое новичков на неделю: $6 за наём и 14 порций еды. Жалованье платим в конце, из денег клиента. Провизию можно вырастить, добыть или купить по $0,55 за порцию.', '',

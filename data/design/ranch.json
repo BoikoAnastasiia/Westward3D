@@ -22,7 +22,6 @@
     "grace_days": 2,
     "can_rehire_departed": true,
     "water_per_person_day": 1,
-    "base_travel_cents": 100,
     "bonus_per_skill": 20,
     "max_paid_skills": 2,
     "risk_bonus": {
@@ -38,15 +37,8 @@
       21
     ],
     "bar_stay_days": 7,
-    "level_bonus": [
-      0,
-      0,
-      20,
-      20,
-      40,
-      60,
-      80
-    ]
+    "wage_cents": [[80, 100], [100, 130], [140, 180], [190, 230], [250, 300], [320, 380], [400, 500]],
+    "wage_step_cents": 5
   },
   "contract_examples": {
     "farmers": {
@@ -118,15 +110,7 @@
     "loot_slots_per_survivor": 2
   },
   "quote_trial": {
-    "days": 7,
-    "food_value_cents": 50,
-    "water_value_cents": 0,
-    "fees_cents": {
-      "local": 2400,
-      "farmers": 4800,
-      "bank_trial": 10800,
-      "bankers": 16000
-    }
+    "food_value_cents": 50
   },
   "recruitment": {
     "interval_days": 7,

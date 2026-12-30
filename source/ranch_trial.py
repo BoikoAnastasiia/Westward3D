@@ -50,11 +50,13 @@ def award_trip_xp(ranch, xp, earned, *, activity, returned=True, success=True):
     return max(xp,min(xp+earned,cap))
 
 
-def travel_rate(ranch, risk, xp, relevant_skills):
+def travel_rate(ranch, risk, xp, relevant_skills, ask=50):
+    """Pay for one day on the road. ask is 0..100, how much this person wants, drawn once and kept for life."""
     u = ranch['upkeep']
-    rank = rank_index(ranch, xp)
-    return (u['base_travel_cents'] + u['risk_bonus'][risk] + u['level_bonus'][rank]
-            + min(len(set(relevant_skills)),u['max_paid_skills'])*u['bonus_per_skill'])
+    low, high = u['wage_cents'][rank_index(ranch, xp)]
+    step = u['wage_step_cents']
+    wage = low + round((high - low) * ask / 100 / step) * step
+    return wage + u['risk_bonus'][risk] + min(len(set(relevant_skills)), u['max_paid_skills']) * u['bonus_per_skill']
 
 
 def payroll(ranch, risk, profiles, days):
@@ -202,27 +204,6 @@ def dialogue_available(talk_allowed, required_language, active_speakers):
     return talk_allowed and any(not required_language or required_language in languages
                                 for languages in active_speakers)
 
-
-def contract_quote(ranch, client, count, new_hires, *, stored_food=0, extra_cents=0, profiles=None):
-    """Seven-day design example. Stock has value but requires no cash purchase. Wages come out of the fee."""
-    q, u = ranch['quote_trial'], ranch['upkeep']
-    person_days = count*q['days']
-    food = person_days*u['food_per_person_day']
-    if not (1 <= count <= 4 and 0 <= new_hires <= count and 0 <= stored_food <= food and extra_cents >= 0):
-        raise ValueError('Неверные расходы')
-    fee = q['fees_cents'][client]
-    contract = ranch['contract_examples'][client]
-    if profiles is None:
-        profiles = [(contract['min_xp'], ())]*count
-    if len(profiles)!=count or any(xp < contract['min_xp'] for xp,_ in profiles):
-        raise ValueError('Проверить состав и опыт')
-    wages = payroll(ranch, contract['risk'], profiles, q['days'])
-    hiring = new_hires*u['hire_cents']
-    supplies = food*q['food_value_cents'] + person_days*u['water_per_person_day']*q['water_value_cents']
-    stock = stored_food*q['food_value_cents']
-    cost = wages+hiring+supplies+extra_cents
-    return dict(fee=fee, wages=wages, hiring=hiring, supplies=supplies,
-                cash_required=cost-stock-wages, cash_change=fee-cost+stock, profit=fee-cost)
 
 def recruit_tier(ranch, rating, roll):
     """The rating is the number of finished building levels. Furniture does not count."""

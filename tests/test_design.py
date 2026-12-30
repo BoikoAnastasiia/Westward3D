@@ -14,7 +14,7 @@ import interior_trial as room
 from reputation_trial import Standing
 from day_trial import return_hour, schedule, arrival, stock, lost_items
 from resource_table import render
-from ranch_trial import contract_quote, harvest_trial, dialogue_available, livestock_day, can_hire, hunting_days, evening
+from ranch_trial import harvest_trial, dialogue_available, livestock_day, can_hire, hunting_days, evening
 
 
 class DesignTests(unittest.TestCase):
@@ -135,7 +135,7 @@ class DesignTests(unittest.TestCase):
         self.assertGreaterEqual(r['start']['reserve_water'],14*u['water_per_person_day'])
         for sold,remaining in enumerate([1,0,-1]):
             cash, food = hunting_days(r,5,sold,rebuilding=True)
-            self.assertGreaterEqual(cash,2*u['hire_cents']+14*u['base_travel_cents'])
+            self.assertGreaterEqual(cash,2*u['hire_cents'])
             self.assertEqual(food-14*u['food_per_person_day'],remaining)
 
     def test_unconscious_days(self):
@@ -197,7 +197,7 @@ class DesignTests(unittest.TestCase):
         r = design.read('ranch')
         def trip(n,found):
             return battle.expedition_trial(r,2,7,n,6,found,pack_horse=True)
-        self.assertEqual(trip(2,10),dict(food=17.5,water=14,pay=1400,searches=2,loot=8))
+        self.assertEqual(trip(2,10),dict(food=17.5,water=14,pay=1260,searches=2,loot=8))
         self.assertEqual(trip(1,10)['loot'],6)
         self.assertEqual(trip(2,3)['loot'],3)
         self.assertEqual(trip(0,10)['loot'],0)
@@ -494,32 +494,16 @@ class DesignTests(unittest.TestCase):
     def test_trip_size(self):
         r = design.read('ranch')
         self.assertEqual(battle.expedition_trial(r,4,7,3,2,7),
-                         dict(food=28,water=28,pay=2800,searches=2,loot=6))
+                         dict(food=28,water=28,pay=2520,searches=2,loot=6))
         self.assertEqual(battle.expedition_trial(r,1,7,0,3,7)['loot'],0)
-
-    def test_owner_income(self):
-        r = design.read('ranch')
-        for client, contract in r['contract_examples'].items():
-            n = contract['recommended']
-            self.assertGreater(contract_quote(r,client,n,n)['profit'],0)
-        self.assertEqual([contract_quote(r,'farmers',n,n)['profit'] for n in range(1,5)],
-                         [3450,2100,750,-600])
-        stocked = contract_quote(r,'farmers',2,2,stored_food=14)
-        self.assertEqual((stocked['cash_required'],stocked['cash_change'],stocked['profit']),(600,2800,2100))
-        self.assertEqual(contract_quote(r,'farmers',2,0)['profit'],2700)
-        self.assertEqual(contract_quote(r,'farmers',2,0,extra_cents=400)['profit'],2300)
 
     def test_payroll(self):
         r = design.read('ranch')
-        self.assertEqual(travel_rate(r,'normal',0,()),100)
-        self.assertEqual(travel_rate(r,'hard',800,['tracks','tracks']),180)
-        self.assertEqual(travel_rate(r,'extreme',2800,['a','b','c']),260)
-        pair = [(0,()),(800,('tracks',))]
-        quote = contract_quote(r,'farmers',2,0,profiles=pair)
-        self.assertEqual((quote['wages'],quote['profit']),(1680,2420))
-        for key in ('bank_trial','bankers'):
-            n = r['contract_examples'][key]['recommended']
-            self.assertGreater(contract_quote(r,key,n,n,profiles=[(2800,('a','b'))]*n)['profit'],0)
+        self.assertEqual([travel_rate(r,'normal',0,(),ask) for ask in (0,25,50,75,100)],[80,85,90,95,100])
+        self.assertEqual(travel_rate(r,'hard',800,['tracks','tracks']),160+40+20)
+        self.assertEqual(travel_rate(r,'extreme',2800,['a','b','c'],100),300+80+40)
+        rows = [travel_rate(r,'normal',xp,(),ask) for xp in r['recruitment']['tier_xp'] for ask in (0,100)]
+        self.assertEqual(rows,sorted(rows))
 
     def test_hunt_return(self):
         import json
@@ -617,8 +601,6 @@ class DesignTests(unittest.TestCase):
             self.assertEqual(rank_index(r,xp),tier)
             if tier:
                 self.assertEqual(rank_index(r,xp-1),tier-1)
-        self.assertEqual(travel_rate(r,'extreme',7000,['a','b']),300)
-        self.assertEqual(contract_quote(r,'bankers',4,0,profiles=[(7000,('a','b'))]*4)['profit'],6200)
         r['recruitment']['by_rating'][0]['weights']=[99,0,0,0,1,0,0]
         with self.assertRaisesRegex(ValueError,'Порог'):
             design.validate_ranch(self.r,r)

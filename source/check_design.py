@@ -182,7 +182,7 @@ def validate_ranch(rules, ranch):
             and r['owner_recovery_days']>0, 'Охота доступна при разорении')
     rec = ranch['recruitment']
     xp = rec['tier_xp']
-    require(rec['interval_days']==7 and len(rec['tiers'])==len(u['level_bonus'])==len(xp)>=7
+    require(rec['interval_days']==7 and len(rec['tiers'])==len(u['wage_cents'])==len(xp)>=7
             and xp==sorted(set(xp)) and xp[0]==0 and xp[-1]>0, 'Ранги найма')
     starts = [row['from'] for row in rec['by_rating']]
     require(starts[0]==0 and starts==sorted(set(starts)),'Рейтинг ранчо')
@@ -197,6 +197,8 @@ def validate_ranch(rules, ranch):
             'Срок простоя и шанс новой встречи')
     require(all(c['risk'] in u['risk_bonus'] for c in ranch['contract_examples'].values()),
             'Надбавка за риск')
+    wages = [c for pair in u['wage_cents'] for c in pair]
+    require(wages==sorted(wages) and all(low<high for low,high in u['wage_cents']), 'Ставки по рангам')
     require(u['grace_days']==2 and u['can_rehire_departed'],
             'Содержание наёмников')
     require(min(start['beds'],start['candidates'])>=2 and min(start['reserve_food'],start['reserve_water'])>0, 'Базовые наём и обучение')

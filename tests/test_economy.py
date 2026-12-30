@@ -1,8 +1,10 @@
 from pathlib import Path
 import importlib.util
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'source'))
 
 
 def load(name):
@@ -35,7 +37,9 @@ class EconomyTest(unittest.TestCase):
         profit = [c['trip'] for c in chapters]
         self.assertEqual(profit, sorted(profit))
         self.assertGreater(profit[0], 0)
-        self.assertTrue(all(2 <= c['trips'] <= 7 for c in chapters))
+        self.assertEqual(chapters[0]['trips'], 2)
+        self.assertTrue(all(4 <= c['trips'] <= 6 for c in chapters[1:]))
+        self.assertTrue(all(.15 <= c['wages'] / c['fee'] <= .25 for c in chapters))
 
     def test_order_pay(self):
         kinds = e.read('prices')['orders']['kinds']
@@ -51,7 +55,7 @@ class EconomyTest(unittest.TestCase):
             for key, k in kinds.items():
                 for men in k['men']:  # the slowest trip of a full house still pays every fighter
                     for d in range(1, k['longest'] + 1):
-                        self.assertGreaterEqual(e.order_left(key, n, men, 3 if n == 1 else 4, d), 0, (key, n, men, d))
+                        self.assertGreaterEqual(e.order_left(key, n, men, 3 if n == 1 else 4, d, dear=True), 0, (key, n, men, d))
         for key in kinds:
             pay = [e.order_pay(key, n, 4) for n in range(1, 11)]
             self.assertEqual(pay, sorted(set(pay)))
