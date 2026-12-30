@@ -193,6 +193,16 @@
     "knockout": "Нокаут",
     "hip": "Выстрел от бедра"
   },
+  "native_hires": {
+    "status": "draft",
+    "agreed": ["many_native_hires", "bow_percent_70", "strong_aim_and_strength", "passive_bow_bonus", "some_know_poison"],
+    "share_percent": 30,
+    "bow_percent": 70,
+    "stats": {"strength": 5, "endurance": 3, "initiative": 3, "shoot": 5, "melee": 2, "mobility": 4},
+    "keep": ["strength", "shoot"],
+    "passive": "bowman",
+    "poison": {"percent": 30, "after_boss": 6}
+  },
   "backgrounds": {
     "trapper": {
       "name": "Траппер",

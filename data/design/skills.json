@@ -31,6 +31,7 @@
   "sharp_blade": {"name": "Острое лезвие", "for": "melee", "levels": [{"text": "Кровь от ножа, топора и сабли идёт сильнее, {bleed_percent}%", "bleed_percent": 200, "slow_cells": 0}, {"text": "И снижает скорость на {slow_cells} клетку", "bleed_percent": 200, "slow_cells": 1}]},
   "hard_head": {"name": "Крепкая голова", "for": "melee", "levels": [{"text": "Нас оглушают реже, {stunned_percent}% обычного шанса", "stunned_percent": 50}, {"text": "Не оглушают совсем", "stunned_percent": 0}]},
   "marksman": {"name": "Меткий глаз", "for": "shooter", "levels": [{"text": "«Прицеливание» точнее ещё на {aim_more} пунктов", "aim_more": 5}, {"text": "На {aim_more}", "aim_more": 10}]},
+  "bowman": {"name": "Верный лук", "for": "shooter", "levels": [{"text": "Стрела точнее на {aim_more} пунктов", "aim_more": 5}, {"text": "На {aim_more}", "aim_more": 10}]},
   "steady_hand": {"name": "Твёрдая рука", "for": "shooter", "levels": [{"text": "Удар сбивает нам {shaken} пунктов точности вместо {usual}", "shaken": 20, "usual": 40}, {"text": "Не сбивает", "shaken": 0, "usual": 40}]},
   "tough": {"name": "Живучий", "for": "any", "levels": [{"text": "Здоровья больше на {health}", "health": 10}, {"text": "На {health}", "health": 20}]},
   "cool_head": {"name": "Хладнокровие", "for": "any", "levels": [{"text": "В первом ходу [собранности](STATS.md#собранность) больше на {focus}", "focus": 2}, {"text": "На {focus}", "focus": 3}]},

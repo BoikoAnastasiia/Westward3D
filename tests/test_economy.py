@@ -37,6 +37,25 @@ class EconomyTest(unittest.TestCase):
         self.assertGreater(profit[0], 0)
         self.assertTrue(all(2 <= c['trips'] <= 7 for c in chapters))
 
+    def test_order_pay(self):
+        kinds = e.read('prices')['orders']['kinds']
+        for n in range(1, 11):
+            pay = [e.order_pay('ordinary', n, 3, d) for d in range(1, 12)]
+            self.assertEqual(pay, sorted(pay, reverse=True))  # faster never pays less
+            full = e.order_pay('ordinary', n, 3)
+            self.assertAlmostEqual(pay[0] / full, 1.3, delta=.02)
+            self.assertAlmostEqual(pay[-1] / full, .5, delta=.02)
+            for d in (2, 3, 4, 6):  # the same pay is shared by those who went
+                left = [e.order_profit('ordinary', n, 3, party, d) for party in (1, 2, 3, 4)]
+                self.assertEqual(left, sorted(left, reverse=True))
+            for key, k in kinds.items():
+                for men in k['men']:
+                    self.assertGreater(e.order_profit(key, n, men, men), 0)
+        for key in kinds:
+            pay = [e.order_pay(key, n, 4) for n in range(1, 11)]
+            self.assertEqual(pay, sorted(set(pay)))
+        self.assertGreater(e.order_pay('ordinary', 3, 4), e.order_pay('ordinary', 3, 3))
+
     def test_same_price_everywhere(self):
         p, loot = e.read('prices')['supplies'], e.read('loot')
         found = {r['name']: r['value_cents'] for r in loot['chest']['table']}

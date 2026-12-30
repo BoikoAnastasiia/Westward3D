@@ -245,17 +245,26 @@ def hire_price(ranch, tier, chapter):
     return round(cents * (100 + grow['step_percent'] * (chapter - grow['base'])) / 10000) * 100
 
 
-def novice_stats(people, background, rng):
+def novice_stats(people, background, rng, start=None, keep=()):
     """Move single points between two stats, keeping bounds and the total."""
     limits = people['limits']
     low, high = limits['novice_stat']
-    stats = dict(people['backgrounds'][background]['stats'])
+    stats = dict(start or people['backgrounds'][background]['stats'])
     for _ in range(limits['novice_shifts']):
-        source = rng.choice([k for k in stats if stats[k]>low])
+        source = rng.choice([k for k in stats if stats[k]>low and k not in keep])
         target = rng.choice([k for k in stats if stats[k]<high and k!=source])
         stats[source] -= 1
         stats[target] += 1
     return stats
+
+
+def native_novice(people, background, rng, bosses_beaten=0):
+    """Most native hires are archers: strong, sharp and with a bow perk instead of the one from the past."""
+    n = people['native_hires']
+    if rng.randrange(100) >= n['bow_percent']:
+        return dict(archer=False, poison=False, stats=novice_stats(people, background, rng))
+    poison = bosses_beaten >= n['poison']['after_boss'] and rng.randrange(100) < n['poison']['percent']
+    return dict(archer=True, poison=poison, stats=novice_stats(people, background, rng, n['stats'], n['keep']))
 
 
 def weekly_visit(ranch, backgrounds, visits, day, built, rng, rating=0):

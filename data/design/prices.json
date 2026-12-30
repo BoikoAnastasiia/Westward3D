@@ -32,11 +32,25 @@
   "dynamite": 485,
   "food_day": 50
  },
+ "orders": {
+  "status": "draft",
+  "agreed": ["faster_pays_more", "slower_pays_less", "same_pay_for_any_party_size", "pay_depends_on_order"],
+  "danger_cents": [700, 750, 900, 1200, 1450, 1700, 2250, 2550, 2950, 3400],
+  "leader_counts_as": 2,
+  "early_day_percent": 10, "early_max_percent": 30,
+  "late_day_percent": 15, "late_floor_percent": 50,
+  "kinds": {
+   "easy": {"name": "Лёгкий", "days": 2, "fights": 1, "men": [2, 2]},
+   "ordinary": {"name": "Обычный", "days": 4, "fights": 2, "men": [2, 4]},
+   "long": {"name": "Дальний", "days": 6, "fights": 3, "men": [3, 4]},
+   "sheriff": {"name": "От шерифа", "days": 3, "fights": 1, "leader": true, "men": [3, 4]},
+   "boss": {"name": "Письмо с боссом", "days": 4, "fights": 1, "leader": true, "men": [4, 4]}
+  }
+ },
  "trial": {
-  "family_fee_cents": [4800, 7200, 11000, 13000, 15000, 17000, 22000, 24000, 28000, 32000],
   "guards": [2, 3, 4, 4, 4, 4, 4, 4, 4, 4],
   "guard_rank": [1, 1, 2, 2, 3, 4, 5, 5, 6, 7],
-  "days": [7, 7, 7, 5, 5, 5, 5, 5, 5, 5],
+  "order": "ordinary",
   "loot_cents": 1000,
   "ranch_week_cents": [200, 500, 800, 1000, 1200, 1500, 1500, 1500, 1500, 1500],
   "other_cents": [1500, 6000, 30000, 14000, 20000, 26000, 40000, 40000, 30000, 100000]

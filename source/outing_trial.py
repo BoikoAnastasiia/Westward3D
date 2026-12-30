@@ -2,6 +2,7 @@
 from random import Random
 from statistics import median
 
+from economy_trial import order_pay
 from loot_table import hide_chance, spoiled_hide
 from price_catalog import ROOT, read, usd
 
@@ -70,7 +71,7 @@ def summary(trials=2000):
 
 
 def render():
-    s, c, fee = summary(), O['crops'], read('prices')['trial']['family_fee_cents']
+    s, c, fee = summary(), O['crops'], [order_pay('ordinary', n, m) for n, m in ((1, 2), (10, 4))]
     names = lambda ids: ', '.join(ITEMS[k]['name'].lower() for k in ids)
     beasts = lambda ids: ', '.join(LOOT['animals'][k]['name'].split(',')[0].lower() for k in ids)
     lines = ['# Деньги и вылазки рядом с ранчо', '',

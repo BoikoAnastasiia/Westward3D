@@ -696,6 +696,21 @@ class DesignTests(unittest.TestCase):
         drawn = Path(design.__file__).resolve().parents[1]/'design/RANCH_PLAN.svg'
         self.assertEqual(drawn.read_text(encoding='utf-8'),render())
 
+    def test_native_hires_are_mostly_archers(self):
+        from ranch_trial import native_novice
+        people, need = design.read('people'), design.read('combat')['strength_by_level']['bow'][0]
+        self.assertIn(people['native_hires']['passive'],design.read('skills')['passive'])
+        many = [native_novice(people,'trapper',Random(i),6) for i in range(4000)]
+        archers = [m for m in many if m['archer']]
+        self.assertAlmostEqual(len(archers)/len(many),.7,delta=.03)
+        self.assertAlmostEqual(sum(m['poison'] for m in archers)/len(archers),.3,delta=.03)
+        for m in many:
+            self.assertEqual(sum(m['stats'].values()),people['limits']['novice_total'])
+        for m in archers:
+            self.assertGreaterEqual(m['stats']['strength'],need)
+            self.assertEqual(m['stats']['shoot'],5)
+        self.assertFalse(any(native_novice(people,'trapper',Random(i),5)['poison'] for i in range(500)))
+
     def test_every_level_gives_its_total(self):
         r = design.read('ranch')
         for field,name,totals in (('beds','home',[3,5,6,8]),('stalls','stable',[4,6,6,8]),('hen_capacity','coop',[5,10]),

@@ -55,7 +55,7 @@ class StatsTests(unittest.TestCase):
     def test_one_page_lists_every_skill_and_perk(self):
         page = (ROOT / 'design/FIGHTER.md').read_text(encoding='utf-8')
         arsenal = (ROOT / 'design/ARSENAL.md').read_text(encoding='utf-8')
-        for title, count in (('## Активные приёмы', 21), ('## Пассивные перки', 10)):
+        for title, count in (('## Активные приёмы', 21), ('## Пассивные перки', 11)):
             part = arsenal.split(title + '\n')[1].split('\n## ')[0]
             names = [l.split('|')[1].strip(' *') for l in part.split('\n') if l.startswith('| ')][1:]
             self.assertEqual(len(names), count)

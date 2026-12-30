@@ -7,18 +7,43 @@ def read(n):
     return json.loads((ROOT / 'data/design' / f'{n}.json').read_text(encoding='utf-8'))
 
 
+def daily(n, prices, ranch):
+    """Wage and food of one fighter for a day, of the rank that fits the chapter."""
+    rank = prices['trial']['guard_rank'][n - 1]
+    return ranch['upkeep']['base_travel_cents'] + ranch['upkeep']['level_bonus'][rank - 1] + prices['supplies']['food_day']
+
+
+def order_pay(kind, n, men, days=None, prices=None, ranch=None):
+    """What the letter promises. men is the advised number, our real party does not change the pay."""
+    prices, ranch = prices or read('prices'), ranch or read('ranch')
+    o = prices['orders']
+    k = o['kinds'][kind]
+    fights = k['fights'] + o['leader_counts_as'] * k.get('leader', False)
+    full = men * (k['days'] * daily(n, prices, ranch) + fights * o['danger_cents'][n - 1])
+    early = k['days'] - (days or k['days'])
+    percent = (min(100 + early * o['early_day_percent'], 100 + o['early_max_percent']) if early > 0
+               else max(100 + early * o['late_day_percent'], o['late_floor_percent']))
+    return round(full * percent / 10000) * 100
+
+
+def order_profit(kind, n, men, party, days=None):
+    """Pay minus wages and food of the people who really went. Loot is not counted."""
+    prices, ranch = read('prices'), read('ranch')
+    days = days or prices['orders']['kinds'][kind]['days']
+    return order_pay(kind, n, men, days) - party * days * daily(n, prices, ranch)
+
+
 def chapter(n, prices=None, ranch=None, chapters=None):
     """Money of one chapter in cents. Fights, deaths and side orders are not counted."""
     prices, ranch, chapters = prices or read('prices'), ranch or read('ranch'), chapters or read('chapters')
-    t, u, i = prices['trial'], ranch['upkeep'], n - 1
-    men, days = t['guards'][i], t['days'][i]
-    wage = u['base_travel_cents'] + u['level_bonus'][t['guard_rank'][i] - 1]
-    spent = men * days * (wage + prices['supplies']['food_day'])
-    trip = t['family_fee_cents'][i] - spent + t['loot_cents'] + t['ranch_week_cents'][i]
+    t, i = prices['trial'], n - 1
+    men, days = t['guards'][i], prices['orders']['kinds'][t['order']]['days']
+    fee = order_pay(t['order'], n, men, prices=prices, ranch=ranch)
+    trip = fee - men * days * daily(n, prices, ranch) + t['loot_cents'] + t['ranch_week_cents'][i]
     build = sum(level['cost'].get('money', 0) for b in chapters['buildings'].values()
                 for level in b['levels'] if level['chapter'] == n)
     need = build + t['other_cents'][i]
-    return dict(trip=trip, build=build, other=t['other_cents'][i], trips=-(-need // trip))
+    return dict(fee=fee, trip=trip, build=build, other=t['other_cents'][i], trips=-(-need // trip))
 
 
 def comeback(plots, ranch=None, homestead=None, food_yield=None):
@@ -46,6 +71,34 @@ def usd(cents):
     return ('$' + f'{cents / 100:.2f}').replace('.00', '').replace('.', ',')
 
 
+def order_lines():
+    p, ranch = read('prices'), read('ranch')
+    o = p['orders']
+    day = lambda n: usd(daily(n, p, ranch))
+    show = 3
+    lines = ['## Сколько платят за заказ', '',
+             '**Решено автором.** Оплата зависит от заказа. Довели быстрее — платят больше, медленнее — меньше. В письме сказано, сколько людей советуют взять. '
+             'Пришли вдвоём вместо троих — сложнее, но плата та же, и делим её мы сами: каждому наёмнику идут деньги, еда и вода за каждый день. Формула и числа — предложение.', '',
+             '**Плата = люди × (дни × расходы на человека + бои × плата за опасность) × скорость**', '',
+             '- **Люди** — сколько советует письмо, а не сколько мы взяли.',
+             f'- **Дни** — обычный срок из письма. Расходы на человека за день: от {day(1)} в первой главе до {day(10)} в последней.',
+             f"- **Бои** — сколько ждём по дороге. Главарь и босс считаются за {o['leader_counts_as']}.",
+             f"- **Плата за опасность** растёт по главам: {', '.join(usd(c) for c in o['danger_cents'])}.",
+             f"- **Скорость.** За каждый день раньше срока +{o['early_day_percent']}%, но не больше +{o['early_max_percent']}%. За каждый день позже −{o['late_day_percent']}%, но половину платят всегда.", '',
+             '| Заказ | Дней | Боёв | Советуют людей | Глава 1 | Глава 3 | Глава 6 | Глава 10 |', '|---|---:|---|---:|---:|---:|---:|---:|']
+    for key, k in o['kinds'].items():
+        men = k['men'][1] if key != 'ordinary' else 3
+        cells = [usd(order_pay(key, n, 2 if n == 1 else men)) if n > 1 or key in ('easy', 'ordinary', 'boss') else '—' for n in (1, 3, 6, 10)]
+        lines.append(f"| {k['name']} | {k['days']} | {k['fights']}{' и главарь' if key == 'sheriff' else ' и босс' if key == 'boss' else ''} | {men} | {' | '.join(cells)} |")
+    lines += ['', 'В первой главе всего три места в доме, поэтому любой заказ рассчитан на двоих.', '',
+              f'**Пример.** Глава {show}, обычный заказ: советуют троих, срок 4 дня. Сколько останется нам после жалованья и еды, без добычи:', '',
+              '| Взяли | За 2 дня | За 3 дня | За 4 дня, в срок | За 6 дней |', '|---|---:|---:|---:|---:|',
+              '| Заказчик платит | ' + ' | '.join(usd(order_pay('ordinary', show, 3, d)) for d in (2, 3, 4, 6)) + ' |']
+    for party, word in ((2, 'Двоих, труднее'), (3, 'Троих, как советуют'), (4, 'Четверых, легче')):
+        lines.append(f"| {word} | " + ' | '.join(usd(order_profit('ordinary', show, 3, party, d)) for d in (2, 3, 4, 6)) + ' |')
+    return lines + ['', 'Двое получают больше, но против 2–3 врагов побеждают [гораздо реже](ENEMIES.md#главы-и-письма). Обход по сёлам почти без боёв, зато и заработок меньше.']
+
+
 def render():
     p, ranch = read('prices'), read('ranch')
     guns = read('chapters')
@@ -69,18 +122,19 @@ def render():
              '[цены и заработки 1870-х](https://libraryguides.missouri.edu/pricesandwages/1870-1879). '
              'Первые два — популярные пересказы, цены приблизительные. Надёжной цены мустанга и першерона не нашли.', '',
              'Цены всех вещей — в [каталоге](CATALOG.md): у каждой одна базовая цена.', '',
+              *order_lines(), '',
               '## Хватает ли заработка', '',
-              'Расчёт семейного рейса. Прибыль — это плата заказчика минус жалованье и еда, плюс добыча '
+              'Расчёт обычного семейного заказа на 4 дня с [оплатой по формуле](#сколько-платят-за-заказ). Прибыль — это плата заказчика минус жалованье и еда, плюс добыча '
               f"{usd(p['trial']['loot_cents'])} и доход ранчо за это время. «Остальное» — оружие, одежда и лошади главы.", '',
               '| Глава | Платит семья | Прибыль рейса | Постройки | Остальное | Рейсов |', '|---:|---:|---:|---:|---:|---:|']
     total = 0
     for n in range(1, 11):
         c = chapter(n, p, ranch, guns)
         total += c['trips']
-        lines.append(f"| {n} | {usd(p['trial']['family_fee_cents'][n - 1])} | {usd(round(c['trip'], -2))} | "
+        lines.append(f"| {n} | {usd(c['fee'])} | {usd(round(c['trip'], -2))} | "
                      f"{usd(c['build']) if c['build'] else '—'} | {usd(c['other'])} | {c['trips']} |")
     lines += ['', f'Всего {total} рейсов на игру. В десятой главе «остальное» — это скаковая за $1000.', '',
-              '**Что здесь предположение.** Плата по главам, добыча, доход ранчо и сумма на оружие с лошадьми назначены на глаз. '
+              '**Что здесь предположение.** Плата за опасность по главам, добыча, доход ранчо и сумма на оружие с лошадьми назначены на глаз. '
               'Не учтены гибель людей, лечение, покупка материалов, продажа жеребят и другие заказы. [Опыт](JOURNEY.md#опыт) пока рассчитан на 16 рейсов: выживший боец станет асом уже в четвёртой главе.', '',
               '## Если погиб весь отряд', '',
               '**Решено автором.** Хозяин всегда может сам собрать на новый поход: охотой, огородом и продажей. Числа — предложение. '

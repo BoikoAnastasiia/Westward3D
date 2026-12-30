@@ -18,7 +18,7 @@ class RulesTest(unittest.TestCase):
     def test_every_skill_has_two_levels_a_price_and_a_chapter(self):
         self.assertEqual(set(SKILLS['active']), set(COMBAT['skill_cost']))
         self.assertEqual(set(SKILLS['active']), set(r.opened()))
-        self.assertEqual((len(SKILLS['active']), len(SKILLS['passive'])), (21, 10))
+        self.assertEqual((len(SKILLS['active']), len(SKILLS['passive'])), (21, 11))
         for levels in [*SKILLS['active'].values(), *(p['levels'] for p in SKILLS['passive'].values())]:
             self.assertEqual(len(levels), 2)
             self.assertEqual(set(levels[0]), set(levels[0]) & set(levels[1]))

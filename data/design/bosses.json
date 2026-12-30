@@ -8,7 +8,7 @@
   {"chapter": 3, "phases": [{"text": "Верхом: наскоки по прямой, останавливает баррикада", "status": "agreed", "skill": "mounted_charge"}, {"text": "Пешком с дробовиком идёт вплотную", "status": "agreed", "weapon": "shotgun"}]},
   {"chapter": 4, "phases": [{"text": "Разбег по прямой. Цель падает, стоящий за ней отлетает. Направление видно за {warning} ход", "status": "agreed", "skill": "ram", "warning": 1}]},
   {"chapter": 5, "phases": [{"text": "Кнут на {range} клетки: рваная рана, помогает только жгут. Динамит через {delay} ход снимает {dynamite}% здоровья, соседям {near}%", "status": "agreed", "skill": "gash", "weapon": "whip", "range": 3, "delay": 1, "dynamite": 80, "near": 30}]},
-  {"chapter": 6, "phases": [{"text": "Отравленное оружие: {poison} здоровья за ход, {turns} хода, нужно противоядие", "status": "agreed", "skill": "poison", "poison": 10, "turns": 3}]},
+  {"chapter": 6, "phases": [{"weapon": "bow", "text": "Стреляет отравленными стрелами из лука: {poison} здоровья за ход, {turns} хода, нужно противоядие", "status": "agreed", "skill": "poison", "poison": 10, "turns": 3}]},
   {"chapter": 7, "phases": [{"text": "Картечница простреливает полосы. Картечницу можно сломать", "status": "agreed", "weapon": "gatling", "breakable": true}, {"text": "Человек с двумя револьверами, {shots} выстрела наобум", "status": "agreed", "skill": "two_guns", "shots": 4}]},
   {"chapter": 8, "phases": [{"text": "Прячется в дыму. Стреляем на слух в область {area} × {area}", "status": "draft", "skill": "smoke_screen", "area": 3}]},
   {"chapter": 9, "phases": [{"text": "Держит заложника: в {hostage_percent}% случаев пуля попадёт в него. Помощники убиты — заложник вырывается", "status": "agreed", "hostage_percent": 80, "freed_when": "helpers_dead"}]},
