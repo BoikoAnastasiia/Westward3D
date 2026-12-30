@@ -95,13 +95,14 @@ class CraftingTest(unittest.TestCase):
         self.assertEqual([hide_chance(s, 'shotgun') for s in (0, 1, 5)], [0, 20, 75])
 
     def test_spoiled_hide_is_much_worse_than_a_whole_one(self):
+        from loot_table import spoiled_leather
         spoiled = self.loot['hunting']['spoiled_hide']
-        self.assertEqual(craft.DATA['recipes']['leather']['need'], {'spoiled_hide': spoiled['per_leather']})
+        self.assertEqual(craft.DATA['recipes']['leather']['need'], {'spoiled_hide': 1})
         self.assertEqual(c.read('goods')['priced']['spoiled_hide'], spoiled['cents'])
-        for a in self.loot['animals'].values():
-            if a['leather']:
-                self.assertLessEqual(2 / spoiled['per_leather'], a['leather'], a['name'])
-                self.assertLess(spoiled['cents'], a['hide_cents'], a['name'])
+        got = {k: spoiled_leather(self.loot, a['leather']) for k, a in self.loot['animals'].items()}
+        self.assertEqual([got[k] for k in ('rabbit', 'raccoon', 'fox', 'coyote', 'bear')], [0, 1, 1, 1, 1])
+        for k, a in self.loot['animals'].items():
+            self.assertTrue(got[k] < a['leather'] or not a['leather'], k)
 
     def test_no_recipe_prints_money(self):
         """Buy every part at the best discount, sell at the best price: still a loss."""

@@ -1,77 +1,77 @@
-"""Offline check of plot, supply chains, milestone reachability and progress."""
-import json
+"""The seven buildings of chapters.json: what is open, what it costs, what it gives."""
 from itertools import combinations
-from pathlib import Path
+
+from price_catalog import read
 
 
-def check_site(ranch, resources):
-    plot = ranch['plot']
-    areas, projects = plot['areas'], ranch['projects']
-    for name,(x,y,w,h) in areas.items():
-        if not (w>0 and h>0 and 0<=x<=plot['width']-w and 0<=y<=plot['height']-h):
-            raise ValueError('Граница участка '+name)
-    for a,b in combinations(areas,2):
-        x,y,w,h = areas[a]
-        i,j,u,v = areas[b]
-        if x<i+u and i<x+w and y<j+v and j<y+h:
-            raise ValueError('Пересечение '+a+' '+b)
-    unlocked, done = {None}, set()
-    purchases = set()
-    for stage in [None,*ranch['milestones']]:
-        if stage:
-            gate = ranch['milestones'][stage]
-            capacity = ranch['start']['staff_capacity'] + sum(
-                projects[k]['add'].get('staff_capacity',0) for k in done)
-            if not set(gate['requires'])<=done or not 1<=gate['min_crew']<=min(4,capacity):
-                raise ValueError('Недостижимая веха '+stage)
-            horse = gate['horse_id']
-            stalls = sum(projects[k]['add'].get('private_stalls',0) for k in done)
-            offer = ranch['story_horses'].get(horse,{})
-            price = ranch['livestock']['purchase_cents'].get(offer.get('price_tier'),0)
-            if horse in purchases or price<=0 or stalls<=len(purchases):
-                raise ValueError('Недоступная сюжетная лошадь '+stage)
-            purchases.add(horse)
-            unlocked.add(stage)
-        before = None
-        while len(done)!=before:
-            before=len(done)
-            available={k for k,item in resources['items'].items()
-                       if {'buy','gather'}.intersection(item['sources'])}
-            if 'I' not in unlocked:
-                available.discard('beam')
-            for job in resources['jobs'].values():
-                if job.get('requires_project') in done and set(job['cost'])<=available:
-                    available.update(job.get('output',{}))
-            for k,made in json.loads((Path(__file__).resolve().parents[1]/'data/design/recipes.json').read_text(encoding='utf-8'))['recipes'].items():
-                if k in resources['items'] and made['place'] in done and set(made['need'])<=available:
-                    available.add(k)
-            for k,job in projects.items():
-                if (job['area'] in areas and job['chapter'] in unlocked and
-                        set(job['requires'])<=done and set(job['materials'])<=available):
-                    done.add(k)
-    if set(projects)!=done:
-        raise ValueError('Недоступная стройка '+str(set(projects)-done))
+def levels(ranch, chapters=None):
+    """Every upgrade by its id, such as home_2. The optional coop comes from ranch.json."""
+    chapters = chapters or read('chapters')
+    out = {f'{k}_{i}': v for k, b in chapters['buildings'].items() for i, v in enumerate(b['levels'], 1)}
+    return out | {f'coop_{i}': v for i, v in enumerate(ranch['poultry']['levels'], 1)}
 
 
-def work(ranch, state, key, hours):
-    """State is a design fixture. Caller passes available hours of this day."""
-    job = ranch['projects'][key]
-    if (key in state['built'] or not set(job['requires'])<=state['built'] or
-            (job['chapter'] and job['chapter'] not in state['chapters'])):
+def before(key):
+    name, n = key.rsplit('_', 1)
+    return f'{name}_{int(n) - 1}' if n != '1' else None
+
+
+def capacity(ranch, built, field):
+    """The best finished level counts, the numbers are totals and never add up."""
+    known = levels(ranch)
+    return max(ranch['start'].get(field, 0), *(known[k].get(field, 0) for k in built), 0)
+
+
+def check_site(ranch, resources, chapters=None):
+    chapters = chapters or read('chapters')
+    plot, known = ranch['plot'], levels(ranch, chapters)
+    areas = plot['areas']
+    for name, (x, y, w, h) in areas.items():
+        if not (w > 0 and h > 0 and 0 <= x <= plot['width'] - w and 0 <= y <= plot['height'] - h):
+            raise ValueError('Граница участка ' + name)
+    for a, b in combinations(areas, 2):
+        x, y, w, h = areas[a]
+        i, j, u, v = areas[b]
+        if x < i + u and i < x + w and y < j + v and j < y + h:
+            raise ValueError('Пересечение ' + a + ' ' + b)
+    if set(plot['buildings']) != {k.rsplit('_', 1)[0] for k in known} or any(
+            not set(v) <= set(areas) for v in plot['buildings'].values()):
+        raise ValueError('Место для каждой постройки')
+    recipes, done = read('recipes')['recipes'], set()
+    for number, chapter in enumerate(chapters['chapters'], 1):
+        for key in chapter['projects']:
+            goods = {k for k, item in resources['items'].items() if {'buy', 'gather'} & set(item['sources'])}
+            goods |= {k for k, r in recipes.items() if r['place'] == 'home' or f"{r['place']}_{r['level']}" in done}
+            level = known[key]
+            if level['chapter'] != number or before(key) not in done | {None} or not set(level['cost']) - {'money'} <= goods:
+                raise ValueError('Недоступная стройка ' + key)
+            done.add(key)
+    if done != {k for k in known if not k.startswith('coop')}:
+        raise ValueError('Недоступная стройка вне глав')
+    tiers = [h['price_tier'] for h in ranch['story_horses'].values()]
+    if len(set(tiers)) != len(tiers) or not set(tiers) <= set(ranch['livestock']['purchase_cents']):
+        raise ValueError('Недоступная сюжетная лошадь')
+
+
+def start_build(ranch, state, key):
+    """Pay for everything once. Different buildings grow at the same time."""
+    level, name = levels(ranch)[key], key.rsplit('_', 1)[0]
+    if (key in state['built'] or before(key) not in state['built'] | {None} or level['chapter'] > state['chapter']
+            or any(k.rsplit('_', 1)[0] == name for k in state['growing'])):
         raise ValueError('Стройка закрыта')
-    left = state['remaining'].get(key,job['hours'])
-    if not 0<hours<=min(left,state['hours']):
-        raise ValueError('Недоступные часы')
-    if key not in state['remaining']:
-        if (state['cash']<job['cost_cents'] or
-                any(state['items'].get(k,0)<n for k,n in job['materials'].items())):
-            raise ValueError('Не хватает материалов или денег')
-        state['cash']-=job['cost_cents']
-        for k,n in job['materials'].items():
-            state['items'][k]-=n
-    state['hours']-=hours
-    if hours==left:
-        state['built'].add(key)
-        state['remaining'].pop(key,None)
-    else:
-        state['remaining'][key]=left-hours
+    need = dict(level['cost'])
+    cash = need.pop('money', 0)
+    if state['cash'] < cash or any(state['items'].get(k, 0) < n for k, n in need.items()):
+        raise ValueError('Не хватает материалов или денег')
+    state['cash'] -= cash
+    for k, n in need.items():
+        state['items'][k] -= n
+    state['growing'][key] = level['build']['days']
+
+
+def next_day(state):
+    for key in list(state['growing']):
+        state['growing'][key] -= 1
+        if not state['growing'][key]:
+            del state['growing'][key]
+            state['built'].add(key)

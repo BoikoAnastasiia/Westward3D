@@ -1,71 +1,80 @@
-"""Generate the schematic site plan with Pillow."""
-from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
-import json
-root = Path(__file__).resolve().parents[1]
-def read(n):
-    return json.loads((root/'data/design'/f'{n}.json').read_text())
-d=read('ranch')
-out=root/'design'
+"""Draw the site plan of the seven buildings into design/RANCH_PLAN.svg. No libraries needed."""
+from html import escape
 
-im=Image.new('RGB',(1740,2050),'#faf3e4')
-g=ImageDraw.Draw(im)
-ink='#362b25'; light='#fff9ed'; rust='#994625';green='#47614b';teal='#3f676d';gold='#94651f'
-def text(x,y,s,size=22,color=ink,font='Arial',anchor='la'):
-    f=ImageFont.truetype('/System/Library/Fonts/Supplemental/'+font+'.ttf',size)
-    g.text((x,y),s,font=f,anchor=anchor,fill=color)
-text(60,37,'Путь на Запад   /   Ранчо ветерана',48,ink,'Georgia Bold')
-text(60,111,'Генплан при полной застройке     •     64 × 104 условных клеток     •     Север вверху',24)
-def rect(x,y,w,h,fill,border=ink):
-    g.rectangle((x,y,x+w,y+h),fill,outline=border,width=2)
-x0,y0,u=60,180,17
-rect(x0,y0,64*u,104*u,'#ede1c5')
-for x in range(1,64):
-    g.line((x0+x*u,y0,x0+x*u,y0+104*u),fill='#dbceae' if x%4==0 else '#e6d9bb')
-for y in range(1,104):
-    g.line((x0,y0+y*u,x0+64*u,y0+y*u),fill='#dbceae' if y%4==0 else '#e6d9bb')
-for pts in [[(32,50),(32,30),(13.5,30),(13.5,11),(49,11)],[(32,30),(48.5,30),(48.5,11)],[(32,30),(32,12)],[(11,30),(14,30)]]:
-    g.line([(x0+int(x*u),y0+int(y*u)) for x,y in pts],fill='#d4b68c',width=17)
-labels={'meadow':('Ближний выгон|до 4 лошадей',green),'stud':('Племенной|двор • до 6',rust),'range':('Восточный выгон|до 8 лошадей',green),'house':('Главный дом|3 уровня',rust),'west':('Жилое крыло|+2 места',gold),'east':('Мастерская',gold),'clinic':('Лазарет',gold),'yard':('Учебный|двор',green),'bunks':('Казарма|+3 места',ink),'extension':('Крыло|+2 места',ink),'garden':('Большое поле    /    16 участков',green),'coop':('Курятник|и выгул',green),'stable':('Конюшня|до 2 лошадей',green),'depot':('Склад',teal),'reserve':('Резерв', '#827864'),'spring':('Родник',teal),'court':('Свободный двор', '#867052'),'gate':('Ворота', '#867052')}
-for k,(a,b,w,h) in d['plot']['areas'].items():
-    x,y,w,h=x0+a*u,y0+b*u,w*u,h*u
-    name,color=labels[k]
-    rect(x,y,w,h,color,light)
-    if k=='garden':
-        for i in range(4):
-            for j in range(4):
-                left,top=x+14+i*251,y+60+j*205
-                base,row=[('#b68042','#f1c778'),('#52693f','#97ac66'),('#85502f','#d98949'),('#647542','#b4c680')][(i+j*3)%4]
-                rect(left,top,238,192,base,light)
-                for z in range(12):
-                    g.line((left+7,top+9+z*15,left+230,top+9+z*15),fill=row,width=7)
-                g.ellipse((left+9,top+8,left+53,top+52),fill=ink)
-                text(left+31,top+30,str(1+j*4+i),21,light,'Arial Bold','mm')
-    parts=name.split('|')
-    for j,line in enumerate(parts):
-        text(x+w/2,y+(26 if k=='garden' else h/2)+(j-(len(parts)-1)/2)*29,line,
-             18 if w<170 else 21,light,'Arial Bold' if j==0 else 'Arial','mm')
-text(60,1980,'Цветом отмечены зоны строительства. Светлые дорожки связывают дворы.',21)
-x=1205
-text(x,177,'Дом в разрезе',34,ink,'Georgia Bold')
-for y,title,parts,color in [(260,'03   Мансарда',['Читальня','Сундуки'],teal),(448,'02   Второй этаж',['Зал карт','Кабинет старших'],teal),(640,'01   Первый этаж',['Кабинет','Кладовая','Общая комната','Спальня'],rust)]:
-    text(x,y,title,24,color,'Arial Bold')
-    for i,part in enumerate(parts):
-        xx=x+i%2*232; yy=y+44+i//2*91
-        rect(xx,yy,229,88,color,light)
-        text(xx+115,yy+44,part,21,light,'Arial','mm')
-text(x,910,'Штат по мере строительства',23,ink,'Arial Bold')
-text(x,956,'2   →   3   →   5   →   8   →   10',32,rust,'Arial Bold')
-text(x,1034,'До четырёх наёмников на один рейс.',21)
-text(x,1150,'Своя конюшня',34,green,'Georgia Bold')
-text(x,1220,'1   →   2   →   4   →   6   →   8',31,rust,'Arial Bold')
-text(x,1290,'Ветеран копит на лошадей',23)
-text(x,1325,'и сам выбирает их у заводчиков.',23)
-text(x,1390,'Выпас для четырёх лошадей.',23)
-text(x,1530,'Большое поле',34,green,'Georgia Bold')
-text(x,1600,'1   →   4   →   9   →   16',31,rust,'Arial Bold')
-text(x,1680,'Каждый участок засеваем целиком.',23)
-text(x,1730,'Внутри — длинные ряды посевов.',23)
-text(x,1780,'Отдельные растения поливать',23)
-text(x,1815,'и собирать вручную не нужно.',23)
-im.save(out/'RANCH_PLAN.png')
+from price_catalog import ROOT, read
+
+INK, LIGHT, RUST, GREEN, TEAL, GOLD, SAND = '#362b25', '#fff9ed', '#994625', '#47614b', '#3f676d', '#94651f', '#867052'
+X0, Y0, U = 60, 180, 17
+ROADS = ([(32, 50), (32, 30), (13.5, 30), (13.5, 11), (49, 11)], [(32, 30), (48.5, 30), (48.5, 11)], [(32, 30), (32, 12)], [(11, 30), (14, 30)])
+FIELDS = [('#b68042', '#f1c778'), ('#52693f', '#97ac66'), ('#85502f', '#d98949'), ('#647542', '#b4c680')]
+
+
+def text(x, y, said, size=22, color=INK, bold=False, title=False, middle=False):
+    font = 'Georgia, serif' if title else 'Arial, sans-serif'
+    return (f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" fill="{color}"'
+            f'{" font-weight=" + chr(34) + "bold" + chr(34) if bold or title else ""}'
+            f'{" text-anchor=" + chr(34) + "middle" + chr(34) if middle else ""}>{escape(said)}</text>')
+
+
+def rect(x, y, w, h, fill, border=LIGHT):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}" stroke="{border}" stroke-width="2"/>'
+
+
+def totals(name, field):
+    return [level[field] for level in read('chapters')['buildings'][name]['levels']]
+
+
+def render():
+    ranch = read('ranch')
+    plot, start = ranch['plot'], ranch['start']
+    beds, stalls = totals('home', 'beds'), totals('stable', 'stalls')
+    row = lambda values: '   →   '.join(map(str, dict.fromkeys(values)))
+    labels = {
+        'house': ('Главный дом|кабинет и кухня', RUST), 'west': (f'Жилое крыло|всего {beds[1]} мест', RUST),
+        'east': ('Мастерская', GOLD), 'clinic': ('Лазарет', GOLD), 'yard': ('Учебный|двор', GREEN),
+        'stable': (f'Конюшня|до {stalls[-1]} лошадей', GREEN), 'paddock': ('Загон|жеребята и мустанги', GREEN),
+        'breeding': ('Племенной|загон', GREEN), 'coop': ('Курятник|по желанию', TEAL), 'spring': ('Родник', TEAL),
+        'court': ('Свободный двор', SAND), 'gate': ('Ворота', SAND), 'garden': ('Большое поле, по желанию    /    16 участков', GREEN)}
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1740 2050">', '<rect width="1740" height="2050" fill="#faf3e4"/>',
+           text(60, 80, 'Путь на Запад   /   Ранчо', 48, title=True),
+           text(60, 133, f"Генплан при полной застройке   •   {plot['width']} × {plot['height']} условных клеток   •   Север вверху", 24),
+           rect(X0, Y0, plot['width'] * U, plot['height'] * U, '#ede1c5', INK)]
+    for points in ROADS:
+        line = ' '.join(f'{X0 + x * U},{Y0 + y * U}' for x, y in points)
+        out.append(f'<polyline points="{line}" fill="none" stroke="#d4b68c" stroke-width="17"/>')
+    for key, (a, b, w, h) in plot['areas'].items():
+        name, color = labels[key]
+        x, y, w, h = X0 + a * U, Y0 + b * U, w * U, h * U
+        out.append(rect(x, y, w, h, color))
+        if key == 'garden':
+            for n in range(16):
+                left, top = x + 14 + n % 4 * 251, y + 60 + n // 4 * 205
+                base, crop = FIELDS[(n % 4 + n // 4 * 3) % 4]
+                out.append(rect(left, top, 238, 192, base))
+                out += [f'<rect x="{left + 7}" y="{top + 6 + z * 15}" width="223" height="7" fill="{crop}"/>' for z in range(12)]
+                out += [f'<circle cx="{left + 31}" cy="{top + 30}" r="22" fill="{INK}"/>',
+                        text(left + 31, top + 37, str(n + 1), 21, LIGHT, bold=True, middle=True)]
+        parts = name.split('|')
+        middle = y + (26 if key == 'garden' else h / 2) + 7
+        for i, said in enumerate(parts):
+            out.append(text(x + w / 2, middle + (i - (len(parts) - 1) / 2) * 27, said, 18, LIGHT, bold=not i, middle=True))
+    out.append(text(60, 1998, 'Светлые дорожки связывают дворы. Главы, цены и материалы — в плане дома.', 21))
+    x = 1205
+    out.append(text(x, 208, 'Дом внутри', 34, title=True))
+    for y, title, rooms, color in [(262, 'Второй этаж, последний уровень', ['Спальни', 'Спальни'], TEAL),
+                                   (450, 'Первый этаж', ['Кабинет', 'Кухня и кладовая', 'Общая комната', 'Спальня'], RUST)]:
+        out.append(text(x, y + 22, title, 24, color, bold=True))
+        for i, room in enumerate(rooms):
+            left, top = x + i % 2 * 232, y + 44 + i // 2 * 91
+            out += [rect(left, top, 229, 88, color), text(left + 115, top + 51, room, 21, LIGHT, middle=True)]
+    for y, title, values, notes in [
+            (760, 'Мест для наёмников', [start['beds']] + beds, ['До четырёх человек в одном походе.']),
+            (960, 'Мест для лошадей', stalls, ['Хозяин копит на лошадей', 'и сам выбирает их у заводчиков.']),
+            (1190, 'Большое поле', [1, 4, 9, 16], ['Каждый участок засеваем целиком.', 'Отдельные растения поливать', 'и собирать вручную не нужно.'])]:
+        out += [text(x, y, title, 34, GREEN, title=True), text(x, y + 56, row(values), 32, RUST, bold=True)]
+        out += [text(x, y + 100 + 35 * i, said, 23) for i, said in enumerate(notes)]
+    return '\n'.join(out + ['</svg>', ''])
+
+
+if __name__ == '__main__':
+    (ROOT / 'design/RANCH_PLAN.svg').write_text(render(), encoding='utf-8')

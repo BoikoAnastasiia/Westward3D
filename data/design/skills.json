@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "status": "draft",
+ "agreed": ["names_and_costs", "own_bottle_and_knife", "sand_blinds", "mark_by_anyone", "poison_one_bottle_one_hit", "heavy_hand_90", "defence_takes_no_slot"],
+ "slots": {"active": 4, "passive": 4},
+ "active": {
+  "aim": [{"text": "Только винтовка. Добавляем к выстрелу: точнее на {aim_more} пунктов", "aim_more": 15}, {"text": "На {aim_more}", "aim_more": 25}],
+  "hip": [{"text": "Второй выстрел из револьвера, точность −{aim_less}", "aim_less": 18}, {"text": "Точность −{aim_less}", "aim_less": 8}],
+  "dash": [{"text": "Ещё {cells} клетки, предел {turn_cap}", "cells": 2, "turn_cap": 5}, {"text": "Можно мимо врага вплотную", "cells": 2, "turn_cap": 5, "past_enemies": true}],
+  "push": [{"text": "Сдвинуть соседа на {cells} клетку", "cells": 1}, {"text": "На {cells}, об стену {wall_damage} урона", "cells": 2, "wall_damage": 10}],
+  "throw_knife": [{"text": "До {range} клеток, {damage} урона, {carried} ножа на бой", "range": 4, "damage": 15, "carried": 3}, {"text": "До {range} клеток, {carried} ножей", "range": 6, "damage": 15, "carried": 5}],
+  "throw_bottle": [{"text": "До {range} клеток, {damage} урона, с шансом {stun_percent}% оглушает. Бутылки не кончаются", "range": 4, "damage": 8, "stun_percent": 25}, {"text": "Шанс {stun_percent}%", "range": 4, "damage": 8, "stun_percent": 40}],
+  "high_shot": [{"text": "Встать на укрытие не дальше {reach} клеток, выстрелить поверх чужого, вернуться", "reach": 3, "aim_more": 0}, {"text": "Точнее на {aim_more} пунктов", "reach": 3, "aim_more": 10}],
+  "random_fire": [{"text": "Только револьвер. Высовываем руку из укрытия: {shots} выстрела в случайные цели, точность −{aim_less}", "shots": 4, "aim_less": 18}, {"text": "{shots} выстрелов", "shots": 5, "aim_less": 18}],
+  "fast_reload": [{"text": "Зарядиться за {focus} вместо {usual}", "focus": 2, "usual": 4}, {"text": "Стоит {focus}", "focus": 1, "usual": 4}],
+  "mark": [{"text": "Следующий выстрел любого из наших по этому врагу попадает в {hit_percent}% случаев и наносит {damage_percent}% урона", "hit_percent": 100, "damage_percent": 150, "shots": 1}, {"text": "Хватает на {shots} выстрела", "hit_percent": 100, "damage_percent": 150, "shots": 2}],
+  "arson": [{"text": "Поджечь {cells} клетку", "cells": 1}, {"text": "{cells} клетки в ряд", "cells": 3}],
+  "lasso": [{"text": "Подтянуть врага, до {range} клеток, стащить всадника", "range": 3}, {"text": "До {range} клеток", "range": 4}],
+  "mounted_charge": [{"text": "Проскакать по прямой и ударить, задевает {targets} врага", "targets": 1}, {"text": "Задевает {targets}", "targets": 2}],
+  "knockout": [{"text": "Вырубить врага до конца боя", "chance_more": 0}, {"text": "Шанс выше на {chance_more} пунктов", "chance_more": 15}],
+  "sand": [{"text": "Только враг на соседней клетке. Ослепляет: шанс попасть меньше на {blind_percent}% на его ход, раз за бой", "blind_percent": 70, "uses": 1}, {"text": "{uses} раза за бой", "blind_percent": 70, "uses": 2}],
+  "ram": [{"text": "Сбить с ног и сдвинуть стоящего сзади", "damage_percent": 100}, {"text": "Урон {damage_percent}%", "damage_percent": 133}],
+  "gash": [{"text": "Сама не проходит, кровь останавливает только жгут", "loss_percent": 100}, {"text": "Потеря здоровья {loss_percent}%", "loss_percent": 200}],
+  "poison": [{"text": "Намазать оружие ближнего боя или одну стрелу, на {hits} удар. Нужен [яд с собой](#яд-в-бою)", "hits": 1}, {"text": "Одного бутылька хватает на {hits} удара", "hits": 2}],
+  "two_guns": [{"text": "{shots} выстрела наобум из двух револьверов", "shots": 4, "chosen": 0}, {"text": "{chosen} из них в выбранную цель", "shots": 4, "chosen": 2}],
+  "smoke_screen": [{"text": "Закрыть себя и соседей дымом на {turns} ход", "turns": 1}, {"text": "На {turns} хода", "turns": 2}],
+  "volley": [{"text": "Раз за бой весь отряд стреляет по одной цели", "aim_more": 0}, {"text": "Каждый точнее на {aim_more} пунктов", "aim_more": 10}]
+ },
+ "passive": {
+  "heavy_hand": {"name": "Тяжёлая рука", "for": "melee", "levels": [{"text": "Дубинка оглушает в {stun_percent}% попаданий", "stun_percent": 60}, {"text": "В {stun_percent}%", "stun_percent": 90}]},
+  "sharp_blade": {"name": "Острое лезвие", "for": "melee", "levels": [{"text": "Кровь от ножа, топора и сабли идёт сильнее, {bleed_percent}%", "bleed_percent": 200, "slow_cells": 0}, {"text": "И снижает скорость на {slow_cells} клетку", "bleed_percent": 200, "slow_cells": 1}]},
+  "hard_head": {"name": "Крепкая голова", "for": "melee", "levels": [{"text": "Нас оглушают реже, {stunned_percent}% обычного шанса", "stunned_percent": 50}, {"text": "Не оглушают совсем", "stunned_percent": 0}]},
+  "marksman": {"name": "Меткий глаз", "for": "shooter", "levels": [{"text": "«Прицеливание» точнее ещё на {aim_more} пунктов", "aim_more": 5}, {"text": "На {aim_more}", "aim_more": 10}]},
+  "steady_hand": {"name": "Твёрдая рука", "for": "shooter", "levels": [{"text": "Удар сбивает нам {shaken} пунктов точности вместо {usual}", "shaken": 20, "usual": 40}, {"text": "Не сбивает", "shaken": 0, "usual": 40}]},
+  "tough": {"name": "Живучий", "for": "any", "levels": [{"text": "Здоровья больше на {health}", "health": 10}, {"text": "На {health}", "health": 20}]},
+  "cool_head": {"name": "Хладнокровие", "for": "any", "levels": [{"text": "В первом ходу [собранности](STATS.md#собранность) больше на {focus}", "focus": 2}, {"text": "На {focus}", "focus": 3}]},
+  "big_belt": {"name": "Запасливый", "for": "any", "levels": [{"text": "На поясе больше предметов, +{slots}", "slots": 1}, {"text": "+{slots}", "slots": 2}]},
+  "bomber": {"name": "Подрывник", "for": "any", "levels": [{"text": "Бомбу бросаем дальше на {cells} клетки", "cells": 2, "spares_friends": false}, {"text": "И соседям своя бомба не вредит", "cells": 2, "spares_friends": true}]},
+  "medic": {"name": "Умелая перевязка", "for": "any", "levels": [{"text": "Бинт лечит {bandage_percent}% здоровья вместо 35%, корень {root_percent}% вместо 30%. Бальзамы и отвар останавливают кровь и снимают яд", "bandage_percent": 45, "root_percent": 40}, {"text": "Бинт {bandage_percent}%, корень {root_percent}%", "bandage_percent": 55, "root_percent": 50}]}
+ },
+ "guards": {
+  "Залечь": {"chapter": 1, "until": "next_own_turn", "stops": ["bullets"], "not_stops": ["fire", "melee", "ram", "high_shot"], "can_shoot": false},
+  "Укрепление": {"chapter": 4, "against": ["ram", "mounted_charge"], "needs": "yard_2"},
+  "Стрельба на слух": {"chapter": 8, "against": ["smoke"], "area": 3}
+ }
+}

@@ -2,7 +2,7 @@
 from random import Random
 from statistics import median
 
-from loot_table import hide_chance
+from loot_table import hide_chance, spoiled_leather
 from price_catalog import ROOT, read, usd
 
 O, LOOT, RANCH = read('outings'), read('loot'), read('ranch')
@@ -43,8 +43,7 @@ def back_on_feet(rng):
         food += beast['meat'] * r['food_per_meat'] - r['owner_food_per_active_day']
         h = LOOT['hunting']
         whole = rng.random() * 100 < hide_chance(h['owner_skill'], h['owner_weapon'])
-        if beast['hide_cents']:
-            cash += (beast['hide_cents'] if whole else h['spoiled_hide']['cents']) * sell
+        cash += (beast['hide_cents'] if whole else h['spoiled_hide']['cents'] * spoiled_leather(LOOT, beast['leather'])) * sell
         cash += beast['trophy_cents'] * sell * (rng.random() * 100 < h['trophy_percent'][h['owner_skill']])
         if find in ('berries', 'mushrooms', 'yarrow'):
             cash += (LOOT['herbs']['sale_cents'].get(find) or PRICED[find]) * n * sell

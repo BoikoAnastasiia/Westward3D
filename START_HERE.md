@@ -23,11 +23,11 @@
 2. [Текущий вариант хода](design/COMBAT_TURN.md) · [Лечение](design/TREATMENT.md) · [Ранги, прошлое и расчёты урона](design/LEVELS.md) · [Оружие, точность и ранняя версия с ОД](design/COMBAT.md)
 3. [Наём](design/HIRING.md) · [Контракты](design/CONTRACTS.md) · [Поход по карте](design/JOURNEY.md) · [Противники](design/ENEMIES.md) · [Главы](design/CHAPTERS.md) · [Оружие, приёмы и предметы](design/ARSENAL.md) · [Добыча](design/LOOT.md) · [Маршруты](design/ROUTES.md) · [Время](design/TIME.md) · [Охота и снабжение](design/LIVELIHOOD.md) · [Животные](design/WILDLIFE.md)
 4. [Ранчо](design/RANCH.md) · [Ремонт и мебель](design/HOME.md) · [Дом: вид и материалы](design/BUILD_PLAN.md) · [Ресурсы](design/RESOURCES.md) · [Поле и библиотека](design/HOMESTEAD.md) · [Хозяйство](design/LIVESTOCK.md) · [Лошади и сюжет](design/HORSES.md)
-5. [Участок](design/RANCH_PLAN.png) · [Комнаты](design/ROOMS.png) · [Карта](design/WESTWARD.png)
+5. [Участок](design/RANCH_PLAN.svg) · [Комнаты](design/ROOMS.png) · [Карта](design/WESTWARD.png)
 
 ## Проверки из корня проекта
 
-Для проверки расчётов нужен Python 3, для генераторов схем также Pillow. Для команд Godot заменить godot на путь к исполняемому файлу, если он отсутствует в PATH.
+Для проверки расчётов нужен Python 3, для красок из source/canyon.py также Pillow. Для команд Godot заменить godot на путь к исполняемому файлу, если он отсутствует в PATH.
 
 ```sh
 python3 -B source/check_design.py

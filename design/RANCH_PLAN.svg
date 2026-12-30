@@ -1,0 +1,311 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1740 2050">
+<rect width="1740" height="2050" fill="#faf3e4"/>
+<text x="60" y="80" font-family="Georgia, serif" font-size="48" fill="#362b25" font-weight="bold">Путь на Запад   /   Ранчо</text>
+<text x="60" y="133" font-family="Arial, sans-serif" font-size="24" fill="#362b25">Генплан при полной застройке   •   64 × 104 условных клеток   •   Север вверху</text>
+<rect x="60" y="180" width="1088" height="1768" fill="#ede1c5" stroke="#362b25" stroke-width="2"/>
+<polyline points="604,1030 604,690 289.5,690 289.5,367 893,367" fill="none" stroke="#d4b68c" stroke-width="17"/>
+<polyline points="604,690 884.5,690 884.5,367" fill="none" stroke="#d4b68c" stroke-width="17"/>
+<polyline points="604,690 604,384" fill="none" stroke="#d4b68c" stroke-width="17"/>
+<polyline points="247,690 298,690" fill="none" stroke="#d4b68c" stroke-width="17"/>
+<rect x="485" y="503" width="238" height="170" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="604.0" y="581.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Главный дом</text>
+<text x="604.0" y="608.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">кабинет и кухня</text>
+<rect x="315" y="503" width="170" height="170" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="400.0" y="581.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Жилое крыло</text>
+<text x="400.0" y="608.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">всего 5 мест</text>
+<rect x="723" y="503" width="153" height="170" fill="#94651f" stroke="#fff9ed" stroke-width="2"/>
+<text x="799.5" y="595.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Мастерская</text>
+<rect x="315" y="401" width="170" height="102" fill="#94651f" stroke="#fff9ed" stroke-width="2"/>
+<text x="400.0" y="459.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Лазарет</text>
+<rect x="94" y="214" width="187" height="221" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
+<text x="187.5" y="318.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Учебный</text>
+<text x="187.5" y="345.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">двор</text>
+<rect x="94" y="1030" width="1020" height="884" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
+<rect x="108" y="1090" width="238" height="192" fill="#b68042" stroke="#fff9ed" stroke-width="2"/>
+<rect x="115" y="1096" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1111" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1126" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1141" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1156" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1171" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1186" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1201" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1216" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1231" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1246" width="223" height="7" fill="#f1c778"/>
+<rect x="115" y="1261" width="223" height="7" fill="#f1c778"/>
+<circle cx="139" cy="1120" r="22" fill="#362b25"/>
+<text x="139" y="1127" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">1</text>
+<rect x="359" y="1090" width="238" height="192" fill="#52693f" stroke="#fff9ed" stroke-width="2"/>
+<rect x="366" y="1096" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1111" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1126" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1141" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1156" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1171" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1186" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1201" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1216" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1231" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1246" width="223" height="7" fill="#97ac66"/>
+<rect x="366" y="1261" width="223" height="7" fill="#97ac66"/>
+<circle cx="390" cy="1120" r="22" fill="#362b25"/>
+<text x="390" y="1127" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">2</text>
+<rect x="610" y="1090" width="238" height="192" fill="#85502f" stroke="#fff9ed" stroke-width="2"/>
+<rect x="617" y="1096" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1111" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1126" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1141" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1156" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1171" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1186" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1201" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1216" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1231" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1246" width="223" height="7" fill="#d98949"/>
+<rect x="617" y="1261" width="223" height="7" fill="#d98949"/>
+<circle cx="641" cy="1120" r="22" fill="#362b25"/>
+<text x="641" y="1127" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">3</text>
+<rect x="861" y="1090" width="238" height="192" fill="#647542" stroke="#fff9ed" stroke-width="2"/>
+<rect x="868" y="1096" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1111" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1126" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1141" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1156" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1171" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1186" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1201" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1216" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1231" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1246" width="223" height="7" fill="#b4c680"/>
+<rect x="868" y="1261" width="223" height="7" fill="#b4c680"/>
+<circle cx="892" cy="1120" r="22" fill="#362b25"/>
+<text x="892" y="1127" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">4</text>
+<rect x="108" y="1295" width="238" height="192" fill="#647542" stroke="#fff9ed" stroke-width="2"/>
+<rect x="115" y="1301" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1316" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1331" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1346" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1361" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1376" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1391" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1406" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1421" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1436" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1451" width="223" height="7" fill="#b4c680"/>
+<rect x="115" y="1466" width="223" height="7" fill="#b4c680"/>
+<circle cx="139" cy="1325" r="22" fill="#362b25"/>
+<text x="139" y="1332" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">5</text>
+<rect x="359" y="1295" width="238" height="192" fill="#b68042" stroke="#fff9ed" stroke-width="2"/>
+<rect x="366" y="1301" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1316" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1331" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1346" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1361" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1376" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1391" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1406" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1421" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1436" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1451" width="223" height="7" fill="#f1c778"/>
+<rect x="366" y="1466" width="223" height="7" fill="#f1c778"/>
+<circle cx="390" cy="1325" r="22" fill="#362b25"/>
+<text x="390" y="1332" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">6</text>
+<rect x="610" y="1295" width="238" height="192" fill="#52693f" stroke="#fff9ed" stroke-width="2"/>
+<rect x="617" y="1301" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1316" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1331" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1346" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1361" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1376" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1391" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1406" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1421" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1436" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1451" width="223" height="7" fill="#97ac66"/>
+<rect x="617" y="1466" width="223" height="7" fill="#97ac66"/>
+<circle cx="641" cy="1325" r="22" fill="#362b25"/>
+<text x="641" y="1332" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">7</text>
+<rect x="861" y="1295" width="238" height="192" fill="#85502f" stroke="#fff9ed" stroke-width="2"/>
+<rect x="868" y="1301" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1316" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1331" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1346" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1361" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1376" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1391" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1406" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1421" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1436" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1451" width="223" height="7" fill="#d98949"/>
+<rect x="868" y="1466" width="223" height="7" fill="#d98949"/>
+<circle cx="892" cy="1325" r="22" fill="#362b25"/>
+<text x="892" y="1332" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">8</text>
+<rect x="108" y="1500" width="238" height="192" fill="#85502f" stroke="#fff9ed" stroke-width="2"/>
+<rect x="115" y="1506" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1521" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1536" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1551" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1566" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1581" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1596" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1611" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1626" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1641" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1656" width="223" height="7" fill="#d98949"/>
+<rect x="115" y="1671" width="223" height="7" fill="#d98949"/>
+<circle cx="139" cy="1530" r="22" fill="#362b25"/>
+<text x="139" y="1537" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">9</text>
+<rect x="359" y="1500" width="238" height="192" fill="#647542" stroke="#fff9ed" stroke-width="2"/>
+<rect x="366" y="1506" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1521" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1536" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1551" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1566" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1581" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1596" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1611" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1626" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1641" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1656" width="223" height="7" fill="#b4c680"/>
+<rect x="366" y="1671" width="223" height="7" fill="#b4c680"/>
+<circle cx="390" cy="1530" r="22" fill="#362b25"/>
+<text x="390" y="1537" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">10</text>
+<rect x="610" y="1500" width="238" height="192" fill="#b68042" stroke="#fff9ed" stroke-width="2"/>
+<rect x="617" y="1506" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1521" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1536" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1551" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1566" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1581" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1596" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1611" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1626" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1641" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1656" width="223" height="7" fill="#f1c778"/>
+<rect x="617" y="1671" width="223" height="7" fill="#f1c778"/>
+<circle cx="641" cy="1530" r="22" fill="#362b25"/>
+<text x="641" y="1537" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">11</text>
+<rect x="861" y="1500" width="238" height="192" fill="#52693f" stroke="#fff9ed" stroke-width="2"/>
+<rect x="868" y="1506" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1521" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1536" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1551" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1566" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1581" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1596" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1611" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1626" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1641" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1656" width="223" height="7" fill="#97ac66"/>
+<rect x="868" y="1671" width="223" height="7" fill="#97ac66"/>
+<circle cx="892" cy="1530" r="22" fill="#362b25"/>
+<text x="892" y="1537" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">12</text>
+<rect x="108" y="1705" width="238" height="192" fill="#52693f" stroke="#fff9ed" stroke-width="2"/>
+<rect x="115" y="1711" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1726" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1741" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1756" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1771" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1786" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1801" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1816" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1831" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1846" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1861" width="223" height="7" fill="#97ac66"/>
+<rect x="115" y="1876" width="223" height="7" fill="#97ac66"/>
+<circle cx="139" cy="1735" r="22" fill="#362b25"/>
+<text x="139" y="1742" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">13</text>
+<rect x="359" y="1705" width="238" height="192" fill="#85502f" stroke="#fff9ed" stroke-width="2"/>
+<rect x="366" y="1711" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1726" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1741" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1756" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1771" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1786" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1801" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1816" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1831" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1846" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1861" width="223" height="7" fill="#d98949"/>
+<rect x="366" y="1876" width="223" height="7" fill="#d98949"/>
+<circle cx="390" cy="1735" r="22" fill="#362b25"/>
+<text x="390" y="1742" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">14</text>
+<rect x="610" y="1705" width="238" height="192" fill="#647542" stroke="#fff9ed" stroke-width="2"/>
+<rect x="617" y="1711" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1726" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1741" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1756" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1771" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1786" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1801" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1816" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1831" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1846" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1861" width="223" height="7" fill="#b4c680"/>
+<rect x="617" y="1876" width="223" height="7" fill="#b4c680"/>
+<circle cx="641" cy="1735" r="22" fill="#362b25"/>
+<text x="641" y="1742" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">15</text>
+<rect x="861" y="1705" width="238" height="192" fill="#b68042" stroke="#fff9ed" stroke-width="2"/>
+<rect x="868" y="1711" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1726" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1741" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1756" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1771" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1786" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1801" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1816" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1831" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1846" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1861" width="223" height="7" fill="#f1c778"/>
+<rect x="868" y="1876" width="223" height="7" fill="#f1c778"/>
+<circle cx="892" cy="1735" r="22" fill="#362b25"/>
+<text x="892" y="1742" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">16</text>
+<text x="604.0" y="1063.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Большое поле, по желанию    /    16 участков</text>
+<rect x="927" y="486" width="170" height="153" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
+<text x="1012.0" y="556.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Курятник</text>
+<text x="1012.0" y="583.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">по желанию</text>
+<rect x="94" y="707" width="289" height="119" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
+<text x="238.5" y="760.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Конюшня</text>
+<text x="238.5" y="787.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">до 8 лошадей</text>
+<rect x="757" y="248" width="102" height="102" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
+<text x="808.0" y="306.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Родник</text>
+<rect x="434" y="707" width="408" height="170" fill="#867052" stroke="#fff9ed" stroke-width="2"/>
+<text x="638.0" y="799.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Свободный двор</text>
+<rect x="553" y="877" width="102" height="119" fill="#867052" stroke="#fff9ed" stroke-width="2"/>
+<text x="604.0" y="943.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Ворота</text>
+<rect x="94" y="826" width="289" height="136" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
+<text x="238.5" y="887.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Загон</text>
+<text x="238.5" y="914.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">жеребята и мустанги</text>
+<rect x="94" y="486" width="170" height="170" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
+<text x="179.0" y="564.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Племенной</text>
+<text x="179.0" y="591.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">загон</text>
+<text x="60" y="1998" font-family="Arial, sans-serif" font-size="21" fill="#362b25">Светлые дорожки связывают дворы. Главы, цены и материалы — в плане дома.</text>
+<text x="1205" y="208" font-family="Georgia, serif" font-size="34" fill="#362b25" font-weight="bold">Дом внутри</text>
+<text x="1205" y="284" font-family="Arial, sans-serif" font-size="24" fill="#3f676d" font-weight="bold">Второй этаж, последний уровень</text>
+<rect x="1205" y="306" width="229" height="88" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
+<text x="1320" y="357" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Спальни</text>
+<rect x="1437" y="306" width="229" height="88" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
+<text x="1552" y="357" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Спальни</text>
+<text x="1205" y="472" font-family="Arial, sans-serif" font-size="24" fill="#994625" font-weight="bold">Первый этаж</text>
+<rect x="1205" y="494" width="229" height="88" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1320" y="545" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Кабинет</text>
+<rect x="1437" y="494" width="229" height="88" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1552" y="545" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Кухня и кладовая</text>
+<rect x="1205" y="585" width="229" height="88" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1320" y="636" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Общая комната</text>
+<rect x="1437" y="585" width="229" height="88" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1552" y="636" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Спальня</text>
+<text x="1205" y="760" font-family="Georgia, serif" font-size="34" fill="#47614b" font-weight="bold">Мест для наёмников</text>
+<text x="1205" y="816" font-family="Arial, sans-serif" font-size="32" fill="#994625" font-weight="bold">2   →   3   →   5   →   8</text>
+<text x="1205" y="860" font-family="Arial, sans-serif" font-size="23" fill="#362b25">До четырёх человек в одном походе.</text>
+<text x="1205" y="960" font-family="Georgia, serif" font-size="34" fill="#47614b" font-weight="bold">Мест для лошадей</text>
+<text x="1205" y="1016" font-family="Arial, sans-serif" font-size="32" fill="#994625" font-weight="bold">4   →   6   →   8</text>
+<text x="1205" y="1060" font-family="Arial, sans-serif" font-size="23" fill="#362b25">Хозяин копит на лошадей</text>
+<text x="1205" y="1095" font-family="Arial, sans-serif" font-size="23" fill="#362b25">и сам выбирает их у заводчиков.</text>
+<text x="1205" y="1190" font-family="Georgia, serif" font-size="34" fill="#47614b" font-weight="bold">Большое поле</text>
+<text x="1205" y="1246" font-family="Arial, sans-serif" font-size="32" fill="#994625" font-weight="bold">1   →   4   →   9   →   16</text>
+<text x="1205" y="1290" font-family="Arial, sans-serif" font-size="23" fill="#362b25">Каждый участок засеваем целиком.</text>
+<text x="1205" y="1325" font-family="Arial, sans-serif" font-size="23" fill="#362b25">Отдельные растения поливать</text>
+<text x="1205" y="1360" font-family="Arial, sans-serif" font-size="23" fill="#362b25">и собирать вручную не нужно.</text>
+</svg>

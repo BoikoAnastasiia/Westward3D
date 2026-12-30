@@ -9,7 +9,7 @@
     "board": {"name": "Доска", "group": "material", "place": "home", "level": 0, "chapter": 1, "makes": 2, "need": {"wood": 1}},
     "firewood": {"name": "Дрова", "group": "material", "place": "home", "level": 0, "chapter": 1, "need": {"wood": 1}},
     "nails": {"name": "Гвозди", "group": "material", "place": "workshop", "level": 1, "chapter": 2, "makes": 5, "need": {"metal": 1}},
-    "leather": {"name": "Кожа", "group": "material", "place": "workshop", "level": 1, "chapter": 2, "need": {"spoiled_hide": 2}},
+    "leather": {"name": "Кожа", "group": "material", "place": "workshop", "level": 1, "chapter": 2, "need": {"spoiled_hide": 1}},
     "beam": {"name": "Балка", "group": "material", "place": "workshop", "level": 1, "chapter": 2, "need": {"wood": 2}},
     "bandage": {"name": "Бинт", "group": "medicine", "place": "home", "level": 0, "chapter": 1, "makes": 3, "need": {"cloth": 1}},
     "balm_1": {"name": "Слабый бальзам", "group": "medicine", "place": "infirmary", "level": 1, "chapter": 5, "need": {}, "herbs": {"healing": 2}},

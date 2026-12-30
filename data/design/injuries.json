@@ -1,0 +1,13 @@
+{
+ "schema": 1,
+ "status": "draft",
+ "agreed": ["falls_and_gets_injury", "endurance_below_1_is_death", "second_arm_is_death", "healing_days", "whole_party_dies_with_clients", "last_stand_pays_in_full", "comrades_carry_what_they_can", "owner_never_injured"],
+ "downed": {"stands_up_by": "bandage", "focus": 4, "walks": "next_round", "health_after_win": 1, "marks_per_battle": 3, "mark_lost_by": ["fire_on_cell", "explosion", "round_of_bleeding"], "no_marks_left": "death", "ordinary_enemies_attack": false, "drag_steps_per_cell": 2},
+ "injury": {"stats": ["strength", "endurance", "initiative", "shoot", "melee", "mobility"], "ordinary": {"stats_lowered": 1, "by": 1}, "special": {"stats_lowered": 2, "by": 1, "caused_by": ["fire", "poison", "bleeding"]}, "lowest": 1, "deadly_below_lowest": "endurance", "lost_arm_heals_as": "ordinary", "lost_arms_deadly": 2},
+ "healing": {"bed_days_per_point": 7, "one_after_another": true, "costs_money": false, "trip_pauses": true, "village": {"days": 1, "whole_party": true}, "medkit_heals": 1, "health_per_day_at_home": 20},
+ "finishers": {"warning_rounds": 1, "cutthroat": "Подходит вплотную и взводит курок", "dynamiter": "Бросает шашку с горящим фитилём", "bear": "Подминает лежащего", "grizzly": "Подминает лежащего"},
+ "one_dead": {"comrades_take": "by_load", "rest": "lost"},
+ "party_dead": {"clients": "dead", "gear": "lost", "pay_percent": 0, "reputation": -10, "ranch": "kept", "leader_keeps_best_items": 2, "leader_keeps_horse": true},
+ "last_stand": {"when": "last_fight_and_no_enemy_left", "clients": "arrive", "gear": "lost", "pay_percent": 100, "reputation": 0},
+ "owner": {"can_die": false, "injuries": false}
+}

@@ -158,46 +158,23 @@ def validate_people(rules, people):
 
 def validate_ranch(rules, ranch):
     campaign = rules['agreed']['campaign']
-    start, caps = ranch['start'], ranch['limits']
+    start = ranch['start']
     for key, contract in ranch['contract_examples'].items():
         number(contract['recommended'],rules['agreed']['combat']['escort_size'],key+' рекомендованный состав')
         require(len(contract['suggested_passives'])<=contract['recommended'],key+' пожелания заказчика')
-    projects = ranch['projects']
     number(ranch['clock']['empty_outing_hours'],[0,ranch['clock']['hours']['outing']-1],'Пустая вылазка')
     require(ranch['status']=='draft','Статус ранчо')
+    require('projects' not in ranch,'Семь построек живут в chapters.json')
     require(start['building']==campaign['ranch_start'] and start['built']==[],
             'Изначально только кирпичный дом')
     number(start['treasury_cents'],[1,2*ranch['upkeep']['hire_cents']-1],'Стартовые деньги')
     number(ranch['opening']['starting_food'],[1,start['reserve_food']],'Стартовое мясо')
-    require(len(projects)==caps['projects'],'Количество проектов ранчо')
-    ready = set()
-    totals = {k:start[k] for k in caps if k!='projects'}
-    for key, value in totals.items():
-        number(value,[0,caps[key]],key)
-    for code, record in projects.items():
-        require(record['action'] in campaign['ranch_actions'],code+' тип работы')
-        require(set(record['requires'])<=set(projects),code+' неизвестная предпосылка')
-        number(record['cost_cents'],[1,100000],code+' цена')
-        number(record['hours'],[1,500],code+' часы')
-        require(record['materials'],code+' материалы')
-        for n in record['materials'].values():
-            number(n,[1,100],code+' количество')
-        require(record['add'] and set(record['add'])<=set(totals),code+' неизвестный эффект')
-        for field, gain in record['add'].items():
-            number(gain,[1,caps[field]],code+' '+field)
-            totals[field]+=gain
-    while len(ready)<len(projects):
-        unlocked = {k for k,v in projects.items() if set(v['requires'])<=ready}-ready
-        require(unlocked,'Цикл зависимостей ранчо')
-        ready.update(unlocked)
-    require(all(totals[k]==caps[k] for k in totals),'Итоговые пределы ранчо')
     require(campaign['starting_hires']==0 and campaign['first_battle']=='solo_veteran_hunt'
             and ranch['opening']['hire_requires_first_kill'] is True
             and ranch['opening']['repeat_tutorial_after_wipeout'] is False,
             'Сначала одиночная охота')
     require(campaign['service']=='escort_only' and set(campaign['client_transport'])=={'wagon','horses'}
-            and projects['stable']['add']=={'private_stalls':1}
-            and start['private_stalls']==0 and 'fallback' not in ranch, 'Транспорт заказчика')
+            and start['stalls']==0 and 'fallback' not in ranch, 'Транспорт заказчика')
     r, u = ranch['recovery'], ranch['upkeep']
     require(campaign['owner_can_die'] is False and campaign['owner_can_deploy'] is False
             and r['cash_required_cents']==0 and not r['required_projects']
@@ -220,10 +197,9 @@ def validate_ranch(rules, ranch):
             'Срок простоя и шанс новой встречи')
     require(all(c['risk'] in u['risk_bonus'] for c in ranch['contract_examples'].values()),
             'Надбавка за риск')
-    require(u['grace_days']==2 and u['can_rehire_departed'] and projects['coop']['add']['hen_capacity']==ranch['poultry']['first_capacity'],
+    require(u['grace_days']==2 and u['can_rehire_departed'],
             'Содержание наёмников')
-    require(min(start['staff_capacity'],start['candidates'])>=2 and start['students_per_lesson']>=1
-            and min(start['reserve_food'],start['reserve_water'])>0, 'Базовые наём и обучение')
+    require(min(start['beds'],start['candidates'])>=2 and min(start['reserve_food'],start['reserve_water'])>0, 'Базовые наём и обучение')
 
 
 def validate_resources(rules, ranch, data):
@@ -246,7 +222,7 @@ def validate_resources(rules, ranch, data):
         number(n,[1,100],key)
     require(data['food_yield']['meat']==ranch['recovery']['food_per_meat'],'Порция мяса')
     hen = ranch['poultry']
-    require(hen['max_hens']==ranch['limits']['hen_capacity'] and hen['eggs_per_batch']>0
+    require([x['hen_capacity'] for x in hen['levels']]==[5,10] and hen['eggs_per_batch']>0
             and data['food_yield'][hen['daily_product']]==1,'Порция яиц')
     animals = ranch['livestock']
     require(animals['half_units_per_coop']==0 and animals['half_units_per_horse']==1

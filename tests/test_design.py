@@ -5,7 +5,7 @@ from random import Random
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'source'))
 import check_design as design
-from construction_trial import check_site, work
+from construction_trial import capacity, check_site, next_day, start_build
 from ranch_trial import road_skills
 from ranch_trial import start_local_hunt, finish_local_hunt, member_day
 from ranch_trial import award_trip_xp, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier, hire_price
@@ -94,20 +94,14 @@ class DesignTests(unittest.TestCase):
         self.r['agreed']['campaign']['retain_ranch_progress'] = False
         self.bad_person()
 
-    def test_ranch_limits(self):
+    def test_no_second_list_of_buildings(self):
         ranch = design.read('ranch')
-        ranch['projects']['quarters']['add']['staff_capacity'] += 1
-        with self.assertRaisesRegex(ValueError,'пределы'):
-            design.validate_ranch(self.r,ranch)
-
-    def test_ranch_cycle(self):
-        ranch = design.read('ranch')
-        ranch['projects']['roof']['requires'] = ['quarters']
-        with self.assertRaisesRegex(ValueError,'Цикл'):
+        ranch['projects'] = {}
+        with self.assertRaisesRegex(ValueError,'Семь'):
             design.validate_ranch(self.r,ranch)
 
     def test_ranch_recovery(self):
-        for key,value in [('cash_required_cents',1),('required_projects',['roof']),
+        for key,value in [('cash_required_cents',1),('required_projects',['home_1']),
                           ('requires_consumables',True),('requires_hired_staff',True)]:
             with self.subTest(key=key):
                 ranch = design.read('ranch')
@@ -150,7 +144,7 @@ class DesignTests(unittest.TestCase):
         for water,expected in [(0,2),(2,0)]:
             missed, halves = 0, 2
             for day in range(1,r['recovery']['owner_recovery_days']+1):
-                out = livestock_day(r,['coop'],day,hens=5,horses=0,halves=halves)
+                out = livestock_day(r,['coop_1'],day,hens=5,horses=0,halves=halves)
                 food, water, missed = evening(r,out['halves']//2,water,missed)
                 halves = 2*food+out['halves']%2
             self.assertEqual(missed,expected)
@@ -167,7 +161,7 @@ class DesignTests(unittest.TestCase):
 
     def test_livestock_week(self):
         r = design.read('ranch')
-        built = ['stable','coop','coop_plus']
+        built = ['stable_1','coop_1','coop_2']
         for policy,net,cash,left in [('food',15,500,15),('sell',-7,710,0)]:
             halves, eggs, money = 16,0,0
             for day in range(1,8):
@@ -177,16 +171,14 @@ class DesignTests(unittest.TestCase):
                 money += out['egg_sales']+out['rent']
             self.assertEqual((halves-16,money,eggs),(net,cash,left))
 
-    def test_breeding(self):
-        from ranch_trial import start_breeding
+    def test_brood(self):
+        from ranch_trial import start_brood
         r = design.read('ranch')
-        b = ['coop','coop_plus','stable','stall_plus']
-        self.assertEqual(start_breeding(r,b,'brood',5,5,0),dict(days=3,young=1,eggs=4,cents=0))
-        self.assertEqual(start_breeding(r,b,'brood',9,5,0)['young'],1)
-        self.assertEqual(start_breeding(r,b,'foal',1,0,600),dict(days=14,young=1,eggs=0,cents=0))
-        for kind,n in [('foal',2),('brood',10)]:
+        b = ['coop_1','coop_2','stable_1']
+        self.assertEqual(start_brood(r,b,9,5),dict(days=3,young=1,eggs=4))
+        for hens,eggs in [(10,5),(0,5),(5,0)]:
             with self.assertRaises(ValueError):
-                start_breeding(r,b,kind,n,5,600)
+                start_brood(r,b,hens,eggs)
         for feed in (0,2):
             o=livestock_day(r,b,2,hens=5,horses=1,halves=feed,brooding=True,raising=True)
             self.assertEqual((o['eggs'],o['brood_tick'],o['foal_tick']),(4,1,1) if feed else (4,1,0))
@@ -194,15 +186,11 @@ class DesignTests(unittest.TestCase):
             livestock_day(r,b,2,hens=5,horses=1,halves=4,raising=True,rent=1)
 
     def test_horse_pastures(self):
-        from ranch_trial import start_breeding
         r = design.read('ranch')
         def day(away):
-            return livestock_day(r,list(r['projects']),2,hens=0,horses=8,away=away,halves=12)
+            return livestock_day(r,['stable_4','kitchen_1'],2,hens=0,horses=8,away=away,halves=12)
         self.assertEqual(day(0)['feed'],4)
         self.assertEqual(day(1)['feed'],3)
-        self.assertEqual(start_breeding(r,list(r['projects']),'foal',7,0,0,own_sire=True)['young'],1)
-        with self.assertRaises(ValueError):
-            start_breeding(r,list(r['projects']),'foal',8,0,0,own_sire=True)
         self.assertEqual(r['livestock']['purchase_cents']['working'],r['livestock']['horse_price_cents'])
 
     def test_pack_horse(self):
@@ -214,14 +202,14 @@ class DesignTests(unittest.TestCase):
         self.assertEqual(trip(2,3)['loot'],3)
         self.assertEqual(trip(0,10)['loot'],0)
         def home(rent):
-            return livestock_day(r,['stable'],2,hens=0,horses=1,away=1,rent=rent,halves=12)
+            return livestock_day(r,['stable_1'],2,hens=0,horses=1,away=1,rent=rent,halves=12)
         self.assertEqual(home(0)['feed'],0)
         with self.assertRaises(ValueError):
             home(1)
 
     def test_feed_and_capacity(self):
         r = design.read('ranch')
-        b = ['coop','stable','stall_plus']
+        b = ['coop_1','stable_1']
         def farm(hens,horses,**kw):
             return livestock_day(r,b,2,hens=hens,horses=horses,rent=horses,**kw)
         self.assertEqual(farm(0,0,halves=6)['feed'],0)
@@ -253,7 +241,7 @@ class DesignTests(unittest.TestCase):
 
     def test_personal_stable(self):
         r = design.read('ranch')
-        r['projects']['stable']['add'] = {'wagon':1}
+        r['start']['stalls'] = 1
         with self.assertRaises(ValueError):
             design.validate_ranch(self.r,r)
 
@@ -605,7 +593,7 @@ class DesignTests(unittest.TestCase):
         rng = Random(9)
         batch = weekly_visit(r,self.p['backgrounds'],visits,1,[],rng)
         self.assertEqual(len(batch),2)
-        built = ['roof','office','quarters']
+        built = ['home_1','office_1']
         self.assertEqual(batch,weekly_visit(r,self.p['backgrounds'],visits,7,built,rng))
         self.assertEqual(len(weekly_visit(r,self.p['backgrounds'],visits,8,built,rng)),4)
         for row in r['recruitment']['by_rating']:
@@ -652,11 +640,11 @@ class DesignTests(unittest.TestCase):
         c = design.read('homestead')['leadership_course']
         wins = {'family'}
         self.assertEqual(lesson(c,[],7000,wins,0),(0,None))
-        self.assertEqual(lesson(c,['office'],7000,set(),0),(0,None))
+        self.assertEqual(lesson(c,['office_1'],7000,set(),0),(0,None))
         self.assertFalse(can_delegate(c,set(),7000,wins,'family',story=False,hard=False))
         progress = 0
         for expected in [None,None,c['perk']]:
-            progress, perk = lesson(c,['office'],800,wins,progress)
+            progress, perk = lesson(c,['office_1'],800,wins,progress)
             self.assertEqual(perk,expected)
         for story,hard,xp,job,expected in [(False,False,800,'family',True),
                 (True,False,7000,'family',False),(True,True,7000,'family',False),
@@ -665,50 +653,55 @@ class DesignTests(unittest.TestCase):
             self.assertEqual(can_delegate(c,{perk},xp,wins,job,story=story,hard=hard),expected)
 
     def test_story_horses(self):
-        for case in ('no_stall','duplicate','no_price'):
+        for name,tier in (('blizzard','working'),('september','missing')):
             r = design.read('ranch')
-            if case=='no_stall':
-                r['projects']['stable']['chapter']='I'
-            if case=='duplicate':
-                r['milestones']['II']['horse_id']='spark'
-            if case=='no_price':
-                r['story_horses']['september']['price_tier']='missing'
+            r['story_horses'][name]['price_tier'] = tier
             with self.assertRaisesRegex(ValueError,'сюжетная лошадь'):
                 check_site(r,design.read('resources'))
 
     def test_plot_and_progression(self):
-        for case in ('collision','gate','material'):
-            r = design.read('ranch')
+        for case in ('collision','order','material','place'):
+            r, c = design.read('ranch'), design.read('chapters')
             if case=='collision':
                 r['plot']['areas']['garden']=r['plot']['areas']['house']
-            if case=='gate':
-                r['milestones']['I']['requires']=['workshop']
+            if case=='order':
+                c['chapters'][0]['projects'].append('home_3')
             if case=='material':
-                r['projects']['workshop']['materials']['tin']=1
+                c['buildings']['workshop']['levels'][0]['cost']['tin']=1
+            if case=='place':
+                del r['plot']['buildings']['kitchen']
             with self.assertRaises(ValueError):
-                check_site(r,design.read('resources'))
+                check_site(r,design.read('resources'),c)
 
     def test_construction(self):
         r = design.read('ranch')
-        state = dict(built={'roof'},chapters=set(),remaining={},hours=12,
-                     cash=2000,items=dict(r['projects']['quarters']['materials']))
-        with self.assertRaises(ValueError):
-            work(r,state,'quarters',12)
-        state['chapters'].add('I')
-        state['items']['glass'] = 1
-        with self.assertRaises(ValueError):
-            work(r,state,'quarters',12)
-        self.assertEqual(state['cash'],2000)
+        state = dict(built={'home_1'},chapter=1,growing={},cash=10000,items=dict(wood=12,board=24,beam=6,clay=18,nails=36,glass=1))
+        for chapter,glass in ((1,2),(2,1)):
+            state['chapter'],state['items']['glass'] = chapter,glass
+            with self.assertRaises(ValueError):
+                start_build(r,state,'home_2')
+        self.assertEqual(state['cash'],10000)
         state['items']['glass'] = 2
-        work(r,state,'quarters',12)
-        self.assertNotIn('quarters',state['built'])
-        self.assertEqual(state['cash'],0)
-        state['hours']=12
-        work(r,state,'quarters',12)
-        self.assertIn('quarters',state['built'])
-        self.assertFalse(state['remaining'])
+        start_build(r,state,'home_2')
+        self.assertEqual((state['cash'],set(state['items'].values())),(0,{0}))
         with self.assertRaises(ValueError):
-            work(r,state,'quarters',12)
+            start_build(r,state,'home_2')
+        self.assertEqual(capacity(r,state['built'],'beds'),3)
+        for _ in range(6):
+            next_day(state)
+        self.assertEqual((state['growing'],capacity(r,state['built'],'beds')),({},5))
+
+    def test_site_plan_is_current(self):
+        from ranch_plan import render
+        drawn = Path(design.__file__).resolve().parents[1]/'design/RANCH_PLAN.svg'
+        self.assertEqual(drawn.read_text(encoding='utf-8'),render())
+
+    def test_every_level_gives_its_total(self):
+        r = design.read('ranch')
+        for field,name,totals in (('beds','home',[3,5,5,8]),('stalls','stable',[4,6,6,8]),('hen_capacity','coop',[5,10]),
+                                  ('reserve_food','kitchen',[48,48,96])):
+            built = [f'{name}_{i}' for i in range(1,len(totals)+1)]
+            self.assertEqual([capacity(r,built[:i],field) for i in range(1,len(totals)+1)],totals)
 
     def test_cross_room_placement(self):
         before = room.LAYOUT

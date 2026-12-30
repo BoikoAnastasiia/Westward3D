@@ -2,6 +2,8 @@
 from __future__ import annotations
 from dataclasses import dataclass
 
+from construction_trial import capacity as capacity_of
+
 
 def can_hire(ranch, first_hunt_won, cash, food, water):
     u = ranch['upkeep']
@@ -142,8 +144,8 @@ def livestock_day(ranch, built, day, *, hens, horses, halves, eggs=0, policy='fo
                   rent=0, reserved=0, away=0, brooding=False, raising=False):
     """One day after protecting human rations. Food is counted in half-portions."""
     a, p = ranch['livestock'], ranch['poultry']
-    capacity = lambda field: ranch['start'].get(field,0) + sum(ranch['projects'][k]['add'].get(field,0) for k in set(built))
-    if (not 0<=hens<=capacity('hen_capacity') or not (0<=away<=horses and 0<=rent<=min(a['postal_limit'],horses-away-int(raising)) and horses<=capacity('private_stalls'))
+    capacity = lambda field: capacity_of(ranch, built, field)
+    if (not 0<=hens<=capacity('hen_capacity') or not (0<=away<=horses and 0<=rent<=min(a['postal_limit'],horses-away-int(raising)) and horses<=capacity('stalls'))
             or min(halves,eggs,reserved)<0 or day<1 or policy not in ('food','sell','keep')):
         raise ValueError('Проверить животных и запасы')
     if brooding and not hens:
@@ -171,23 +173,13 @@ def livestock_day(ranch, built, day, *, hens, horses, halves, eggs=0, policy='fo
                 foal_tick=int(raising and horses_fed>0))
 
 
-def start_breeding(ranch, built, kind, adults, eggs, cents, *, away=0, active=False, own_sire=False):
-    # One cycle per building. The parent stays at home until completion.
-    poultry = kind=='brood'
-    if kind not in ('brood','foal') or active or not 0<=away<adults:
-        raise ValueError('Нужен свободный родитель')
-    cfg = ranch['livestock'][kind]
-    field = 'hen_capacity' if poultry else 'private_stalls'
-    capacity = sum(ranch['projects'][k]['add'].get(field,0) for k in set(built))
-    young = min(cfg['young'],capacity-adults)
-    eggs -= cfg.get('eggs',0)
-    if own_sire and (poultry or 'stud' not in built or adults-away<2):
-        raise ValueError('Нужны племенной двор, кобыла и жеребец')
-    if not own_sire:
-        cents -= cfg.get('stud_cents',0)
-    if young<1 or min(eggs,cents)<0:
-        raise ValueError('Проверить места и оплату')
-    return dict(days=cfg['days'],young=young,eggs=eggs,cents=cents)
+def start_brood(ranch, built, hens, eggs, *, active=False):
+    """One hen sits at a time. Foals follow horses.json."""
+    cfg = ranch['livestock']['brood']
+    free = capacity_of(ranch, built, 'hen_capacity') - hens
+    if active or hens < 1 or free < 1 or eggs < cfg['eggs']:
+        raise ValueError('Нужны свободная наседка, место и яйцо')
+    return dict(days=cfg['days'], young=min(cfg['young'], free), eggs=eggs-cfg['eggs'])
 
 
 def harvest_trial(garden, resources, planted, sold, side):
@@ -276,8 +268,7 @@ def weekly_visit(ranch, backgrounds, visits, day, built, rng, rating=0):
     if start not in visits:
         if start != day:
             raise ValueError('Пропущено утро обновления')
-        n = ranch['start']['candidates'] + sum(ranch['projects'][p]['add'].get('candidates',0)
-                                              for p in set(built))
+        n = capacity_of(ranch, built, 'candidates')
         visits[start] = tuple((f'visit-{start}-{i}',rng.choice(sorted(backgrounds)),
                                r['tier_xp'][recruit_tier(ranch,rating,rng.randrange(100))])
                               for i in range(n))
