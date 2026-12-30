@@ -49,21 +49,29 @@ class Trial(unittest.TestCase):
         self.assertEqual(chance(rules,'bow',2,'aimed',small=True),84)
         t=Turn(perks=('aim','fast_reload'),loaded=1,capacity=1,spare=5)
         for move in ('step','step','step','aim','end'):t=t.play(move)
-        t=t.next_turn().play('fast_reload').play('aim')
+        t=t.next_turn().play('fast_reload').play('shot')
         self.assertEqual((t.loaded,t.spare,t.focus),(0,4,0))
+
+    def test_shot_and_bandage_never_share_a_turn(self):
+        t=Turn(focus=10)
+        with self.assertRaises(ValueError):t.play('bandage').play('shot')
+        with self.assertRaises(ValueError):t.play('shot').play('bandage')
+        self.assertEqual(Turn(perks=('throw_knife',)).play('bandage').play('throw_knife').focus,0)
+        with self.assertRaises(ValueError):Turn().play('reload').play('shot')
+
     def test_mine(self):
         self.assertEqual(chance(rules,'revolver',4,cover='low'),56)
         self.assertEqual(chance(rules,'revolver',3,'aimed'),99)
-        t=Turn(perks=("aim","hip"))
+        t=Turn(perks=("aim","hip"),initiative=6)
         for move in ('step','step','aim','step'):t=t.play(move)
-        self.assertEqual((t.steps,t.action,t.focus,t.loaded),(0,False,1,5))
+        self.assertEqual((t.steps,t.action,t.focus,t.loaded),(0,False,0,5))
         with self.assertRaises(ValueError):t.play('shot')
         self.assertEqual(t.next_turn().play('shot').play('hip').loaded,3)
     def test_limits(self):
         t=Turn(perks=('sand',)).play('sand').next_turn()
         with self.assertRaises(ValueError):t.play('sand')
         with self.assertRaises(ValueError):t.play('watch').play('step')
-        self.assertEqual(t.next_turn().next_turn().focus,4)
+        self.assertEqual(t.next_turn().next_turn().focus,8)
         with self.assertRaises(ValueError):Turn(perks=('aim',),loaded=0).play('aim')
         with self.assertRaises(ValueError):Turn(perks=('dash',)).play('dash').play('dash')
         self.assertFalse(Turn(perks=('knockout',)).play('knockout').action)

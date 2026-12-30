@@ -1,9 +1,12 @@
 """One activation in the alternative combat draft. Caller checks map and target."""
 from dataclasses import dataclass, replace
 
+from battle_trial import COMBAT as RULES, COST, SKILL, focus_gain
+
 @dataclass(frozen=True)
 class Turn:
-    focus: int = 2
+    focus: int = 6
+    initiative: int = 5
     mobility: int = 3
     steps: int = None
     belt: tuple = ()
@@ -26,11 +29,11 @@ class Turn:
 
     def throw(self, item, distance, clear=True):
         if (self.closed or not self.action or item not in self.belt or
-                item not in ('smoke','flash','powder','fire') or not clear or not 1<=distance<=4 or not self.focus):
+                item not in ('smoke','flash','powder','fire') or not clear or not 1<=distance<=4 or self.focus < COST['bomb']):
             raise ValueError('Бросок недоступен')
         belt=list(self.belt)
         belt.remove(item)
-        return replace(self,action=False,focus=self.focus-1,belt=tuple(belt))
+        return replace(self,action=False,focus=self.focus-COST['bomb'],belt=tuple(belt))
 
     def play(self, move):
         if self.closed:
@@ -39,15 +42,14 @@ class Turn:
             return replace(self, steps=self.steps-1)
         if move == 'end':
             return replace(self, closed=True)
-        costs = {'shot':0, 'aim':1, 'reload':0, 'watch':0, 'strike':0, 'knockout':2,
-                 'push':1, 'dash':1, 'sand':2, 'throw_bottle':2, 'hip':3, 'fast_reload':2, 'bandage':0}
-        if move not in costs or self.focus<costs[move] or move in self.used:
+        cost = SKILL['aim'] + COST['shot'] if move == 'aim' else SKILL.get(move, COST.get(move))
+        if cost is None or self.focus < cost or move in self.used:
             raise ValueError('Приём недоступен')
-        if costs[move] and move not in self.perks:
+        if move in SKILL and move not in self.perks:
             raise ValueError('Приём не изучен')
-        main = move in ('shot','aim','reload','watch','strike','knockout','bandage')
+        main = move == 'aim' or move in RULES['big_actions']
         if main and not self.action:
-            raise ValueError('Действие потрачено')
+            raise ValueError('Большое действие уже было')
         if move in ('shot','aim','watch','hip') and not self.loaded:
             raise ValueError('Нужно зарядить оружие')
         if move=='hip' and self.capacity!=6:
@@ -57,13 +59,13 @@ class Turn:
             load = min(self.capacity-self.loaded,self.spare)
             if not load:
                 raise ValueError('Нечего заряжать')
-        return replace(self,focus=self.focus-costs[move], steps=self.steps+2*(move=='dash'),
+        return replace(self,focus=self.focus-cost, steps=self.steps+2*(move=='dash'),
                        action=self.action and not main,used=self.used|{move},closed=move=='watch',
                        loaded=self.loaded+load-int(move in ('shot','aim','hip')),spare=self.spare-load)
 
     def next_turn(self):
         return Turn(perks=self.perks,mobility=self.mobility,belt=self.belt,quartermaster=self.quartermaster,
-                    focus=min(4,self.focus+2),loaded=self.loaded,capacity=self.capacity,
+                    initiative=self.initiative,focus=min(RULES['focus']['carry'],self.focus)+focus_gain(self.initiative),loaded=self.loaded,capacity=self.capacity,
                     spare=self.spare,used=self.used & {'sand'})
 
 

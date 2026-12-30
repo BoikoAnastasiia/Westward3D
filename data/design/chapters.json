@@ -100,7 +100,7 @@
     ]
   },
   "skill_names": {
-    "throw_knife": "Метательный нож", "throw_bottle": "Бросить бутылку",
+    "throw_knife": "Метательный нож", "throw_bottle": "Бросить бутылку", "mark": "Поставить метку",
     "high_shot": "Выстрел с высоты",
     "random_fire": "Пальба наобум",
     "arson": "Поджог",
@@ -129,7 +129,7 @@
   },
   "chapters": [
     {"projects": ["home_1", "office_1"], "key": "office_1", "attack": "Пальба наобум", "counter": ["Залечь"], "phases": 1, "workbench": 0, "prepare": {"guards": ["Залечь"]}, "after_win": {"skills": ["high_shot", "random_fire"], "weapons": ["rifle"]}},
-    {"projects": ["home_2", "kitchen_1", "workshop_1"], "key": "workshop_1", "attack": "Поджог", "counter": ["Раствор от огня"], "phases": 1, "workbench": 1, "prepare": {"items": ["Раствор от огня"], "skills": ["fast_reload"], "weapons": ["club"]}, "after_win": {"skills": ["arson"], "items": ["Зажигательная бутылка"]}},
+    {"projects": ["home_2", "kitchen_1", "workshop_1"], "key": "workshop_1", "attack": "Поджог", "counter": ["Раствор от огня"], "phases": 1, "workbench": 1, "prepare": {"items": ["Раствор от огня"], "skills": ["fast_reload", "mark"], "weapons": ["club"]}, "after_win": {"skills": ["arson"], "items": ["Зажигательная бутылка"]}},
     {"projects": ["office_2", "stable_1", "yard_1"], "key": "stable_1", "attack": "Конный наскок", "counter": ["Переносная баррикада"], "phases": 2, "workbench": 1, "prepare": {"items": ["Переносная баррикада"], "skills": ["lasso"]}, "after_win": {"skills": ["mounted_charge"], "weapons": ["shotgun"]}},
     {"projects": ["home_3", "workshop_2", "yard_2"], "key": "yard_2", "attack": "Таран", "counter": ["Укрепление"], "phases": 1, "workbench": 2, "prepare": {"guards": ["Укрепление"], "skills": ["knockout", "sand"], "weapons": ["axe"]}, "after_win": {"skills": ["ram"]}},
     {"projects": ["workshop_3", "stable_2", "infirmary_1"], "key": "infirmary_1", "attack": "Рваная рана и динамит", "counter": ["Жгут"], "phases": 1, "workbench": 3, "prepare": {"items": ["Жгут", "Аптечка", "Пороховая бомба"]}, "after_win": {"skills": ["gash"], "weapons": ["whip", "machete"], "items": ["Динамит"]}},

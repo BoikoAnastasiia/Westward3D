@@ -44,13 +44,21 @@ def damage_range(average):
     return (average * (100 - s) + 50) // 100, (average * (100 + s) + 50) // 100
 
 
+COST, SKILL = COMBAT['action_cost'], COMBAT['skill_cost']
+
+
 def focus_gain(initiative):
-    return sum(initiative >= i for i in COMBAT['focus']['gain_from_initiative'])
+    """Points for one turn. Everything but walking is paid from them."""
+    f = COMBAT['focus']
+    return f['base'] + sum(initiative >= i for i in f['more_from_initiative'])
 
 
 def focus_pool(initiative):
-    f = COMBAT['focus']
-    return f['pool_base'] + initiative // f['pool_per_initiative']
+    return focus_gain(initiative) + COMBAT['focus']['carry']
+
+
+def refill(u):
+    u['focus'] = min(u['focus'], COMBAT['focus']['carry']) + focus_gain(u['initiative'])
 
 
 def steps(mobility):
@@ -161,6 +169,10 @@ class Battle:
 
     def hit(self, u, start, target, end, mode='shot'):
         """Percent to hit, or 0 when the shot is impossible."""
+        p = self.aim(u, start, target, end, mode)
+        return COMBAT['mark']['hit_percent'] if p and u.get('marked') is target and u['weapon'] not in ('knife', 'bite') else p
+
+    def aim(self, u, start, target, end, mode):
         d = distance(start, end)
         if u['weapon'] in ('knife', 'bite'):
             m = FOES['melee']
@@ -226,7 +238,10 @@ class Battle:
         if self.rng.random() * 100 < p:
             bleeds = u['weapon'] in BLEEDS and self.rng.random() * 100 >= target['armor']['bleed']
             close = u['weapon'] in ('knife', 'bite')
-            self.hurt(target, self.roll(self.raw(u, distance(u['at'], target['at'])), target['armor']['blow' if close else 'bullet']), bleeds)
+            raw = self.raw(u, distance(u['at'], target['at']))
+            if u.get('marked') is target:
+                raw = raw * COMBAT['mark']['damage_percent'] // 100
+            self.hurt(target, self.roll(raw, target['armor']['blow' if close else 'bullet']), bleeds)
 
     def tick(self, u):
         """Bleeding at the end of the own turn. A fallen fighter loses a mark instead."""
@@ -245,16 +260,16 @@ class Battle:
                 self.hurt(u, FOES['bleed'])
 
     def help(self, u):
-        """True when the turn went on medicine. The root and whiskey cost focus, not the action."""
+        """True when medicine took most of the turn. The root and whiskey still leave a shot."""
         kind = u.get('medicine')
-        if kind == 'root' and u['hp'] <= .7 * u['health'] and u['focus']:
-            u.update(medicine=None, chewing=HEAL['root_turns'][0], chew_percent=HEAL['root_percent'], focus=u['focus'] - 1)
+        if kind == 'root' and u['hp'] <= .7 * u['health'] and u['focus'] >= COST['root']:
+            u.update(medicine=None, chewing=HEAL['root_turns'][0], chew_percent=HEAL['root_percent'], focus=u['focus'] - COST['root'])
         if kind == 'brew' and u['hp'] <= .5 * u['health']:
-            u.update(medicine=None, chewing=HEAL['brew_turns'], chew_percent=HEAL['brew_percent'])
+            u.update(medicine=None, chewing=HEAL['brew_turns'], chew_percent=HEAL['brew_percent'], focus=u['focus'] - COST['brew'])
             return True
-        if kind == 'whiskey' and u['focus'] and self.threat(u, u['at']) > 0:
+        if kind == 'whiskey' and u['focus'] >= COST['whiskey'] and self.threat(u, u['at']) > 0:
             w = HEAL['whiskey']
-            u.update(medicine=None, drunk=w['turns'], extra=u['health'] * w['extra_percent'] / 100, focus=u['focus'] - 1)
+            u.update(medicine=None, drunk=w['turns'], extra=u['health'] * w['extra_percent'] / 100, focus=u['focus'] - COST['whiskey'])
         if kind == 'bandage':
             cells = self.reachable(u)
             for v in self.units:
@@ -263,12 +278,13 @@ class Battle:
                     if near:
                         u['at'] = min(near, key=lambda c: self.threat(u, c))
                         v.update(down=False, hp=v['health'] * BANDAGE / 100, bleed=False)
-                        u['medicine'] = None
+                        u.update(medicine=None, focus=u['focus'] - COST['bandage'])
                         return True
         balms = {f'balm_{i}': n for i, n in enumerate(HEAL['balm_health'], 1)}
         gain = u['health'] * BANDAGE / 100 if kind == 'bandage' else balms.get(kind)
         if gain and u['hp'] <= .4 * u['health']:
-            u.update(hp=min(u['health'], u['hp'] + gain), medicine=None, bleed=u['bleed'] and kind != 'bandage')
+            u.update(hp=min(u['health'], u['hp'] + gain), medicine=None, bleed=u['bleed'] and kind != 'bandage',
+                     focus=u['focus'] - COST['bandage' if kind == 'bandage' else 'balm'])
             return True
         return False
 
@@ -277,8 +293,9 @@ class Battle:
             u.update(stunned=False, steady=True)
             return
         u['steady'] = False
-        u['focus'] = min(focus_pool(u['initiative']), u['focus'] + focus_gain(u['initiative']))
+        refill(u)
         if self.help(u):
+            self.throw(u)
             return
         cells = self.reachable(u)
         foes = self.others(u)
@@ -293,16 +310,18 @@ class Battle:
                 if near:
                     u['at'], u['aims_at'] = min(near, key=lambda c: self.threat(u, c)), v
                     return
-        if u.get('dynamite') and self.round > 1:
+        if u.get('dynamite') and self.round > 1 and u['focus'] >= COST['bomb']:
             spots = [e['at'] for e in foes if distance(u['at'], e['at']) <= 4]
             if spots:
-                u['dynamite'] -= 1
+                u.update(dynamite=u['dynamite'] - 1, focus=u['focus'] - COST['bomb'])
                 self.fuses.append((self.rng.choice(spots), self.round + 1))
                 return
         gun = u['weapon'] not in ('knife', 'bite')
-        quick = 'fast_reload' in u['perks'] and u['focus'] >= 2
-        ready = not gun or u['loaded'] or quick
-        mode = 'aimed' if gun and 'aim' in u['perks'] and u['focus'] >= 1 else 'shot'
+        load = SKILL['fast_reload'] if 'fast_reload' in u['perks'] else COST['reload']
+        attack = COST.get('shot_' + u['weapon'], COST['shot']) if gun else COST['knife_strike']
+        needed = attack + load * (gun and not u['loaded'])
+        ready = u['focus'] >= needed
+        mode = 'aimed' if gun and 'aim' in u['perks'] and u['focus'] >= needed + SKILL['aim'] else 'shot'
         best = None
         for c in sorted(cells):
             danger = u.get('care', 0) * self.threat(u, c) if u.get('care') else 0
@@ -320,45 +339,53 @@ class Battle:
                 best = value, c, target
         _, u['at'], target = best
         if target is None:
-            if gun and u['loaded'] < COMBAT['weapons'][u['weapon']]['capacity'] and u['spare']:
-                self.reload(u)
+            if gun and u['loaded'] < COMBAT['weapons'][u['weapon']]['capacity'] and u['spare'] and u['focus'] >= load:
+                self.reload(u, load)
+            self.throw(u)
+            return
+        e = foes[target]
+        if 'mark' in u['perks'] and gun and u['loaded'] and u.get('marked') is not e and self.hit(u, u['at'], e, e['at'], mode) <= 65 and u['focus'] >= SKILL['mark']:
+            u.update(marked=e, focus=u['focus'] - SKILL['mark'])
+            self.throw(u)
             return
         if gun and not u['loaded']:
-            self.reload(u)
-            u['focus'] -= 2
-        if mode == 'aimed':
-            u['focus'] -= 1
-        self.attack(u, foes[target], mode)
-        self.throw(u)
-        if 'hip' in u['perks'] and u['weapon'] == 'revolver' and u['focus'] >= 3 and u['loaded']:
+            self.reload(u, load)
+        u['focus'] -= attack + SKILL['aim'] * (mode == 'aimed')
+        self.attack(u, e, mode)
+        u['marked'] = None
+        if gun and not u['loaded'] and u['spare'] and u['focus'] >= load:
+            self.reload(u, load)
+        if 'hip' in u['perks'] and u['weapon'] == 'revolver' and u['focus'] >= SKILL['hip'] and u['loaded']:
             left = [e for e in self.others(u) if self.hit(u, u['at'], e, e['at'], 'hip') >= 40]
             if left:
-                u['focus'] -= 3
+                u['focus'] -= SKILL['hip']
                 self.attack(u, max(left, key=lambda e: self.hit(u, u['at'], e, e['at'], 'hip')), 'hip')
+        self.throw(u)
 
     def throw(self, u):
-        """A knife or a bottle costs focus, not the action. Knives run out, bottles do not."""
+        """A knife or a bottle is cheap enough to add to a shot. Knives run out, bottles do not."""
         if 'throw' in u['perks'] and u.get('thrown', 0) < THROW['carried']:
-            thing = THROW
+            thing, cost = THROW, SKILL['throw_knife']
         elif 'bottle' in u['perks']:
-            thing = COMBAT['thrown_bottle']
+            thing, cost = COMBAT['thrown_bottle'], SKILL['throw_bottle']
         else:
             return
-        if u['focus'] < thing['focus']:
+        if u['focus'] < cost:
             return
         spot = dict(u, weapon='revolver', parts=())
         near = [(self.hit(spot, u['at'], e, e['at']), e) for e in self.others(u) if distance(u['at'], e['at']) <= thing['range']]
         near = [(p, e) for p, e in near if p]
         if near:
             p, e = max(near, key=lambda x: x[0])
-            u['focus'] -= thing['focus']
+            u['focus'] -= cost
             u['thrown'] = u.get('thrown', 0) + (thing is THROW)
             if self.rng.random() * 100 < p:
                 self.hurt(e, self.roll(thing['damage'], e['armor']['blow']))
                 if not e.get('steady') and self.rng.random() * 100 < thing.get('stun_percent', 0):
                     e['stunned'] = True
 
-    def reload(self, u):
+    def reload(self, u, cost):
+        u['focus'] -= cost
         n = min(COMBAT['weapons'][u['weapon']]['capacity'] - u['loaded'], u['spare'])
         u['loaded'] += n
         u['spare'] -= n

@@ -60,7 +60,7 @@ class ChaptersTest(unittest.TestCase):
         skills = set(read('people')['perks']) | set(PLAN['skill_names'])
         weapons = set(read('combat')['weapons']) | set(PLAN['new_weapons'])
         self.assertLessEqual(skills | weapons | set(PLAN['guards']), known)
-        self.assertEqual(len(skills), 20)
+        self.assertEqual(len(skills), 21)
         self.assertEqual(set(read('combat')['skill_cost']), skills)
 
     def test_enemies_do_not_carry_weapons_too_early(self):

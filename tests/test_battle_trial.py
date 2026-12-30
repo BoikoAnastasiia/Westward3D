@@ -63,9 +63,9 @@ class BattleTrial(unittest.TestCase):
     def test_root_heals_slowly_and_keeps_the_action(self):
         fight = battle.Battle([dict(battle.fighter(), medicine='root')], [battle.foe('bandit')], 1)
         u = fight.units[0]
-        u.update(hp=10, focus=2)
+        u.update(hp=10, focus=6)
         self.assertFalse(fight.help(u))
-        self.assertEqual(u['focus'], 1)
+        self.assertEqual(u['focus'], battle.COST['shot'])
         for _ in range(5):
             fight.tick(u)
         self.assertAlmostEqual(u['hp'], 10 + u['health'] * .3)
@@ -73,7 +73,7 @@ class BattleTrial(unittest.TestCase):
     def test_brew_heals_everything_but_takes_the_action(self):
         fight = battle.Battle([dict(battle.fighter(), medicine='brew')], [battle.foe('bandit')], 1)
         u = fight.units[0]
-        u.update(hp=5, focus=2)
+        u.update(hp=5, focus=6)
         self.assertTrue(fight.help(u))
         for _ in range(3):
             fight.tick(u)
@@ -170,12 +170,33 @@ class BattleTrial(unittest.TestCase):
 
 
 class WeaponTest(unittest.TestCase):
+    def test_mark_makes_the_next_shot_sure_and_stronger(self):
+        b, u, e = self.fight('revolver', perks={'mark'})
+        u['at'], e['at'] = (0, 0), (5, 0)
+        self.assertLess(b.hit(u, u['at'], e, e['at']), 100)
+        u['marked'] = e
+        self.assertEqual(b.hit(u, u['at'], e, e['at']), 100)
+        self.assertEqual(b.hit(u, u['at'], dict(e), e['at']) == 100, False)
+
+    def test_nobody_overspends_focus(self):
+        for seed in range(12):
+            party = [battle.fighter(k, 5, weapon=w) for k, w in (('soldier', 'revolver'), ('trapper', 'rifle'), ('drover', 'shotgun'))]
+            for p in party:
+                p['perks'] = {'aim', 'hip', 'mark', 'throw'}
+            fight = battle.Battle(party, battle.band_foes(9, '3-4', battle.Random(seed)), seed)
+            act = fight.act
+            def checked(u):
+                act(u)
+                self.assertGreaterEqual(u['focus'], 0)
+            fight.act = checked
+            fight.run()
+
     def test_bottle_never_runs_out_and_may_stun(self):
         b, u, e = self.fight('revolver', perks={'bottle'})
         u['at'], e['at'], e['hp'] = (0, 0), (2, 0), 10000
         stunned = 0
         for _ in range(400):
-            u['focus'], e['stunned'] = 2, False
+            u['focus'], e['stunned'] = 3, False
             b.throw(u)
             self.assertEqual(u['focus'], 0)
             stunned += e['stunned']

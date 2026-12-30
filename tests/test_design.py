@@ -405,8 +405,8 @@ class DesignTests(unittest.TestCase):
         self.assertFalse(battle.sand_allowed(c,{'dirty_tricks'},2,2))
         self.assertFalse(battle.sand_allowed(c,{'dirty_tricks'},1,2,uses=1))
         left = c['sand']['duration_turns']
-        self.assertEqual(battle.chance(c,'revolver',1,blind=bool(left)),47)
-        self.assertEqual(battle.chance(c,'revolver',1,'aimed',blind=True),50)
+        self.assertEqual(battle.chance(c,'revolver',1,blind=bool(left)),29)
+        self.assertEqual(battle.chance(c,'revolver',1,'aimed',blind=True),30)
         left = battle.end_own_turn(left)
         self.assertEqual(battle.chance(c,'revolver',1,blind=bool(left)),97)
 

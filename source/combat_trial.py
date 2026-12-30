@@ -18,7 +18,7 @@ def chance(rules, weapon, distance, mode='shot', skill=5, quality='standard',
     if marksman and mode == 'aimed':
         raw += a['marksman']
     if blind:
-        raw = min(100,raw) - a['blind_penalty']
+        raw = round(max(0,min(100,raw)) * (100-a['blind_percent']) / 100)
     if not blind and distance == 1 and cover == 'open' and not (small or grass or dodge):
         floor = a['aimed_point_blank'] if mode == 'aimed' else a['point_blank']
         return max(floor, min(raw,100))
