@@ -44,8 +44,8 @@
   ]},
   "office": {"name": "Кабинет", "levels": [
    {"chapter": 1, "gives": "Стол с картами, больше кандидатов", "candidates": 4, "cost": {"money": 4000, "wood": 4, "board": 8, "nails": 6}, "look": "Стол, карта на стене и ящик для писем", "build": {"by": "self", "days": 1}},
-   {"chapter": 3, "gives": "Книги с походными умениями, торгуем выгоднее", "cost": {"money": 6000, "wood": 6, "board": 24, "nails": 18, "cloth": 4}, "look": "Книжные полки, занавески, у хозяина своё место для чтения", "build": {"by": "self", "days": 2}},
-   {"chapter": 7, "gives": "Зал карт, задания без нас, торгуем ещё выгоднее", "parties": 2, "cost": {"money": 20000, "board": 40, "beam": 6, "nails": 36, "glass": 4, "cloth": 8}, "look": "Большой стол с картой края и широкое окно", "build": {"by": "crew", "days": 4}}
+   {"chapter": 3, "gives": "Ранги IV и V, книги с походными умениями, торгуем выгоднее", "cost": {"money": 6000, "wood": 6, "board": 24, "nails": 18, "cloth": 4}, "look": "Книжные полки, занавески, у хозяина своё место для чтения", "build": {"by": "self", "days": 2}},
+   {"chapter": 7, "gives": "Ранги VI и VII, зал карт, задания без нас, торгуем ещё выгоднее", "parties": 2, "cost": {"money": 20000, "board": 40, "beam": 6, "nails": 36, "glass": 4, "cloth": 8}, "look": "Большой стол с картой края и широкое окно", "build": {"by": "crew", "days": 4}}
   ]},
   "kitchen": {"name": "Кухня", "levels": [
    {"chapter": 2, "gives": "Кладовая и вяленое мясо", "reserve_food": 48, "reserve_water": 48, "cost": {"money": 4000, "wood": 5, "board": 20, "clay": 12, "nails": 18}, "look": "Глиняная печь, полки с банками, под потолком вялится мясо", "build": {"by": "self", "days": 3}},

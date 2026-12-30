@@ -40,13 +40,23 @@ def road_skills(people, specialty, rank, choices=()):
     return skills
 
 
-def award_trip_xp(ranch, xp, earned, *, activity, returned=True, success=True):
+def rank_limit(ranch, built):
+    """Highest rank the desk in the office allows, from 1 to 7. It limits both growth and hiring."""
+    for project, rank in ranch['recruitment']['rank_gates'].items():
+        if project not in built:
+            return rank - 1
+    return len(ranch['recruitment']['tiers'])
+
+
+def award_trip_xp(ranch, xp, earned, *, activity, returned=True, success=True, built=None):
     rec = ranch['recruitment']
     if not returned or not success or activity not in rec['progression_caps']:
         return xp
     cap = rec['progression_caps'][activity]
     if xp < rec['tier_xp'][-2]:
         cap = min(cap,rec['tier_xp'][-1]-1)
+    if built is not None and rank_limit(ranch, built) < len(rec['tier_xp']):
+        cap = min(cap, rec['tier_xp'][rank_limit(ranch, built)]-1)
     return max(xp,min(xp+earned,cap))
 
 
@@ -260,7 +270,7 @@ def weekly_visit(ranch, backgrounds, visits, day, built, rng, rating=0):
             raise ValueError('Пропущено утро обновления')
         n = capacity_of(ranch, built, 'candidates')
         visits[start] = tuple((f'visit-{start}-{i}',rng.choice(sorted(backgrounds)),
-                               r['tier_xp'][recruit_tier(ranch,rating,rng.randrange(100))])
+                               r['tier_xp'][min(recruit_tier(ranch,rating,rng.randrange(100)), rank_limit(ranch,built)-1)])
                               for i in range(n))
     return visits[start]
 

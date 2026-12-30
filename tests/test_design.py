@@ -8,7 +8,7 @@ import check_design as design
 from construction_trial import capacity, check_site, next_day, start_build
 from ranch_trial import road_skills
 from ranch_trial import start_local_hunt, finish_local_hunt, member_day
-from ranch_trial import award_trip_xp, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier, hire_price
+from ranch_trial import award_trip_xp, rank_limit, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier, hire_price
 import combat_trial as battle
 import interior_trial as room
 from reputation_trial import Standing, reward, agrees, growth, home_shelves
@@ -627,6 +627,14 @@ class DesignTests(unittest.TestCase):
         r['recruitment']['by_rating'][0]['weights']=[99,0,0,0,1,0,0]
         with self.assertRaisesRegex(ValueError,'Порог'):
             design.validate_ranch(self.r,r)
+
+    def test_desk_limits_growth_and_hiring(self):
+        r = design.read('ranch')
+        for built, rank, top in (([],3,1599), (['office_2'],5,4499), (['office_2','office_3'],7,7000)):
+            self.assertEqual(rank_limit(r,built),rank)
+            self.assertEqual(award_trip_xp(r,top-1,900,activity='manual_hard',built=built),min(top,7000) if top<7000 else 7000)
+            seen = {xp for seed in range(300) for _,_,xp in weekly_visit(r,self.p['backgrounds'],{},1,built,Random(seed),24)}
+            self.assertEqual(max(seen),r['recruitment']['tier_xp'][rank-1])
 
     def test_rank_progress_requires_travel(self):
         r = design.read('ranch')
