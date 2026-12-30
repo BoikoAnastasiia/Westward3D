@@ -1,6 +1,7 @@
 {
  "schema": 1,
  "status": "draft",
+ "agreed": ["meat_same_for_all", "bear_gives_20_leather", "guts_always_one_cent", "hide_depends_on_survival_and_weapon", "bow_with_full_survival_is_100", "shotgun_20_to_75_by_survival", "spoiled_hide_gives_less_leather", "weak_herbs_first_strong_later", "root_as_is"],
  "animals": {
   "rabbit": {
    "guts": "guts",
@@ -445,7 +446,27 @@
  },
  "healing_root_percent": 10,
  "healing_root_cents": 185,
- "hunting": {"skill": "survival", "hide_percent": [25, 40, 55, 70, 85, 95], "trophy_percent": [15, 25, 40, 55, 70, 85], "hide_most": 95, "hide_by_weapon": {"bow": 20, "knife": 10, "rifle": 0, "club": 0, "whip": 0, "revolver": -10, "axe": -20, "machete": -20, "sabre": -20, "maul": -20}, "hide_ruined_by": ["shotgun", "bomb", "fire"], "hide_shotgun_friend_percent": 5, "friend_of_beasts": 10, "owner_skill": 5, "owner_weapon": "revolver", "always": ["meat", "guts", "fat"], "guts_cents": 1},
+ "hunting": {
+  "skill": "survival",
+  "hide_percent": {
+   "bow": [50, 65, 75, 85, 95, 100],
+   "knife": [40, 55, 70, 80, 90, 100],
+   "rifle": [30, 45, 60, 75, 90, 100],
+   "club": [30, 45, 60, 75, 90, 100],
+   "whip": [30, 45, 60, 75, 90, 100],
+   "revolver": [20, 35, 50, 65, 80, 90],
+   "axe": [10, 25, 40, 55, 70, 80],
+   "machete": [10, 25, 40, 55, 70, 80],
+   "sabre": [10, 25, 40, 55, 70, 80],
+   "maul": [10, 25, 40, 55, 70, 80],
+   "shotgun": [0, 20, 35, 50, 65, 75],
+   "bomb": [0, 0, 0, 0, 0, 0],
+   "fire": [0, 0, 0, 0, 0, 0]
+  },
+  "trophy_percent": [15, 25, 40, 55, 70, 85],
+  "owner_skill": 5, "owner_weapon": "revolver", "always": ["meat", "guts", "fat"], "guts_cents": 1,
+  "spoiled_hide": {"cents": 17, "load": 0.2, "per_leather": 2}
+ },
  "mushrooms": {"count": 2, "xp": 5, "chance_percent": {"mushrooms": 60, "puffball": 20, "fly_agaric": 20}},
  "trade": {
   "price_percent": {

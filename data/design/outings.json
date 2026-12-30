@@ -8,7 +8,7 @@
   "creek": {"name": "Ручей", "beasts": ["duck", "beaver", "muskrat", "otter", "raccoon"], "finds": {"clay": 6, "metal": 3}},
   "meadow": {"name": "Луг", "beasts": ["rabbit", "small_bird", "deer", "coyote"], "finds": {"berries": 2, "yarrow": 2}},
   "hills": {"name": "Холмы", "beasts": ["fox", "badger", "bobcat", "cougar", "bear"], "finds": {"metal": 3, "yarrow": 2}},
-  "old_farm": {"name": "Заброшенная ферма", "beasts": ["hog", "rabbit", "fox", "skunk"], "finds": {"wood": 6, "berries": 2}}
+  "old_farm": {"name": "Заброшенная ферма", "beasts": ["hog", "rabbit", "fox", "skunk"], "finds": {"wood": 6, "berries": 2, "spoiled_hide": 2}}
  },
  "late_beasts": {"bear": 3, "cougar": 3, "elk": 3},
  "rescue": {"beasts": ["deer", "hog"]},

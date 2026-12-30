@@ -42,8 +42,10 @@ def back_on_feet(rng):
         beast, (find, n) = LOOT['animals'][got['beast']], got['find']
         food += beast['meat'] * r['food_per_meat'] - r['owner_food_per_active_day']
         h = LOOT['hunting']
-        for part, percent in (('hide', hide_chance(h['owner_skill'], h['owner_weapon'])), ('trophy', h['trophy_percent'][h['owner_skill']])):
-            cash += beast[part + '_cents'] * sell * (rng.random() * 100 < percent)
+        whole = rng.random() * 100 < hide_chance(h['owner_skill'], h['owner_weapon'])
+        if beast['hide_cents']:
+            cash += (beast['hide_cents'] if whole else h['spoiled_hide']['cents']) * sell
+        cash += beast['trophy_cents'] * sell * (rng.random() * 100 < h['trophy_percent'][h['owner_skill']])
         if find in ('berries', 'mushrooms', 'yarrow'):
             cash += (LOOT['herbs']['sale_cents'].get(find) or PRICED[find]) * n * sell
         extra, short = max(0, food - rations), max(0, rations - food)
