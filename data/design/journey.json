@@ -57,19 +57,21 @@
   "max_fights": 3,
   "night_risk": {"village": 0.0, "medium": 0.35, "danger": 0.8},
   "xp": {
-    "enemy": {"common": 40, "seasoned": 70, "leader": 150},
+    "enemy": {"common": 2, "seasoned": 4, "leader": 8},
     "peaceful_share": 0.5,
-    "delivery": {"ordinary": 100, "hard": 250}
+    "order_by_chapter": [40, 50, 60, 70, 80, 110, 140, 180, 230, 300],
+    "order_percent": {"easy": 60, "ordinary": 100, "long": 150, "sheriff": 150, "boss": 200},
+    "building": 10
   },
   "hunt": {
-    "nothing_xp": 5,
+    "nothing_xp": 1,
     "medium": [
-      {"weight": 30, "xp": 10, "loot": {"meat": 1}},
-      {"weight": 70, "xp": 20, "loot": {"meat": 2}}
+      {"weight": 30, "xp": 1, "loot": {"meat": 1}},
+      {"weight": 70, "xp": 2, "loot": {"meat": 2}}
     ],
     "danger": [
-      {"weight": 55, "xp": 20, "loot": {"meat": 2}},
-      {"weight": 45, "xp": 40, "loot": {"meat": 2, "hide": 1}}
+      {"weight": 55, "xp": 2, "loot": {"meat": 2}},
+      {"weight": 45, "xp": 3, "loot": {"meat": 2, "hide": 1}}
     ]
   }
 }

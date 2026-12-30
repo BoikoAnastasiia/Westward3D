@@ -254,12 +254,36 @@ def hunt(rules, tile, luck, roll, squad=()):
     raise ValueError('Бросок вне таблицы')
 
 
-def trip_xp(rules, fights, *, peaceful=(), hunts=(), contract='ordinary'):
+def order_xp(rules, chapter, order='ordinary'):
+    """The order itself is the main source of experience."""
+    return round(rules['xp']['order_by_chapter'][chapter - 1] * rules['xp']['order_percent'][order] / 100)
+
+
+def trip_xp(rules, chapter, fights=(), *, peaceful=(), hunts=(), order='ordinary'):
     """Experience for one survivor of a finished trip. It is never split."""
     xp = rules['xp']
     worth = lambda group: sum(xp['enemy'][kind] for kind in group)
-    return round(sum(worth(g) for g in fights) + xp['peaceful_share'] * sum(worth(g) for g in peaceful)
-                 + sum(hunts) + xp['delivery'][contract])
+    return round(order_xp(rules, chapter, order) + sum(worth(g) for g in fights)
+                 + xp['peaceful_share'] * sum(worth(g) for g in peaceful) + sum(hunts))
+
+
+def career(rules, ranch, trips, hired=1, share=1):
+    """Total experience after every chapter. Easy order first, one long in the middle, the boss last."""
+    from ranch_trial import award_trip_xp
+    total, result, turn = 0, {}, 0.0
+    for chapter in range(hired, len(trips) + 1):
+        n = round(trips[chapter - 1])
+        for i in range(n):
+            turn += share
+            if turn < 1:
+                continue
+            turn -= 1
+            order = 'boss' if i == n - 1 else 'easy' if i == 0 else 'long' if i == 2 else 'ordinary'
+            foes = ('common' if chapter < 4 else 'seasoned',) * (2 if chapter < 3 else 3)
+            earned = trip_xp(rules, chapter, [foes] * (1 if order == 'easy' else 2), order=order)
+            total = award_trip_xp(ranch, total, earned, activity='manual_hard' if order in ('boss', 'long') else 'ordinary')
+        result[chapter] = total
+    return result
 
 
 def show(world):

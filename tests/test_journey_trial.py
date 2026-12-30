@@ -154,10 +154,26 @@ class JourneyTests(unittest.TestCase):
 
     def test_trip_xp(self):
         fight = ('common', 'common', 'leader')
-        self.assertEqual(journey.trip_xp(self.r, [fight]), 330)
-        self.assertEqual(journey.trip_xp(self.r, [fight], hunts=[20, 5]), 355)
-        self.assertEqual(journey.trip_xp(self.r, [], peaceful=[('common',) * 3]), 160)
-        self.assertEqual(journey.trip_xp(self.r, [], contract='hard'), 250)
+        self.assertEqual(journey.trip_xp(self.r, 1, [fight]), 52)
+        self.assertEqual(journey.trip_xp(self.r, 1, [fight], hunts=[2, 1]), 55)
+        self.assertEqual(journey.trip_xp(self.r, 1, peaceful=[('common',) * 3]), 43)
+        self.assertEqual(journey.trip_xp(self.r, 10, order='boss'), 600)
+
+    def test_orders_teach_more_than_killing(self):
+        for chapter in range(1, 11):
+            fights = [('common' if chapter < 4 else 'seasoned',) * (2 if chapter < 3 else 4)] * 2
+            whole = journey.trip_xp(self.r, chapter, fights)
+            self.assertGreater(journey.order_xp(self.r, chapter) / whole, 2 / 3)
+
+    def test_ranks_keep_up_with_chapters(self):
+        import economy_trial as economy
+        ranch = economy.read('ranch')
+        trips = [economy.chapter(n)['trips'] for n in range(1, 11)]
+        grown = journey.career(self.r, ranch, trips)
+        rank = lambda xp: sum(xp >= t for t in ranch['recruitment']['tier_xp'])
+        self.assertEqual((rank(grown[9]), rank(grown[10])), (6, 7))
+        for chapter in range(2, 10):
+            self.assertGreaterEqual(rank(grown[chapter]), economy.read('enemies')['chapters'][chapter]['ranks'][0])
 
     def test_hunt(self):
         for kind in ('medium', 'danger'):

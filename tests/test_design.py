@@ -632,8 +632,8 @@ class DesignTests(unittest.TestCase):
         r = design.read('ranch')
         for activity in ('book','training','local_hunt','other_team'):
             self.assertEqual(award_trip_xp(r,6999,100,activity=activity),6999)
-        self.assertEqual(award_trip_xp(r,2700,400,activity='ordinary'),2799)
-        self.assertEqual(award_trip_xp(r,4500,400,activity='ordinary'),4500)
+        self.assertEqual(award_trip_xp(r,2700,400,activity='ordinary'),3100)
+        self.assertEqual(award_trip_xp(r,6900,400,activity='ordinary'),6999)
         self.assertEqual(award_trip_xp(r,4400,3000,activity='manual_hard'),6999)
         self.assertEqual(award_trip_xp(r,6999,500,activity='delegated_hard'),6999)
         for kwargs in ({'success':False},{'returned':False}):

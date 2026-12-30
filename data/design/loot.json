@@ -429,7 +429,7 @@
   ]
  },
  "herbs": {
-  "bundles": 2, "xp": 5,
+  "bundles": 2, "xp": 1,
   "chance_percent": {"healing": 50, "herbs": 25, "poison": 25},
   "kinds": {
    "yarrow": {"family": "healing", "power": 1, "chapter": 1, "where": "Луг у ранчо, равнина"},
@@ -467,7 +467,7 @@
   "owner_skill": 5, "owner_weapon": "revolver", "always": ["meat", "guts", "fat"], "guts_cents": 1,
   "spoiled_hide": {"leather_percent": 50, "cents_percent": 30, "found": "raccoon"}
  },
- "mushrooms": {"count": 2, "xp": 5, "chance_percent": {"mushrooms": 60, "puffball": 20, "fly_agaric": 20}},
+ "mushrooms": {"count": 2, "xp": 1, "chance_percent": {"mushrooms": 60, "puffball": 20, "fly_agaric": 20}},
  "trade": {
   "price_percent": {
    "ranch": 90,
