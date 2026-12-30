@@ -1,4 +1,4 @@
-"""Generate the schematic site plan and bill of materials with Pillow."""
+"""Generate the schematic site plan with Pillow."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 import json
@@ -6,24 +6,7 @@ root = Path(__file__).resolve().parents[1]
 def read(n):
     return json.loads((root/'data/design'/f'{n}.json').read_text())
 d=read('ranch')
-items=read('resources')['items']
 out=root/'design'
-p=d['projects']
-lines=['# Смета застройки', '', '[План ранчо](RANCH.md) · [Ресурсы](RESOURCES.md) · [Исходные данные](../data/design/ranch.json)', '',
-       'Пробные цены в центах за работы сверх материалов. Часы означают занятость ветерана. Покупка материалов и время их заготовки считаются отдельно. Этапы главного квеста накопительные. В таблице приведены прямые зависимости.', '']
-for chapter in [None,*d['milestones']]:
-    lines+=['## '+(chapter+' · '+d['milestones'][chapter]['name'] if chapter else 'С первых дней'), '',
-            '| Проект | Уже построено | Материалы | Центы | Часы | Результат |','|---|---|---|---:|---:|---|']
-    for k,j in p.items():
-        if j['chapter']!=chapter:continue
-        needs=', '.join(p[x]['name'] for x in j['requires']) or '—'
-        mats=', '.join(f"{items[x]['name']} × {n}" for x,n in j['materials'].items())
-        lines.append(f"| {j['name']} | {needs} | {mats} | {j['cost_cents']} | {j['hours']} | {j['effect']} |")
-    lines.append('')
-lines+=['## Весь участок','',f"Всего {len(p)} проектов, {sum(x['cost_cents'] for x in p.values())} центов и {sum(x['hours'] for x in p.values())} часов работы. В итог не входят огород, мебель и декор.",'']
-for k in sorted(set().union(*(j['materials'] for j in p.values()))):
-    lines.append(f"- {items[k]['name']} × {sum(j['materials'].get(k,0) for j in p.values())}")
-(out/'BUILDINGS.md').write_text('\n'.join(lines)+'\n')
 
 im=Image.new('RGB',(1740,2050),'#faf3e4')
 g=ImageDraw.Draw(im)
