@@ -32,8 +32,20 @@
     "leader": {"name": "Главарь", "weapon": "revolver", "care": 0.6, "leader": true, "rank_bonus": 1, "xp": 150, "likes": {"strength": 1, "endurance": 3, "initiative": 2, "shoot": 3, "melee": 1, "mobility": 1}}
   },
   "animals": {
-    "wolf": {"name": "Волк", "health": 35, "strength": 5, "initiative": 6, "melee": 4, "mobility": 7, "bite": 14, "xp": 40},
-    "cougar": {"name": "Пума", "health": 60, "strength": 6, "initiative": 9, "melee": 6, "mobility": 9, "bite": 22, "xp": 70},
-    "bear": {"name": "Медведь", "health": 150, "strength": 9, "initiative": 3, "melee": 6, "mobility": 6, "bite": 34, "xp": 150}
-  }
+    "wolf": {"name": "Волк", "health": 45, "strength": 5, "initiative": 6, "melee": 5, "mobility": 7, "bite": 16, "xp": 40, "skills": ["pack"], "from_chapter": 1},
+    "wolf_leader": {"name": "Вожак стаи", "health": 130, "strength": 7, "initiative": 7, "melee": 9, "mobility": 7, "bite": 40, "xp": 110, "skills": ["pack", "leads"], "from_chapter": 7},
+    "coyote": {"name": "Койот", "health": 25, "strength": 3, "initiative": 6, "melee": 3, "mobility": 7, "bite": 9, "xp": 20, "skills": ["pack"], "from_chapter": 1},
+    "lynx": {"name": "Рысь", "health": 45, "strength": 4, "initiative": 8, "melee": 5, "mobility": 8, "bite": 16, "xp": 40, "skills": ["pounce"], "from_chapter": 1},
+    "cougar": {"name": "Пума", "health": 130, "strength": 6, "initiative": 9, "melee": 9, "mobility": 9, "bite": 45, "xp": 70, "skills": ["pounce"], "from_chapter": 4},
+    "bear": {"name": "Чёрный медведь", "health": 150, "strength": 9, "initiative": 3, "melee": 6, "mobility": 6, "bite": 34, "xp": 150, "skills": ["rage"], "from_chapter": 3},
+    "grizzly": {"name": "Гризли", "health": 420, "strength": 10, "initiative": 4, "melee": 9, "mobility": 7, "bite": 70, "xp": 300, "skills": ["rage"], "from_chapter": 8},
+    "boar": {"name": "Одичавшая свинья", "health": 60, "strength": 6, "initiative": 4, "melee": 5, "mobility": 6, "bite": 18, "xp": 40, "skills": ["charge"], "from_chapter": 4},
+    "bison": {"name": "Бизон", "health": 400, "strength": 10, "initiative": 3, "melee": 8, "mobility": 7, "bite": 60, "xp": 150, "skills": ["charge"], "from_chapter": 7},
+    "elk": {"name": "Вапити", "health": 90, "strength": 7, "initiative": 5, "melee": 5, "mobility": 8, "bite": 20, "xp": 40, "skills": ["charge"], "from_chapter": 1},
+    "alligator": {"name": "Аллигатор", "health": 300, "strength": 9, "initiative": 3, "melee": 9, "mobility": 4, "bite": 60, "xp": 150, "skills": ["grab"], "from_chapter": 5},
+    "rattlesnake": {"name": "Гремучая змея", "health": 20, "strength": 1, "initiative": 8, "melee": 8, "mobility": 3, "bite": 14, "xp": 40, "skills": ["poison", "small"], "from_chapter": 6},
+    "scorpion": {"name": "Скорпион", "health": 8, "strength": 1, "initiative": 5, "melee": 5, "mobility": 2, "bite": 3, "xp": 10, "skills": ["poison", "small"], "from_chapter": 6},
+    "badger": {"name": "Барсук", "health": 40, "strength": 5, "initiative": 5, "melee": 6, "mobility": 4, "bite": 16, "xp": 40, "skills": [], "from_chapter": 1}
+  },
+  "animal_skills": {"pack_hit": 10, "leader_bite": 12, "rage_below_percent": 50, "rage_bite_percent": 150, "charge_cells": 2, "charge_bite_percent": 150, "charge_focus_less": 2}
 }

@@ -173,8 +173,8 @@ class Battle:
     def others(self, u):
         return [e for e in self.up() if e['side'] != u['side']]
 
-    def reachable(self, u):
-        reach = pace(u)
+    def reachable(self, u, reach=None):
+        reach = pace(u) if reach is None else reach
         busy = {v['at'] for v in self.units if not v['gone'] and v is not u} | set(self.cover)
         seen, edge = {u['at']}, [u['at']]
         for _ in range(reach):
@@ -201,7 +201,11 @@ class Battle:
         if u['weapon'] in ('knife', 'bite'):
             m = FOES['melee']
             blade = COMBAT['aim']['quality'][u.get('quality', 'standard')] + PARTS['aim'] * ('aim' in u.get('parts', ())) if u['weapon'] == 'knife' else 0
-            return max(m['minimum'], min(m['maximum'], m['base'] + blade + m['step'] * (u['melee'] - target['melee']))) if d == 1 else 0
+            pack = 0
+            if 'pack' in u.get('skills', ()):
+                pack = FOES['animal_skills']['pack_hit'] * sum(distance(v['at'], end) == 1 for v in self.up(u['side']) if v is not u)
+            small = COMBAT['aim']['small_target'] * ('small' in target.get('skills', ()))
+            return max(m['minimum'], min(m['maximum'], m['base'] + blade + pack - small + m['step'] * (u['melee'] - target['melee']))) if d == 1 else 0
         path = line(start, end)
         bodies = {v['at'] for v in self.units if not v['gone'] and v is not u and v is not target and not v['down']}
         if any(self.cover.get(c) == 'rock' or c in bodies for c in path):
@@ -209,7 +213,7 @@ class Battle:
         cover = self.cover.get(path[-1], 'open') if path else 'open'
         if target.get('exposed'):
             cover = 'open'
-        p = chance(COMBAT, u['weapon'], d, mode, u['shoot'], u.get('quality', 'standard'), cover) or 0
+        p = chance(COMBAT, u['weapon'], d, mode, u['shoot'], u.get('quality', 'standard'), cover, small='small' in target.get('skills', ())) or 0
         if p and 'aim' in u.get('parts', ()):
             p = min(99, p + PARTS['aim'])
         if p and u.get('drunk'):
@@ -218,7 +222,9 @@ class Battle:
 
     def raw(self, u, d=3):
         """Average damage before the outfit. Only buckshot depends on the distance."""
-        raw = u['bite'] if u['weapon'] == 'bite' else MODELS[u['weapon']][u.get('quality', 'standard')]
+        if u['weapon'] == 'bite':
+            return self.bite(u)
+        raw = MODELS[u['weapon']][u.get('quality', 'standard')]
         raw += PARTS['damage'] * ('damage' in u.get('parts', ()))
         spread = COMBAT['weapons'].get(u['weapon'], {}).get('damage_percent')
         if spread:
@@ -227,6 +233,30 @@ class Battle:
             step = COMBAT['weapons'][u['weapon']].get('strength_damage', COMBAT['strength']['damage_step'])
             raw += step * (u['strength'] - 5)
         return raw
+
+    def bite(self, u):
+        r, skills = FOES['animal_skills'], u.get('skills', ())
+        raw = u['bite']
+        if 'pack' in skills and 'leads' not in skills:
+            raw += r['leader_bite'] * any('leads' in v.get('skills', ()) for v in self.up(u['side']))
+        if 'rage' in skills and u['hp'] * 100 < u['health'] * r['rage_below_percent']:
+            raw = raw * r['rage_bite_percent'] // 100
+        return raw * r['charge_bite_percent'] // 100 if u.get('charging') else raw
+
+    def pounce(self, u):
+        """Out of the bushes to the loneliest one, a bite, then back with the cells that are left."""
+        def alone(e):
+            return min((distance(e['at'], v['at']) for v in self.up(e['side']) if v is not e), default=99)
+        for e in sorted(self.others(u), key=alone, reverse=True):
+            for used in range(pace(u) + 1):
+                near = [c for c in self.reachable(u, used) if distance(c, e['at']) == 1]
+                if near:
+                    left = pace(u) - used
+                    u['at'] = min(near, key=lambda c: self.threat(u, c))
+                    self.attack(u, e)
+                    u['at'] = min(sorted(self.reachable(u, left)), key=lambda c: self.threat(u, c))
+                    return True
+        return False
 
     def power(self, u, target, d=None):
         return max(1, self.raw(u, d or distance(u['at'], target['at'])) - target['armor']['blow' if u['weapon'] in ('knife', 'bite') else 'bullet'])
@@ -275,6 +305,13 @@ class Battle:
             if u.get('cuts'):
                 self.cut(u, target)
             self.gun_skill(u, target)
+            skills = u.get('skills', ())
+            if 'poison' in skills:
+                target['poison'] = one_more(target['poison'])
+            if 'grab' in skills:
+                target['pinned'] = True
+            if u.get('charging'):
+                target['prone'] = True
             if u.get('coated'):
                 target['poison'] = one_more(target['poison'])
                 u['coated'] = False
@@ -297,7 +334,7 @@ class Battle:
     def cut(self, u, target):
         """A machete takes an arm. The same rule for both sides, a second lost arm is death for good."""
         r = COMBAT['weapon_skills']['machete']
-        if target['gone'] or target['down'] or self.rng.random() * 100 >= r['cut_percent']:
+        if target['name'] in r['no_limbs'] or target['gone'] or target['down'] or self.rng.random() * 100 >= r['cut_percent']:
             return False
         target['bleed'] = one_more(target['bleed'])
         if target['weapon'] == 'bite':
@@ -379,6 +416,10 @@ class Battle:
             return
         u['steady'] = False
         refill(u)
+        if u.get('prone'):
+            u.update(prone=False, focus=u['focus'] - FOES['animal_skills']['charge_focus_less'])
+        if 'pounce' in u.get('skills', ()) and self.pounce(u):
+            return
         if self.help(u):
             self.throw(u)
             return
@@ -425,7 +466,9 @@ class Battle:
             value, target = max(options, key=lambda o: o[0])
             if best is None or value > best[0]:
                 best = value, c, target
+        start = u['at']
         _, u['at'], target = best
+        u['charging'] = 'charge' in u.get('skills', ()) and distance(start, u['at']) >= FOES['animal_skills']['charge_cells']
         u['exposed'] = steps_out and target is not None
         if target is None:
             if gun and u['loaded'] < COMBAT['weapons'][u['weapon']]['capacity'] and u['spare'] and u['focus'] >= load:

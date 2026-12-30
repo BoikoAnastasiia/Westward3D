@@ -333,6 +333,36 @@ class WeaponTest(unittest.TestCase):
             b.tick(e)
             self.assertGreater(len(b.reachable(e)), 1)
 
+    def beast(self, *kinds, people=1):
+        b = battle.Battle([battle.fighter() for _ in range(people)], [battle.foe(k) for k in kinds], 1)
+        b.cover = {}
+        return b, b.units[:people], b.units[people:]
+
+    def test_a_cougar_bites_the_loner_and_leaves(self):
+        b, (one, two, three), (cat,) = self.beast('cougar', people=3)
+        one['at'], two['at'], three['at'], cat['at'] = (0, 0), (1, 0), (5, 5), (8, 5)
+        with mock.patch.object(b, 'attack') as bite:
+            self.assertTrue(b.pounce(cat))
+        self.assertIs(bite.call_args[0][1], three)
+        self.assertGreater(battle.distance(cat['at'], three['at']), 1)
+        self.assertLessEqual(battle.distance(cat['at'], (8, 5)), 5)
+
+    def test_beasts_have_their_own_skills(self):
+        r = battle.FOES['animal_skills']
+        b, _, (wolf, leader) = self.beast('wolf', 'wolf_leader')
+        self.assertEqual(b.bite(wolf), wolf['bite'] + r['leader_bite'])
+        leader['gone'] = True
+        self.assertEqual(b.bite(wolf), wolf['bite'])
+        b, _, (bear,) = self.beast('grizzly')
+        calm, bear['hp'] = b.bite(bear), bear['health'] * .4
+        self.assertEqual(b.bite(bear), calm * 3 // 2)
+        b, (man,), (snake,) = self.beast('rattlesnake')
+        man['at'], snake['at'] = (0, 0), (1, 0)
+        with mock.patch.object(b, 'hit', return_value=100):
+            b.attack(snake, man)
+        self.assertEqual(man['poison'], [3])
+        self.assertFalse(any(b.cut(man, snake) for _ in range(30)))
+
     def test_only_a_rifle_gives_the_aimed_shot(self):
         self.assertEqual([w for w in ('revolver', 'rifle', 'shotgun', 'bow') if battle.aims(dict(weapon=w, perks={'aim'}))], ['rifle'])
 
