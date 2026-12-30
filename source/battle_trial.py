@@ -68,6 +68,18 @@ def one_more(wounds):
     return sorted(wounds + [w['turns']])[-w['most_wounds']:]
 
 
+def aims(u):
+    """Only the listed weapons give the aimed shot."""
+    return 'aim' in u['perks'] and u['weapon'] in COMBAT['weapon_skills']['aimed_shot']
+
+
+def pace(u):
+    """Cells a turn. An arrow pins for one turn, a lost leg cripples a small animal for good."""
+    if u.get('pinned') or u.get('crippled'):
+        return 0
+    return int(steps(u['mobility']) * (COMBAT['weapon_skills']['machete']['speed_percent'] / 100) ** u.get('legs_lost', 0))
+
+
 def bleeding(u):
     """Every open wound takes a share of full health, poison takes a fixed number."""
     return round(u['health'] * len(u['bleed']) * FOES['wound']['bleed_percent'] / 100)
@@ -162,7 +174,7 @@ class Battle:
         return [e for e in self.up() if e['side'] != u['side']]
 
     def reachable(self, u):
-        reach = steps(u['mobility'])
+        reach = pace(u)
         busy = {v['at'] for v in self.units if not v['gone'] and v is not u} | set(self.cover)
         seen, edge = {u['at']}, [u['at']]
         for _ in range(reach):
@@ -200,7 +212,9 @@ class Battle:
         p = chance(COMBAT, u['weapon'], d, mode, u['shoot'], u.get('quality', 'standard'), cover) or 0
         if p and 'aim' in u.get('parts', ()):
             p = min(99, p + PARTS['aim'])
-        return max(1, p - HEAL['whiskey']['aim_less']) if p and u.get('drunk') else p
+        if p and u.get('drunk'):
+            p = max(1, p - HEAL['whiskey']['aim_less'])
+        return max(1, p - COMBAT['weapon_skills']['machete']['leader_aim_less']) if p and u.get('arms_lost') else p
 
     def raw(self, u, d=3):
         """Average damage before the outfit. Only buckshot depends on the distance."""
@@ -225,7 +239,7 @@ class Battle:
         total = sum(40 for at, _ in self.fuses if distance(cell, at) <= 1)
         for e in self.others(u):
             if e['weapon'] in ('knife', 'bite'):
-                reach = steps(e['mobility']) + 1
+                reach = pace(e) + 1
                 total += self.power(e, u) * .75 * (distance(e['at'], cell) <= reach)
             else:
                 total += self.power(e, u, distance(e['at'], cell)) * self.hit(e, e['at'], u, cell) / 100
@@ -258,17 +272,60 @@ class Battle:
                 target['marked'] = None
                 raw = raw * COMBAT['mark']['damage_percent'] // 100
             self.hurt(target, self.roll(raw, target['armor']['blow' if close else 'bullet']), bleeds)
+            if u.get('cuts'):
+                self.cut(u, target)
+            self.gun_skill(u, target)
             if u.get('coated'):
                 target['poison'] = one_more(target['poison'])
                 u['coated'] = False
         if u['weapon'] == 'bow':
             u['coated'] = False
 
+    def gun_skill(self, u, target):
+        """Buckshot may finish a neighbour at once, an arrow may pin the target. A leader never dies at once."""
+        rules = COMBAT['weapon_skills']
+        if target['down'] or target['gone']:
+            return
+        if u['weapon'] == 'shotgun' and distance(u['at'], target['at']) == 1 and not target.get('leader'):
+            r = rules['shotgun']
+            weak = target['hp'] * 100 < target['health'] * r['weak_below_percent']
+            if self.rng.random() * 100 < r['kill_weak_percent' if weak else 'kill_percent']:
+                self.hurt(target, target['hp'] + target.get('extra', 0))
+        if u['weapon'] == 'bow' and self.rng.random() * 100 < rules['bow']['pin_percent']:
+            target['pinned'] = True
+
+    def cut(self, u, target):
+        """A machete takes an arm. The same rule for both sides, a second lost arm is death for good."""
+        r = COMBAT['weapon_skills']['machete']
+        if target['gone'] or target['down'] or self.rng.random() * 100 >= r['cut_percent']:
+            return False
+        target['bleed'] = one_more(target['bleed'])
+        if target['weapon'] == 'bite':
+            if target['name'] in r['big_animals']:
+                target['legs_lost'] = min(r['most_limbs'], target.get('legs_lost', 0) + 1)
+            else:
+                target['crippled'] = True
+        elif target.get('leader'):
+            if target.get('arms_lost'):
+                self.hurt(target, self.roll(self.strength_of(u) * r['leader_damage_percent'] // 100 - self.strength_of(u), 0))
+            target['arms_lost'] = 1
+        elif target.get('one_arm'):
+            target.update(hp=0, down=True, gone=True, dead=True, falls=target['falls'] + 1)
+        else:
+            target['one_arm'] = True
+            if target['weapon'] != 'knife':
+                target.update(weapon='knife', coated=False)
+        return True
+
+    def strength_of(self, u):
+        return self.raw(u, 1)
+
     def tick(self, u):
         """Bleeding and poison at the end of the own turn. A fallen fighter bleeds on and loses a mark instead."""
         if u.get('chewing') and not u['down'] and not u['gone']:
             u['chewing'] -= 1
             u['hp'] = min(u['health'], u['hp'] + u['health'] * u['chew_percent'] / 100)
+        u['pinned'] = False
         if u.get('drunk'):
             u['drunk'] -= 1
             if not u['drunk']:
@@ -349,7 +406,7 @@ class Battle:
         attack = COST.get('shot_' + u['weapon'], COST['shot']) if gun else COST['knife_strike']
         needed = attack + load * (gun and not u['loaded'])
         ready = u['focus'] >= needed
-        mode = 'aimed' if gun and 'aim' in u['perks'] and u['focus'] >= needed + SKILL['aim'] else 'shot'
+        mode = 'aimed' if gun and aims(u) and u['focus'] >= needed + SKILL['aim'] else 'shot'
         # An archer steps out to shoot and stays in the open until the next own turn.
         steps_out = ready and COMBAT['weapons'].get(u['weapon'], {}).get('leaves_cover', False)
         u['exposed'] = steps_out

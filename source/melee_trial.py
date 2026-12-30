@@ -6,7 +6,7 @@ when the weapon is blunt, may cost it a turn. Numbers are a proposal.
 from concurrent.futures import ProcessPoolExecutor
 from random import Random
 
-from battle_trial import COMBAT, FOES, PEOPLE, Battle, band_foes, distance, fighter, refill
+from battle_trial import COMBAT, FOES, PEOPLE, Battle, aims, band_foes, distance, fighter, pace, refill
 
 GROWTH = ('strength', 'mobility', 'melee', 'mobility', 'endurance', 'strength')
 CLOSE = COMBAT['close_combat']
@@ -29,13 +29,25 @@ class CloseBattle(Battle):
         p = super().hit(u, start, target, end, mode)
         return max(5, p - SHAKEN) if p and u.get('shaken') and u['weapon'] not in ('knife', 'bite') else p
 
+    def threat(self, u, cell):
+        """Shooters also step back from a gunman who carries a club or a machete."""
+        total = super().threat(u, cell)
+        for e in self.others(u):
+            d = distance(e['at'], cell)
+            if 'club' in e and e['weapon'] not in ('knife', 'bite') and d <= pace(e) + 1:
+                total += max(0, self.blow(e, u) * .75 - self.power(e, u, d) * self.hit(e, e['at'], u, cell) / 100)
+        return total
+
     def stun(self, u, target):
-        if 'club' not in u or target.get('steady') and not self.lock:
+        if 'club' not in u or u.get('cuts') or target.get('steady') and not self.lock:
             return 0
         return max(u.get('stun', 0), STUN_PER_STRENGTH * u['strength'])
 
     def heavy(self, u):
         return u['club'] + HEAVY_STEP * (u['strength'] - 5)
+
+    def strength_of(self, u):
+        return self.heavy(u) if 'club' in u else super().strength_of(u)
 
     def blow(self, u, target):
         return max(1, self.heavy(u) - target['armor']['blow'])
@@ -64,7 +76,7 @@ class CloseBattle(Battle):
                     p, d = self.chance(u, e), self.blow(u, e)
                     extra = 20 * self.stun(u, e) / 100 + 6 * (e['weapon'] not in ('knife', 'bite'))
                 else:
-                    p, d, extra = self.hit(u, c, e, e['at'], 'aimed' if 'aim' in u['perks'] else 'shot'), self.power(u, e, distance(c, e['at'])), 0
+                    p, d, extra = self.hit(u, c, e, e['at'], 'aimed' if aims(u) else 'shot'), self.power(u, e, distance(c, e['at'])), 0
                 if p:
                     best = max(best, (p / 100 * (min(d, e['hp']) + 15 * (d >= e['hp']) + extra) - danger, c, id(e)))
         return best
@@ -92,6 +104,8 @@ class CloseBattle(Battle):
                     if self.rng.random() * 100 < self.stun(u, target):
                         target['stunned'] = True
                     self.hurt(target, self.roll(self.heavy(u), target['armor']['blow']))
+                    if u.get('cuts'):
+                        self.cut(u, target)
                 self.throw(u)
                 return
         super().act(u)

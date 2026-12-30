@@ -1,5 +1,6 @@
 import sys
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'source'))
@@ -253,7 +254,7 @@ class WeaponTest(unittest.TestCase):
         b, u, e = self.fight('shotgun')
         raw = [b.raw(u, d) for d in range(1, 6)]
         self.assertEqual(raw, sorted(raw, reverse=True))
-        self.assertGreaterEqual(raw[0], 65)
+        self.assertGreaterEqual(raw[0], 50)
         self.assertLess(raw[-1], 20)
         b, u, e = self.fight('rifle')
         self.assertEqual(b.raw(u, 1), b.raw(u, 9))
@@ -286,6 +287,54 @@ class WeaponTest(unittest.TestCase):
             e['hp'] = 10 ** 6
             self.assertEqual(b.spray(u, e, 'shot'), fires)
             self.assertEqual((u['loaded'], u['focus']), (2, 1) if fires else (6, 8))
+
+    def test_a_machete_takes_arms_and_legs(self):
+        rule = battle.COMBAT['weapon_skills']['machete']
+        with mock.patch.dict(rule, cut_percent=100):
+            for ours in (False, True):
+                b, u, e = self.fight('knife')
+                u, e = (e, u) if ours else (u, e)
+                e['weapon'] = 'revolver'
+                b.cut(u, e)
+                self.assertEqual((e['weapon'], e['gone'], len(e['bleed'])), ('knife', False, 1))
+                b.cut(u, e)
+                self.assertTrue(e['gone'] and e['dead'])
+            b, u, e = self.fight('knife')
+            e.update(leader=True, hp=10 ** 6)
+            aim = b.hit(e, (0, 0), u, (5, 0))
+            b.cut(u, e)
+            self.assertEqual(aim - b.hit(e, (0, 0), u, (5, 0)), rule['leader_aim_less'])
+            left = e['hp']
+            b.cut(u, e)
+            self.assertLess(e['hp'], left)
+            self.assertFalse(e['gone'])
+            for animal, cells in (('bear', [2, 1, 0]), ('wolf', [0, 0, 0])):
+                b = battle.Battle([battle.fighter(weapon='knife')], [battle.foe(animal)], 1)
+                u, e = b.units
+                walked = []
+                for _ in cells:
+                    b.cut(u, e)
+                    walked.append(battle.pace(e))
+                self.assertEqual(walked, cells)
+
+    def test_buckshot_kills_a_neighbour_but_not_a_leader(self):
+        with mock.patch.dict(battle.COMBAT['weapon_skills']['shotgun'], kill_percent=100):
+            for leader, far, falls in ((False, 1, True), (True, 1, False), (False, 2, False)):
+                b, u, e = self.fight('shotgun')
+                u['at'], e['at'], e['leader'] = (0, 0), (far, 0), leader
+                b.gun_skill(u, e)
+                self.assertEqual(e['down'], falls)
+
+    def test_an_arrow_pins_for_one_turn(self):
+        with mock.patch.dict(battle.COMBAT['weapon_skills']['bow'], pin_percent=100):
+            b, u, e = self.fight('bow')
+            b.gun_skill(u, e)
+            self.assertEqual(b.reachable(e), {e['at']})
+            b.tick(e)
+            self.assertGreater(len(b.reachable(e)), 1)
+
+    def test_only_a_rifle_gives_the_aimed_shot(self):
+        self.assertEqual([w for w in ('revolver', 'rifle', 'shotgun', 'bow') if battle.aims(dict(weapon=w, perks={'aim'}))], ['rifle'])
 
     def test_bow_needs_no_reload(self):
         for weapon, left in (('bow', 1), ('rifle', 0)):

@@ -53,7 +53,7 @@
         "aimed"
       ],
       "damage": 55,
-      "damage_percent": [180, 50, 25, 10, 5], "capacity": 1
+      "damage_percent": [140, 50, 25, 10, 5], "capacity": 1
     },
     "rifle": {
       "base": [
@@ -240,6 +240,12 @@
   "skill_cost": {"dash": 2, "push": 2, "aim": 2, "poison": 2, "throw_knife": 2, "fast_reload": 2, "throw_bottle": 3, "sand": 3, "hip": 3, "mark": 3, "lasso": 4, "smoke_screen": 4, "gash": 5, "arson": 5, "high_shot": 6, "knockout": 6, "mounted_charge": 6, "ram": 6, "random_fire": 7, "two_guns": 8, "volley": 8},
   "big_actions": ["shot", "shot_rifle", "shot_shotgun", "shot_bow", "strike", "knife_strike", "maul_strike", "watch", "bandage", "tourniquet", "balm", "brew", "antidote", "bomb", "mark", "lasso", "smoke_screen", "gash", "arson", "high_shot", "knockout", "mounted_charge", "ram", "random_fire", "two_guns", "volley"],
   "mark": {"hit_percent": 100, "damage_percent": 150},
+  "weapon_skills": {
+    "aimed_shot": ["rifle"],
+    "shotgun": {"kill_percent": 15, "kill_weak_percent": 30, "weak_below_percent": 50},
+    "bow": {"pin_percent": 30},
+    "machete": {"cut_percent": 30, "leader_aim_less": 30, "leader_damage_percent": 200, "speed_percent": 50, "big_animals": ["bear"], "most_limbs": 4}
+  },
   "random_fire": {"shots": 4, "weapon": "revolver", "mode": "hip"},
   "bomb_range": 4,
   "weapon_parts": {"damage": 3, "aim": 8},
@@ -252,7 +258,7 @@
     "club": ["Дубинка из сука", "Дубовая дубинка", "Дубинка из гикори", "Окованная дубинка"],
     "axe": ["Ржавый топор", "Топор лесоруба", "Топор плотника", "Топор сапёра"],
     "whip": ["Старый хлыст", "Хлыст погонщика", "Плетёный хлыст", "Хлыст со свинцом"],
-    "machete": ["Ржавый зубчатый тесак", "Зубчатый тесак мясника", "Зубчатый тесак охотника", "Зубчатый тесак сапёра"],
+    "machete": ["Ржавое мачете", "Мачете рубщика", "Мачете охотника", "Мачете сапёра"],
     "sabre": ["Ржавая сабля", "Сабля драгуна", "Сабля кавалериста", "Офицерская сабля"],
     "maul": ["Треснувшая кувалда", "Кувалда кузнеца", "Кувалда рудокопа", "Кувалда путейца"]
   },
