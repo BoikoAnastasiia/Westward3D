@@ -230,6 +230,7 @@
     "bow": {"crude": 26, "standard": 28, "fine": 31},
     "knife": {"crude": 23, "standard": 25, "fine": 28}
   },
+  "damage_roll": {"spread_percent": 25, "lucky_per_initiative": 3, "lucky_percent": 150},
   "weapon_parts": {"damage": 3, "aim": 8},
   "models": {
     "revolver": ["Попутчик", "Капитан", "Шериф"],

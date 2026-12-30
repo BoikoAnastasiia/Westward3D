@@ -17,6 +17,7 @@ PEOPLE = json.loads((DATA / 'people.json').read_text(encoding='utf-8'))
 OUTFIT = json.loads((DATA / 'outfit.json').read_text(encoding='utf-8'))
 HEAL = COMBAT['healing']
 BANDAGE = HEAL['bandage_percent'][0]
+ROLL = COMBAT['damage_roll']
 MODELS, PARTS, THROW = COMBAT['model_damage'], COMBAT['weapon_parts'], COMBAT['throwing_knife']
 BLEEDS = {'knife', 'shotgun', 'bite'}
 GROWTH = ('shoot', 'endurance', 'shoot', 'mobility', 'endurance', 'initiative')
@@ -35,6 +36,20 @@ def line(a, b):
 
 
 TOP = len(PEOPLE['limits']['rank_xp'])
+
+
+def damage_range(average):
+    """What the card shows, before the outfit of the target."""
+    s = ROLL['spread_percent']
+    return (average * (100 - s) + 50) // 100, (average * (100 + s) + 50) // 100
+
+
+def lucky_chance(initiative):
+    return ROLL['lucky_per_initiative'] * initiative
+
+
+def steps(mobility):
+    return min(5, 2 + (mobility - 1) // 2)
 
 
 def armor(level, upgrades=()):
@@ -120,10 +135,10 @@ class Battle:
         return [e for e in self.up() if e['side'] != u['side']]
 
     def reachable(self, u):
-        steps = min(5, 2 + (u['mobility'] - 1) // 2)
+        reach = steps(u['mobility'])
         busy = {v['at'] for v in self.units if not v['gone'] and v is not u} | set(self.cover)
         seen, edge = {u['at']}, [u['at']]
-        for _ in range(steps):
+        for _ in range(reach):
             new = []
             for x, y in edge:
                 for dx in (-1, 0, 1):
@@ -153,18 +168,29 @@ class Battle:
             p = min(99, p + PARTS['aim'])
         return max(1, p - HEAL['whiskey']['aim_less']) if p and u.get('drunk') else p
 
-    def power(self, u, target):
+    def raw(self, u):
+        """Average damage before the outfit."""
         raw = u['bite'] if u['weapon'] == 'bite' else MODELS[u['weapon']][u.get('quality', 'standard')]
         raw += PARTS['damage'] * ('damage' in u.get('parts', ()))
         if u['weapon'] == 'knife':
             raw += 2 * (u['strength'] - 5)
-        return max(1, raw - target['armor']['blow' if u['weapon'] in ('knife', 'bite') else 'bullet'])
+        return raw
+
+    def power(self, u, target):
+        return max(1, self.raw(u) - target['armor']['blow' if u['weapon'] in ('knife', 'bite') else 'bullet'])
+
+    def roll(self, u, average, less):
+        """A die for the damage, sometimes a lucky strike, then the outfit."""
+        dealt = self.rng.randint(*damage_range(average))
+        if self.rng.random() * 100 < lucky_chance(u['initiative']):
+            dealt = dealt * ROLL['lucky_percent'] // 100
+        return max(1, dealt - less)
 
     def threat(self, u, cell):
         total = sum(40 for at, _ in self.fuses if distance(cell, at) <= 1)
         for e in self.others(u):
             if e['weapon'] in ('knife', 'bite'):
-                reach = min(5, 2 + (e['mobility'] - 1) // 2) + 1
+                reach = steps(e['mobility']) + 1
                 total += self.power(e, u) * .75 * (distance(e['at'], cell) <= reach)
             else:
                 total += self.power(e, u) * self.hit(e, e['at'], u, cell) / 100
@@ -190,7 +216,8 @@ class Battle:
             u['loaded'] -= 1
         if self.rng.random() * 100 < p:
             bleeds = u['weapon'] in BLEEDS and self.rng.random() * 100 >= target['armor']['bleed']
-            self.hurt(target, self.power(u, target), bleeds)
+            close = u['weapon'] in ('knife', 'bite')
+            self.hurt(target, self.roll(u, self.raw(u), target['armor']['blow' if close else 'bullet']), bleeds)
 
     def tick(self, u):
         """Bleeding at the end of the own turn. A fallen fighter loses a mark instead."""
@@ -308,7 +335,7 @@ class Battle:
             u['focus'] -= THROW['focus']
             u['thrown'] = u.get('thrown', 0) + 1
             if self.rng.random() * 100 < p:
-                self.hurt(e, max(1, THROW['damage'] - e['armor']['blow']))
+                self.hurt(e, self.roll(u, THROW['damage'], e['armor']['blow']))
 
     def reload(self, u):
         n = min(COMBAT['weapons'][u['weapon']]['capacity'] - u['loaded'], u['spare'])

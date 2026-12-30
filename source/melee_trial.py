@@ -33,8 +33,11 @@ class CloseBattle(Battle):
             return 0
         return max(u.get('stun', 0), STUN_PER_STRENGTH * u['strength'])
 
+    def heavy(self, u):
+        return u['club'] + 2 * (u['strength'] - 5)
+
     def blow(self, u, target):
-        return max(1, u['club'] + 2 * (u['strength'] - 5) - target['armor']['blow'])
+        return max(1, self.heavy(u) - target['armor']['blow'])
 
     def chance(self, u, target):
         m = FOES['melee']
@@ -85,7 +88,7 @@ class CloseBattle(Battle):
                     target['shaken'] = True
                     if self.rng.random() * 100 < self.stun(u, target):
                         target['stunned'] = True
-                    self.hurt(target, self.blow(u, target))
+                    self.hurt(target, self.roll(u, self.heavy(u), target['armor']['blow']))
                 return
         super().act(u)
 
