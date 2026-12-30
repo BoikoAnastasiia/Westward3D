@@ -25,6 +25,7 @@
   "village_prices_cents": {"food": 150, "water": 50},
   "camp_makes": ["food", "water"],
   "escape_from_ambush": false,
+  "arrival": {"fight": "on_arrival_or_never", "night_attack": false, "notice_base": 25, "notice_step": 15, "notice_max": 95, "notice_skill": {"beasts": "survival", "bandits": "notice"}, "noticed": "us_first", "missed": "foe_first"},
   "gather_after_fight": {"when": "field_is_clear", "how": "point_and_click", "turns": false, "finds": ["water", "plants"], "beasts": false},
   "tile_skill": {"from": 0, "step": 3, "min": 5, "max": 95, "beasts": ["survival", -1], "bandits": ["notice", -1], "water": ["survival", 1], "food": ["survival", 1], "plants": ["survival", 1]},
   "tiles": {

@@ -204,13 +204,23 @@ def hardship(rules, stats, days, rng):
     return stats
 
 
-def camp(rules, tile, rng, squad=(), fights=0, boss=False):
-    """What happens on one night. At most one attack. Water and plants are separate rolls."""
+def notices(rules, kind, squad=()):
+    """Percent to spot the enemies before they spot us. The best fighter counts."""
+    a = rules['arrival']
+    best = max((m.get(a['notice_skill'][kind], 0) for m in squad), default=0)
+    return min(a['notice_max'], a['notice_base'] + a['notice_step'] * best)
+
+
+def arrive(rules, tile, rng, squad=(), fights=0, boss=False):
+    """What waits at a stop. Enemies are met on arrival or never, the night is always calm.
+    Water and plants are separate rolls. first tells which side moves first."""
     t, roll = shown(rules, tile, squad), rng.randrange(100)
     if fights >= rules['max_fights'] - boss:
         t = {**t, 'beasts': 0, 'bandits': 0}
     attack = 'beasts' if roll < t['beasts'] else 'bandits' if roll < t['beasts'] + t['bandits'] else None
-    return {'attack': attack, 'water': rng.randrange(100) < t['water'], 'plants': rng.randrange(100) < t['plants']}
+    place = {'attack': attack, 'water': rng.randrange(100) < t['water'], 'plants': rng.randrange(100) < t['plants']}
+    place['first'] = attack and ('us' if rng.randrange(100) < notices(rules, attack, squad) else 'foe')
+    return place
 
 
 def generate(seed, rules=RULES, limit=2000):

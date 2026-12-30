@@ -75,9 +75,19 @@ class JourneyTests(unittest.TestCase):
         for kind, cents in self.r['village_prices_cents'].items():
             self.assertGreater(cents, 0, kind)
 
+    def test_who_moves_first(self):
+        man = dict(survival=1, notice=3)
+        self.assertEqual(journey.notices(self.r, 'beasts', [man]), 40)
+        self.assertEqual(journey.notices(self.r, 'bandits', [man]), 70)
+        self.assertEqual(journey.notices(self.r, 'bandits', [man, dict(notice=5)]), 95)
+        rng = Random(5)
+        met = [p for p in (journey.arrive(self.r, 'canyon', rng, [man]) for _ in range(5000)) if p['attack'] == 'bandits']
+        self.assertAlmostEqual(100 * sum(p['first'] == 'us' for p in met) / len(met), 70, delta=3)
+        self.assertIsNone(journey.arrive(self.r, 'village', rng)['first'])
+
     def test_camp_follows_the_shown_percent(self):
         rng = Random(4)
-        nights = [journey.camp(self.r, 'canyon', rng) for _ in range(5000)]
+        nights = [journey.arrive(self.r, 'canyon', rng) for _ in range(5000)]
         share = lambda ok: 100 * sum(map(ok, nights)) / len(nights)
         self.assertAlmostEqual(share(lambda n: n['attack'] == 'bandits'), 60, delta=3)
         self.assertAlmostEqual(share(lambda n: n['attack'] == 'beasts'), 20, delta=3)
@@ -94,7 +104,7 @@ class JourneyTests(unittest.TestCase):
         self.assertEqual([round(p, 3) for p in journey.fight_odds(self.r, [1] * 6)], [0, 0, 0, 1])
         self.assertEqual([round(p, 3) for p in journey.fight_odds(self.r, [1] * 6, boss=True)], [0, 0, 0, 1])
         for fights, boss in ((3, False), (2, True)):
-            self.assertEqual({journey.camp(self.r, 'canyon', Random(i), fights=fights, boss=boss)['attack'] for i in range(99)}, {None})
+            self.assertEqual({journey.arrive(self.r, 'canyon', Random(i), fights=fights, boss=boss)['attack'] for i in range(99)}, {None})
 
     def test_slowest_sets_the_pace(self):
         speed = lambda *a, **k: journey.party_speed(self.r, *a, **k)
