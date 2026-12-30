@@ -6,7 +6,7 @@ when the weapon is blunt, may cost it a turn. Numbers are a proposal.
 from concurrent.futures import ProcessPoolExecutor
 from random import Random
 
-from battle_trial import COMBAT, FOES, PEOPLE, Battle, band_foes, distance, fighter
+from battle_trial import COMBAT, FOES, PEOPLE, Battle, band_foes, distance, fighter, focus_gain, focus_pool
 
 GROWTH = ('strength', 'mobility', 'melee', 'mobility', 'endurance', 'strength')
 CLOSE = COMBAT['close_combat']
@@ -79,7 +79,7 @@ class CloseBattle(Battle):
         if 'club' in u:
             blow = self.plan(u, True)
             if blow[1] and blow[0] > self.plan(u, False)[0]:
-                u['focus'] = min(4, u['focus'] + 2)
+                u['focus'] = min(focus_pool(u['initiative']), u['focus'] + focus_gain(u['initiative']))
                 if self.help(u):
                     return
                 target = next(e for e in self.others(u) if id(e) == blow[2])

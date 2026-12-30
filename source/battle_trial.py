@@ -44,6 +44,15 @@ def damage_range(average):
     return (average * (100 - s) + 50) // 100, (average * (100 + s) + 50) // 100
 
 
+def focus_gain(initiative):
+    return sum(initiative >= i for i in COMBAT['focus']['gain_from_initiative'])
+
+
+def focus_pool(initiative):
+    f = COMBAT['focus']
+    return f['pool_base'] + initiative // f['pool_per_initiative']
+
+
 def steps(mobility):
     return min(5, 2 + (mobility - 1) // 2)
 
@@ -257,7 +266,7 @@ class Battle:
         return False
 
     def act(self, u):
-        u['focus'] = min(4, u['focus'] + 2)
+        u['focus'] = min(focus_pool(u['initiative']), u['focus'] + focus_gain(u['initiative']))
         if self.help(u):
             return
         cells = self.reachable(u)

@@ -231,6 +231,7 @@
     "knife": {"crude": 23, "standard": 25, "fine": 28}
   },
   "damage_roll": {"spread_percent": 25},
+  "focus": {"gain_from_initiative": [1, 4, 7, 9], "pool_base": 3, "pool_per_initiative": 3},
   "weapon_parts": {"damage": 3, "aim": 8},
   "models": {
     "revolver": ["Попутчик", "Капитан", "Шериф"],

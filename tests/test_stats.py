@@ -23,6 +23,8 @@ def span(average):
 class StatsTests(unittest.TestCase):
     def test_table_matches_the_model(self):
         scale = range(1, 11)
+        self.assertEqual(row('Инициатива: собранности за ход'), [str(battle.focus_gain(i)) for i in scale])
+        self.assertEqual(row('Инициатива: запас собранности'), [str(battle.focus_pool(i)) for i in scale])
         self.assertEqual(row('Подвижность: клеток за ход'), [str(battle.steps(i)) for i in scale])
         self.assertEqual(row('Выносливость: здоровье'), [str(75 + 5 * i) for i in scale])
         stun = battle.COMBAT['close_combat']['stun_per_strength']
