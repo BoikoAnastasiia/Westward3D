@@ -10,8 +10,9 @@ ITEMS = read('resources')['items']
 PRICED = read('goods')['priced']
 
 
-def offer(rng):
-    return rng.sample(list(O['places']), O['places_offered'])
+def next_place(rng, last=None):
+    """The player does not choose. The same place never comes twice in a row."""
+    return rng.choice([k for k in O['places'] if k != last])
 
 
 def outing(rng, place, chapter=1, known=(), poor=False):
@@ -33,8 +34,10 @@ def back_on_feet(rng):
     buy = RANCH['quote_trial']['food_value_cents'] * LOOT['trade']['buy_percent']['ranch'] / 100
     rations, need = 2 * 7 * u['food_per_person_day'], 2 * u['hire_cents'] + 2 * 7 * u['base_travel_cents']
     food = cash = 0
+    place = None
     for day in range(1, 60):
-        got = outing(rng, rng.choice(offer(rng)), known=O['crops']['known_at_start'], poor=True)
+        place = next_place(rng, place)
+        got = outing(rng, place, known=O['crops']['known_at_start'], poor=True)
         beast, (find, n) = LOOT['animals'][got['beast']], got['find']
         food += beast['meat'] * r['food_per_meat'] - r['owner_food_per_active_day']
         cash += (beast['hide_cents'] + beast['trophy_cents']) * sell
@@ -47,10 +50,11 @@ def back_on_feet(rng):
 
 
 def all_crops(rng):
-    known, days = list(O['crops']['known_at_start']), 0
+    known, days, place = list(O['crops']['known_at_start']), 0, None
     while len(known) < len(CROPS):
         days += 1
-        got = outing(rng, rng.choice(offer(rng)), known=known)
+        place = next_place(rng, place)
+        got = outing(rng, place, known=known)
         known += [got['seed']] if got['seed'] else []
     return days
 
@@ -83,7 +87,8 @@ def render():
              f"И за всё дают больше: с репутацией и новым кабинетом вместо {LOOT['trade']['price_percent']['ranch']}% получаем до {LOOT['trade']['sell_max']}% цены.", '',
              '## Вылазка рядом с ранчо', '',
              '**Решено автором.** Рядом с ранчо не одно и то же место, вылазки очень случайные. Можно встретить волка, а можно найти семена дикой морковки. Остальное — предложение.', '',
-             f"Каждое утро на выбор {O['places_offered']} места из {len(O['places'])}. Место видно сразу, а кто там и что лежит, узнаём на месте. Карта каждый раз новая.", '',
+             f"**Решено автором:** место выпадает само, игрок его не выбирает. Нажали «Пойти на вылазку» — и попали в одно из {len(O['places'])} мест. Карта каждый раз новая. "
+             'Предложение: одно и то же место не выпадает два раза подряд.', '',
              '| Место | Кого можно встретить | Что можно найти |', '|---|---|---|']
     lines += [f"| {p['name']} | {beasts(p['beasts'])} | {names(p['finds'])} |" for p in O['places'].values()]
     lines += ['', 'За вылазку встречаем одного зверя или стаю и находим что-то одно из списка. Медведь, пума и вапити приходят только с третьей главы. От опасного зверя можно уйти. '

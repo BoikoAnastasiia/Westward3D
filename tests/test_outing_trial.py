@@ -17,6 +17,15 @@ class OutingTest(unittest.TestCase):
             self.assertLessEqual(set(p['finds']), set(o.ITEMS))
         self.assertLessEqual({*o.O['crops']['known_at_start'], o.O['crops']['first_find']}, set(o.CROPS))
 
+    def test_place_comes_by_itself_and_changes(self):
+        rng, last, seen = Random(1), None, set()
+        for _ in range(200):
+            place = o.next_place(rng, last)
+            self.assertNotEqual(place, last)
+            last = place
+            seen.add(place)
+        self.assertEqual(seen, set(o.O['places']))
+
     def test_snakes_stay_away_until_the_poison_boss(self):
         met = {b for p in o.O['places'].values() for b in p['beasts']}
         self.assertFalse(met & {'rattlesnake', 'cottonmouth'})

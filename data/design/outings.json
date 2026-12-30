@@ -1,8 +1,8 @@
 {
  "schema": 1,
  "status": "draft",
- "agreed": ["random_place", "find_seeds_when_few_crops", "money_has_a_visible_source", "ruin_is_never_final"],
- "places_offered": 3,
+ "agreed": ["random_place", "place_is_not_chosen", "find_seeds_when_few_crops", "money_has_a_visible_source", "ruin_is_never_final"],
+ "same_place_twice_in_a_row": false,
  "places": {
   "forest": {"name": "Лес", "beasts": ["deer", "turkey", "raccoon", "wolf", "elk"], "finds": {"wood": 6, "mushrooms": 2}},
   "creek": {"name": "Ручей", "beasts": ["duck", "beaver", "muskrat", "otter", "raccoon"], "finds": {"clay": 6, "metal": 3}},
