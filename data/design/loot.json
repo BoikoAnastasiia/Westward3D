@@ -468,6 +468,12 @@
   }
  },
  "workshop": {
+  "fire_grease": {
+   "cost": {
+    "pitch": 3,
+    "cloth": 1
+   }
+  },
   "gun_oil": {
    "cost": {
     "fat": 1

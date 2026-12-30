@@ -18,23 +18,20 @@ class CraftingTest(unittest.TestCase):
 
     def test_workshop_upgrades_are_cheaper_than_town(self):
         for w in self.craft['weapon_upgrades'].values():
-            self.assertEqual(len(w['steps']), self.craft['upgrade_places'])
-            for need, town in zip(w['steps'], self.prices['weapon_steps'], strict=True):
+            for need, town in zip(w['by_level'], self.prices['weapon_steps'], strict=True):
                 self.assertLess(self.value(need), town)
-            for key in {'special', 'fire'} & set(w):
-                self.assertLess(self.value(w[key]), self.prices['weapon_steps'][2])
         for need, town in zip(self.craft['outfit_steps'], self.prices['outfit_steps'], strict=True):
             self.assertLess(self.value(need), town)
 
     def test_late_steps_need_something_special(self):
         common = {'wood', 'leather', 'metal', 'glass', 'cloth'}
-        rows = [w['steps'] for w in self.craft['weapon_upgrades'].values()] + [self.craft['outfit_steps']]
+        rows = [w['by_level'] for w in self.craft['weapon_upgrades'].values()] + [self.craft['outfit_steps']]
         for steps in rows:
             self.assertEqual([len(set(s) - common) for s in steps], [0, 0, 1, 2])
             worth = [self.value(s) for s in steps]
             self.assertEqual(worth, sorted(worth))
         self.assertEqual(self.craft['upgrade_places'], c.read('outfit')['upgrades'])
-        self.assertNotIn('fire', self.craft['weapon_upgrades']['guns'])
+        self.assertEqual(self.craft['weapon_limits'], {'damage': 1, 'aim': 1})
 
     def test_buying_materials_to_resell_never_pays(self):
         """One price for made and bought things. Even with every trade bonus."""

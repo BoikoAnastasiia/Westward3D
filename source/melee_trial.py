@@ -10,7 +10,7 @@ from battle_trial import COMBAT, FOES, PEOPLE, Battle, band_foes, distance, figh
 
 GROWTH = ('strength', 'mobility', 'melee', 'mobility', 'endurance', 'strength')
 CLOSE = COMBAT['close_combat']
-CLUB, STUN_PER_STRENGTH, SHAKEN = CLOSE['blunt']['club'], CLOSE['stun_per_strength'], CLOSE['shaken']
+CLUB, STUN_PER_STRENGTH, SHAKEN = COMBAT['model_damage']['club']['standard'], CLOSE['stun_per_strength'], CLOSE['shaken']
 
 
 def strong(rank):
@@ -63,7 +63,7 @@ class CloseBattle(Battle):
                     p, d = self.chance(u, e), self.blow(u, e)
                     extra = 20 * self.stun(u, e) / 100 + 6 * (e['weapon'] not in ('knife', 'bite'))
                 else:
-                    p, d, extra = self.hit(u, c, e, e['at'], 'aimed' if 'aim' in u['perks'] else 'shot'), self.power(u, e), 0
+                    p, d, extra = self.hit(u, c, e, e['at'], 'aimed' if 'aim' in u['perks'] else 'shot'), self.power(u, e, distance(c, e['at'])), 0
                 if p:
                     best = max(best, (p / 100 * (min(d, e['hp']) + 15 * (d >= e['hp']) + extra) - danger, c, id(e)))
         return best

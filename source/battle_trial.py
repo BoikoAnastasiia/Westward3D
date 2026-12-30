@@ -164,7 +164,8 @@ class Battle:
         d = distance(start, end)
         if u['weapon'] in ('knife', 'bite'):
             m = FOES['melee']
-            return max(m['minimum'], min(m['maximum'], m['base'] + m['step'] * (u['melee'] - target['melee']))) if d == 1 else 0
+            blade = COMBAT['aim']['quality'][u.get('quality', 'standard')] + PARTS['aim'] * ('aim' in u.get('parts', ())) if u['weapon'] == 'knife' else 0
+            return max(m['minimum'], min(m['maximum'], m['base'] + blade + m['step'] * (u['melee'] - target['melee']))) if d == 1 else 0
         path = line(start, end)
         bodies = {v['at'] for v in self.units if not v['gone'] and v is not u and v is not target and not v['down']}
         if any(self.cover.get(c) == 'rock' or c in bodies for c in path):
@@ -175,16 +176,19 @@ class Battle:
             p = min(99, p + PARTS['aim'])
         return max(1, p - HEAL['whiskey']['aim_less']) if p and u.get('drunk') else p
 
-    def raw(self, u):
-        """Average damage before the outfit."""
+    def raw(self, u, d=3):
+        """Average damage before the outfit. Only buckshot depends on the distance."""
         raw = u['bite'] if u['weapon'] == 'bite' else MODELS[u['weapon']][u.get('quality', 'standard')]
         raw += PARTS['damage'] * ('damage' in u.get('parts', ()))
+        spread = COMBAT['weapons'].get(u['weapon'], {}).get('damage_percent')
+        if spread:
+            raw = (raw * spread[min(d, len(spread)) - 1] + 50) // 100
         if u['weapon'] == 'knife':
             raw += 2 * (u['strength'] - 5)
         return raw
 
-    def power(self, u, target):
-        return max(1, self.raw(u) - target['armor']['blow' if u['weapon'] in ('knife', 'bite') else 'bullet'])
+    def power(self, u, target, d=None):
+        return max(1, self.raw(u, d or distance(u['at'], target['at'])) - target['armor']['blow' if u['weapon'] in ('knife', 'bite') else 'bullet'])
 
     def roll(self, average, less):
         """A die for the damage, then the outfit."""
@@ -197,7 +201,7 @@ class Battle:
                 reach = steps(e['mobility']) + 1
                 total += self.power(e, u) * .75 * (distance(e['at'], cell) <= reach)
             else:
-                total += self.power(e, u) * self.hit(e, e['at'], u, cell) / 100
+                total += self.power(e, u, distance(e['at'], cell)) * self.hit(e, e['at'], u, cell) / 100
         return total
 
     def hurt(self, target, amount, bleeding=False):
@@ -216,12 +220,12 @@ class Battle:
 
     def attack(self, u, target, mode='shot'):
         p = self.hit(u, u['at'], target, target['at'], mode)
-        if u['weapon'] not in ('knife', 'bite'):
+        if COMBAT['weapons'].get(u['weapon'], {}).get('reload', u['weapon'] not in ('knife', 'bite')):
             u['loaded'] -= 1
         if self.rng.random() * 100 < p:
             bleeds = u['weapon'] in BLEEDS and self.rng.random() * 100 >= target['armor']['bleed']
             close = u['weapon'] in ('knife', 'bite')
-            self.hurt(target, self.roll(self.raw(u), target['armor']['blow' if close else 'bullet']), bleeds)
+            self.hurt(target, self.roll(self.raw(u, distance(u['at'], target['at'])), target['armor']['blow' if close else 'bullet']), bleeds)
 
     def tick(self, u):
         """Bleeding at the end of the own turn. A fallen fighter loses a mark instead."""
@@ -303,7 +307,7 @@ class Battle:
                 for i, e in enumerate(foes):
                     p = self.hit(u, c, e, e['at'], mode)
                     if p:
-                        d = self.power(u, e)
+                        d = self.power(u, e, distance(c, e['at']))
                         gain = p / 100 * (min(d, e['hp']) + 15 * (d >= e['hp']))
                         options.append((gain - danger, i))
             value, target = max(options, key=lambda o: o[0])

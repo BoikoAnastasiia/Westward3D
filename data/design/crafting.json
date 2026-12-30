@@ -12,41 +12,27 @@
  "upgrade_places": 4,
  "place_opens": {"workshop": [1, 2, 3, 4], "chapter": [2, 4, 6, 8]},
  "weapon_upgrades": {
-  "guns": {
-   "name": "Револьвер, винтовка, дробовик",
-   "steps": [
-    {"metal": 3, "glass": 1},
-    {"metal": 8},
-    {"metal": 8, "gun_oil": 1},
-    {"metal": 8, "gun_oil": 1, "steel": 1}
-   ],
-   "special": {"metal": 5, "leather": 4}
-  },
-  "bow": {
-   "name": "Лук",
-   "steps": [
-    {"wood": 2, "leather": 1},
-    {"wood": 2, "leather": 6},
-    {"wood": 2, "leather": 6, "gun_oil": 1},
-    {"wood": 2, "gun_oil": 1, "ram_horn": 1}
-   ],
-   "special": {"metal": 5},
-   "fire": {"pitch": 3, "cloth": 1}
-  },
-  "melee": {
-   "name": "Ближний бой",
-   "steps": [
-    {"wood": 1, "leather": 3},
-    {"metal": 6},
-    {"metal": 6, "gun_oil": 1},
-    {"metal": 6, "gun_oil": 1, "steel": 1}
-   ],
-   "special": {"metal": 8},
-   "fire": {"pitch": 3, "cloth": 1}
-  }
+  "guns": {"name": "Револьвер, винтовка, дробовик", "by_level": [
+   {"metal": 3, "glass": 1},
+   {"metal": 8},
+   {"metal": 8, "gun_oil": 1},
+   {"metal": 8, "gun_oil": 1, "steel": 1}
+  ]},
+  "bow": {"name": "Лук", "by_level": [
+   {"wood": 2, "leather": 1},
+   {"wood": 2, "leather": 6},
+   {"wood": 2, "leather": 6, "gun_oil": 1},
+   {"wood": 2, "gun_oil": 1, "ram_horn": 1}
+  ]},
+  "melee": {"name": "Ближний бой", "by_level": [
+   {"wood": 1, "leather": 3},
+   {"metal": 6},
+   {"metal": 6, "gun_oil": 1},
+   {"metal": 6, "gun_oil": 1, "steel": 1}
+  ]}
  },
- "weapon_limits": {"damage": 2, "aim": 2, "special": 1, "fire": 1, "special_and_fire_from_place": 3},
- "weapon_fire": {"chance_percent": 30, "damage": 6, "turns": 2},
+ "weapon_limits": {"damage": 1, "aim": 1},
+ "weapon_fire": {"chance_percent": 30, "damage": 6, "turns": 2, "from_chapter": 6},
  "dismantle": {
   "Револьвер": 3,
   "Винтовка или дробовик": 5,

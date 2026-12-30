@@ -169,5 +169,28 @@ class BattleTrial(unittest.TestCase):
         self.assertEqual(b.hit(u, u['at'], e, e['at']), 0)
 
 
+class WeaponTest(unittest.TestCase):
+    def fight(self, weapon, **more):
+        b = battle.Battle([dict(battle.fighter(weapon=weapon, quality='standard'), **more)], [battle.foe('bandit')], 1)
+        b.cover = {}
+        return b, *b.units
+
+    def test_buckshot_is_deadly_only_close(self):
+        b, u, e = self.fight('shotgun')
+        raw = [b.raw(u, d) for d in range(1, 6)]
+        self.assertEqual(raw, sorted(raw, reverse=True))
+        self.assertGreaterEqual(raw[0], 90)
+        self.assertLess(raw[-1], 20)
+        b, u, e = self.fight('rifle')
+        self.assertEqual(b.raw(u, 1), b.raw(u, 9))
+
+    def test_bow_needs_no_reload(self):
+        for weapon, left in (('bow', 1), ('rifle', 0)):
+            b, u, e = self.fight(weapon)
+            u['at'], e['at'] = (0, 0), (2, 0)
+            b.attack(u, e)
+            self.assertEqual(u['loaded'], left)
+
+
 if __name__ == '__main__':
     unittest.main()

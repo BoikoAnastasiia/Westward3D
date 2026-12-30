@@ -53,6 +53,7 @@
         "aimed"
       ],
       "damage": 55,
+      "damage_percent": [240, 100, 55, 35, 20],
       "capacity": 2
     },
     "rifle": {
@@ -91,7 +92,8 @@
       ],
       "damage": 35,
       "capacity": 1,
-      "strength_required": 3
+      "strength_required": 5,
+      "reload": false
     },
     "knife": {
       "damage": 35
@@ -103,7 +105,8 @@
     "quality": {
       "crude": -6,
       "standard": 0,
-      "fine": 5
+      "fine": 4,
+      "master": 8
     },
     "mode": {
       "hip": -18,
@@ -224,29 +227,38 @@
     }
   },
   "model_damage": {
-    "revolver": {"crude": 22, "standard": 24, "fine": 27},
-    "rifle": {"crude": 31, "standard": 34, "fine": 38},
-    "shotgun": {"crude": 34, "standard": 38, "fine": 42},
-    "bow": {"crude": 26, "standard": 28, "fine": 31},
-    "knife": {"crude": 23, "standard": 25, "fine": 28}
+    "revolver": {"crude": 21, "standard": 24, "fine": 28, "master": 32},
+    "rifle": {"crude": 30, "standard": 34, "fine": 39, "master": 45},
+    "shotgun": {"crude": 34, "standard": 38, "fine": 43, "master": 48},
+    "bow": {"crude": 24, "standard": 28, "fine": 32, "master": 37},
+    "knife": {"crude": 22, "standard": 25, "fine": 29, "master": 33},
+    "club": {"crude": 28, "standard": 32, "fine": 36, "master": 41},
+    "axe": {"crude": 33, "standard": 38, "fine": 43, "master": 49},
+    "whip": {"crude": 17, "standard": 20, "fine": 23, "master": 27},
+    "machete": {"crude": 31, "standard": 36, "fine": 41, "master": 47},
+    "sabre": {"crude": 37, "standard": 42, "fine": 48, "master": 54},
+    "maul": {"crude": 44, "standard": 50, "fine": 56, "master": 63}
   },
   "damage_roll": {"spread_percent": 25},
   "focus": {"gain_from_initiative": [1, 4, 7, 9], "pool_base": 3, "pool_per_initiative": 3},
   "weapon_parts": {"damage": 3, "aim": 8},
   "models": {
-    "revolver": ["Попутчик", "Капитан", "Шериф"],
-    "rifle": ["Горец", "Пехотинец", "Бизон"],
-    "shotgun": ["Фермер", "Кучер", "Судья"],
-    "bow": ["Ясеневый лук", "Лук из гикори", "Лук из маклюры"],
-    "knife": ["Охотничий нож", "Нож Боуи", "Арканзасский кинжал"]
+    "revolver": ["Ржавый револьвер", "Револьвер «Попутчик»", "Револьвер «Капитан»", "Револьвер «Шериф»"],
+    "rifle": ["Ржавая винтовка", "Винтовка «Горец»", "Винтовка «Пехотинец»", "Винтовка «Бизон»"],
+    "shotgun": ["Ржавый дробовик", "Дробовик «Фермер»", "Дробовик «Кучер»", "Дробовик «Судья»"],
+    "bow": ["Самодельный лук", "Ясеневый лук", "Лук из гикори", "Лук из маклюры"],
+    "knife": ["Ржавый нож", "Охотничий нож", "Нож Боуи", "Арканзасский кинжал"],
+    "club": ["Дубинка из сука", "Дубовая дубинка", "Дубинка из гикори", "Окованная дубинка"],
+    "axe": ["Ржавый топор", "Топор лесоруба", "Топор плотника", "Топор сапёра"],
+    "whip": ["Старый хлыст", "Хлыст погонщика", "Плетёный хлыст", "Хлыст со свинцом"],
+    "machete": ["Ржавый зубчатый тесак", "Зубчатый тесак мясника", "Зубчатый тесак охотника", "Зубчатый тесак сапёра"],
+    "sabre": ["Ржавая сабля", "Сабля драгуна", "Сабля кавалериста", "Офицерская сабля"],
+    "maul": ["Треснувшая кувалда", "Кувалда кузнеца", "Кувалда рудокопа", "Кувалда путейца"]
   },
-  "model_from_chapter": {
-    "revolver": [1, 4, 7],
-    "rifle": [2, 5, 8],
-    "shotgun": [4, 6, 8],
-    "bow": [1, 4, 7],
-    "knife": [1, 4, 7]
-  },
+  "level_from_chapter": [1, 4, 6, 8],
+  "weapon_from_chapter": {"revolver": 1, "bow": 1, "knife": 1, "rifle": 2, "club": 2, "shotgun": 4, "axe": 4, "whip": 6, "machete": 6, "sabre": 7, "maul": 8},
+  "melee_aim": {"knife": 0, "club": 0, "axe": -5, "whip": 0, "machete": 0, "sabre": 5, "maul": -10},
+  "strength_by_level": {"bow": [5, 6, 7, 8], "maul": [7, 7, 7, 7]},
   "throwing_knife": {"focus": 2, "range": 4, "damage": 15, "carried": 3},
   "healing": {
     "bandage_percent": [35, 45, 55],
@@ -263,8 +275,6 @@
     "shaken": 40,
     "stun_per_strength": 5,
     "stun_twice_in_a_row": false,
-    "heavy_hand_percent": [60, 90],
-    "blunt": {"club": 32, "maul": 50},
-    "blades": {"knife": 25, "axe": 38, "sabre": 42}
+    "heavy_hand_percent": [60, 90]
   }
 }

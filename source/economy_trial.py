@@ -58,10 +58,10 @@ def render():
              f"| День рабочего | около $1 | {usd(ranch['upkeep']['base_travel_cents'])} |",
              '| Рабочая лошадь | $150 | $100–210 |',
              '| Хорошая верховая | $200 | $370 |',
-             f"| Револьвер Кольт 1873 года | $17 | {usd(p['weapons']['revolver']['cents'][1])}, лучший {usd(p['weapons']['revolver']['cents'][2])} |",
-             f"| Простая дульнозарядная винтовка | $8–16 | {usd(p['weapons']['rifle']['cents'][0])} |",
-             f"| Винчестер 1873 года | около $50 | {usd(p['weapons']['rifle']['cents'][2])}, наша лучшая винтовка |",
-             f"| Хорошее ружьё, заряжается с казны | $60 | {usd(p['weapons']['shotgun']['cents'][2])} |",
+             f"| Револьвер Кольт 1873 года | $17 | {usd(p['weapons']['revolver']['cents'][2])}, лучший {usd(p['weapons']['revolver']['cents'][3])} |",
+             f"| Простая дульнозарядная винтовка | $8–16 | {usd(p['weapons']['rifle']['cents'][1])} |",
+             f"| Винчестер 1873 года | около $50 | {usd(p['weapons']['rifle']['cents'][3])}, наша лучшая винтовка |",
+             f"| Хорошее ружьё, заряжается с казны | $60 | {usd(p['weapons']['shotgun']['cents'][3])} |",
              '| Небольшой каркасный дом | $500 | второй этаж $800 |', '',
              'Источники: [цены на Диком Западе](https://www.hhhistory.com/2018/06/what-things-cost-in-old-west.html), '
              '[Винчестер 1873 года](https://live.rockislandauction.com/riac-blog/the-rifle-that-won-the-west-winchester-model-1873), '

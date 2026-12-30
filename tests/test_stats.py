@@ -1,6 +1,7 @@
 """The table for the player must say what the battle model really does."""
 from pathlib import Path
 from random import Random
+import json
 import sys
 import unittest
 
@@ -36,14 +37,10 @@ class StatsTests(unittest.TestCase):
                          [f"{max(m['minimum'], min(m['maximum'], m['base'] + m['step'] * (i - 5)))}%" for i in scale])
 
     def test_weapon_damage_in_the_document(self):
-        names = dict(revolver='Револьвер', rifle='Винтовка', shotgun='Дробовик', bow='Лук', knife='Нож')
-        for key, name in names.items():
-            self.assertEqual(row(name), [span(v) for v in battle.MODELS[key].values()])
-        close = battle.COMBAT['close_combat']
-        for name, value in (('Дубинка', close['blunt']['club']), ('Кувалда', close['blunt']['maul']),
-                            ('Топор', close['blades']['axe']), ('Сабля', close['blades']['sabre']),
-                            ('Метательный нож', battle.THROW['damage']), ('Дробовик вплотную', 90)):
-            self.assertEqual(row(name), [span(value)])
+        prices = json.loads((ROOT / 'data/design/prices.json').read_text(encoding='utf-8'))['weapons']
+        for key, models in battle.MODELS.items():
+            self.assertEqual(row(prices[key]['name']), [span(v) for v in models.values()])
+        self.assertEqual(row('Метательный нож'), [span(battle.THROW['damage'])])
 
     def test_roll_stays_in_the_shown_range(self):
         man = battle.fighter()

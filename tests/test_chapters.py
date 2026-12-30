@@ -44,7 +44,7 @@ class ChaptersTest(unittest.TestCase):
         last = PLAN['chapters'][-1]
         self.assertEqual((last['projects'], last['key'], last['prepare']), ([], None, {}))
         combat = read('combat')
-        late = [c for group in combat['model_from_chapter'].values() for c in group] + combat['healing']['balm_chapter']
+        late = combat['level_from_chapter'] + list(combat['weapon_from_chapter'].values()) + combat['healing']['balm_chapter']
         self.assertLess(max(late), 9)
 
     def test_counters_are_open_before_their_boss(self):
@@ -73,12 +73,19 @@ class ChaptersTest(unittest.TestCase):
     def test_models_open_in_order_and_after_their_weapon(self):
         combat, opened = read('combat'), dict.fromkeys(PLAN['start']['weapons'], 1)
         for number, chapter in enumerate(PLAN['chapters'], 1):
-            opened |= dict.fromkeys(chapter['after_win'].get('weapons', []), number + 1)
+            opened = dict.fromkeys(chapter['prepare'].get('weapons', []), number) | opened
+            opened = dict.fromkeys(chapter['after_win'].get('weapons', []), number + 1) | opened
+        opened.pop('second_revolver')
+        self.assertEqual(combat['weapon_from_chapter'], opened)
+        levels = combat['level_from_chapter']
+        self.assertEqual((len(levels), levels), (4, sorted(set(levels))))
+        prices = read('prices')['weapons']
+        self.assertEqual(set(combat['models']), set(opened))
+        self.assertEqual(set(prices), set(opened))
         for weapon, names in combat['models'].items():
-            chapters, damage = combat['model_from_chapter'][weapon], list(combat['model_damage'][weapon].values())
-            self.assertEqual((len(names), len(chapters), len(damage)), (3, 3, 3))
-            self.assertEqual((chapters, damage), (sorted(set(chapters)), sorted(set(damage))))
-            self.assertEqual(chapters[0], opened[weapon])
+            damage, cents = list(combat['model_damage'][weapon].values()), prices[weapon]['cents']
+            self.assertEqual((len(names), len(damage), len(cents)), (4, 4, 4))
+            self.assertEqual((damage, cents), (sorted(set(damage)), sorted(set(cents))))
 
     def test_workbench_keeps_up_with_ranks(self):
         limit = {b['level']: b['outfit_max'] for b in read('outfit')['workbench']}
