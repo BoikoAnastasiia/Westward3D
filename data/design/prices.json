@@ -22,7 +22,7 @@
   },
   "bow": {
    "name": "Лук",
-   "cents": [390, 785, 1540]
+   "cents": [235, 785, 1540]
   },
   "knife": {
    "name": "Нож",
@@ -42,7 +42,7 @@
   "damage": 2280,
   "special": 4350
  },
- "outfit_levels": [685, 1430, 2760, 4875, 7940, 12450, 18690],
+ "outfit_levels": [685, 1190, 1960, 3070, 4680, 6890, 9950],
  "outfit_upgrade_percent": 30,
  "supplies": {
   "bandage": 37,

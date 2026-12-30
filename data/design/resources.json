@@ -965,7 +965,7 @@
     "bow": {
       "name": "Самодельный лук",
       "cost": {
-        "wood": 2
+        "wood": 5
       },
       "output": {
         "bow": 1

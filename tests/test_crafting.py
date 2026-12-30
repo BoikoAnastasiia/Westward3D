@@ -16,12 +16,25 @@ class CraftingTest(unittest.TestCase):
     def value(self, cost):
         return sum(self.cents[k] * n for k, n in cost.items())
 
-    def test_workshop_is_cheaper_than_town(self):
+    def test_workshop_upgrades_are_cheaper_than_town(self):
         for w in self.craft['weapon_upgrades'].values():
             for key, town in self.prices['weapon_upgrades'].items():
                 self.assertLess(self.value(w[key]), town)
-        for need, town in zip(self.craft['outfit_levels'], self.prices['outfit_levels'], strict=True):
-            self.assertLess(self.value(need), town)
+
+    def test_buying_materials_to_resell_never_pays(self):
+        """One price for made and bought things. Even with every trade bonus."""
+        goods, res, trade = c.read('goods'), c.read('resources'), self.loot['trade']
+        own = goods['priced'] | self.cents
+        named = {i['name']: i['cents'] for g in goods['groups'].values() for i in g['items']}
+        made = list(zip(self.craft['outfit_levels'], self.prices['outfit_levels'], strict=True))
+        decor = {'cot': 'Грубая кровать с соломой', 'shelf': 'Самодельный книжный шкаф', 'curtains': 'Простые ситцевые шторы'}
+        made += [(res['jobs'][k]['cost'], named[n]) for k, n in decor.items()]
+        made += [(j['cost'], sum(own[k] * n for k, n in j['output'].items())) for j in res['jobs'].values()
+                 if 'output' in j and all('buy' in res['items'][k]['sources'] for k in j['cost'])]
+        self.assertGreater(len(made), 11)
+        for cost, price in made:
+            spent = sum(own[k] * n for k, n in cost.items())
+            self.assertGreater(spent * trade['buy_min'], price * trade['sell_max'], cost)
 
     def test_same_outfit_upgrades_everywhere(self):
         kinds = c.read('outfit')
@@ -41,19 +54,19 @@ class CraftingTest(unittest.TestCase):
             self.assertNotIn('hours', r)
 
     def test_enemy_outfit_is_worse_than_a_new_one(self):
-        """Weak on the body, and never more than a quarter of the leather back."""
+        """Weak on the body, and never more than a fifth of the leather back."""
         trophy = self.craft['trophy_outfit']
         self.assertGreater(trophy['protection_divisor'], 1)
         last = 0
         for scrap, new in zip(trophy['scrap'], self.craft['outfit_levels'], strict=True):
-            self.assertLessEqual(4 * scrap['leather'], new['leather'])
+            self.assertLessEqual(5 * scrap['leather'], new['leather'])
             self.assertLess(self.value(scrap), self.value(new) / 2)
             self.assertGreater(self.value(scrap), last)
             last = self.value(scrap)
 
     def test_no_instant_profit(self):
         t = self.loot['trade']
-        self.assertLessEqual(t['sell_max'], t['buy_min'])
+        self.assertLess(t['sell_max'], t['buy_min'])
         for place, sell in t['price_percent'].items():
             self.assertLess(sell, t['buy_percent'][place])
 

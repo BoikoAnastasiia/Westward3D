@@ -422,7 +422,7 @@
   "medkit": {
    "cost": {
     "cloth": 2,
-    "healing_herbs": 2
+    "healing_herbs": 6
    }
   },
   "root_brew": {
@@ -520,7 +520,7 @@
   },
   "office_step": 3,
   "sell_max": 100,
-  "buy_min": 100
+  "buy_min": 105
  },
  "materials": {
   "wood": {
