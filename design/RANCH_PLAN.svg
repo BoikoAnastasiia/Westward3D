@@ -265,6 +265,9 @@
 <rect x="927" y="486" width="170" height="153" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
 <text x="1012.0" y="556.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Курятник</text>
 <text x="1012.0" y="583.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">по желанию</text>
+<rect x="927" y="690" width="170" height="136" fill="#94651f" stroke="#fff9ed" stroke-width="2"/>
+<text x="1012.0" y="751.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Склад</text>
+<text x="1012.0" y="778.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">с погребом</text>
 <rect x="94" y="707" width="289" height="119" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
 <text x="238.5" y="760.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Конюшня</text>
 <text x="238.5" y="787.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">до 8 лошадей</text>
@@ -283,19 +286,21 @@
 <text x="60" y="1998" font-family="Arial, sans-serif" font-size="21" fill="#362b25">Светлые дорожки связывают дворы. Главы, цены и материалы — в плане дома.</text>
 <text x="1205" y="208" font-family="Georgia, serif" font-size="34" fill="#362b25" font-weight="bold">Дом внутри</text>
 <text x="1205" y="284" font-family="Arial, sans-serif" font-size="24" fill="#3f676d" font-weight="bold">Второй этаж, последний уровень</text>
-<rect x="1205" y="306" width="229" height="88" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
-<text x="1320" y="357" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Спальни</text>
-<rect x="1437" y="306" width="229" height="88" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
-<text x="1552" y="357" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Спальни</text>
+<rect x="1205" y="306" width="261" height="87" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
+<text x="1337.0" y="357" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Спальни</text>
+<rect x="1469" y="306" width="195" height="87" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
+<text x="1568.0" y="357" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Спальни</text>
 <text x="1205" y="472" font-family="Arial, sans-serif" font-size="24" fill="#994625" font-weight="bold">Первый этаж</text>
-<rect x="1205" y="494" width="229" height="88" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="1320" y="545" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Кабинет</text>
-<rect x="1437" y="494" width="229" height="88" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="1552" y="545" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Кухня и кладовая</text>
-<rect x="1205" y="585" width="229" height="88" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="1320" y="636" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Общая комната</text>
-<rect x="1437" y="585" width="229" height="88" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="1552" y="636" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" text-anchor="middle">Спальня</text>
+<rect x="1205" y="494" width="162" height="69" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1287.5" y="536" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Кухня</text>
+<rect x="1370" y="494" width="96" height="69" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1419.5" y="536" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Лестница</text>
+<rect x="1469" y="494" width="195" height="69" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1568.0" y="536" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Кабинет</text>
+<rect x="1205" y="566" width="294" height="105" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1353.5" y="626" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Общая комната</text>
+<rect x="1502" y="566" width="162" height="105" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1584.5" y="626" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Спальня</text>
 <text x="1205" y="760" font-family="Georgia, serif" font-size="34" fill="#47614b" font-weight="bold">Мест для наёмников</text>
 <text x="1205" y="816" font-family="Arial, sans-serif" font-size="32" fill="#994625" font-weight="bold">2   →   3   →   5   →   6   →   8</text>
 <text x="1205" y="860" font-family="Arial, sans-serif" font-size="23" fill="#362b25">До четырёх человек в одном походе.</text>

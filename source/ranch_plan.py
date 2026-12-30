@@ -33,7 +33,7 @@ def render():
         'house': ('Главный дом|кабинет и кухня', RUST), 'west': (f'Жилое крыло|всего {beds[1]} мест', RUST),
         'east': ('Мастерская', GOLD), 'clinic': ('Лазарет', GOLD), 'yard': ('Учебный|двор', GREEN),
         'stable': (f'Конюшня|до {stalls[-1]} лошадей', GREEN), 'paddock': ('Загон|жеребята и мустанги', GREEN),
-        'breeding': ('Племенной|загон', GREEN), 'coop': ('Курятник|по желанию', TEAL), 'spring': ('Родник', TEAL),
+        'breeding': ('Племенной|загон', GREEN), 'coop': ('Курятник|по желанию', TEAL), 'store': ('Склад|с погребом', GOLD), 'spring': ('Родник', TEAL),
         'court': ('Свободный двор', SAND), 'gate': ('Ворота', SAND), 'garden': ('Большое поле, по желанию    /    16 участков', GREEN)}
     out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1740 2050">', '<rect width="1740" height="2050" fill="#faf3e4"/>',
            text(60, 80, 'Путь на Запад   /   Ранчо', 48, title=True),
@@ -61,12 +61,14 @@ def render():
     out.append(text(60, 1998, 'Светлые дорожки связывают дворы. Главы, цены и материалы — в плане дома.', 21))
     x = 1205
     out.append(text(x, 208, 'Дом внутри', 34, title=True))
-    for y, title, rooms, color in [(262, 'Второй этаж, последний уровень', ['Спальни', 'Спальни'], TEAL),
-                                   (450, 'Первый этаж', ['Кабинет', 'Кухня и кладовая', 'Общая комната', 'Спальня'], RUST)]:
+    for y, title, rooms, color in [
+            (262, 'Второй этаж, последний уровень', [(0, 0, 8, 5, 'Спальни'), (8, 0, 6, 5, 'Спальни')], TEAL),
+            (450, 'Первый этаж', [(0, 0, 5, 4, 'Кухня'), (5, 0, 3, 4, 'Лестница'), (8, 0, 6, 4, 'Кабинет'),
+                                  (0, 4, 9, 6, 'Общая комната'), (9, 4, 5, 6, 'Спальня')], RUST)]:
         out.append(text(x, y + 22, title, 24, color, bold=True))
-        for i, room in enumerate(rooms):
-            left, top = x + i % 2 * 232, y + 44 + i // 2 * 91
-            out += [rect(left, top, 229, 88, color), text(left + 115, top + 51, room, 21, LIGHT, middle=True)]
+        for a, b, w, h, room in rooms:
+            left, top = x + a * 33, y + 44 + b * 18
+            out += [rect(left, top, w * 33 - 3, h * 18 - 3, color), text(left + w * 16.5, top + h * 9 + 6, room, 19, LIGHT, middle=True)]
     for y, title, values, notes in [
             (760, 'Мест для наёмников', [start['beds']] + beds, ['До четырёх человек в одном походе.']),
             (960, 'Мест для лошадей', stalls, ['Хозяин копит на лошадей', 'и сам выбирает их у заводчиков.']),

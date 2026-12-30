@@ -428,7 +428,7 @@
         "buy"
       ],
       "where": "лавка",
-      "use": "Цвет ставней и дверей, только вид",
+      "use": "Цвет ставней, дверей и забора, только вид",
       "buyer": null
     },
     "bed": {
@@ -896,6 +896,14 @@
         "wood": 2
       },
       "decor": "fence"
+    },
+    "fence_paint": {
+      "name": "Покрасить секцию ограды",
+      "cost": {
+        "paint": 1
+      },
+      "decor": "fence_painted",
+      "requires_decor": "fence"
     },
     "patch": {
       "name": "Прикрыть пробоину",
