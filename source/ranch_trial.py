@@ -21,6 +21,19 @@ def evening(ranch, food, water, missed):
     return food - u['food_per_person_day'], water - u['water_per_person_day'], 0
 
 
+def fill_barrels(ranch, source, stored, room, hours=0):
+    """Water in the barrels after one day of carrying. Walks to the spring still help beside a well."""
+    s = ranch['water']['sources']
+    if s[source].get('endless'):
+        return room
+    return min(room, stored + s[source].get('per_day', 0) + hours * s['spring']['per_hour'])
+
+
+def water_need(ranch, people, horses=0, coop=False):
+    d = ranch['water']['drinks_per_day']
+    return people * d['person'] + horses * d['horse'] + coop * d['coop']
+
+
 def rank_index(ranch, xp):
     if not 0 <= xp <= ranch['recruitment']['tier_xp'][-1]:
         raise ValueError('Опыт вне шкалы')

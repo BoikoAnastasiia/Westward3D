@@ -91,12 +91,22 @@
     "starting_water": 0
   },
   "poultry": {"daily_product": "eggs", "default_choice": "food", "eggs_per_hen": 1, "eggs_per_batch": 5, "batch_price_cents": 15, "hen_price_cents": 57, "start_hens": 1, "levels": [{"hen_capacity": 5, "cost": {"money": 1000, "board": 4, "nails": 1, "reeds": 2}}, {"hen_capacity": 10, "cost": {"money": 1000, "board": 4, "nails": 2, "reeds": 2}}]},
+  "water": {
+    "status": "draft",
+    "drinks_per_day": {"person": 1, "horse": 1, "coop": 1},
+    "sources": {
+      "spring": {"name": "Родник", "chapter": 1, "per_hour": 4},
+      "well": {"name": "Колодец", "chapter": 3, "per_day": 16, "days": 2, "cost": {"wood": 8, "stone": 6}},
+      "pump": {"name": "Колонка", "chapter": 6, "endless": true, "days": 1, "cost": {"money": 3000, "metal": 6}}
+    }
+  },
   "clock": {
     "start": 8,
     "end": 20,
     "hours": {
       "outing": 8,
       "help_neighbours": 8,
+      "water": 1,
       "lesson": 2,
       "garden": 2,
       "clean": 0,

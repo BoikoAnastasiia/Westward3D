@@ -140,6 +140,21 @@ class DesignTests(unittest.TestCase):
             self.assertGreaterEqual(cash,2*u['hire_cents'])
             self.assertEqual(food-14*u['food_per_person_day'],remaining)
 
+    def test_water(self):
+        from ranch_trial import fill_barrels, water_need
+        r, levels = design.read('ranch'), design.read('chapters')['buildings']
+        top = lambda name, field, n: max((l[field] for l in levels[name]['levels'] if l['chapter'] <= n and field in l), default=0)
+        spare = r['clock']['end'] - r['clock']['start'] - r['clock']['hours']['outing']
+        for n in range(1, 6):  # a full ranch drinks no more than a day of hunting leaves time to carry
+            need = water_need(r, 1 + top('home', 'beds', n), top('stable', 'stalls', n), coop=True)
+            self.assertLessEqual(need, fill_barrels(r, 'spring', 0, 99, spare), n)
+            if n >= r['water']['sources']['well']['chapter']:
+                self.assertLessEqual(need, fill_barrels(r, 'well', 0, 99), n)
+        self.assertGreaterEqual(fill_barrels(r, 'spring', 0, r['start']['reserve_water'], spare), 14)
+        self.assertEqual(fill_barrels(r, 'spring', 14, 16, 1), 16)
+        self.assertEqual(fill_barrels(r, 'pump', 0, 48), 48)
+        self.assertEqual(r['water']['sources']['pump']['chapter'], 6)
+
     def test_unconscious_days(self):
         r = design.read('ranch')
         self.assertEqual(evening(r,1,1,1),(0,0,0))
