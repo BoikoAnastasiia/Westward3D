@@ -61,6 +61,12 @@ def refill(u):
     u['focus'] = min(u['focus'], COMBAT['focus']['carry']) + focus_gain(u['initiative'])
 
 
+def wound(u):
+    """One turn of bleeding or of poison, the same for both."""
+    w = FOES['wound']
+    return min(w['max_per_turn'], round(u['health'] * w['health_percent'] / 100))
+
+
 def steps(mobility):
     return min(5, 2 + (mobility - 1) // 2)
 
@@ -222,7 +228,8 @@ class Battle:
         if soaked:
             target['extra'] -= soaked
         target['hp'] -= amount - soaked
-        target['bleed'] |= bleeding
+        if bleeding:
+            target['bleed'] = FOES['wound']['turns']
         if target['hp'] <= 0 and not target['down']:
             target['down'], target['falls'] = True, target['falls'] + 1
             if target['side'] == 'foe':
@@ -243,9 +250,14 @@ class Battle:
                 target['marked'] = None
                 raw = raw * COMBAT['mark']['damage_percent'] // 100
             self.hurt(target, self.roll(raw, target['armor']['blow' if close else 'bullet']), bleeds)
+            if u.get('coated'):
+                target['poison'] = FOES['wound']['turns']
+                u['coated'] = False
+        if u['weapon'] == 'bow':
+            u['coated'] = False
 
     def tick(self, u):
-        """Bleeding at the end of the own turn. A fallen fighter loses a mark instead."""
+        """Bleeding and poison at the end of the own turn. A fallen fighter bleeds on and loses a mark instead."""
         if u.get('chewing') and not u['down'] and not u['gone']:
             u['chewing'] -= 1
             u['hp'] = min(u['health'], u['hp'] + u['health'] * u['chew_percent'] / 100)
@@ -258,7 +270,12 @@ class Battle:
                 u['marks'] -= 1
                 u['gone'] = u['dead'] = u['marks'] <= 0
             else:
-                self.hurt(u, FOES['bleed'])
+                u['bleed'] -= 1
+                self.hurt(u, wound(u))
+        if u.get('poison') and not u['gone']:
+            u['poison'] -= 1
+            if not u['down']:
+                self.hurt(u, wound(u))
 
     def help(self, u):
         """True when medicine took most of the turn. The root and whiskey still leave a shot."""
@@ -284,7 +301,7 @@ class Battle:
         balms = {f'balm_{i}': n for i, n in enumerate(HEAL['balm_health'], 1)}
         gain = u['health'] * BANDAGE / 100 if kind == 'bandage' else balms.get(kind)
         if gain and u['hp'] <= .4 * u['health']:
-            u.update(hp=min(u['health'], u['hp'] + gain), medicine=None, bleed=u['bleed'] and kind != 'bandage',
+            u.update(hp=min(u['health'], u['hp'] + gain), medicine=None, bleed=0 if kind == 'bandage' else u['bleed'],
                      focus=u['focus'] - COST['bandage' if kind == 'bandage' else 'balm'])
             return True
         return False
@@ -352,6 +369,9 @@ class Battle:
             return
         if gun and not u['loaded']:
             self.reload(u, load)
+        if u.get('vials') and u['weapon'] in ('knife', 'bow') and not u.get('coated') and not e.get('poison') and u['focus'] >= attack + SKILL['poison']:
+            u.update(vials=u['vials'] - 1, coated=True, focus=u['focus'] - SKILL['poison'])
+            mode = 'shot'
         u['focus'] -= attack + SKILL['aim'] * (mode == 'aimed')
         self.attack(u, e, mode)
         if gun and not u['loaded'] and u['spare'] and u['focus'] >= load:
