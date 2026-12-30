@@ -363,6 +363,21 @@ class WeaponTest(unittest.TestCase):
         self.assertEqual(man['poison'], [3])
         self.assertFalse(any(b.cut(man, snake) for _ in range(30)))
 
+    def test_small_beasts_annoy_and_prey_dodges(self):
+        r = battle.FOES['animal_skills']
+        b, (man,), (skunk,) = self.beast('skunk')
+        man['at'], skunk['at'] = (0, 0), (1, 0)
+        aim = b.hit(man, (0, 0), skunk, (3, 0))
+        with mock.patch.object(b, 'hit', return_value=100):
+            b.attack(skunk, man)
+        self.assertEqual(aim - b.hit(man, (0, 0), skunk, (3, 0)), r['stink_aim_less'])
+        b, _, (rat, spiny) = self.beast('rat', 'porcupine')
+        with mock.patch.object(b, 'hit', return_value=100):
+            b.attack(rat, spiny)
+        self.assertEqual(rat['hp'], rat['health'] - r['spines_damage'])
+        for x in battle.FOES['prey'].values():
+            self.assertLess(battle.chance(battle.COMBAT, 'revolver', 3, dodge=x['dodge']), 65)
+
     def test_only_a_rifle_gives_the_aimed_shot(self):
         self.assertEqual([w for w in ('revolver', 'rifle', 'shotgun', 'bow') if battle.aims(dict(weapon=w, perks={'aim'}))], ['rifle'])
 

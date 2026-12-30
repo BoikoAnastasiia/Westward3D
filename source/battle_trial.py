@@ -213,9 +213,11 @@ class Battle:
         cover = self.cover.get(path[-1], 'open') if path else 'open'
         if target.get('exposed'):
             cover = 'open'
-        p = chance(COMBAT, u['weapon'], d, mode, u['shoot'], u.get('quality', 'standard'), cover, small='small' in target.get('skills', ())) or 0
+        p = chance(COMBAT, u['weapon'], d, mode, u['shoot'], u.get('quality', 'standard'), cover, small='small' in target.get('skills', ()), dodge=target.get('dodge', 0)) or 0
         if p and 'aim' in u.get('parts', ()):
             p = min(99, p + PARTS['aim'])
+        if p and u.get('stinks'):
+            p = max(1, p - FOES['animal_skills']['stink_aim_less'])
         if p and u.get('drunk'):
             p = max(1, p - HEAL['whiskey']['aim_less'])
         return max(1, p - COMBAT['weapon_skills']['machete']['leader_aim_less']) if p and u.get('arms_lost') else p
@@ -308,6 +310,10 @@ class Battle:
             skills = u.get('skills', ())
             if 'poison' in skills:
                 target['poison'] = one_more(target['poison'])
+            if 'stink' in skills:
+                target['stinks'] = FOES['animal_skills']['stink_turns']
+            if close and 'spines' in target.get('skills', ()):
+                self.hurt(u, FOES['animal_skills']['spines_damage'])
             if 'grab' in skills:
                 target['pinned'] = True
             if u.get('charging'):
@@ -363,6 +369,7 @@ class Battle:
             u['chewing'] -= 1
             u['hp'] = min(u['health'], u['hp'] + u['health'] * u['chew_percent'] / 100)
         u['pinned'] = False
+        u['stinks'] = max(0, u.get('stinks', 0) - 1)
         if u.get('drunk'):
             u['drunk'] -= 1
             if not u['drunk']:

@@ -34,7 +34,7 @@
   "animals": {
     "wolf": {"name": "Волк", "health": 45, "strength": 5, "initiative": 6, "melee": 5, "mobility": 7, "bite": 16, "xp": 40, "skills": ["pack"], "from_chapter": 1},
     "wolf_leader": {"name": "Вожак стаи", "health": 130, "strength": 7, "initiative": 7, "melee": 9, "mobility": 7, "bite": 40, "xp": 110, "skills": ["pack", "leads"], "from_chapter": 7},
-    "coyote": {"name": "Койот", "health": 25, "strength": 3, "initiative": 6, "melee": 3, "mobility": 7, "bite": 9, "xp": 20, "skills": ["pack"], "from_chapter": 1},
+    "coyote": {"name": "Койот", "health": 25, "strength": 3, "initiative": 6, "melee": 4, "mobility": 7, "bite": 12, "xp": 20, "skills": ["pack"], "from_chapter": 1},
     "lynx": {"name": "Рысь", "health": 45, "strength": 4, "initiative": 8, "melee": 5, "mobility": 8, "bite": 16, "xp": 40, "skills": ["pounce"], "from_chapter": 1},
     "cougar": {"name": "Пума", "health": 130, "strength": 6, "initiative": 9, "melee": 9, "mobility": 9, "bite": 45, "xp": 70, "skills": ["pounce"], "from_chapter": 4},
     "bear": {"name": "Чёрный медведь", "health": 150, "strength": 9, "initiative": 3, "melee": 6, "mobility": 6, "bite": 34, "xp": 150, "skills": ["rage"], "from_chapter": 3},
@@ -45,7 +45,29 @@
     "alligator": {"name": "Аллигатор", "health": 300, "strength": 9, "initiative": 3, "melee": 9, "mobility": 4, "bite": 60, "xp": 150, "skills": ["grab"], "from_chapter": 5},
     "rattlesnake": {"name": "Гремучая змея", "health": 20, "strength": 1, "initiative": 8, "melee": 8, "mobility": 3, "bite": 14, "xp": 40, "skills": ["poison", "small"], "from_chapter": 6},
     "scorpion": {"name": "Скорпион", "health": 8, "strength": 1, "initiative": 5, "melee": 5, "mobility": 2, "bite": 3, "xp": 10, "skills": ["poison", "small"], "from_chapter": 6},
-    "badger": {"name": "Барсук", "health": 40, "strength": 5, "initiative": 5, "melee": 6, "mobility": 4, "bite": 16, "xp": 40, "skills": [], "from_chapter": 1}
+    "badger": {"name": "Барсук", "health": 40, "strength": 5, "initiative": 5, "melee": 6, "mobility": 4, "bite": 16, "xp": 40, "skills": ["rage"], "from_chapter": 1},
+    "rat": {"name": "Крыса", "health": 12, "strength": 1, "initiative": 7, "melee": 5, "mobility": 6, "bite": 8, "xp": 5, "skills": ["pack"], "from_chapter": 1},
+    "fox": {"name": "Лисица", "health": 28, "strength": 2, "initiative": 8, "melee": 5, "mobility": 8, "bite": 12, "xp": 20, "skills": ["pounce"], "from_chapter": 1},
+    "raccoon": {"name": "Енот", "health": 32, "strength": 3, "initiative": 6, "melee": 5, "mobility": 5, "bite": 13, "xp": 20, "skills": ["pack"], "from_chapter": 1},
+    "beaver": {"name": "Бобр", "health": 40, "strength": 5, "initiative": 3, "melee": 5, "mobility": 3, "bite": 18, "xp": 20, "skills": [], "from_chapter": 1},
+    "otter": {"name": "Выдра", "health": 28, "strength": 3, "initiative": 8, "melee": 5, "mobility": 6, "bite": 12, "xp": 20, "skills": ["pounce"], "from_chapter": 1},
+    "muskrat": {"name": "Ондатра", "health": 16, "strength": 1, "initiative": 6, "melee": 5, "mobility": 4, "bite": 8, "xp": 10, "skills": [], "from_chapter": 1},
+    "goose": {"name": "Казарка", "health": 18, "strength": 2, "initiative": 6, "melee": 5, "mobility": 5, "bite": 8, "xp": 10, "skills": ["pack"], "from_chapter": 1},
+    "turkey": {"name": "Индейка", "health": 20, "strength": 2, "initiative": 5, "melee": 5, "mobility": 6, "bite": 9, "xp": 10, "skills": ["charge"], "from_chapter": 1},
+    "eagle": {"name": "Беркут", "health": 30, "strength": 4, "initiative": 9, "melee": 7, "mobility": 9, "bite": 18, "xp": 20, "skills": ["pounce"], "from_chapter": 1},
+    "deer": {"name": "Олень", "health": 60, "strength": 5, "initiative": 6, "melee": 4, "mobility": 9, "bite": 15, "xp": 20, "skills": ["charge"], "from_chapter": 1},
+    "bighorn": {"name": "Толсторог", "health": 90, "strength": 7, "initiative": 5, "melee": 5, "mobility": 7, "bite": 22, "xp": 40, "skills": ["charge"], "from_chapter": 1},
+    "porcupine": {"name": "Дикобраз", "health": 35, "strength": 3, "initiative": 2, "melee": 4, "mobility": 2, "bite": 12, "xp": 10, "skills": ["spines"], "from_chapter": 1},
+    "skunk": {"name": "Скунс", "health": 22, "strength": 2, "initiative": 6, "melee": 4, "mobility": 4, "bite": 6, "xp": 10, "skills": ["stink"], "from_chapter": 1},
+    "snapping_turtle": {"name": "Каймановая черепаха", "health": 80, "strength": 7, "initiative": 1, "melee": 6, "mobility": 1, "bite": 26, "xp": 20, "skills": ["grab"], "from_chapter": 1}
   },
-  "animal_skills": {"pack_hit": 10, "leader_bite": 12, "rage_below_percent": 50, "rage_bite_percent": 150, "charge_cells": 2, "charge_bite_percent": 150, "charge_focus_less": 2}
+  "animal_skills": {"pack_hit": 10, "leader_bite": 12, "rage_below_percent": 50, "rage_bite_percent": 150, "charge_cells": 2, "charge_bite_percent": 150, "charge_focus_less": 2, "spines_damage": 8, "stink_turns": 2, "stink_aim_less": 20},
+  "prey": {
+    "rabbit": {"name": "Заяц, кролик", "dodge": 35},
+    "ground_squirrel": {"name": "Суслик, луговая собачка", "dodge": 35},
+    "marmot": {"name": "Сурок", "dodge": 25},
+    "pronghorn": {"name": "Вилорог", "dodge": 25},
+    "small_bird": {"name": "Перепел, куропатка, тетерев, горлица", "dodge": 35},
+    "duck": {"name": "Кряква", "dodge": 30}
+  }
 }
