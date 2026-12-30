@@ -34,6 +34,7 @@
   },
   "danger_band": 1.5,
   "surprise": 0.15,
+  "max_fights": 3,
   "night_risk": {"village": 0.0, "medium": 0.35, "danger": 0.8},
   "xp": {
     "enemy": {"common": 40, "seasoned": 70, "leader": 150},

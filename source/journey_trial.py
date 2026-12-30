@@ -118,6 +118,33 @@ def least_fights(rules, world, max_days, only_villages=False):
     return result
 
 
+def straight_road(rules, world):
+    """Night risks on the shortest trip of a player who heads right through the danger."""
+    ways = {c: reach(rules, world['rocks'], c) for c in world['land'] if c not in world['rocks']}
+    best = {world['start']: ()}
+    for _ in range(4 * (rules['fast_nights'] + 1)):
+        ends = [r for c, r in best.items() if world['goal'] in ways[c]]
+        if ends:
+            return max(ends, key=sum)
+        following = {}
+        for cell, risks in best.items():
+            for near in ways[cell]:
+                now = (*risks, rules['night_risk'][world['land'][near]])
+                if sum(now) > sum(following.get(near, (-1,))):
+                    following[near] = now
+        best = following
+    raise ValueError('Цель недостижима')
+
+
+def fight_odds(rules, risks, boss=False):
+    """Chance of 0, 1, 2… fights in one trip. The boss waits at the end and counts as one of them."""
+    cap = rules['max_fights'] - boss
+    odds = [1.0] + [0.0] * cap
+    for risk in risks:
+        odds = [p * (1 - risk if n < cap else 1) + (odds[n - 1] * risk if n else 0) for n, p in enumerate(odds)]
+    return ([0.0] if boss else []) + odds
+
+
 def fair(rules, world):
     low, high = rules['safe_nights']
     fast = rules['fast_nights'] + 1
@@ -173,9 +200,11 @@ def thirsty(rules, stats, dry_days):
             for k, v in stats.items()}
 
 
-def camp(rules, tile, rng, squad=()):
+def camp(rules, tile, rng, squad=(), fights=0, boss=False):
     """What happens on one night. At most one attack. Water and plants are separate rolls."""
     t, roll = shown(rules, tile, squad), rng.randrange(100)
+    if fights >= rules['max_fights'] - boss:
+        t = {**t, 'beasts': 0, 'bandits': 0}
     attack = 'beasts' if roll < t['beasts'] else 'bandits' if roll < t['beasts'] + t['bandits'] else None
     return {'attack': attack, 'water': rng.randrange(100) < t['water'], 'plants': rng.randrange(100) < t['plants']}
 

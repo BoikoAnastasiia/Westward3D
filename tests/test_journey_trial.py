@@ -73,6 +73,19 @@ class JourneyTests(unittest.TestCase):
         self.assertAlmostEqual(share(lambda n: n['attack'] == 'beasts'), 20, delta=3)
         self.assertAlmostEqual(share(lambda n: n['water']), 20, delta=3)
 
+    def test_short_road_usually_brings_two_fights(self):
+        for client, days, usual in (('family_wagon', 3, .5), ('family_on_foot', 4, .8)):
+            rules = journey.map_rules(self.r, self.r['speed']['clients'][client]['speed'], days)
+            odds = [journey.fight_odds(rules, journey.straight_road(rules, journey.generate(s, rules)[0])) for s in range(40)]
+            self.assertTrue(all(abs(sum(o) - 1) < 1e-9 and len(o) == 4 for o in odds))
+            self.assertGreater(sum(sum(o[2:]) for o in odds) / len(odds), usual, client)
+
+    def test_never_more_than_three_fights(self):
+        self.assertEqual([round(p, 3) for p in journey.fight_odds(self.r, [1] * 6)], [0, 0, 0, 1])
+        self.assertEqual([round(p, 3) for p in journey.fight_odds(self.r, [1] * 6, boss=True)], [0, 0, 0, 1])
+        for fights, boss in ((3, False), (2, True)):
+            self.assertEqual({journey.camp(self.r, 'canyon', Random(i), fights=fights, boss=boss)['attack'] for i in range(99)}, {None})
+
     def test_slowest_sets_the_pace(self):
         speed = lambda *a, **k: journey.party_speed(self.r, *a, **k)
         self.assertEqual(speed([True], 'courier'), 5)
