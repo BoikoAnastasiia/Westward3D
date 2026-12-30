@@ -108,10 +108,9 @@ def armor(level, upgrades=()):
     return dict(worn, bleed=upgrades.count('guard') * kinds['guard']['chance_less'])
 
 
-def vials(upgrades=()):
-    """How many small bottles fit on the belt."""
-    more = OUTFIT['kinds']['pouch']['vials_percent'] * ('pouch' in upgrades)
-    return OUTFIT['belt']['vials'] * (100 + more) // 100
+def vials(level, upgrades=()):
+    """How many small bottles fit on the belt of this outfit. Medicine has its own pocket."""
+    return OUTFIT['belt']['vials_by_level'][level - 1] + OUTFIT['kinds']['pouch']['vials'] * ('pouch' in upgrades)
 
 
 def fighter(background='soldier', rank=1, weapon='revolver', quality=None, outfit=None):

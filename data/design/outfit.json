@@ -8,9 +8,9 @@
   "kinds": {
     "tough": {"name": "Прочность", "against": "Пули, дробь, ножи, удары и укусы", "less": 2, "blow_less": 3},
     "guard": {"name": "Защита от огня и яда", "against": "Огонь, взрывы, яд и кровотечение", "less": 8, "chance_less": 50},
-    "pouch": {"name": "Подсумок", "against": null, "vials_percent": 40}
+    "pouch": {"name": "Подсумок", "against": null, "vials": 2}
   },
-  "belt": {"vials": 5, "healing_max": 1},
+  "belt": {"vials_by_level": [1, 2, 3, 4, 4, 5, 6], "healing_pocket": 1},
   "workbench": [
     {"level": 1, "outfit_max": 2, "harness_max": 1},
     {"level": 2, "outfit_max": 4, "harness_max": 2},
