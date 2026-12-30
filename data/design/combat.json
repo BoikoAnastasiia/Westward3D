@@ -221,6 +221,12 @@
         "name": "Пороховая бомба",
         "rounds": 0,
         "health_percent": [33, 10]
+      },
+      "nail": {
+        "name": "Бомба с гвоздями",
+        "rounds": 0,
+        "health_percent": [10, 0],
+        "bleed_percent_chance": [100, 50]
       }
     }
   },

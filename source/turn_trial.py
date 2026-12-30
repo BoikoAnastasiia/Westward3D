@@ -29,7 +29,7 @@ class Turn:
 
     def throw(self, item, distance, clear=True):
         if (self.closed or not self.action or item not in self.belt or
-                item not in ('smoke','flash','powder','fire') or not clear or not 1<=distance<=4 or self.focus < COST['bomb']):
+                item not in ('smoke','flash','powder','nail','fire') or not clear or not 1<=distance<=4 or self.focus < COST['bomb']):
             raise ValueError('Бросок недоступен')
         belt=list(self.belt)
         belt.remove(item)

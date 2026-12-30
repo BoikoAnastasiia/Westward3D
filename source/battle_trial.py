@@ -61,10 +61,9 @@ def refill(u):
     u['focus'] = min(u['focus'], COMBAT['focus']['carry']) + focus_gain(u['initiative'])
 
 
-def wound(u):
-    """One turn of bleeding or of poison, the same for both."""
-    w = FOES['wound']
-    return min(w['max_per_turn'], round(u['health'] * w['health_percent'] / 100))
+def bleeding(u):
+    """Blood takes a share of full health, poison a fixed number."""
+    return round(u['health'] * FOES['wound']['bleed_percent'] / 100)
 
 
 def steps(mobility):
@@ -271,11 +270,11 @@ class Battle:
                 u['gone'] = u['dead'] = u['marks'] <= 0
             else:
                 u['bleed'] -= 1
-                self.hurt(u, wound(u))
+                self.hurt(u, bleeding(u))
         if u.get('poison') and not u['gone']:
             u['poison'] -= 1
             if not u['down']:
-                self.hurt(u, wound(u))
+                self.hurt(u, FOES['wound']['poison'])
 
     def help(self, u):
         """True when medicine took most of the turn. The root and whiskey still leave a shot."""

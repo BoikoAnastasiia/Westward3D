@@ -170,16 +170,14 @@ class BattleTrial(unittest.TestCase):
 
 
 class WeaponTest(unittest.TestCase):
-    def test_bleeding_and_poison_take_the_same_and_end_after_three_turns(self):
-        lost = []
-        for wound in ('bleed', 'poison'):
-            b, u, e = self.fight('revolver')
-            u.update(hp=100, health=100, **{wound: 3})
-            for _ in range(5):
-                b.tick(u)
-            lost.append(100 - u['hp'])
-        self.assertEqual(lost, [30, 30])
-        self.assertEqual(battle.wound({'health': 1000}), battle.FOES['wound']['max_per_turn'])
+    def test_blood_takes_a_share_and_poison_a_number_for_three_turns(self):
+        for health in (85, 100, 200):
+            for wound, turn in (('bleed', round(health / 10)), ('poison', 10)):
+                b, u, e = self.fight('revolver')
+                u.update(hp=health, health=health, **{wound: 3})
+                for _ in range(5):
+                    b.tick(u)
+                self.assertEqual(health - u['hp'], 3 * turn)
 
     def test_one_vial_poisons_one_hit(self):
         b, u, e = self.fight('bow')
