@@ -54,6 +54,20 @@ class StatsTests(unittest.TestCase):
         self.assertAlmostEqual(sum(d > high for d in lucky) / len(lucky), .3 * 10 / 13, delta=.04)
         self.assertEqual(fight.roll(man, 5, 50), 1)
 
+    def test_mark_is_sure_lucky_and_once_a_battle(self):
+        man = dict(battle.fighter(), initiative=0, shoot=1, perks={'mark'})
+        fight = battle.Battle([man], [battle.foe('bandit')], 1)
+        u, e = fight.units
+        e.update(hp=1000, health=1000)
+        fight.cover = {}
+        u['at'], e['at'] = (2, 5), (8, 5)
+        low, high = battle.damage_range(fight.raw(u))
+        fight.act(u)
+        self.assertTrue(low * 3 // 2 <= 1000 - e['hp'] <= high * 3 // 2)
+        for _ in range(6):
+            fight.act(u)
+        self.assertEqual(u['marked'], 1)
+
     def test_example(self):
         man = battle.fighter()
         self.assertEqual(man['health'], 95)

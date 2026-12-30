@@ -38,6 +38,9 @@ def line(a, b):
 TOP = len(PEOPLE['limits']['rank_xp'])
 
 
+MARK = COMBAT['hunter_mark']
+
+
 def damage_range(average):
     """What the card shows, before the outfit of the target."""
     s = ROLL['spread_percent']
@@ -179,10 +182,10 @@ class Battle:
     def power(self, u, target):
         return max(1, self.raw(u) - target['armor']['blow' if u['weapon'] in ('knife', 'bite') else 'bullet'])
 
-    def roll(self, u, average, less):
+    def roll(self, u, average, less, sure=False):
         """A die for the damage, sometimes a lucky strike, then the outfit."""
         dealt = self.rng.randint(*damage_range(average))
-        if self.rng.random() * 100 < lucky_chance(u['initiative']):
+        if sure or self.rng.random() * 100 < lucky_chance(u['initiative']):
             dealt = dealt * ROLL['lucky_percent'] // 100
         return max(1, dealt - less)
 
@@ -210,14 +213,15 @@ class Battle:
                     for e in self.up('foe'):
                         e['gone'] = e['fled'] = True
 
-    def attack(self, u, target, mode='shot'):
+    def attack(self, u, target, mode='shot', sure=False):
+        """A hunter's mark makes the strike sure to hit and to be lucky."""
         p = self.hit(u, u['at'], target, target['at'], mode)
         if u['weapon'] not in ('knife', 'bite'):
             u['loaded'] -= 1
-        if self.rng.random() * 100 < p:
+        if sure or self.rng.random() * 100 < p:
             bleeds = u['weapon'] in BLEEDS and self.rng.random() * 100 >= target['armor']['bleed']
             close = u['weapon'] in ('knife', 'bite')
-            self.hurt(target, self.roll(u, self.raw(u), target['armor']['blow' if close else 'bullet']), bleeds)
+            self.hurt(target, self.roll(u, self.raw(u), target['armor']['blow' if close else 'bullet'], sure), bleeds)
 
     def tick(self, u):
         """Bleeding at the end of the own turn. A fallen fighter loses a mark instead."""
@@ -313,9 +317,14 @@ class Battle:
         if gun and not u['loaded']:
             self.reload(u)
             u['focus'] -= 2
+        sure = 'mark' in u['perks'] and u['focus'] >= MARK['focus'] and u.get('marked', 0) < MARK['uses'][0]
+        if sure:
+            mode = 'shot'
+            u['focus'] -= MARK['focus']
+            u['marked'] = u.get('marked', 0) + 1
         if mode == 'aimed':
             u['focus'] -= 1
-        self.attack(u, foes[target], mode)
+        self.attack(u, foes[target], mode, sure)
         self.throw(u)
         if 'hip' in u['perks'] and u['weapon'] == 'revolver' and u['focus'] >= 3 and u['loaded']:
             left = [e for e in self.others(u) if self.hit(u, u['at'], e, e['at'], 'hip') >= 40]

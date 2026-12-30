@@ -43,10 +43,10 @@ class CloseBattle(Battle):
         m = FOES['melee']
         return max(m['minimum'], min(m['maximum'], m['base'] + m['step'] * (u['melee'] - target['melee'])))
 
-    def attack(self, u, target, mode='shot'):
+    def attack(self, u, target, mode='shot', sure=False):
         """Knives of the enemies spoil the aim as well."""
         before = target['hp']
-        super().attack(u, target, mode)
+        super().attack(u, target, mode, sure)
         if u['weapon'] in ('knife', 'bite') and target['hp'] < before:
             target['shaken'] = True
 
