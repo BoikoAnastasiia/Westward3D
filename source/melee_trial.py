@@ -43,10 +43,10 @@ class CloseBattle(Battle):
         m = FOES['melee']
         return max(m['minimum'], min(m['maximum'], m['base'] + m['step'] * (u['melee'] - target['melee'])))
 
-    def attack(self, u, target, mode='shot', sure=False):
+    def attack(self, u, target, mode='shot'):
         """Knives of the enemies spoil the aim as well."""
         before = target['hp']
-        super().attack(u, target, mode, sure)
+        super().attack(u, target, mode)
         if u['weapon'] in ('knife', 'bite') and target['hp'] < before:
             target['shaken'] = True
 
@@ -88,7 +88,7 @@ class CloseBattle(Battle):
                     target['shaken'] = True
                     if self.rng.random() * 100 < self.stun(u, target):
                         target['stunned'] = True
-                    self.hurt(target, self.roll(u, self.heavy(u), target['armor']['blow']))
+                    self.hurt(target, self.roll(self.heavy(u), target['armor']['blow']))
                 return
         super().act(u)
 

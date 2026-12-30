@@ -38,17 +38,10 @@ def line(a, b):
 TOP = len(PEOPLE['limits']['rank_xp'])
 
 
-MARK = COMBAT['hunter_mark']
-
-
 def damage_range(average):
     """What the card shows, before the outfit of the target."""
     s = ROLL['spread_percent']
     return (average * (100 - s) + 50) // 100, (average * (100 + s) + 50) // 100
-
-
-def lucky_chance(initiative):
-    return ROLL['lucky_per_initiative'] * initiative
 
 
 def steps(mobility):
@@ -182,12 +175,9 @@ class Battle:
     def power(self, u, target):
         return max(1, self.raw(u) - target['armor']['blow' if u['weapon'] in ('knife', 'bite') else 'bullet'])
 
-    def roll(self, u, average, less, sure=False):
-        """A die for the damage, sometimes a lucky strike, then the outfit."""
-        dealt = self.rng.randint(*damage_range(average))
-        if sure or self.rng.random() * 100 < lucky_chance(u['initiative']):
-            dealt = dealt * ROLL['lucky_percent'] // 100
-        return max(1, dealt - less)
+    def roll(self, average, less):
+        """A die for the damage, then the outfit."""
+        return max(1, self.rng.randint(*damage_range(average)) - less)
 
     def threat(self, u, cell):
         total = sum(40 for at, _ in self.fuses if distance(cell, at) <= 1)
@@ -213,15 +203,14 @@ class Battle:
                     for e in self.up('foe'):
                         e['gone'] = e['fled'] = True
 
-    def attack(self, u, target, mode='shot', sure=False):
-        """A hunter's mark makes the strike sure to hit and to be lucky."""
+    def attack(self, u, target, mode='shot'):
         p = self.hit(u, u['at'], target, target['at'], mode)
         if u['weapon'] not in ('knife', 'bite'):
             u['loaded'] -= 1
-        if sure or self.rng.random() * 100 < p:
+        if self.rng.random() * 100 < p:
             bleeds = u['weapon'] in BLEEDS and self.rng.random() * 100 >= target['armor']['bleed']
             close = u['weapon'] in ('knife', 'bite')
-            self.hurt(target, self.roll(u, self.raw(u), target['armor']['blow' if close else 'bullet'], sure), bleeds)
+            self.hurt(target, self.roll(self.raw(u), target['armor']['blow' if close else 'bullet']), bleeds)
 
     def tick(self, u):
         """Bleeding at the end of the own turn. A fallen fighter loses a mark instead."""
@@ -317,14 +306,9 @@ class Battle:
         if gun and not u['loaded']:
             self.reload(u)
             u['focus'] -= 2
-        sure = 'mark' in u['perks'] and u['focus'] >= MARK['focus'] and u.get('marked', 0) < MARK['uses'][0]
-        if sure:
-            mode = 'shot'
-            u['focus'] -= MARK['focus']
-            u['marked'] = u.get('marked', 0) + 1
         if mode == 'aimed':
             u['focus'] -= 1
-        self.attack(u, foes[target], mode, sure)
+        self.attack(u, foes[target], mode)
         self.throw(u)
         if 'hip' in u['perks'] and u['weapon'] == 'revolver' and u['focus'] >= 3 and u['loaded']:
             left = [e for e in self.others(u) if self.hit(u, u['at'], e, e['at'], 'hip') >= 40]
@@ -344,7 +328,7 @@ class Battle:
             u['focus'] -= THROW['focus']
             u['thrown'] = u.get('thrown', 0) + 1
             if self.rng.random() * 100 < p:
-                self.hurt(e, self.roll(u, THROW['damage'], e['armor']['blow']))
+                self.hurt(e, self.roll(THROW['damage'], e['armor']['blow']))
 
     def reload(self, u):
         n = min(COMBAT['weapons'][u['weapon']]['capacity'] - u['loaded'], u['spare'])

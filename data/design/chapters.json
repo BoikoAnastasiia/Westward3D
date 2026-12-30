@@ -84,7 +84,7 @@
       "hip",
       "dash",
       "push",
-      "throw_knife", "hunter_mark"
+      "throw_knife"
     ],
     "weapons": [
       "revolver",
@@ -101,7 +101,6 @@
   },
   "skill_names": {
     "throw_knife": "Метательный нож",
-    "hunter_mark": "Метка охотника",
     "high_shot": "Выстрел с высоты",
     "random_fire": "Пальба наобум",
     "arson": "Поджог",
