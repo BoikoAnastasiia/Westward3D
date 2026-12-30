@@ -22,7 +22,7 @@
   },
   "rivers": [4, 6],
   "thirst": {"loss_per_day": 1, "min": 1, "stats": ["strength", "shoot", "initiative", "notice"]},
-  "tile_skill": {"from": 2, "step": 5, "min": 5, "max": 95, "beasts": ["survival", -1], "bandits": ["notice", -1], "water": ["survival", 1], "plants": ["survival", 1]},
+  "tile_skill": {"from": 0, "step": 3, "min": 5, "max": 95, "beasts": ["survival", -1], "bandits": ["notice", -1], "water": ["survival", 1], "plants": ["survival", 1]},
   "tiles": {
     "village": {"name": "Село", "risk": "village", "beasts": 0, "bandits": 0, "water": 100, "plants": 0},
     "river": {"name": "Река", "risk": "medium", "beasts": 25, "bandits": 10, "water": 100, "plants": 60},

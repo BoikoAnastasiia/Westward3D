@@ -8,7 +8,7 @@ def order(units):
 def chance(rules, weapon, distance, mode='shot', skill=5, quality='standard',
            cover='open', blocked=False, small=False, grass=False, dodge=0, marksman=False, blind=False, strength=5):
     if not 1 <= skill <= 10:
-        raise ValueError('Стрельба от 1 до 10')
+        raise ValueError('Меткость от 1 до 10')
     w, a = rules['weapons'][weapon], rules['aim']
     if (strength < w.get('strength_required',1) or blocked or mode not in w.get('shots',[]) or not 1 <= distance <= len(w['base'])):
         return None

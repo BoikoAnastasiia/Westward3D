@@ -5,7 +5,7 @@
     "notice": "Внимательность",
     "survival": "Выживание",
     "talk": "Переговоры",
-    "shoot": "Стрельба",
+    "shoot": "Меткость",
     "care": "Первая помощь",
     "melee": "Ближний бой"
   },
@@ -21,7 +21,6 @@
     ],
     "perk_unlock_xp": [0, 0, 1600, 4500],
     "perk_count_max": 8,
-    "role_bonus": 1,
     "perk_bonus": 1,
     "effective_max": 8,
     "combat_skill": [
@@ -52,16 +51,8 @@
       4500,
       7000
     ],
-    "road_growth_percent": [
-      50,
-      60,
-      70,
-      80,
-      90,
-      100
-    ],
-    "road_specialty_weight": 2,
-    "road_use_max": 6,
+    "road_start": 1,
+    "road_point_ranks": [2, 3, 4, 5, 6],
     "points_per_rank": 2,
     "perk_ranks": [1, 1, 4, 6],
     "passive_ranks": [2, 3, 5, 7]
@@ -70,10 +61,10 @@
     "guard": {
       "name": "Охранник",
       "base": {
-        "notice": 3,
-        "survival": 2,
-        "talk": 1,
-        "care": 1
+        "notice": 0,
+        "survival": 0,
+        "talk": 0,
+        "care": 0
       }
     },
     "settler": {
@@ -231,7 +222,7 @@
     },
     "soldier": {
       "name": "Бывший солдат",
-      "specialty": "shoot",
+      "specialty": "notice",
       "passive": "marksman",
       "stats": {
         "strength": 3,
@@ -244,7 +235,7 @@
     },
     "brawler": {
       "name": "Кулачный боец",
-      "specialty": "melee",
+      "specialty": "talk",
       "technique": "push",
       "stats": {
         "strength": 5,

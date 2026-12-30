@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'source'))
 import check_design as design
 from construction_trial import check_site, work
-from ranch_trial import grow_road_skills
+from ranch_trial import road_skills
 from ranch_trial import start_local_hunt, finish_local_hunt, member_day
 from ranch_trial import award_trip_xp, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier
 import combat_trial as battle
@@ -29,20 +29,18 @@ class DesignTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             design.validate_people(self.r,self.p)
 
-    def test_road_skills_grow_with_rank(self):
+    def test_any_road_skill_is_full_before_the_last_rank(self):
         people = design.read('people')
-        base = people['roles']['guard']['base']
-        self.assertEqual(grow_road_skills(people, base, 'notice', 0, 0, Random(1)), base)
-        for seed in range(50):
-            ace = grow_road_skills(people, base, 'notice', 0, 6, Random(seed))
-            self.assertTrue(1 <= sum(ace.values()) - sum(base.values()) <= 6)
-            self.assertLessEqual(max(ace.values()), 5)
-        grown = lambda uses: sum(grow_road_skills(people, base, 'notice', 0, 1, Random(s), uses)['care'] > base['care']
-                                 for s in range(500))
-        self.assertGreater(grown(dict(care=6)), 2 * grown({}))
-        self.assertEqual(grown(dict(care=6)), grown(dict(care=60)))
-        full = dict.fromkeys(base, 5)
-        self.assertEqual(grow_road_skills(people, full, 'notice', 0, 6, Random(1)), full)
+        top = people['limits']['skill'][1]
+        self.assertEqual(sum(road_skills(people, 'talk', 1).values()), 1)
+        for key in people['roles']['guard']['base']:
+            self.assertEqual(road_skills(people, key, 5, [key] * 4)[key], top)
+            other = 'care' if key != 'care' else 'talk'
+            self.assertEqual(road_skills(people, other, 6, [key] * 5)[key], top)
+        with self.assertRaises(ValueError):  # the last rank gives no road point
+            road_skills(people, 'talk', 7, ['care'] * 6)
+        with self.assertRaises(ValueError):
+            road_skills(people, 'talk', 6, ['talk'] * 5)
 
     def test_no_transfer_at_shared_stop(self):
         self.assertEqual(design.eligible(self.w),

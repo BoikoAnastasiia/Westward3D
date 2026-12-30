@@ -104,7 +104,7 @@ def validate_people(rules, people):
         require(set(record['base'])==set(people['skills'])-{'shoot','melee'},role+' походные навыки')
         for skill, score in record['base'].items():
             number(score,limits['skill'],role+' '+skill)
-        require(sum(record['base'].values())==limits['road_points'],role+' сумма навыков')
+        require(sum(record['base'].values())==(0 if role=='guard' else limits['road_points']),role+' сумма навыков')
         for stat, score in record.get('stats',{}).items():
             number(score,limits['combat_skill'],role+' '+stat)
     require('specialty' not in roles['guard'],'Специализацию охранника задаёт прошлое')
@@ -115,7 +115,7 @@ def validate_people(rules, people):
         for stat, score in record['stats'].items():
             number(score,limits['novice_stat'],key+' '+stat)
         require(sum(record['stats'].values())==limits['novice_total'],key+' сумма характеристик')
-        require(record['specialty'] in people['skills'],key+' специализация')
+        require(record['specialty'] in roles['guard']['base'],key+' походный навык')
         require(('passive' in record) != ('technique' in record),key+' одно стартовое умение')
         require(record.get('passive') in {None,*people['passives']} and
                 record.get('technique') in {None,*people['perks']},key+' неизвестное умение')
