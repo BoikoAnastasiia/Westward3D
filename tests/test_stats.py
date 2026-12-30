@@ -55,12 +55,25 @@ class StatsTests(unittest.TestCase):
     def test_one_page_lists_every_skill_and_perk(self):
         page = (ROOT / 'design/FIGHTER.md').read_text(encoding='utf-8')
         arsenal = (ROOT / 'design/ARSENAL.md').read_text(encoding='utf-8')
-        for title, count in (('## Активные приёмы', 19), ('## Пассивные перки', 10)):
+        for title, count in (('## Активные приёмы', 20), ('## Пассивные перки', 10)):
             part = arsenal.split(title + '\n')[1].split('\n## ')[0]
             names = [l.split('|')[1].strip(' *') for l in part.split('\n') if l.startswith('| ')][1:]
             self.assertEqual(len(names), count)
             for name in names:
                 self.assertIn(name, page)
+            if count == 20:
+                self.check_focus(part)
+
+    def check_focus(self, part):
+        titles = json.loads((ROOT / 'data/design/people.json').read_text(encoding='utf-8'))['perks']
+        titles |= json.loads((ROOT / 'data/design/chapters.json').read_text(encoding='utf-8'))['skill_names']
+        rows = [[x.strip(' *') for x in l.split('|')[1:-1]] for l in part.split('\n') if l.startswith('| ')]
+        shown = {r[0]: (r[2], r[3]) for r in rows[1:]}
+        for key, cost in battle.COMBAT['skill_cost'].items():
+            self.assertEqual(shown[titles[key]], (str(cost['focus']), 'Да' if cost['action'] else 'Нет'))
+            self.assertLessEqual(cost['focus'], battle.focus_pool(3))
+        self.assertEqual(battle.COMBAT['skill_cost']['throw_knife']['focus'], battle.THROW['focus'])
+        self.assertEqual(battle.COMBAT['skill_cost']['throw_bottle']['focus'], battle.COMBAT['thrown_bottle']['focus'])
 
     def test_example(self):
         man = battle.fighter()

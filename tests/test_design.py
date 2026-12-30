@@ -400,10 +400,10 @@ class DesignTests(unittest.TestCase):
 
     def test_blind_turn(self):
         c = design.read('combat')
-        self.assertTrue(battle.sand_allowed(c,{'dirty_tricks'},'sand',1,2))
-        self.assertFalse(battle.sand_allowed(c,set(),'sand',1,2))
-        self.assertFalse(battle.sand_allowed(c,{'dirty_tricks'},'snow',1,2))
-        self.assertFalse(battle.sand_allowed(c,{'dirty_tricks'},'sand',1,2,uses=1))
+        self.assertTrue(battle.sand_allowed(c,{'dirty_tricks'},1,2))
+        self.assertFalse(battle.sand_allowed(c,set(),1,2))
+        self.assertFalse(battle.sand_allowed(c,{'dirty_tricks'},2,2))
+        self.assertFalse(battle.sand_allowed(c,{'dirty_tricks'},1,2,uses=1))
         left = c['sand']['duration_turns']
         self.assertEqual(battle.chance(c,'revolver',1,blind=bool(left)),47)
         self.assertEqual(battle.chance(c,'revolver',1,'aimed',blind=True),50)

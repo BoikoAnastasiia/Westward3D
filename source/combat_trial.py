@@ -43,10 +43,9 @@ def equipped(weapon, *, rules, strength=5):
     return weapon in rules['weapons']
 
 
-def sand_allowed(rules, known, terrain, distance, ap, uses=0, blocked=False):
+def sand_allowed(rules, known, distance, ap, uses=0, blocked=False):
     s = rules['sand']
-    return (s['requires'] in known and terrain in s['terrain']
-            and distance == 1 and ap >= rules['cost']['sand']
+    return (s['requires'] in known and distance == 1 and ap >= rules['cost']['sand']
             and uses < s['uses_per_battle'] and not blocked)
 
 

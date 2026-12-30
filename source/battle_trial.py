@@ -273,6 +273,10 @@ class Battle:
         return False
 
     def act(self, u):
+        if u.get('stunned'):
+            u.update(stunned=False, steady=True)
+            return
+        u['steady'] = False
         u['focus'] = min(focus_pool(u['initiative']), u['focus'] + focus_gain(u['initiative']))
         if self.help(u):
             return
@@ -333,18 +337,26 @@ class Battle:
                 self.attack(u, max(left, key=lambda e: self.hit(u, u['at'], e, e['at'], 'hip')), 'hip')
 
     def throw(self, u):
-        """A knife costs focus, not the action. It stays in the target, so no bleeding."""
-        if 'throw' not in u['perks'] or u['focus'] < THROW['focus'] or u.get('thrown', 0) >= THROW['carried']:
+        """A knife or a bottle costs focus, not the action. Knives run out, bottles do not."""
+        if 'throw' in u['perks'] and u.get('thrown', 0) < THROW['carried']:
+            thing = THROW
+        elif 'bottle' in u['perks']:
+            thing = COMBAT['thrown_bottle']
+        else:
+            return
+        if u['focus'] < thing['focus']:
             return
         spot = dict(u, weapon='revolver', parts=())
-        near = [(self.hit(spot, u['at'], e, e['at']), e) for e in self.others(u) if distance(u['at'], e['at']) <= THROW['range']]
+        near = [(self.hit(spot, u['at'], e, e['at']), e) for e in self.others(u) if distance(u['at'], e['at']) <= thing['range']]
         near = [(p, e) for p, e in near if p]
         if near:
             p, e = max(near, key=lambda x: x[0])
-            u['focus'] -= THROW['focus']
-            u['thrown'] = u.get('thrown', 0) + 1
+            u['focus'] -= thing['focus']
+            u['thrown'] = u.get('thrown', 0) + (thing is THROW)
             if self.rng.random() * 100 < p:
-                self.hurt(e, self.roll(THROW['damage'], e['armor']['blow']))
+                self.hurt(e, self.roll(thing['damage'], e['armor']['blow']))
+                if not e.get('steady') and self.rng.random() * 100 < thing.get('stun_percent', 0):
+                    e['stunned'] = True
 
     def reload(self, u):
         n = min(COMBAT['weapons'][u['weapon']]['capacity'] - u['loaded'], u['spare'])

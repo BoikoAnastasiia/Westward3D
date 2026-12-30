@@ -84,7 +84,7 @@
       "hip",
       "dash",
       "push",
-      "throw_knife"
+      "throw_knife", "throw_bottle"
     ],
     "weapons": [
       "revolver",
@@ -100,7 +100,7 @@
     ]
   },
   "skill_names": {
-    "throw_knife": "Метательный нож",
+    "throw_knife": "Метательный нож", "throw_bottle": "Бросить бутылку",
     "high_shot": "Выстрел с высоты",
     "random_fire": "Пальба наобум",
     "arson": "Поджог",

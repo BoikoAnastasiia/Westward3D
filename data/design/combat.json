@@ -161,10 +161,6 @@
   },
   "sand": {
     "requires": "dirty_tricks",
-    "terrain": [
-      "sand",
-      "dust"
-    ],
     "uses_per_battle": 1,
     "duration_turns": 1
   },
@@ -243,6 +239,29 @@
   },
   "damage_roll": {"spread_percent": 25},
   "focus": {"gain_from_initiative": [1, 4, 7, 9], "pool_base": 3, "pool_per_initiative": 3},
+  "skill_cost": {
+    "aim": {"focus": 1, "action": true},
+    "dash": {"focus": 1, "action": false},
+    "push": {"focus": 1, "action": false},
+    "poison": {"focus": 1, "action": false},
+    "throw_knife": {"focus": 2, "action": false},
+    "throw_bottle": {"focus": 2, "action": false},
+    "sand": {"focus": 2, "action": false},
+    "fast_reload": {"focus": 2, "action": false},
+    "knockout": {"focus": 2, "action": true},
+    "lasso": {"focus": 2, "action": true},
+    "gash": {"focus": 2, "action": true},
+    "high_shot": {"focus": 2, "action": true},
+    "arson": {"focus": 2, "action": true},
+    "smoke_screen": {"focus": 2, "action": true},
+    "hip": {"focus": 3, "action": false},
+    "random_fire": {"focus": 3, "action": true},
+    "mounted_charge": {"focus": 3, "action": true},
+    "ram": {"focus": 3, "action": true},
+    "two_guns": {"focus": 4, "action": true},
+    "volley": {"focus": 4, "action": true}
+  },
+  "bomb_throw": {"focus": 1, "action": true, "range": 4},
   "weapon_parts": {"damage": 3, "aim": 8},
   "models": {
     "revolver": ["Ржавый револьвер", "Револьвер «Попутчик»", "Револьвер «Капитан»", "Револьвер «Шериф»"],
@@ -262,6 +281,7 @@
   "melee_aim": {"knife": 0, "club": 0, "axe": -5, "whip": 0, "machete": 0, "sabre": 5, "maul": -10},
   "strength_by_level": {"bow": [5, 6, 7, 8], "maul": [7, 7, 7, 7]},
   "throwing_knife": {"focus": 2, "range": 4, "damage": 15, "carried": 3},
+  "thrown_bottle": {"focus": 2, "range": 4, "damage": 8, "stun_percent": 25},
   "healing": {
     "bandage_percent": [35, 45, 55],
     "root_percent": 10,

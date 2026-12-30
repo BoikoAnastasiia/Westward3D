@@ -170,6 +170,20 @@ class BattleTrial(unittest.TestCase):
 
 
 class WeaponTest(unittest.TestCase):
+    def test_bottle_never_runs_out_and_may_stun(self):
+        b, u, e = self.fight('revolver', perks={'bottle'})
+        u['at'], e['at'], e['hp'] = (0, 0), (2, 0), 10000
+        stunned = 0
+        for _ in range(400):
+            u['focus'], e['stunned'] = 2, False
+            b.throw(u)
+            self.assertEqual(u['focus'], 0)
+            stunned += e['stunned']
+        self.assertTrue(60 < stunned < 120)
+        e.update(stunned=True)
+        b.act(e)
+        self.assertEqual((e['stunned'], e['steady'], e['at']), (False, True, (2, 0)))
+
     def fight(self, weapon, **more):
         b = battle.Battle([dict(battle.fighter(weapon=weapon, quality='standard'), **more)], [battle.foe('bandit')], 1)
         b.cover = {}

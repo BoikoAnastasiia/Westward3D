@@ -26,11 +26,11 @@ class Turn:
 
     def throw(self, item, distance, clear=True):
         if (self.closed or not self.action or item not in self.belt or
-                item not in ('smoke','flash','powder','fire') or not clear or not 1<=distance<=4):
+                item not in ('smoke','flash','powder','fire') or not clear or not 1<=distance<=4 or not self.focus):
             raise ValueError('Бросок недоступен')
         belt=list(self.belt)
         belt.remove(item)
-        return replace(self,action=False,belt=tuple(belt))
+        return replace(self,action=False,focus=self.focus-1,belt=tuple(belt))
 
     def play(self, move):
         if self.closed:
@@ -40,7 +40,7 @@ class Turn:
         if move == 'end':
             return replace(self, closed=True)
         costs = {'shot':0, 'aim':1, 'reload':0, 'watch':0, 'strike':0, 'knockout':2,
-                 'push':1, 'dash':1, 'sand':2, 'hip':3, 'fast_reload':2, 'bandage':0}
+                 'push':1, 'dash':1, 'sand':2, 'throw_bottle':2, 'hip':3, 'fast_reload':2, 'bandage':0}
         if move not in costs or self.focus<costs[move] or move in self.used:
             raise ValueError('Приём недоступен')
         if costs[move] and move not in self.perks:
