@@ -3,6 +3,7 @@
  "status": "draft",
  "animals": {
   "rabbit": {
+   "guts": "guts",
    "name": "Заяц, кролик",
    "meat": 1,
    "hide_tenths": 1,
@@ -13,6 +14,7 @@
    "leather": 1
   },
   "ground_squirrel": {
+   "guts": "guts",
    "name": "Суслик, луговая собачка",
    "meat": 1,
    "hide_tenths": 1,
@@ -23,6 +25,7 @@
    "leather": 1
   },
   "marmot": {
+   "guts": "guts",
    "name": "Сурок",
    "meat": 1,
    "hide_tenths": 1,
@@ -33,6 +36,7 @@
    "leather": 1
   },
   "muskrat": {
+   "guts": "guts",
    "name": "Ондатра",
    "meat": 0,
    "hide_tenths": 1,
@@ -43,6 +47,7 @@
    "leather": 1
   },
   "raccoon": {
+   "guts": "guts",
    "name": "Енот",
    "meat": 1,
    "hide_tenths": 2,
@@ -53,6 +58,7 @@
    "leather": 2
   },
   "fox": {
+   "guts": "guts",
    "name": "Лисица",
    "meat": 0,
    "hide_tenths": 2,
@@ -63,6 +69,7 @@
    "leather": 2
   },
   "coyote": {
+   "guts": "guts",
    "name": "Койот",
    "meat": 0,
    "hide_tenths": 3,
@@ -73,6 +80,7 @@
    "leather": 2
   },
   "badger": {
+   "guts": "guts",
    "name": "Барсук",
    "meat": 0,
    "hide_tenths": 2,
@@ -83,6 +91,7 @@
    "leather": 3
   },
   "bobcat": {
+   "guts": "guts",
    "name": "Рысь",
    "meat": 0,
    "hide_tenths": 2,
@@ -93,6 +102,7 @@
    "leather": 3
   },
   "beaver": {
+   "guts": "guts",
    "name": "Бобр",
    "meat": 2,
    "hide_tenths": 3,
@@ -103,6 +113,7 @@
    "leather": 4
   },
   "otter": {
+   "guts": "guts",
    "name": "Выдра",
    "meat": 0,
    "hide_tenths": 2,
@@ -113,6 +124,7 @@
    "leather": 3
   },
   "deer": {
+   "guts": "deer_guts",
    "name": "Олень",
    "meat": 4,
    "hide_tenths": 5,
@@ -123,6 +135,7 @@
    "leather": 8
   },
   "pronghorn": {
+   "guts": "deer_guts",
    "name": "Вилорог",
    "meat": 4,
    "hide_tenths": 5,
@@ -133,6 +146,7 @@
    "leather": 8
   },
   "hog": {
+   "guts": "deer_guts",
    "name": "Одичавшая свинья",
    "meat": 4,
    "hide_tenths": 5,
@@ -143,6 +157,7 @@
    "leather": 4
   },
   "bighorn": {
+   "guts": "deer_guts",
    "name": "Толсторог",
    "meat": 5,
    "hide_tenths": 10,
@@ -153,6 +168,7 @@
    "leather": 10
   },
   "elk": {
+   "guts": "deer_guts",
    "name": "Вапити",
    "meat": 8,
    "hide_tenths": 10,
@@ -163,6 +179,7 @@
    "leather": 11
   },
   "bison": {
+   "guts": "deer_guts",
    "name": "Бизон",
    "meat": 16,
    "hide_tenths": 40,
@@ -173,6 +190,7 @@
    "leather": 24
   },
   "wolf": {
+   "guts": "guts",
    "name": "Волк",
    "meat": 0,
    "hide_tenths": 5,
@@ -183,6 +201,7 @@
    "leather": 5
   },
   "cougar": {
+   "guts": "guts",
    "name": "Пума",
    "meat": 0,
    "hide_tenths": 5,
@@ -193,6 +212,7 @@
    "leather": 10
   },
   "bear": {
+   "guts": "bear_guts",
    "name": "Медведь",
    "meat": 0,
    "hide_tenths": 20,
@@ -203,6 +223,7 @@
    "leather": 20
   },
   "alligator": {
+   "guts": "guts",
    "name": "Аллигатор",
    "meat": 0,
    "hide_tenths": 10,
@@ -213,6 +234,7 @@
    "leather": 14
   },
   "rattlesnake": {
+   "guts": "guts",
    "name": "Гремучая змея",
    "meat": 0,
    "hide_tenths": 1,
@@ -223,6 +245,7 @@
    "leather": 1
   },
   "cottonmouth": {
+   "guts": "guts",
    "name": "Щитомордник",
    "meat": 0,
    "hide_tenths": 1,
@@ -233,6 +256,7 @@
    "leather": 1
   },
   "snapping_turtle": {
+   "guts": "guts",
    "name": "Каймановая черепаха",
    "meat": 2,
    "hide_tenths": 0,
@@ -243,6 +267,7 @@
    "leather": 0
   },
   "porcupine": {
+   "guts": "guts",
    "name": "Дикобраз",
    "meat": 0,
    "hide_tenths": 0,
@@ -253,6 +278,7 @@
    "leather": 0
   },
   "skunk": {
+   "guts": "guts",
    "name": "Скунс",
    "meat": 0,
    "hide_tenths": 1,
@@ -263,6 +289,7 @@
    "leather": 1
   },
   "small_bird": {
+   "guts": "guts",
    "name": "Перепел, куропатка, тетерев, горлица",
    "meat": 1,
    "hide_tenths": 0,
@@ -273,6 +300,7 @@
    "leather": 0
   },
   "duck": {
+   "guts": "guts",
    "name": "Кряква",
    "meat": 1,
    "hide_tenths": 0,
@@ -283,6 +311,7 @@
    "leather": 0
   },
   "goose": {
+   "guts": "guts",
    "name": "Казарка",
    "meat": 2,
    "hide_tenths": 0,
@@ -293,6 +322,7 @@
    "leather": 0
   },
   "turkey": {
+   "guts": "guts",
    "name": "Индейка",
    "meat": 3,
    "hide_tenths": 0,
@@ -303,6 +333,7 @@
    "leather": 0
   },
   "eagle": {
+   "guts": "guts",
    "name": "Беркут",
    "meat": 0,
    "hide_tenths": 0,
@@ -341,9 +372,9 @@
    {
     "weight": 5,
     "name": "Гвозди",
-    "count": "4",
+    "count": "10",
     "load": 1,
-    "value_cents": 108
+    "value_cents": 100
    },
    {
     "weight": 5,
@@ -357,7 +388,7 @@
     "name": "Бинты",
     "count": "3",
     "load": 0,
-    "value_cents": 111
+    "value_cents": 93
    },
    {
     "weight": 10,
@@ -397,33 +428,25 @@
   ]
  },
  "herbs": {
-  "bundles": 2,
-  "xp": 5,
-  "chance_percent": {
-   "healing_herbs": 50,
-   "herbs": 35,
-   "poison_herbs": 15
+  "bundles": 2, "xp": 5,
+  "chance_percent": {"healing": 50, "herbs": 25, "poison": 25},
+  "kinds": {
+   "yarrow": {"family": "healing", "power": 1, "chapter": 1, "where": "Луг у ранчо, равнина"},
+   "puffball": {"family": "healing", "power": 1, "chapter": 1, "where": "Лес"},
+   "arnica": {"family": "healing", "power": 2, "chapter": 4, "where": "Горный перевал"},
+   "echinacea": {"family": "healing", "power": 2, "chapter": 6, "where": "Своя грядка, семена дарят"},
+   "creosote": {"family": "healing", "power": 3, "chapter": 7, "where": "Каньон, сухая пустошь"},
+   "jimsonweed": {"family": "poison", "power": 1, "chapter": 1, "where": "Равнина, пустыри"},
+   "fly_agaric": {"family": "poison", "power": 1, "chapter": 1, "where": "Лес"},
+   "monkshood": {"family": "poison", "power": 2, "chapter": 4, "where": "Горный перевал"},
+   "water_hemlock": {"family": "poison", "power": 3, "chapter": 8, "where": "Река"}
   },
-  "sale_cents": {
-   "healing_herbs": 33,
-   "herbs": 47
-  }
+  "sale_cents": {"herbs": 47, "yarrow": 33, "arnica": 60, "echinacea": 60, "creosote": 85, "jimsonweed": 37, "monkshood": 70, "water_hemlock": 105}
  },
  "healing_root_percent": 10,
  "healing_root_cents": 185,
- "mushrooms": {
-  "count": 2,
-  "xp": 5,
-  "chance_percent": {
-   "mushrooms": 60,
-   "puffball": 20,
-   "fly_agaric": 20
-  },
-  "replaces": {
-   "puffball": "healing_herbs",
-   "fly_agaric": "poison_herbs"
-  }
- },
+ "hunting": {"skill": "survival", "hide_percent": [25, 40, 55, 70, 85, 95], "trophy_percent": [15, 25, 40, 55, 70, 85], "friend_of_beasts": 10, "owner_skill": 5, "always": ["meat", "guts", "fat"], "guts_cents": 1},
+ "mushrooms": {"count": 2, "xp": 5, "chance_percent": {"mushrooms": 60, "puffball": 20, "fly_agaric": 20}},
  "trade": {
   "price_percent": {
    "ranch": 90,
@@ -465,47 +488,13 @@
   "buy_min": 105
  },
  "materials": {
-  "wood": {
-   "price_cents": 47,
-   "load": 3,
-   "ranch_outing": 6,
-   "camp": 3
-  },
-  "clay": {
-   "price_cents": 23,
-   "load": 3,
-   "ranch_outing": 6,
-   "camp": 3
-  },
-  "nails": {
-   "price_cents": 27,
-   "load": 0,
-   "ranch_outing": 0,
-   "camp": 0
-  },
-  "cloth": {
-   "price_cents": 94,
-   "load": 0.5,
-   "ranch_outing": 0,
-   "camp": 0
-  },
-  "sulfur": {
-   "price_cents": 53,
-   "load": 0.5,
-   "ranch_outing": 0,
-   "camp": 3
-  },
-  "metal": {
-   "price_cents": 48,
-   "load": 1,
-   "ranch_outing": 3,
-   "camp": 2
-  },
-  "leather": {
-   "price_cents": 35,
-   "load": 0.1,
-   "ranch_outing": 0,
-   "camp": 0
-  }
+  "wood": {"price_cents": 47, "load": 3, "ranch_outing": 6, "camp": 3},
+  "clay": {"price_cents": 23, "load": 3, "ranch_outing": 6, "camp": 3},
+  "nails": {"price_cents": 10, "load": 0, "ranch_outing": 0, "camp": 0},
+  "cloth": {"price_cents": 94, "load": 0.5, "ranch_outing": 0, "camp": 0},
+  "sulfur": {"price_cents": 53, "load": 0.5, "ranch_outing": 0, "camp": 3},
+  "metal": {"price_cents": 48, "load": 1, "ranch_outing": 3, "camp": 2},
+  "leather": {"price_cents": 35, "load": 0.1, "ranch_outing": 0, "camp": 0},
+  "borax": {"price_cents": 55, "load": 0.5, "ranch_outing": 0, "camp": 3}
  }
 }

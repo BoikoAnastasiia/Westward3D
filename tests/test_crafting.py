@@ -63,17 +63,33 @@ class CraftingTest(unittest.TestCase):
         name, chapters = craft.names(), c.read('chapters')['buildings']
         for k, r in craft.DATA['recipes'].items():
             self.assertTrue(set(r['need']) <= set(name) and all(n > 0 for n in r['need'].values()), k)
+            self.assertTrue(r['need'] or r['herbs'], k)
             self.assertTrue(r['group'] in craft.DATA['groups'] and r['place'] in craft.DATA['places'], k)
             if r['level']:
                 opened = next(x['chapter'] for i, x in enumerate(chapters[r['place']]['levels'], 1) if i == r['level'])
                 self.assertGreaterEqual(r['chapter'], opened, k)
+
+    def test_later_herbs_are_stronger(self):
+        kinds = self.loot['herbs']['kinds']
+        for family in ('healing', 'poison'):
+            rows = sorted((h['chapter'], h['power']) for h in kinds.values() if h['family'] == family)
+            self.assertEqual([p for _, p in rows], sorted(p for _, p in rows))
+            self.assertEqual((rows[0], {p for _, p in rows}), ((1, 1), {1, 2, 3}))
+        self.assertIn('лечебные травы 6 / 3 / 2', craft.render())
+
+    def test_hunting_skill_saves_the_hide_and_guts_are_always_there(self):
+        h = self.loot['hunting']
+        for k in ('hide_percent', 'trophy_percent'):
+            self.assertEqual((len(h[k]), h[k]), (6, sorted(set(h[k]))))
+        self.assertTrue(all(a['guts'] in ('guts', 'deer_guts', 'bear_guts') for a in self.loot['animals'].values()))
+        self.assertEqual({c.read('goods')['priced'][k] for k in ('guts', 'deer_guts', 'bear_guts')}, {h['guts_cents']})
 
     def test_no_recipe_prints_money(self):
         """Buy every part at the best discount, sell at the best price: still a loss."""
         cents, shop, trade = craft.prices(), craft.buyable(), self.loot['trade']
         checked = 0
         for k, r in craft.DATA['recipes'].items():
-            if set(r['need']) <= shop:
+            if 'herbs' not in r and set(r['need']) <= shop:
                 spent = sum(cents[i] * n for i, n in r['need'].items())
                 self.assertGreater(spent * trade['buy_min'], cents[k] * r.get('makes', 1) * trade['sell_max'], k)
                 checked += 1

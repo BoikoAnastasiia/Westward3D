@@ -47,6 +47,12 @@ def where(r):
     return DATA['places'][r['place']] + (f" {r['level']}" if r['level'] else '')
 
 
+def herbs_needed(r):
+    """Bundles of a weak, a medium and a strong herb, any of them will do."""
+    word = {'healing': 'лечебные травы', 'poison': 'ядовитые травы'}
+    return [word[k] + ' ' + ' / '.join(str(-(-n // p)) for p in (1, 2, 3)) for k, n in r.get('herbs', {}).items()]
+
+
 def chapter(r):
     return f"после босса {r['chapter']}" if r.get('after_boss') else str(r['chapter'])
 
@@ -60,7 +66,7 @@ def render():
     usd = lambda c: f'${c / 100:.2f}'.replace('.', ',')
     lines = ['# Весь крафт', '', '[Что решено](STATUS.md) · [Цены](CATALOG.md) · [Добыча](LOOT.md) · [Данные](../data/design/recipes.json)', '',
              '**Решено автором.** Любой крафт мгновенный. Цена вещи одна, сделали мы её или купили. Рецепты бомб приняты.', '',
-             'Остальные рецепты, которых раньше не было, — предложение: оружие ближнего боя, лук ★★ и выше, жгут, раствор от огня, маска, вьюки.', '',
+             'Остальные рецепты, которых раньше не было, — предложение: оружие ближнего боя, лук ★★ и выше, жгут, маска, вьюки. Предлагаем и точные количества.', '',
              'Число после названия места — уровень постройки. Главу игроку не показываем.']
     for key, title in DATA['groups'].items():
         rows = [r for r in DATA['recipes'].values() if r['group'] == key]
@@ -72,7 +78,7 @@ def render():
             if r['group'] == key:
                 n = r.get('makes', 1)
                 price = usd(cents[k]) if k in cents else '—'
-                lines.append(f"| {r['name']}{f' × {n}' if n > 1 else ''} | {where(r)} | {chapter(r)} | {need(r['need'], name)} | {price} |")
+                lines.append(f"| {r['name']}{f' × {n}' if n > 1 else ''} | {where(r)} | {chapter(r)} | {', '.join(filter(None, [need(r['need'], name), *herbs_needed(r)]))} | {price} |")
     lines += ['', '## Улучшения', '', 'Каждое ставим один раз. [Улучшения оружия](CATALOG.md#улучшение-оружия) и [одежды](CATALOG.md#одежда-что-нужно) хранятся в том же файле данных.', '',
               '## Не делаем сами', '', 'Огнестрельное оружие, динамит, китайский шёлк и тигельную сталь только покупаем, находим или получаем в награду. '
               'Кожу выделываем [из шкур](LOOT.md#со-зверей). Мелкие работы по дому, шторы и коврики — [в списке работ](RESOURCES.md#пробные-работы). '
