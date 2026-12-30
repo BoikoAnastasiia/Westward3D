@@ -249,11 +249,11 @@
       "technique": "push",
       "stats": {
         "strength": 5,
-        "endurance": 4,
-        "initiative": 3,
+        "endurance": 3,
+        "initiative": 2,
         "shoot": 2,
         "melee": 5,
-        "mobility": 3
+        "mobility": 5
       }
     },
     "orderly": {

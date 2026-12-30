@@ -1,16 +1,15 @@
 {
  "schema": 1,
  "status": "draft",
- "agreed": ["random_place", "place_is_not_chosen", "find_seeds_when_few_crops", "money_has_a_visible_source", "ruin_is_never_final"],
- "same_place_twice_in_a_row": false,
+ "agreed": ["place_is_chosen", "beasts_are_visible", "hare_near_the_ranch", "find_seeds_when_few_crops", "money_has_a_visible_source", "ruin_is_never_final"],
  "places": {
   "forest": {"name": "Лес", "beasts": ["deer", "turkey", "raccoon", "wolf", "elk"], "finds": {"wood": 6, "mushrooms": 2}},
   "creek": {"name": "Ручей", "beasts": ["duck", "beaver", "muskrat", "otter", "raccoon"], "finds": {"clay": 6, "metal": 3}},
   "meadow": {"name": "Луг", "beasts": ["rabbit", "small_bird", "deer", "coyote"], "finds": {"berries": 2, "yarrow": 2}},
-  "hills": {"name": "Холмы", "beasts": ["fox", "badger", "bobcat", "cougar", "bear"], "finds": {"metal": 3, "yarrow": 2}},
+  "hills": {"name": "Холмы", "beasts": ["fox", "badger", "bobcat", "rattlesnake", "cougar", "bear"], "finds": {"metal": 3, "yarrow": 2}},
   "old_farm": {"name": "Заброшенная ферма", "beasts": ["hog", "rabbit", "fox", "skunk"], "finds": {"wood": 6, "berries": 2, "spoiled_hide": 2}}
  },
- "late_beasts": {"bear": 3, "cougar": 3, "elk": 3},
+ "late_beasts": {"bear": 3, "cougar": 3, "elk": 3, "rattlesnake": 7},
  "rescue": {"beasts": ["deer", "hog"]},
  "crops": {"known_at_start": ["corn", "potato"], "first_find": "carrot", "sure_until_known": 5, "seed_percent": 25, "seed_percent_old_farm": 60}
 }

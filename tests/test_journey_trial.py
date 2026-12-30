@@ -157,7 +157,8 @@ class JourneyTests(unittest.TestCase):
         self.assertEqual(journey.trip_xp(self.r, 1, [fight]), 52)
         self.assertEqual(journey.trip_xp(self.r, 1, [fight], hunts=[2, 1]), 55)
         self.assertEqual(journey.trip_xp(self.r, 1, peaceful=[('common',) * 3]), 43)
-        self.assertEqual(journey.trip_xp(self.r, 10, order='boss'), 1000)
+        self.assertEqual(journey.trip_xp(self.r, 10, order=journey.BOSS), 1000)
+        self.assertEqual([journey.order_xp(self.r, 6, journey.letter(d, f)) for d, f in ((2, 1), (4, 2), (6, 3))], [55, 110, 165])
 
     def test_orders_teach_more_than_killing(self):
         for chapter in range(1, 11):

@@ -8,6 +8,7 @@ import check_design as design
 from construction_trial import capacity, check_site, next_day, start_build
 from ranch_trial import road_skills
 from ranch_trial import start_local_hunt, finish_local_hunt, member_day
+from economy_trial import BOSS, TYPICAL, letter
 from ranch_trial import award_trip_xp, rank_limit, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier, hire_price
 import combat_trial as battle
 import interior_trial as room
@@ -294,11 +295,11 @@ class DesignTests(unittest.TestCase):
     def test_reputation_progress(self):
         r = design.read('reputation')
         self.assertEqual((design.ROOT/'design/REPUTATION.md').read_text(encoding='utf-8'),reputation_trial.render())
-        for kind,k in design.read('prices')['orders']['kinds'].items():
-            points = [reward(r,kind,k['days'],d) for d in range(1,15)]
+        for k,score in ((letter(2,1),1),(TYPICAL,2),(letter(6,3),3),(BOSS,4)):
+            points = [reward(r,k,d) for d in range(1,15)]
             self.assertEqual(points,sorted(points,reverse=True))  # faster never gives less
             self.assertEqual(points[-1],0)
-            self.assertEqual(reward(r,kind,k['days'],k['days']),r['delivery'][kind])
+            self.assertEqual(reward(r,k,k['days']),score)
         self.assertIn('bank',Standing(25).offers(r,{'family','express','valuables'}))
         self.assertNotIn('bank',Standing(25).offers(r,{'family','express'}))
 

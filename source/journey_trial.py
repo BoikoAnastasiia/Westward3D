@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from random import Random
 
+from economy_trial import BOSS, TYPICAL, letter, risk_of, weight_of_fights
+
 RULES = json.loads((Path(__file__).parent.parent / 'data/design/journey.json').read_text(encoding='utf-8'))
 
 
@@ -254,9 +256,11 @@ def hunt(rules, tile, luck, roll, squad=()):
     raise ValueError('Бросок вне таблицы')
 
 
-def order_xp(rules, chapter, order='ordinary'):
-    """The order itself is the main source of experience."""
-    return round(rules['xp']['order_by_chapter'][chapter - 1] * rules['xp']['order_percent'][order] / 100)
+def order_xp(rules, chapter, order=TYPICAL):
+    """The order itself is the main source of experience. It counts promised days and fights, the boss letter is double."""
+    p = rules['xp']['order_percent']
+    percent = p['boss'] if order.get('boss') else p['day'] * order['days'] + p['fight'] * weight_of_fights(order)
+    return round(rules['xp']['order_by_chapter'][chapter - 1] * percent / 100)
 
 
 def lesson(rules, earned, rank, order_rank):
@@ -269,7 +273,7 @@ def lesson(rules, earned, rank, order_rank):
     return round(earned * percent / 100)
 
 
-def trip_xp(rules, chapter, fights=(), *, peaceful=(), hunts=(), order='ordinary'):
+def trip_xp(rules, chapter, fights=(), *, peaceful=(), hunts=(), order=TYPICAL):
     """Experience for one survivor of a finished trip. It is never split."""
     xp = rules['xp']
     worth = lambda group: sum(xp['enemy'][kind] for kind in group)
@@ -278,7 +282,7 @@ def trip_xp(rules, chapter, fights=(), *, peaceful=(), hunts=(), order='ordinary
 
 
 def career(rules, ranch, trips, hired=1, share=1, before_last_boss=False):
-    """Total experience after every chapter, or just before the last boss. Easy order first, one long in the middle, the boss last."""
+    """Total experience after every chapter, or just before the last boss. A short order first, one long in the middle, the boss last."""
     from ranch_trial import award_trip_xp, rank_index
     office = json.loads((Path(__file__).parent.parent / 'data/design/chapters.json').read_text())['buildings']['office']['levels']
     strongest = [c['ranks'][1] for c in json.loads((Path(__file__).parent.parent / 'data/design/enemies.json').read_text())['chapters']]
@@ -293,11 +297,11 @@ def career(rules, ranch, trips, hired=1, share=1, before_last_boss=False):
             turn -= 1
             if before_last_boss and chapter == len(trips) and i == n - 1:
                 break
-            order = 'boss' if i == n - 1 else 'easy' if i == 0 else 'long' if i == 2 else 'ordinary'
+            order = BOSS if i == n - 1 else letter(2, 1) if i == 0 else letter(6, 3) if i == 2 else TYPICAL
             foes = ('common' if chapter < 4 else 'seasoned',) * (2 if chapter < 3 else 3)
-            earned = trip_xp(rules, chapter, [foes] * (1 if order == 'easy' else 2), order=order)
+            earned = trip_xp(rules, chapter, [foes] * min(2, order['fights'] + order.get('boss', False)), order=order)
             earned = lesson(rules, earned, rank_index(ranch, total) + 1, strongest[chapter - 1])
-            total = award_trip_xp(ranch, total, earned, built=built, activity='manual_hard' if order in ('boss', 'long') else 'ordinary')
+            total = award_trip_xp(ranch, total, earned, built=built, activity='ordinary' if risk_of(order) == 'normal' else 'manual_hard')
         result[chapter] = total
     return result
 

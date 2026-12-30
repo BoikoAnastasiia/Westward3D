@@ -17,7 +17,7 @@ class OutingTest(unittest.TestCase):
             self.assertLessEqual(set(p['finds']), set(o.ITEMS))
         self.assertLessEqual({*o.O['crops']['known_at_start'], o.O['crops']['first_find']}, set(o.CROPS))
 
-    def test_place_comes_by_itself_and_changes(self):
+    def test_trial_visits_every_place(self):
         rng, last, seen = Random(1), None, set()
         for _ in range(200):
             place = o.next_place(rng, last)
@@ -27,8 +27,9 @@ class OutingTest(unittest.TestCase):
         self.assertEqual(seen, set(o.O['places']))
 
     def test_snakes_stay_away_until_the_poison_boss(self):
-        met = {b for p in o.O['places'].values() for b in p['beasts']}
-        self.assertFalse(met & {'rattlesnake', 'cottonmouth'})
+        met = lambda chapter: {o.outing(Random(i), 'hills', chapter=chapter)['beast'] for i in range(300)}
+        self.assertNotIn('rattlesnake', met(6))
+        self.assertIn('rattlesnake', met(7))
 
     def test_few_crops_always_bring_seeds_and_carrot_is_first(self):
         known = list(o.O['crops']['known_at_start'])

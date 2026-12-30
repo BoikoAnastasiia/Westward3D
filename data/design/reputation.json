@@ -9,7 +9,7 @@
   "days_per_point_lost": 7,
   "days_per_point_recovered": 1,
   "local_help": 5,
-  "delivery": {"easy": 1, "ordinary": 2, "long": 3, "sheriff": 3, "boss": 4},
+  "delivery": {"days_per_point": 2, "boss": 2},
   "early_day": 1,
   "early_max": 2,
   "late_day": 1,

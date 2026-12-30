@@ -42,24 +42,27 @@ class EconomyTest(unittest.TestCase):
         self.assertTrue(all(.15 <= c['wages'] / c['fee'] <= .25 for c in chapters))
 
     def test_order_pay(self):
-        kinds = e.read('prices')['orders']['kinds']
+        o = e.ORDERS
+        letters = [e.letter(d, f, m) for d in range(o['days'][0], o['days'][1] + 1)
+                   for f in range(e.least_fights(d), max(e.least_fights(d), min(d, o['fights'][1])) + 1) for m in range(o['men'][0], o['men'][1] + 1)]
         for n in range(1, 11):
-            pay = [e.order_pay('ordinary', n, 3, d) for d in range(1, 12)]
+            pay = [e.order_pay(e.TYPICAL, n, 3, d) for d in range(1, 12)]
             self.assertEqual(pay, sorted(pay, reverse=True))  # faster never pays less
-            full = e.order_pay('ordinary', n, 3)
+            full = e.order_pay(e.TYPICAL, n, 3)
             self.assertAlmostEqual(pay[0] / full, 1.3, delta=.02)
             self.assertAlmostEqual(pay[-1] / full, .7, delta=.02)
             for d in (2, 3, 4, 6):  # the same pay is shared by those who went
-                left = [e.order_left('ordinary', n, 3, party, d) for party in (1, 2, 3, 4)]
+                left = [e.order_left(e.TYPICAL, n, 3, party, d) for party in (1, 2, 3, 4)]
                 self.assertEqual(left, sorted(left, reverse=True))
-            for key, k in kinds.items():
-                for men in k['men']:  # the slowest trip of a full house still pays every fighter
-                    for d in range(1, k['longest'] + 1):
-                        self.assertGreaterEqual(e.order_left(key, n, men, 3 if n == 1 else 4, d, dear=True), 0, (key, n, men, d))
-        for key in kinds:
-            pay = [e.order_pay(key, n, 4) for n in range(1, 11)]
+            for k in letters + [e.BOSS]:  # one late day still pays a full house of the dearest fighters
+                if n > 1 or k['men'] < 4:
+                    self.assertGreaterEqual(e.order_left(k, n, k['men'], 3 if n == 1 else 4, k['days'] + 1, dear=True), 0, (n, k))
+        for a, b in ((e.letter(3, 2), e.letter(4, 2)), (e.letter(4, 2), e.letter(4, 3)), (e.letter(4, 2), e.letter(4, 2, 4))):
+            for n in range(1, 11):  # longer, more dangerous and bigger orders pay more
+                self.assertGreater(e.order_pay(b, n, b['men']), e.order_pay(a, n, a['men']))
+        for k in letters + [e.BOSS]:
+            pay = [e.order_pay(k, n, 4) for n in range(1, 11)]
             self.assertEqual(pay, sorted(set(pay)))
-        self.assertGreater(e.order_pay('ordinary', 3, 4), e.order_pay('ordinary', 3, 3))
 
     def test_same_price_everywhere(self):
         p, loot = e.read('prices')['supplies'], e.read('loot')

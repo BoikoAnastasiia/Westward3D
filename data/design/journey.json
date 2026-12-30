@@ -60,7 +60,7 @@
     "enemy": {"common": 2, "seasoned": 4, "leader": 8},
     "peaceful_share": 0.5,
     "order_by_chapter": [40, 50, 60, 70, 80, 110, 140, 180, 230, 500],
-    "order_percent": {"easy": 60, "ordinary": 100, "long": 150, "sheriff": 150, "boss": 200},
+    "order_percent": {"day": 15, "fight": 20, "boss": 200},
     "stronger_percent": [100, 50, 25, 10],
     "weaker_bonus_percent": 25, "weaker_ranks_max": 3,
     "building": 10

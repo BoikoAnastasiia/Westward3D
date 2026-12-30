@@ -2,14 +2,15 @@
 from dataclasses import dataclass
 from pathlib import Path
 
-from economy_trial import chapter, read
+from economy_trial import BOSS, TYPICAL, chapter, letter, read
 
 
-def reward(rules, kind, planned, days, recommendation=False):
+def reward(rules, order, days, recommendation=False):
     """Points for delivered clients. Slow trips give nothing at worst, never a loss."""
-    early = planned - days
+    early, d = order['days'] - days, rules['delivery']
+    base = -(-order['days'] // d['days_per_point']) + d['boss'] * order.get('boss', False)
     change = min(early * rules['early_day'], rules['early_max']) if early > 0 else early * rules['late_day']
-    return max(0, rules['delivery'][kind] + change) + rules['recommendation'] * recommendation
+    return max(0, base + change) + rules['recommendation'] * recommendation
 
 
 def agrees(rules, score, rank, ours=False):
@@ -77,11 +78,10 @@ def home_shelves(goods, rules):
 
 def growth(rules, faster):
     """Score at the end of every chapter if each trip is faster or slower by the same number of days."""
-    kinds, state, scores = read('prices')['orders']['kinds'], Standing(), []
+    state, scores = Standing(), []
     for n in range(1, 11):
-        for kind in ['ordinary'] * (chapter(n)['trips'] - 1) + ['boss']:
-            days = kinds[kind]['days']
-            state = state.finish(rules, 'delivered', points=reward(rules, kind, days, days - faster))
+        for order in [TYPICAL] * (chapter(n)['trips'] - 1) + [BOSS]:
+            state = state.finish(rules, 'delivered', points=reward(rules, order, order['days'] - faster))
         scores.append(state.score)
     return scores
 
@@ -95,7 +95,7 @@ def need(n):
 
 
 def render():
-    r, kinds, goods = read('reputation'), read('prices')['orders']['kinds'], read('goods')
+    r, goods = read('reputation'), read('goods')
     shelves = home_shelves(goods, r)
     lines = ['# Репутация', '',
              '[Что решено](STATUS.md) · [Заказы](CONTRACTS.md) · [Наём](HIRING.md) · [Цены](PRICES.md) · [Данные](../data/design/reputation.json)', '',
@@ -106,10 +106,10 @@ def render():
              f"Начинаем с 0. Ниже {sign(r['min'])} не падает, выше {r['max']} не растёт. Все числа ниже — предложение.", '',
              '## За что растёт', '',
              '**Решено автором.** Чем быстрее довели, тем больше репутации. За скорость ещё и [платят больше](PRICES.md#сколько-платят-за-заказ).', '',
-             '| Заказ | На 2 дня быстрее | На день быстрее | В срок | На день дольше | На 2 дня дольше |', '|---|---:|---:|---:|---:|---:|']
-    for key, k in kinds.items():
-        cells = [sign(reward(r, key, k['days'], k['days'] - early)) if k['days'] > early else '—' for early in (2, 1, 0, -1, -2)]
-        lines.append(f"| {k['name']}, {k['days']} дн. | {' | '.join(cells)} |")
+             '| Срок в письме | На 2 дня быстрее | На день быстрее | В срок | На день дольше | На 2 дня дольше |', '|---|---:|---:|---:|---:|---:|']
+    for name, k in (('1–2 дня', letter(2, 1)), ('3–4 дня', TYPICAL), ('5–6 дней', letter(6, 3)), ('Письмо с боссом, 4 дня', BOSS)):
+        cells = [sign(reward(r, k, k['days'] - early)) if k['days'] > early else '—' for early in (2, 1, 0, -1, -2)]
+        lines.append(f"| {name} | {' | '.join(cells)} |")
     lines += ['', 'Довели совсем поздно — будет 0, но не минус. Больше двух дней экономии сверху ничего не добавляют.', '',
               f"За [рекомендацию](CONTRACTS.md) от торгового дома, типографии или банка один раз ещё {sign(r['recommendation'])}.", '',
               '## За что падает', '',
@@ -148,7 +148,7 @@ def render():
               '**Решено автором.** Чем выше репутация, тем дешевле всё в магазине: '
               + ', '.join(f'с +{k} скидка {v}%' for k, v in read('loot')['trade']['ranch_bonus'].items()) + '. Дешевле базовой цены не покупаем.', '',
               '## Успеваем ли накопить', '',
-              'Расчёт без провалов: обычные заказы и одно письмо с боссом в каждой главе. Репутация к концу главы:', '',
+              'Расчёт без провалов: заказы на 4 дня и одно письмо с боссом в каждой главе. Репутация к концу главы:', '',
               '| Глава | Всегда на день дольше | Всегда в срок | Всегда на день быстрее |', '|---:|---:|---:|---:|']
     lines += [f'| {n} | {a} | {b} | {c} |' for n, (a, b, c) in enumerate(zip(*(growth(r, d) for d in (-1, 0, 1))), 1)]
     lines += ['', 'Кто ходит в срок, получает всё, что нужно для боя, без отдельного накопления. Самое красивое для дома откроется ближе к концу. '
