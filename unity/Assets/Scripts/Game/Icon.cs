@@ -6,11 +6,11 @@ namespace Westward
     /// <summary>Small pictures drawn by code on a 24 by 24 field. Painted ones will replace them.</summary>
     public class Icon : VisualElement
     {
-        readonly string kind;
+        readonly string kind, shirt, hat;
 
-        public Icon(string kind)
+        public Icon(string kind, string shirt = "#B4533A", string hat = "#5B3B26")
         {
-            this.kind = kind;
+            this.kind = kind; this.shirt = shirt; this.hat = hat;
             pickingMode = PickingMode.Ignore;
             AddToClassList("icon");
             generateVisualContent += Draw;
@@ -62,12 +62,29 @@ namespace Westward
                 case "stone":
                     Shape("#7D766D", 2, 18, 5, 8, 13, 4, 20, 8, 22, 17, 16, 21, 6, 21); Shape("#A9A196", 5, 8, 13, 4, 20, 8, 12, 12);
                     break;
+                case "hide":
+                    Shape("#8C5E3A", 5, 3, 9, 6, 15, 6, 19, 3, 21, 7, 17, 11, 18, 16, 21, 20, 16, 21, 12, 18, 8, 21, 3, 20, 6, 16, 7, 11, 3, 7);
+                    Shape("#B98555", 9, 9, 15, 9, 15, 15, 12, 16, 9, 15);
+                    break;
+                case "find":
+                    Shape("#B5653C", 4, 11, 20, 11, 20, 21, 4, 21); Shape("#CC7F4F", 3, 7, 21, 7, 21, 11, 3, 11);
+                    Shape("#F4C95D", 10.5f, 7, 13.5f, 7, 13.5f, 21, 10.5f, 21);
+                    Stick("#F4C95D", 2, 12, 7, 8, 3.5f); Stick("#F4C95D", 2, 12, 7, 16, 3.5f);
+                    break;
+                case "home":
+                    Shape("#E0B36A", 5, 12, 19, 12, 19, 21, 5, 21); Shape("#B5653C", 2, 13, 12, 3, 22, 13);
+                    Shape("#5B3B26", 10, 15, 14, 15, 14, 21, 10, 21);
+                    break;
+                case "man":
+                    Dot(shirt, 12, 24, 8); Dot("#D9A27C", 12, 11.5f, 4.8f);
+                    Shape(hat, 8, 8.5f, 8.6f, 2.5f, 15.4f, 2.5f, 16, 8.5f); Stick(hat, 2.4f, 4, 8.6f, 20, 8.6f);
+                    break;
                 default:
                     int s = kind == "left" ? 1 : -1;
-                    p.strokeColor = Shapes.Hex("#3B2A1C"); p.lineWidth = 2.6f * k; p.lineCap = LineCap.Round;
+                    p.strokeColor = Shapes.Hex("#F3E4C6"); p.lineWidth = 2.6f * k; p.lineCap = LineCap.Round;
                     p.BeginPath(); p.Arc(V(12, 13), 7 * k, s > 0 ? -150 : -110, s > 0 ? 110 - 180 + 0 : 150 - 180); p.Stroke();
                     p.BeginPath(); p.Arc(V(12, 13), 7 * k, s > 0 ? -70 : 60, s > 0 ? 120 : 210); p.Stroke();
-                    Shape("#3B2A1C", 12 - s * 10.5f, 10.5f, 12 - s * 2.5f, 10.5f, 12 - s * 7, 16);
+                    Shape("#F3E4C6", 12 - s * 10.5f, 10.5f, 12 - s * 2.5f, 10.5f, 12 - s * 7, 16);
                     break;
             }
         }

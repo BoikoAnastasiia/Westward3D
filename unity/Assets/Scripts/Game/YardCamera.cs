@@ -6,8 +6,8 @@ namespace Westward
     /// <summary>A drag over the ground turns, also Q and E or the right button, the wheel zooms, WASD or arrows move, space resets.</summary>
     public class YardCamera : MonoBehaviour
     {
-        public float Turn = -28, Tilt = 40, Distance = 54;
-        public Vector3 Look = new Vector3(3.5f, 0, 3.5f);
+        public float Turn = -28, Tilt = 40, Distance = 58;
+        public Vector3 Look = new Vector3(5.6f, 0, 2.8f);
         /// <summary>The left button was pressed on the yard and moved. RanchGame tells clicks from drags.</summary>
         [System.NonSerialized] public bool Dragging;
         float turn, tilt, distance;
@@ -16,7 +16,7 @@ namespace Westward
         void Start() { Snap(); }
         public void Snap() { turn = Turn; tilt = Tilt; distance = Distance; look = Look; Apply(); }
 
-        public void ResetView() { Turn = -28; Tilt = 40; Distance = 54; Look = new Vector3(3.5f, 0, 3.5f); }
+        public void ResetView() { Turn = -28; Tilt = 40; Distance = 58; Look = new Vector3(5.6f, 0, 2.8f); }
 
         void Update()
         {

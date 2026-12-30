@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
+using UnityEngine.TextCore.Text;
 using UnityEngine.UIElements;
 using Westward.Rules;
 
@@ -10,17 +12,21 @@ namespace Westward
     public class Hud : MonoBehaviour
     {
         public StyleSheet Sheet;
-        VisualElement root, panel, night, turnLeft;
+        VisualElement root, panel, dusk, news;
         Place anchor;
-        Label day, food, water, wood, clay, stone, message, nightText;
-        readonly List<(Label left, Label doing, VisualElement[] cells)> cards = new List<(Label, Label, VisualElement[])>();
+        Label day, help;
+        readonly Dictionary<string, Label> stock = new Dictionary<string, Label>();
+        readonly Dictionary<Person, (Label left, VisualElement[] cells)> cards = new Dictionary<Person, (Label, VisualElement[])>();
         readonly Dictionary<Place, Label> labels = new Dictionary<Place, Label>();
+        List<Walker> men;
 
-        public static string Hours(int n)
-        {
-            int t = n % 10, h = n % 100;
-            return n + (t == 1 && h != 11 ? " час" : t > 1 && t < 5 && (h < 11 || h > 14) ? " часа" : " часов");
-        }
+        static readonly Dictionary<string, string> Names = new Dictionary<string, string>
+            { ["food"] = "Еда", ["meat"] = "Мясо", ["water"] = "Вода", ["wood"] = "Дерево", ["clay"] = "Глина", ["stone"] = "Камень", ["hide"] = "Шкуры", ["find"] = "Для дома" };
+
+        static IEnumerable<(string icon, int n)> Parts(Goods g) =>
+            new[] { ("food", g.food), ("water", g.water), ("wood", g.wood), ("clay", g.clay), ("stone", g.stone), ("hide", g.hide) };
+
+        static Icon Picture(string item) => new Icon(item == "meat" ? "food" : item);
 
         static T Put<T>(VisualElement parent, T e, string classes) where T : VisualElement
         {
@@ -29,6 +35,8 @@ namespace Westward
             return e;
         }
 
+        static VisualElement Row(VisualElement parent, string classes) => Put(parent, new VisualElement(), "row " + classes);
+
         static Button Click(VisualElement parent, string text, string classes, Action act)
         {
             var b = Put(parent, new Button(act) { text = text }, "button " + classes);
@@ -36,67 +44,122 @@ namespace Westward
             return b;
         }
 
-        public void Build(RanchDay ranch, List<Place> places, Action endDay, Action<float> turn)
+        static void Untouchable(VisualElement e)
         {
+            e.pickingMode = PickingMode.Ignore;
+            foreach (var c in e.Children()) Untouchable(c);
+        }
+
+        public void Build(RanchDay ranch, List<Place> places, List<Walker> walkers, Action endDay, Action<float> turn)
+        {
+            men = walkers;
             root = GetComponent<UIDocument>().rootVisualElement;
             root.styleSheets.Add(Sheet);
             root.AddToClassList("root");
-            root.pickingMode = PickingMode.Ignore;
-            foreach (var p in places)
+            // A draft: the font is taken from the system, nothing is copied into the project.
+            var font = FontAsset.CreateFontAsset("PT Serif", "Bold") ?? FontAsset.CreateFontAsset("Georgia", "Bold");
+            if (font) root.style.unityFontDefinition = FontDefinition.FromSDFFont(font);
+            foreach (var p in places) labels[p] = Put(root, new Label(p.Title), "label");
+            dusk = Put(root, new VisualElement(), "dusk");
+
+            var strip = Put(root, new VisualElement(), "strip");
+            day = Put(strip, new Label(), "day");
+            foreach (var (icon, _) in Parts(new Goods()))
             {
-                labels[p] = Put(root, new Label(p.Title), "label");
-                labels[p].pickingMode = PickingMode.Ignore;
+                var one = Row(strip, "stock");
+                one.Add(new Icon(icon));
+                Put(one, new Label(Names[icon]), "stock-name");
+                stock[icon] = Put(one, new Label(), "stock-number");
             }
-            var top = Put(root, new VisualElement(), "paper top");
-            day = Put(top, new Label(), "day");
-            Label Stock(string icon) { top.Add(new Icon(icon)); return Put(top, new Label(), "stock"); }
-            food = Stock("food"); water = Stock("water"); wood = Stock("wood"); clay = Stock("clay"); stone = Stock("stone");
-            message = Put(root, new Label(), "paper message");
-            message.pickingMode = PickingMode.Ignore;
-            Put(root, new Label("Потяни мышкой, чтобы повернуть двор. Колесо приближает, WASD двигает, пробел возвращает."), "help").pickingMode = PickingMode.Ignore;
-            var bottom = Put(root, new VisualElement(), "bottom");
-            bottom.pickingMode = PickingMode.Ignore;
+            news = Put(root, new VisualElement(), "news");
+
+            var team = Put(root, new VisualElement(), "team");
             foreach (var who in ranch.People)
             {
-                var card = Put(bottom, new VisualElement(), "paper card");
-                var row = Put(card, new VisualElement(), "row");
+                var card = Put(team, new VisualElement(), "card");
+                Face(card, who);
+                var side = Put(card, new VisualElement(), "card-side");
+                var row = Row(side, "card-top");
                 Put(row, new Label(who.Name), "name");
-                var left = Put(row, new Label(), "soft");
-                var bar = Put(card, new VisualElement(), "bar");
+                if (who.IsOwner) Put(row, new Icon("home"), "tiny");
+                var left = Put(row, new Label(), "left");
+                var bar = Put(side, new VisualElement(), "bar");
                 var cells = new VisualElement[ranch.Numbers.HoursInDay];
                 for (int i = 0; i < cells.Length; i++) cells[i] = Put(bar, new VisualElement(), "cell");
-                cards.Add((left, Put(card, new Label(), "soft"), cells));
+                cards[who] = (left, cells);
             }
-            Click(bottom, "Завершить день", "end", endDay);
-            var turns = Put(root, new VisualElement(), "turns");
-            turns.pickingMode = PickingMode.Ignore;
-            turnLeft = Click(turns, "", "quiet turn", () => turn(45)); turnLeft.Add(new Icon("left"));
-            Click(turns, "", "quiet turn", () => turn(-45)).Add(new Icon("right"));
-            panel = Put(root, new VisualElement(), "paper panel");
+
+            help = Put(root, new Label("Потяни мышкой за землю — двор повернётся\nКолесо приближает, WASD двигает\nПробел возвращает камеру"), "help");
+            help.style.display = DisplayStyle.None;
+            foreach (var e in new VisualElement[] { root, dusk, news, team, help }) e.pickingMode = PickingMode.Ignore;
+            foreach (var l in labels.Values) l.pickingMode = PickingMode.Ignore;
+            var corner = Put(root, new VisualElement(), "corner");
+            corner.pickingMode = PickingMode.Ignore;
+            Click(corner, "?", "small", () => help.style.display = help.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None);
+            var l1 = Click(corner, "", "small", () => turn(45)); l1.Add(new Icon("left")); l1.name = "turn";
+            Click(corner, "", "small", () => turn(-45)).Add(new Icon("right"));
+            Click(corner, "Завершить день", "end", endDay).name = "end";
+            panel = Put(root, new VisualElement(), "panel");
             panel.style.display = DisplayStyle.None;
-            night = Put(root, new VisualElement(), "night");
-            night.pickingMode = PickingMode.Ignore;
-            nightText = Put(night, new Label(), "night-text");
+        }
+
+        Icon Face(VisualElement parent, Person who)
+        {
+            var w = men.Find(m => m.Who == who);
+            return Put(parent, new Icon("man", w.Shirt, w.Hat), "face");
         }
 
         public void Refresh(RanchDay r)
         {
             day.text = "День " + r.Day;
-            food.text = "Еда " + r.Stock.food;
-            food.EnableInClassList("low", r.Stock.food < r.People.Count);
-            water.text = "Вода " + r.Stock.water;
-            water.EnableInClassList("low", r.Stock.water < r.People.Count);
-            wood.text = "Дерево " + r.Stock.wood; clay.text = "Глина " + r.Stock.clay; stone.text = "Камень " + r.Stock.stone;
-            for (int i = 0; i < cards.Count; i++)
+            foreach (var (icon, n) in Parts(r.Stock))
             {
-                var who = r.People[i];
-                cards[i].left.text = "осталось " + Hours(who.HoursLeft);
-                cards[i].doing.text = who.Doing == null ? "Свободен" : who.Doing.Name;
-                for (int c = 0; c < cards[i].cells.Length; c++) cards[i].cells[c].EnableInClassList("used", c >= who.HoursLeft);
+                stock[icon].text = n.ToString();
+                stock[icon].EnableInClassList("low", (icon == "food" || icon == "water") && n < r.People.Count);
+            }
+            foreach (var (who, card) in cards)
+            {
+                card.left.text = who.Doing != null ? who.Doing.Name.Split(' ').Last().ToLower() : who.HoursLeft + " ч";
+                for (int c = 0; c < card.cells.Length; c++) card.cells[c].EnableInClassList("used", c >= who.HoursLeft);
             }
         }
 
-        public void Say(string text) => message.text = text;
+        /// <summary>A short line under the strip. It goes away by itself.</summary>
+        VisualElement News(float seconds)
+        {
+            while (news.childCount > 3) news.RemoveAt(0);
+            var line = Row(news, "line");
+            line.schedule.Execute(() => line.AddToClassList("line-gone")).ExecuteLater((long)(seconds * 1000));
+            line.schedule.Execute(line.RemoveFromHierarchy).ExecuteLater((long)(seconds * 1000) + 500);
+            return line;
+        }
+
+        public void Say(string text) { var line = News(4); Put(line, new Label(text), ""); Untouchable(line); }
+
+        public void Returned(Haul h)
+        {
+            var line = News(6);
+            Put(line, new Label(h.Who.Name), "news-name");
+            foreach (var (icon, n) in Parts(h.Goods).Where(x => x.n > 0)) { line.Add(new Icon(icon)); Put(line, new Label("+" + n), "news-number"); }
+            if (h.Find != null) { line.Add(new Icon("find")); Put(line, new Label(h.Find.name), "news-find"); }
+            Untouchable(line);
+        }
+
+        public void DayDone(int number, NightReport n)
+        {
+            var line = News(5);
+            Put(line, new Label($"День {number} завершён"), "news-name");
+            line.Add(new Icon("food")); Put(line, new Label("−" + n.Food), "news-number");
+            line.Add(new Icon("water")); Put(line, new Label("−" + n.Water), "news-number");
+            string lack = n.HungryNight && n.ThirstyNight ? "еды и воды не хватило" : n.HungryNight ? "еды не хватило" : n.ThirstyNight ? "воды не хватило" : "";
+            if (lack != "") Put(line, new Label(lack), "low");
+            if (n.WellDone) Put(line, new Label("Колодец готов!"), "news-find");
+            Untouchable(line);
+        }
+
+        public string NewsText => string.Join(" | ", news.Query<Label>().ToList().Select(l => l.text));
+
+        public void Dusk(bool on) => dusk.EnableInClassList("dusk-on", on);
 
         public bool OverUi(Vector2 screen)
         {
@@ -109,7 +172,7 @@ namespace Westward
             foreach (var (place, label) in labels)
             {
                 var at = place.transform.position + Vector3.up * place.LabelHeight;
-                bool seen = cam.WorldToViewportPoint(at).z > 0 && place != anchor;
+                bool seen = place != anchor && (place.Named || place == hot) && cam.WorldToViewportPoint(at).z > 0;
                 label.style.display = seen ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!seen) continue;
                 var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, cam);
@@ -128,97 +191,80 @@ namespace Westward
             bool ready = w > 0 && h > 0;
             panel.style.visibility = ready ? Visibility.Visible : Visibility.Hidden;
             if (!ready) return;
-            float top = p.y - h - 10;
-            if (top < 150) top = p.y + 70;
-            panel.style.left = Mathf.Clamp(p.x - w / 2, 20, screenW - w - 20);
-            panel.style.top = Mathf.Clamp(top, 20, Mathf.Max(20, screenH - h - 190));
+            float top = p.y - h - 6;
+            if (top < 48) top = p.y + 70;
+            panel.style.left = Mathf.Clamp(p.x - w / 2, 10, screenW - w - 10);
+            panel.style.top = Mathf.Clamp(top, 48, Mathf.Max(48, screenH - h - 70));
         }
 
         /// <summary>Where a button is, in mouse pixels. For the self-check.</summary>
-        public Vector2 ButtonSpot(string startsWith)
+        public Vector2 Spot(string name)
         {
-            var b = root.Query<Button>().Where(x => x.text.StartsWith(startsWith)).First();
-            var c = b.worldBound.center * (Screen.width / root.worldBound.width);
+            var c = root.Q<Button>(name).worldBound.center * (Screen.width / root.worldBound.width);
             return new Vector2(c.x, Screen.height - c.y);
-        }
-
-        public Vector2 TurnSpot
-        {
-            get { var c = turnLeft.worldBound.center * (Screen.width / root.worldBound.width); return new Vector2(c.x, Screen.height - c.y); }
         }
 
         public void ClosePanel() { panel.style.display = DisplayStyle.None; anchor = null; }
 
-        void OpenPanel(Place place, string title, string hint, Action close)
+        void OpenPanel(Place place, string title, string note)
         {
             if (anchor != place) panel.style.visibility = Visibility.Hidden;
             anchor = place;
             panel.Clear();
             panel.style.display = DisplayStyle.Flex;
-            var row = Put(panel, new VisualElement(), "row");
+            var row = Row(panel, "head");
             Put(row, new Label(title), "title");
-            Click(row, "X", "quiet close", close);
-            if (hint != "") Put(panel, new Label(hint), "soft");
+            if (note != "") Put(row, new Label(note), "soft");
         }
 
-        static string Loot(Goods g)
+        public void AskWho(RanchDay r, Place place, Action<Person, Job> send)
         {
-            var s = new List<string>();
-            if (g.food > 0) s.Add("еда +" + g.food);
-            if (g.water > 0) s.Add("вода +" + g.water);
-            if (g.wood > 0) s.Add("дерево +" + g.wood);
-            if (g.clay > 0) s.Add("глина +" + g.clay);
-            if (g.stone > 0) s.Add("камень +" + g.stone);
-            return string.Join(", ", s);
-        }
-
-        public static string LootText(Goods g) => Loot(g);
-
-        static (string icon, string name, int much) Main(Goods g) =>
-            g.food > 0 ? ("food", "Еда", g.food) : g.water > 0 ? ("water", "Вода", g.water) : g.wood > 0 ? ("wood", "Дерево", g.wood)
-            : g.clay > 0 ? ("clay", "Глина", g.clay) : ("stone", "Камень", g.stone);
-
-        public void AskWho(RanchDay r, Place place, Action<Person, Job> send, Action close)
-        {
-            OpenPanel(place, place.Title, "", close);
-            foreach (var id in place.Jobs)
+            var job = r.JobOf(place.Job);
+            OpenPanel(place, place.Title, job.Hours + " ч");
+            var loot = Row(panel, "loot");
+            foreach (var d in r.Chances(job))
             {
-                var job = r.JobOf(id);
-                var line = Put(panel, new VisualElement(), "goods");
-                line.Add(new Icon(Main(job.OwnerBrings).icon));
-                Put(line, new Label(Main(job.OwnerBrings).name), "group");
-                var men = Put(panel, new VisualElement(), "men");
-                foreach (var who in r.People)
-                {
-                    var no = r.Check(who, job);
-                    string why = no == Refusal.Busy ? "занят" : no == Refusal.NoHours ? "не успеет"
-                        : $"+{Main(job.Brings(who)).much} за {Hours(job.Hours(who))}";
-                    Click(men, $"{who.Name}\n<size=14>{why}</size>", no == Refusal.None ? "man" : "man quiet faded", () => send(who, job));
-                }
+                var one = Put(loot, new VisualElement(), "drop");
+                one.Add(Picture(d.item));
+                Put(one, new Label(d.item == "find" ? Names[d.item] : $"{Names[d.item]} {d.count}"), "drop-name");
+                if (d.percent < 100) Put(one, new Label(d.percent + "%"), "drop-chance");
+            }
+            var row = Row(panel, "men");
+            foreach (var who in r.People)
+            {
+                var b = Click(row, "", r.Check(who, job) == Refusal.None ? "man" : "man faded", () => send(who, job));
+                b.name = "go-" + r.People.IndexOf(who);
+                Face(b, who);
+                Put(b, new Label(who.Name), "man-name");
             }
         }
 
-        public void ShowWell(RanchDay r, Place place, Action dig, Action close)
+        void Needs(Goods have, Goods need)
         {
-            var c = r.Numbers.WellCost;
-            if (r.WellBuilt) { OpenPanel(place, "Колодец", $"Вода +{r.Numbers.WellPerDay} каждое утро", close); return; }
-            if (r.WellGrowing) { OpenPanel(place, "Строим колодец", r.WellDaysLeft == 1 ? "Готов завтра утром" : $"Осталось дней: {r.WellDaysLeft}", close); return; }
-            OpenPanel(place, "Колодец", $"Вода +{r.Numbers.WellPerDay} каждое утро. Строим {r.Numbers.WellDays} дня.", close);
-            var row = Put(panel, new VisualElement(), "goods needs");
-            void Need(string icon, int have, int need)
+            var row = Row(panel, "loot");
+            foreach (var ((icon, n), (_, own)) in Parts(need).Zip(Parts(have), (a, b) => (a, b)))
             {
-                row.Add(new Icon(icon));
-                Put(row, new Label($"{Mathf.Min(have, need)} из {need}"), have < need ? "stock low" : "stock");
+                if (n == 0) continue;
+                var one = Put(row, new VisualElement(), "drop");
+                one.Add(new Icon(icon));
+                Put(one, new Label($"{Mathf.Min(own, n)} из {n}"), own < n ? "drop-name low" : "drop-name");
             }
-            Need("stone", r.Stock.stone, c.stone); Need("wood", r.Stock.wood, c.wood); Need("clay", r.Stock.clay, c.clay);
-            Click(panel, r.CanDigWell ? "Построить" : "Не хватает материалов", r.CanDigWell ? "choice" : "choice quiet faded", dig);
         }
 
-        public void Night(bool on, string text)
+        public void ShowWell(RanchDay r, Place place, Action dig)
         {
-            if (on) nightText.text = text;
-            night.EnableInClassList("night-on", on);
-            night.pickingMode = on ? PickingMode.Position : PickingMode.Ignore;
+            if (r.WellBuilt) { OpenPanel(place, "Колодец", $"вода +{r.Numbers.WellPerDay} утром"); return; }
+            if (r.WellGrowing) { OpenPanel(place, "Колодец", r.WellDaysLeft == 1 ? "готов завтра" : $"ещё {r.WellDaysLeft} дня"); return; }
+            OpenPanel(place, "Колодец", $"{r.Numbers.WellDays} дня");
+            Needs(r.Stock, r.Numbers.WellCost);
+            Click(panel, "Построить", r.CanDigWell ? "do" : "do faded", dig).name = "build";
+        }
+
+        public void ShowFence(RanchDay r, Place place, Action mend)
+        {
+            OpenPanel(place, "Старый забор", "");
+            Needs(r.Stock, new Goods { wood = r.Numbers.FenceWood });
+            Click(panel, "Починить", r.CanMendFence ? "do" : "do faded", mend).name = "mend";
         }
     }
 }

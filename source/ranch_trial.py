@@ -112,7 +112,7 @@ def start_errand(ranch, member, day, name):
 
 
 def finish_errand(member, day):
-    """Only a hunt resets the idle days, an errand just does not add one."""
+    """Only a trip resets the idle days, an errand just does not add one."""
     if member['status'] != 'errand' or member['hunt_day'] != day:
         return {}
     member['status'] = 'home'
@@ -129,26 +129,30 @@ def day_of_duties(ranch, duties):
     return done
 
 
-def start_local_hunt(ranch, member, day, rng):
-    spend_hours(ranch, member, day, ranch['duties']['hours']['hunt'])
-    roll = rng.randrange(100)
-    for outcome in ranch['local_hunt']['outcomes']:
-        roll -= outcome['weight']
-        if roll < 0:
-            member.update(status='hunting', hunt_day=day, pending_loot=outcome['loot'].copy())
-            return
-    raise ValueError('Неверные веса добычи')
+def start_trip(ranch, member, day, place, rng, owned=()):
+    """Everything on the list has a chance of its own. Things for the house never repeat."""
+    trip = ranch['trips'][place]
+    spend_hours(ranch, member, day, ranch['trips']['hours'])
+    loot, left = {}, [f['id'] for f in trip['finds'] if f['id'] not in owned]
+    for row in trip['loot']:
+        if rng.randrange(100) >= row['percent']:
+            continue
+        if row['item'] != 'find':
+            loot[row['item']] = row['count']
+        elif left:
+            loot['find'] = left[rng.randrange(len(left))]
+    member.update(status='trip', hunt_day=day, pending_loot=loot)
 
 
-def finish_local_hunt(ranch, member, day):
-    if member['status'] != 'hunting' or member['hunt_day'] != day:
+def finish_trip(ranch, member, day):
+    if member['status'] != 'trip' or member['hunt_day'] != day:
         return {}
-    member.update(status='home', idle=0, idle_bonus=ranch['local_hunt']['bonus_days'])
+    member.update(status='home', idle=0, idle_bonus=ranch['trips']['bonus_days'])
     return member.pop('pending_loot')
 
 
 def member_day(ranch, member, day, available=True):
-    if member['status'] in ('hunting', 'errand') or member.get('hunt_day') == day:
+    if member['status'] in ('trip', 'errand') or member.get('hunt_day') == day:
         return 'stay'
     deployed = member['status'] == 'deployed'
     if deployed:

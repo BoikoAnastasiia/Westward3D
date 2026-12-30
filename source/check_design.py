@@ -206,14 +206,17 @@ def validate_ranch(rules, ranch):
 
 def validate_resources(rules, ranch, data):
     items = data['items']
-    hunt = ranch['local_hunt']
-    require(hunt['bonus_days']==3 and sum(row['weight'] for row in hunt['outcomes'])==100,
-            'Срок и вероятности местной охоты')
-    for row in hunt['outcomes']:
-        number(row['weight'],[1,100],'Вес исхода охоты')
-        require(row['loot'] and set(row['loot'])<=set(items),'Неизвестная добыча')
-        for count in row['loot'].values():
-            number(count,[1,100],'Количество добычи')
+    trips = ranch['trips']
+    require(trips['bonus_days']==3 and trips['hours']==ranch['clock']['hours']['outing'], 'Срок вылазки')
+    known, seen = {x['name'] for g in read('goods')['groups'].values() if g.get('decor') for x in g['items']}, set()
+    for place in (p for p in trips.values() if isinstance(p,dict)):
+        for row in place['loot']:
+            number(row['percent'],[1,100],'Шанс добычи')
+            number(row['count'],[1,100],'Количество добычи')
+            require(row['item']=='find' or row['item'] in items,'Неизвестная добыча')
+        for f in place['finds']:
+            require(f['name'] in known and f['id'] not in seen,'Находка для дома '+f['name'])
+            seen.add(f['id'])
     campaign = rules['agreed']['campaign']
     require(campaign['transfer']=='instant_both_ways', 'Переезды вне контракта')
     require(data['status']=='draft' and set(rules['draft']['resources'])<=set(items), 'Базовые ресурсы')

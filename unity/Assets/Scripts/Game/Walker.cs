@@ -11,6 +11,7 @@ namespace Westward
         const float Speed = 6.5f, WorkSeconds = 1.4f;
         public Person Who;
         public Vector3 Home;
+        public string Shirt, Hat;
         public bool Busy => way.Count > 0 || working > 0;
 
         readonly Queue<Vector3> way = new Queue<Vector3>();
@@ -25,7 +26,7 @@ namespace Westward
         {
             var g = Shapes.Group(who.Name, parent, home, 180);
             var w = g.gameObject.AddComponent<Walker>();
-            w.Who = who; w.Home = home;
+            w.Who = who; w.Home = home; w.Shirt = shirt; w.Hat = hat;
             w.body = Shapes.Group("Тело", g, Vector3.zero);
             Transform Limb(float x, float y, float len, float wide, string hex)
             {

@@ -4,37 +4,54 @@ using System.Linq;
 
 namespace Westward.Rules
 {
-    /// <summary>What a job brings or a building costs.</summary>
+    /// <summary>What a trip brings or a building costs.</summary>
     [Serializable]
     public class Goods
     {
-        public int food, water, wood, clay, stone;
+        public int food, water, wood, clay, stone, hide;
 
         public void Add(Goods other)
         {
             food += other.food; water += other.water; wood += other.wood;
-            clay += other.clay; stone += other.stone;
+            clay += other.clay; stone += other.stone; hide += other.hide;
         }
 
-        public bool Covers(Goods need) =>
-            food >= need.food && water >= need.water && wood >= need.wood && clay >= need.clay && stone >= need.stone;
+        public void Add(string item, int n)
+        {
+            switch (item)
+            {
+                case "meat": food += n; break; // one portion of meat feeds one man
+                case "water": water += n; break;
+                case "wood": wood += n; break;
+                case "clay": clay += n; break;
+                case "stone": stone += n; break;
+                case "hide": hide += n; break;
+                default: throw new ArgumentException(item);
+            }
+        }
+
+        public bool Covers(Goods need) => food >= need.food && water >= need.water && wood >= need.wood
+            && clay >= need.clay && stone >= need.stone && hide >= need.hide;
 
         public void Take(Goods need)
         {
             if (!Covers(need)) throw new InvalidOperationException("Не хватает материалов");
-            food -= need.food; water -= need.water; wood -= need.wood; clay -= need.clay; stone -= need.stone;
+            food -= need.food; water -= need.water; wood -= need.wood;
+            clay -= need.clay; stone -= need.stone; hide -= need.hide;
         }
     }
 
-    /// <summary>The owner and the hired men may need a different time for the same job.</summary>
+    [Serializable] public class Drop { public string item; public int count, percent; }
+    /// <summary>A small thing for the house.</summary>
+    [Serializable] public class Find { public string id, name; }
+
+    /// <summary>Water from the spring or a trip outside. Every drop is rolled on its own.</summary>
     public class Job
     {
         public string Id, Name;
-        public int OwnerHours, FighterHours;
-        public Goods OwnerBrings, FighterBrings;
-
-        public int Hours(Person who) => who.IsOwner ? OwnerHours : FighterHours;
-        public Goods Brings(Person who) => who.IsOwner ? OwnerBrings : FighterBrings;
+        public int Hours;
+        public List<Drop> Loot = new List<Drop>();
+        public List<Find> Finds = new List<Find>();
     }
 
     public class Person
@@ -48,16 +65,25 @@ namespace Westward.Rules
     /// <summary>Numbers of the ranch. The game fills them from data/design/ranch.json.</summary>
     public class RanchNumbers
     {
-        public int HoursInDay = 12, WellPerDay = 16, WellDays = 2;
+        public int HoursInDay = 12, WellPerDay = 16, WellDays = 2, FenceWood = 2;
         public Goods WellCost = new Goods();
         public List<Job> Jobs = new List<Job>();
     }
 
     public enum Refusal { None, Busy, NoHours }
 
+    public class Haul
+    {
+        public Person Who;
+        public Goods Goods = new Goods();
+        public Find Find;
+    }
+
     public class NightReport
     {
-        public bool HungryNight, ThirstyNight, WellDone, WellCloser;
+        public int Food, Water;
+        public bool HungryNight, ThirstyNight, WellDone;
+        public List<Haul> Late = new List<Haul>();
     }
 
     /// <summary>
@@ -69,44 +95,57 @@ namespace Westward.Rules
         public readonly RanchNumbers Numbers;
         public readonly List<Person> People = new List<Person>();
         public readonly Goods Stock = new Goods();
+        public readonly List<Find> Found = new List<Find>();
         public int Day { get; private set; } = 1;
         public int WellDaysLeft { get; private set; }
         public bool WellBuilt { get; private set; }
         public bool WellGrowing => WellDaysLeft > 0;
+        readonly Random dice;
 
-        public RanchDay(RanchNumbers numbers, params string[] names)
+        public RanchDay(RanchNumbers numbers, Random random, params string[] names)
         {
-            Numbers = numbers;
+            Numbers = numbers; dice = random;
             foreach (var name in names)
                 People.Add(new Person { Name = name, IsOwner = People.Count == 0, HoursLeft = numbers.HoursInDay });
         }
 
         public Job JobOf(string id) => Numbers.Jobs.First(j => j.Id == id);
 
-        public Refusal Check(Person who, Job job)
-        {
-            if (who.Doing != null) return Refusal.Busy;
-            if (job.Hours(who) > who.HoursLeft) return Refusal.NoHours;
-            return Refusal.None;
-        }
+        public Refusal Check(Person who, Job job) =>
+            who.Doing != null ? Refusal.Busy : job.Hours > who.HoursLeft ? Refusal.NoHours : Refusal.None;
+
+        List<Find> LeftToFind(Job job) => job.Finds.Where(f => Found.All(have => have.id != f.id)).ToList();
+
+        /// <summary>What the sign shows. Things for the house disappear from the list when all are found.</summary>
+        public IEnumerable<Drop> Chances(Job job) => job.Loot.Where(d => d.item != "find" || LeftToFind(job).Count > 0);
 
         /// <summary>Hours are spent at once, the goods arrive with <see cref="Finish"/>.</summary>
         public void Start(Person who, Job job)
         {
             var no = Check(who, job);
             if (no != Refusal.None) throw new InvalidOperationException(no.ToString());
-            who.HoursLeft -= job.Hours(who);
+            who.HoursLeft -= job.Hours;
             who.Doing = job;
         }
 
-        public Goods Finish(Person who)
+        public Haul Finish(Person who)
         {
-            if (who.Doing == null) return new Goods();
-            var got = who.Doing.Brings(who);
+            var haul = new Haul { Who = who };
+            if (who.Doing == null) return haul;
+            foreach (var drop in Chances(who.Doing).ToList())
+            {
+                if (dice.Next(100) >= drop.percent) continue;
+                if (drop.item != "find") { haul.Goods.Add(drop.item, drop.count); continue; }
+                var left = LeftToFind(who.Doing);
+                Found.Add(haul.Find = left[dice.Next(left.Count)]);
+            }
             who.Doing = null;
-            Stock.Add(got);
-            return got;
+            Stock.Add(haul.Goods);
+            return haul;
         }
+
+        public bool CanMendFence => Stock.wood >= Numbers.FenceWood;
+        public void MendFence() => Stock.Take(new Goods { wood = Numbers.FenceWood });
 
         public bool CanDigWell => !WellBuilt && !WellGrowing && Stock.Covers(Numbers.WellCost);
 
@@ -117,21 +156,18 @@ namespace Westward.Rules
             WellDaysLeft = Numbers.WellDays;
         }
 
-        /// <summary>Supper, one day less for the building, a new morning.</summary>
+        /// <summary>Everybody is home, food and water are spent, one day less for the building, a new morning.</summary>
         public NightReport EndDay()
         {
             var night = new NightReport();
-            foreach (var who in People) Finish(who);
+            foreach (var who in People) if (who.Doing != null) night.Late.Add(Finish(who));
             night.HungryNight = Stock.food < People.Count;
             night.ThirstyNight = Stock.water < People.Count;
-            Stock.food = Math.Max(0, Stock.food - People.Count);
-            Stock.water = Math.Max(0, Stock.water - People.Count);
-            if (WellGrowing)
-            {
-                WellDaysLeft--;
-                WellBuilt = night.WellDone = WellDaysLeft == 0;
-                night.WellCloser = !WellBuilt;
-            }
+            night.Food = Math.Min(Stock.food, People.Count);
+            night.Water = Math.Min(Stock.water, People.Count);
+            Stock.food -= night.Food;
+            Stock.water -= night.Water;
+            if (WellGrowing) { WellDaysLeft--; WellBuilt = night.WellDone = WellDaysLeft == 0; }
             if (WellBuilt) Stock.water += Numbers.WellPerDay;
             foreach (var who in People) who.HoursLeft = Numbers.HoursInDay;
             Day++;

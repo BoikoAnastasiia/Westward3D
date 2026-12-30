@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Westward.Rules;
 
@@ -10,46 +11,29 @@ namespace Westward
     /// </summary>
     public static class DesignData
     {
-        [Serializable] class File { public Water water; public Clock clock; public Errands errands; }
-        [Serializable] class Clock { public int start, end; public ClockHours hours; }
-        [Serializable] class ClockHours { public int outing, water; }
+        [Serializable] class File { public Water water; public Clock clock; public Errands errands; public Trips trips; }
+        [Serializable] class Clock { public int start, end; }
         [Serializable] class Water { public Sources sources; }
-        [Serializable] class Sources { public Source spring, well; }
-        [Serializable] class Source { public int per_hour, per_day, days; public Goods cost; }
-        [Serializable] class Errands { public Errand water, wood, clay, stone; }
+        [Serializable] class Sources { public Source well; }
+        [Serializable] class Source { public int per_day, days; public Goods cost; }
+        [Serializable] class Errands { public Errand water; }
         [Serializable] class Errand { public string name; public int hours; public Goods brings; }
-
-        /// <summary>Sandbox only: hunting has no mini-game yet, so food is a flat number.</summary>
-        const int OwnerHuntFood = 4, FighterHuntFood = 2;
+        [Serializable] class Trips { public int hours; public Trip forest, creek, hills; }
+        [Serializable] class Trip { public string name; public List<Drop> loot; public List<Find> finds; }
 
         public static RanchNumbers Load() => Parse(Resources.Load<TextAsset>("ranch").text);
 
         public static RanchNumbers Parse(string json)
         {
             var f = JsonUtility.FromJson<File>(json);
-            var n = new RanchNumbers
-            {
-                HoursInDay = f.clock.end - f.clock.start,
-                WellPerDay = f.water.sources.well.per_day,
-                WellDays = f.water.sources.well.days,
-                WellCost = f.water.sources.well.cost
-            };
-            int trip = f.clock.hours.water;
-            n.Jobs.Add(new Job
-            {
-                Id = "water", Name = f.errands.water.name, OwnerHours = trip, FighterHours = f.errands.water.hours,
-                OwnerBrings = new Goods { water = trip * f.water.sources.spring.per_hour }, FighterBrings = f.errands.water.brings
-            });
-            n.Jobs.Add(new Job
-            {
-                Id = "hunt", Name = "Охота", OwnerHours = f.clock.hours.outing, FighterHours = f.clock.hours.outing,
-                OwnerBrings = new Goods { food = OwnerHuntFood }, FighterBrings = new Goods { food = FighterHuntFood }
-            });
-            void Gather(string id, Errand e) => n.Jobs.Add(new Job
-                { Id = id, Name = e.name, OwnerHours = f.clock.hours.outing, FighterHours = e.hours, OwnerBrings = e.brings, FighterBrings = e.brings });
-            Gather("wood", f.errands.wood);
-            Gather("clay", f.errands.clay);
-            Gather("stone", f.errands.stone);
+            var well = f.water.sources.well;
+            var n = new RanchNumbers { HoursInDay = f.clock.end - f.clock.start, WellPerDay = well.per_day, WellDays = well.days, WellCost = well.cost };
+            // The owner's walk is 5 water an hour, so two walks equal one errand of a hired man.
+            var water = new Job { Id = "water", Name = f.errands.water.name, Hours = f.errands.water.hours };
+            water.Loot.Add(new Drop { item = "water", count = f.errands.water.brings.water, percent = 100 });
+            n.Jobs.Add(water);
+            void Add(string id, Trip t) => n.Jobs.Add(new Job { Id = id, Name = t.name, Hours = f.trips.hours, Loot = t.loot, Finds = t.finds });
+            Add("forest", f.trips.forest); Add("creek", f.trips.creek); Add("hills", f.trips.hills);
             return n;
         }
     }

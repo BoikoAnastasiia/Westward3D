@@ -75,6 +75,59 @@ namespace Westward
             return FromFaces("Cone", parent, at, v, hex);
         }
 
+        /// <summary>A rough prism: rocks, cliffs and, when almost flat, patches of ground.</summary>
+        public static GameObject Lump(Transform parent, Vector3 at, float bottom, float top, float height, string hex, int seed, float rough = 0.18f, int sides = 9)
+        {
+            var rnd = new System.Random(seed);
+            var low = new Vector3[sides]; var high = new Vector3[sides];
+            for (int i = 0; i < sides; i++)
+            {
+                float a = i * 2 * Mathf.PI / sides, k = 1 + ((float)rnd.NextDouble() * 2 - 1) * rough;
+                var way = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * k;
+                low[i] = way * bottom;
+                high[i] = way * top + Vector3.up * height * (1 + ((float)rnd.NextDouble() - 0.5f) * rough);
+            }
+            var v = new List<Vector3>();
+            for (int i = 0; i < sides; i++)
+            {
+                int j = (i + 1) % sides;
+                v.AddRange(new[] { low[i], high[i], low[j], high[i], high[j], low[j], high[j], high[i], Vector3.up * height });
+            }
+            return FromFaces("Lump", parent, at, v, hex);
+        }
+
+        /// <summary>A flat band through the points, smoothed: paths, the stream, the ring under a place.</summary>
+        public static GameObject Band(Transform parent, float y, float width, string hex, params Vector3[] points)
+        {
+            var line = new List<Vector3>();
+            Vector3 P(int i) => points[Mathf.Clamp(i, 0, points.Length - 1)];
+            for (int i = 0; i < points.Length - 1; i++)
+                for (int s = 0; s < 8; s++)
+                {
+                    float t = s / 8f;
+                    line.Add(0.5f * (2 * P(i) + (P(i + 1) - P(i - 1)) * t + (2 * P(i - 1) - 5 * P(i) + 4 * P(i + 1) - P(i + 2)) * t * t
+                        + (3 * P(i) - P(i - 1) - 3 * P(i + 1) + P(i + 2)) * t * t * t));
+                }
+            line.Add(points[points.Length - 1]);
+            var left = new Vector3[line.Count]; var right = new Vector3[line.Count];
+            for (int i = 0; i < line.Count; i++)
+            {
+                var f = (line[Mathf.Min(i + 1, line.Count - 1)] - line[Mathf.Max(i - 1, 0)]).normalized;
+                var side = new Vector3(f.z, 0, -f.x) * width / 2;
+                left[i] = line[i] - side; right[i] = line[i] + side;
+            }
+            var v = new List<Vector3>();
+            for (int i = 0; i < line.Count - 1; i++) v.AddRange(new[] { left[i], left[i + 1], right[i + 1], left[i], right[i + 1], right[i] });
+            return FromFaces("Band", parent, Vector3.up * y, v, hex);
+        }
+
+        public static GameObject Ring(Transform parent, Vector3 at, float radius, string hex)
+        {
+            var p = new Vector3[17];
+            for (int i = 0; i < p.Length; i++) p[i] = at + new Vector3(Mathf.Cos(i * Mathf.PI / 8), 0, Mathf.Sin(i * Mathf.PI / 8)) * radius;
+            return Band(parent, 0.05f, 0.16f, hex, p);
+        }
+
         /// <summary>A solid triangle along x, used for gables.</summary>
         public static GameObject Gable(Transform parent, Vector3 at, float thick, float depth, float height, string hex)
         {

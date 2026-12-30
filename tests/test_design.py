@@ -7,7 +7,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'source'))
 import check_design as design
 from construction_trial import capacity, check_site, next_day, start_build
 from ranch_trial import road_skills
-from ranch_trial import start_local_hunt, finish_local_hunt, member_day
+from ranch_trial import start_trip, finish_trip, member_day
 from economy_trial import BOSS, TYPICAL, letter
 from ranch_trial import award_trip_xp, rank_limit, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier, hire_price
 import combat_trial as battle
@@ -162,23 +162,23 @@ class DesignTests(unittest.TestCase):
         m = dict(status='home', idle=5)
         start_errand(r, m, 3, 'water')
         with self.assertRaises(ValueError):
-            start_local_hunt(r, m, 3, Random(1))
+            start_trip(r,m,3,'forest',Random(1))
         loot = finish_errand(m, 3)
         self.assertGreaterEqual(loot['water'], water_need(r, 6, coop=True))
         self.assertLess(loot['water'], r['water']['sources']['well']['per_day'])
         self.assertEqual((finish_errand(m, 3), m['status']), ({}, 'home'))
         self.assertEqual((member_day(r, m, 3), m['idle']), ('stay', 5))
-        start_errand(r, m, 3, 'wood')  # 2 + 8 hours of 12
-        finish_errand(m, 3)
+        start_trip(r, m, 3, 'forest', Random(1))  # 2 + 8 hours of 12
+        self.assertIn('wood', finish_trip(r, m, 3))
         with self.assertRaises(ValueError):
             spend_hours(r, m, 3, r['clock']['hours']['perk_swap'])
         self.assertEqual(spend_hours(r, m, 4, r['clock']['hours']['perk_swap']), 9)
-        start_errand(r, m, 4, 'wood')
-        outings, items = design.read('outings')['places'], design.read('resources')['items']
-        for name in ('wood', 'clay', 'stone'):
-            n = r['errands'][name]['brings'][name]
-            self.assertIn(name, items)
-            self.assertIn(n, [p['finds'].get(name) for p in outings.values()])
+        start_trip(r, m, 4, 'hills', Random(1))
+        outings = design.read('outings')['places']
+        for name in ('forest', 'creek', 'hills'):
+            sure = r['trips'][name]['loot'][0]
+            self.assertEqual(sure['percent'], 100)
+            self.assertEqual(outings[name]['finds'][sure['item']], sure['count'])
 
     def test_duties(self):
         from ranch_trial import day_of_duties
@@ -582,17 +582,17 @@ class DesignTests(unittest.TestCase):
         import json
         r = design.read('ranch')
         m = dict(status='home',idle=20,missed=1)
-        start_local_hunt(r,m,21,Random(9))
+        start_trip(r,m,21,'forest',Random(9))
         expected = m['pending_loot'].copy()
         with self.assertRaises(ValueError):
-            start_local_hunt(r,m,21,Random(8))
+            start_trip(r,m,21,'forest',Random(8))
         loaded = json.loads(json.dumps(m))
-        self.assertEqual(finish_local_hunt(r,loaded,21),expected)
-        self.assertEqual(finish_local_hunt(r,loaded,21),{})
+        self.assertEqual(finish_trip(r,loaded,21),expected)
+        self.assertEqual(finish_trip(r,loaded,21),{})
         self.assertEqual(member_day(r,loaded,21),'stay')
         self.assertEqual((loaded['idle'],loaded['idle_bonus'],loaded['missed']),(0,3,1))
         with self.assertRaises(ValueError):
-            start_local_hunt(r,loaded,21,Random(8))
+            start_trip(r,loaded,21,'forest',Random(8))
         for n in range(1,25):
             self.assertEqual(member_day(r,loaded,21+n),
                              'stay' if n<17 else 'warn' if n<24 else 'leave')
@@ -601,27 +601,35 @@ class DesignTests(unittest.TestCase):
         r = design.read('ranch')
         m = dict(status='home',idle=11)
         for day in (12,13):
-            start_local_hunt(r,m,day,Random(day))
-            self.assertTrue(finish_local_hunt(r,m,day))
+            start_trip(r,m,day,'forest',Random(day))
+            self.assertTrue(finish_trip(r,m,day))
             self.assertEqual(m['idle_bonus'],3)
         m['status']='deployed'
         self.assertEqual(member_day(r,m,14),'stay')
         self.assertEqual(m['idle_bonus'],0)
         for state in ('deployed','training','injured','dead'):
             with self.assertRaises(ValueError):
-                start_local_hunt(r,dict(status=state),15,Random(2))
+                start_trip(r,dict(status=state),15,'forest',Random(2))
 
-    def test_hunt_distribution(self):
+    def test_trip_chances(self):
         from collections import Counter
-        r = design.read('ranch')
-        class Fixed:
-            def randrange(self,n): return roll
-        counts = Counter()
-        for roll in range(100):
+        r, rng = design.read('ranch'), Random(5)
+        for place in ('forest','creek','hills'):
+            trip, counts, food = r['trips'][place], Counter(), 0
+            for _ in range(4000):
+                m = dict(status='home')
+                start_trip(r,m,1,place,rng)
+                loot = finish_trip(r,m,1)
+                food += loot.get('meat',0)
+                counts.update(loot.keys())
+            for row in trip['loot']:
+                self.assertAlmostEqual(counts[row['item']]/40,row['percent'],delta=3)
+            self.assertTrue(.7 <= food/4000 <= 1.3)  # a man feeds himself, no more
+        own = [f['id'] for f in r['trips']['forest']['finds']]
+        for i in range(200):
             m = dict(status='home')
-            start_local_hunt(r,m,1,Fixed())
-            counts[tuple(sorted(finish_local_hunt(r,m,1).items()))] += 1
-        self.assertEqual(sorted(counts.values()),[5,15,20,25,35])
+            start_trip(r,m,1,'forest',Random(i),own[:2])
+            self.assertIn(finish_trip(r,m,1).get('find'),(None,own[2]))
 
     def test_personal_idle(self):
         r = design.read('ranch')
