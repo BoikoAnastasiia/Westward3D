@@ -1,6 +1,7 @@
 {
   "schema": 1,
   "status": "draft",
+  "agreed": ["faster_gives_more", "good_hires_need_reputation", "novices_always_agree", "shop_goods_need_reputation", "best_furniture_needs_maximum", "best_hire_below_maximum"],
   "min": -20,
   "max": 100,
   "start": 0,
@@ -8,16 +9,18 @@
   "days_per_point_lost": 7,
   "days_per_point_recovered": 1,
   "local_help": 5,
-  "ordinary_ceiling": 20,
+  "delivery": {"easy": 1, "ordinary": 2, "long": 3, "sheriff": 3, "boss": 4},
+  "early_day": 1,
+  "early_max": 2,
+  "late_day": 1,
+  "recommendation": 3,
+  "hire_by_rank": [-20, 5, 15, 25, 35, 45, 60],
+  "weapon_by_level": [-20, 15, 40, 65],
   "outcomes": {
     "wipeout": -10,
     "failed": -5,
     "last_stand": 0,
-    "late": 0,
-    "fallback_success": 10,
-    "ordinary_success": 5,
-    "challenge_success": 12,
-    "bank_success": 18
+    "fallback_success": 10
   },
   "from_chapter": {"courier": 3, "merchant": 2, "express": 3, "valuables": 2, "bank": 2},
   "thresholds": {
@@ -25,9 +28,7 @@
     "courier": 5,
     "challenge": 5,
     "merchant": 10,
-    "outfitter": 20,
-    "bank": 25,
-    "masterwork": 40
+    "bank": 25
   },
   "misconduct": {
     "robbery": -8,

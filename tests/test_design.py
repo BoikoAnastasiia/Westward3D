@@ -11,7 +11,8 @@ from ranch_trial import start_local_hunt, finish_local_hunt, member_day
 from ranch_trial import award_trip_xp, rank_index, depart, idle_day, travel_rate, weekly_visit, novice_stats, recruit_tier, hire_price
 import combat_trial as battle
 import interior_trial as room
-from reputation_trial import Standing
+from reputation_trial import Standing, reward, agrees, growth, home_shelves
+import reputation_trial
 from day_trial import return_hour, schedule, arrival, stock, lost_items
 from resource_table import render
 from ranch_trial import harvest_trial, dialogue_available, livestock_day, can_hire, hunting_days, evening
@@ -273,7 +274,7 @@ class DesignTests(unittest.TestCase):
             state = state.home_day(r,True)
         self.assertEqual(state.score,0)
         self.assertEqual(Standing(-2).finish(r,'fallback_success').score,0)
-        self.assertEqual(Standing(99).finish(r,'bank_success').score,r['max'])
+        self.assertEqual(Standing(99).finish(r,'delivered',points=4).score,r['max'])
 
     def test_reputation_idle(self):
         r = design.read('reputation')
@@ -285,24 +286,46 @@ class DesignTests(unittest.TestCase):
         state = state.home_day(r)
         self.assertEqual(state.score,24)
         self.assertNotIn('bank',state.offers(r,letters))
-        self.assertIn('bank',state.finish(r,'challenge_success').offers(r,letters))
+        self.assertIn('bank',state.finish(r,'delivered',points=1).offers(r,letters))
         for _ in range(300):
             state = state.home_day(r)
         self.assertEqual(state.score,0)
 
     def test_reputation_progress(self):
         r = design.read('reputation')
-        state = Standing()
-        for _ in range(100):
-            state = state.finish(r,'ordinary_success')
-        self.assertEqual(state.score,20)
-        self.assertEqual(Standing(35).finish(r,'ordinary_success'),Standing(35))
-        state = Standing().finish(r,'ordinary_success')
-        self.assertIn('express',state.offers(r,{'family'}))
-        state = state.finish(r,'challenge_success').finish(r,'challenge_success')
-        self.assertNotIn('bank',state.offers(r,{'family','express'}))
-        self.assertIn('bank',state.offers(r,{'family','express','valuables'}))
-        self.assertEqual(state.finish(r,'bank_success').score,47)
+        self.assertEqual((design.ROOT/'design/REPUTATION.md').read_text(encoding='utf-8'),reputation_trial.render())
+        for kind,k in design.read('prices')['orders']['kinds'].items():
+            points = [reward(r,kind,k['days'],d) for d in range(1,15)]
+            self.assertEqual(points,sorted(points,reverse=True))  # faster never gives less
+            self.assertEqual(points[-1],0)
+            self.assertEqual(reward(r,kind,k['days'],k['days']),r['delivery'][kind])
+        self.assertIn('bank',Standing(25).offers(r,{'family','express','valuables'}))
+        self.assertNotIn('bank',Standing(25).offers(r,{'family','express'}))
+
+    def test_reputation_opens_fighters_and_goods(self):
+        r = design.read('reputation')
+        self.assertTrue(agrees(r,r['min'],0))
+        self.assertFalse(agrees(r,59,6))
+        self.assertTrue(agrees(r,60,6))
+        self.assertTrue(agrees(r,0,6,ours=True))
+        self.assertLess(r['hire_by_rank'][-1],r['max'])
+        self.assertEqual(r['shop']['unique'],r['max'])
+        for row in (r['hire_by_rank'],r['weapon_by_level'],list(r['shop'].values())):
+            self.assertEqual(row,sorted(set(row)))
+        slow, usual, fast = (growth(r,d) for d in (-1,0,1))
+        self.assertTrue(all(a<=b<=c for a,b,c in zip(slow,usual,fast)))
+        self.assertEqual(usual[-1],r['max'])
+        self.assertGreaterEqual(slow[-1],r['hire_by_rank'][-1])
+        ranks = design.read('prices')['trial']['guard_rank']
+        for n in range(1,10):  # the rank a chapter needs is open when the chapter starts
+            self.assertGreaterEqual(usual[n-1],r['hire_by_rank'][ranks[n]-1])
+        for level,n in enumerate(design.read('combat')['level_from_chapter']):
+            self.assertGreaterEqual(usual[n-2] if n>1 else 0,r['weapon_by_level'][level])
+        goods = design.read('goods')
+        shelves = home_shelves(goods,r)
+        self.assertEqual(sum(len(x) for s in shelves.values() for x in s.values()),
+                         sum(len(goods['groups'][k]['items']) for k in reputation_trial.HOME))
+        self.assertIn('Пианино',shelves['unique']['furniture'])
 
     def test_rare_crops_have_a_purpose(self):
         g = design.read('homestead')['garden']
@@ -318,11 +341,11 @@ class DesignTests(unittest.TestCase):
         state = Standing()
         self.assertEqual(state.offers(r,{'family'}),{'ordinary'})
         self.assertEqual(Standing(40).offers(r,{'family','express','valuables'},chapter=1),{'ordinary'})
-        state = state.finish(r,'ordinary_success')
+        state = state.finish(r,'delivered',points=5)
         self.assertIn('courier',state.offers(r,set()))
         self.assertNotIn('merchant',state.offers(r,{'family'}))
         self.assertNotIn('valuables',state.offers(r,{'family'}))
-        state = state.finish(r,'ordinary_success')
+        state = state.finish(r,'delivered',points=5)
         self.assertTrue({'merchant','valuables'} <= state.offers(r,{'family'}))
 
     def test_empty_outing(self):
@@ -345,7 +368,7 @@ class DesignTests(unittest.TestCase):
 
     def test_consequences(self):
         r = design.read('reputation')
-        success = 'bank_success'
+        success = 'delivered'
         self.assertEqual(arrival(0,1,success),'failed')
         self.assertEqual(arrival(1,0,success),'wipeout')
         self.assertEqual(arrival(1,0,success,mutual=True),'wipeout')
