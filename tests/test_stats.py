@@ -25,6 +25,8 @@ class StatsTests(unittest.TestCase):
         scale = range(1, 11)
         self.assertEqual(row('Инициатива: собранности за ход'), [str(battle.focus_gain(i)) for i in scale])
         self.assertEqual(row('Инициатива: запас собранности'), [str(battle.focus_pool(i)) for i in scale])
+        step = battle.COMBAT['aim']['skill_step']
+        self.assertEqual(row('Стрельба: меткость'), [f'{step * (i - 5):+}%'.replace('-', '−') if i != 5 else '0' for i in scale])
         self.assertEqual(row('Подвижность: клеток за ход'), [str(battle.steps(i)) for i in scale])
         self.assertEqual(row('Выносливость: здоровье'), [str(75 + 5 * i) for i in scale])
         stun = battle.COMBAT['close_combat']['stun_per_strength']

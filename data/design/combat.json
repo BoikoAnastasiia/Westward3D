@@ -98,7 +98,7 @@
     }
   },
   "aim": {
-    "skill_step": 2,
+    "skill_step": 4,
     "reference_skill": 5,
     "quality": {
       "crude": -6,
