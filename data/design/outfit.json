@@ -3,15 +3,12 @@
   "status": "draft",
   "levels": ["Одежда новичка", "Одежда обстрелянного", "Одежда бывалого", "Одежда профессионала", "Одежда ветерана", "Одежда мастера", "Одежда аса"],
   "above_rank_max": 1,
-  "upgrades": 4,
+  "upgrades": 3,
   "per_level": 1.5,
   "kinds": {
-    "tough": {"name": "Прочность", "against": "Пули, дробь, ножи, удары и укусы", "less": 1, "blow_less": 2},
-    "fire": {"name": "Пропитка от огня", "against": "Огонь и взрывы", "less": 5},
-    "bleed": {"name": "Тугие ремни", "against": "Кровотечение", "chance_less": 30}
-  },
-  "later_kinds": {
-    "poison": {"name": "Толстые краги", "against": "Яд", "chance_less": 30, "from_chapter": 6}
+    "tough": {"name": "Прочность", "against": "Пули, дробь, ножи, удары и укусы", "less": 2, "blow_less": 3},
+    "fire": {"name": "Пропитка от огня", "against": "Огонь и взрывы", "less": 8},
+    "wounds": {"name": "Краги с ремнями", "against": "Яд и кровотечение", "chance_less": 50}
   },
   "workbench": [
     {"level": 1, "outfit_max": 2, "harness_max": 1},

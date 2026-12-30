@@ -12,7 +12,7 @@ def chance(rules, weapon, distance, mode='shot', skill=5, quality='standard',
     w, a = rules['weapons'][weapon], rules['aim']
     if (strength < w.get('strength_required',1) or blocked or mode not in w.get('shots',[]) or not 1 <= distance <= len(w['base'])):
         return None
-    raw = (w['base'][distance-1] + (skill-a['reference_skill'])*a['skill_step']
+    raw = (w['base'][distance-1] + (skill-a['reference_skill'])*w.get('skill_step', a['skill_step'])
            + a['quality'][quality] + a['mode'][mode] - a['cover'][cover]
            - a['small_target']*small - a['grass']*grass - dodge)
     if marksman and mode == 'aimed':

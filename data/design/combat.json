@@ -93,7 +93,9 @@
       "damage": 35,
       "capacity": 1,
       "strength_required": 5,
-      "reload": false
+      "reload": false,
+      "skill_step": 8,
+      "strength_damage": 4
     },
     "knife": {
       "damage": 35

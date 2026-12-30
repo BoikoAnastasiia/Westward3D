@@ -9,8 +9,6 @@
   "metal_from_ore_old_guns_shop",
   "hides_to_leather"
  ],
- "upgrade_places": 4,
- "place_opens": {"workshop": [1, 2, 3, 4], "chapter": [2, 4, 6, 8]},
  "weapon_upgrades": {
   "guns": {"name": "Револьвер, винтовка, дробовик", "by_level": [
    {"metal": 3, "glass": 1},
@@ -60,16 +58,18 @@
    {"leather": 33, "metal": 3}
   ]
  },
- "outfit_steps": [
+ "outfit_armor_by_level": [
   {"leather": 8},
-  {"leather": 10, "metal": 3},
-  {"leather": 12, "metal": 4, "tan_solution": 1},
-  {"leather": 14, "metal": 5, "tan_solution": 1, "silk": 1}
+  {"leather": 10},
+  {"leather": 12, "metal": 2},
+  {"leather": 14, "metal": 3},
+  {"leather": 16, "metal": 4, "tan_solution": 1},
+  {"leather": 20, "metal": 5, "tan_solution": 1},
+  {"leather": 24, "metal": 6, "tan_solution": 1, "silk": 1}
  ],
  "outfit_upgrades": [
   {"name": "Пропитка от огня", "cost": {"cloth": 1, "fire_solution": 1}},
-  {"name": "Тугие ремни", "cost": {"leather": 6}},
-  {"name": "Толстые краги", "cost": {"leather": 8}}
+  {"name": "Краги с ремнями", "cost": {"leather": 8}}
  ],
  "construction": {"parallel": true, "one_level_per_building": true, "stages": 4},
  "quarry": {"needs": "office_3", "people": 2, "days": 3, "stone": 16, "stone_load": 4}

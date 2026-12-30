@@ -20,17 +20,24 @@ class CraftingTest(unittest.TestCase):
         for w in self.craft['weapon_upgrades'].values():
             for need, town in zip(w['by_level'], self.prices['weapon_steps'], strict=True):
                 self.assertLess(self.value(need), town)
-        for need, town in zip(self.craft['outfit_steps'], self.prices['outfit_steps'], strict=True):
+        for need, town in zip(self.craft['outfit_armor_by_level'], self.prices['outfit_armor'], strict=True):
             self.assertLess(self.value(need), town)
+        for u in self.craft['outfit_upgrades']:
+            self.assertLess(self.value(u['cost']), self.prices['outfit_upgrade'])
 
     def test_late_steps_need_something_special(self):
         common = {'wood', 'leather', 'metal', 'glass', 'cloth'}
-        rows = [w['by_level'] for w in self.craft['weapon_upgrades'].values()] + [self.craft['outfit_steps']]
+        rows = [w['by_level'] for w in self.craft['weapon_upgrades'].values()]
         for steps in rows:
             self.assertEqual([len(set(s) - common) for s in steps], [0, 0, 1, 2])
             worth = [self.value(s) for s in steps]
             self.assertEqual(worth, sorted(worth))
-        self.assertEqual(self.craft['upgrade_places'], c.read('outfit')['upgrades'])
+        armor = self.craft['outfit_armor_by_level']
+        self.assertEqual([len(set(s) - common) for s in armor], [0, 0, 0, 0, 1, 1, 2])
+        self.assertEqual(['metal' in s for s in armor], [False] * 2 + [True] * 5)
+        worth = [self.value(s) for s in armor]
+        self.assertEqual(worth, sorted(worth))
+        self.assertEqual(c.read('outfit')['upgrades'], len(c.read('outfit')['kinds']))
         self.assertEqual(self.craft['weapon_limits'], {'damage': 1, 'aim': 1})
 
     def test_buying_materials_to_resell_never_pays(self):
@@ -51,7 +58,7 @@ class CraftingTest(unittest.TestCase):
     def test_same_outfit_upgrades_everywhere(self):
         kinds = c.read('outfit')
         self.assertEqual({u['name'] for u in self.craft['outfit_upgrades']},
-                         {k['name'] for k in (kinds['kinds'] | kinds['later_kinds']).values()} - {'Прочность'})
+                         {k['name'] for k in kinds['kinds'].values()} - {'Прочность'})
 
     def test_whole_hide_is_worth_its_leather(self):
         animals = self.loot['animals']

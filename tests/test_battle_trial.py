@@ -143,19 +143,19 @@ class BattleTrial(unittest.TestCase):
             self.assertTrue(all(2 <= v <= 10 for v in stats))
             self.assertEqual(e['rank'], 1 + seed % 7)
             self.assertLessEqual(abs(e['outfit'][0] - e['rank']), 1)
-            self.assertLessEqual(len(e['outfit'][1]), 4)
+            self.assertLessEqual(len(e['outfit'][1]), 3)
 
     def test_foes_do_not_depend_on_the_party(self):
         self.assertEqual(battle.foe('leader', 3, battle.Random(5)), battle.foe('leader', 3, battle.Random(5)))
         self.assertEqual(battle.foe('wolf', 7), battle.foe('wolf', 1))
 
     def test_outfit_upgrades(self):
-        plain, leather = battle.armor(2), battle.armor(2, ('tough', 'tough'))
-        self.assertEqual(leather['blow'] - plain['blow'], 4)
+        plain, leather = battle.armor(2), battle.armor(2, ('tough',))
+        self.assertEqual(leather['blow'] - plain['blow'], 3)
         self.assertEqual(leather['bullet'] - plain['bullet'], 2)
         self.assertEqual(leather['fire'], plain['fire'])
         with self.assertRaises(ValueError):
-            battle.armor(1, ('fire',) * 5)
+            battle.armor(1, ('fire',) * 2)
 
     def test_rock_blocks_and_cover_helps(self):
         b = battle.Battle([battle.fighter()], [battle.foe('bandit')], 1)
@@ -183,6 +183,14 @@ class WeaponTest(unittest.TestCase):
         self.assertLess(raw[-1], 20)
         b, u, e = self.fight('rifle')
         self.assertEqual(b.raw(u, 1), b.raw(u, 9))
+
+    def test_bow_wants_strength_and_aim(self):
+        for weapon, stronger, better in (('bow', 12, 24), ('rifle', 0, 12)):
+            b, u, e = self.fight(weapon, strength=5, shoot=5)
+            u['at'], e['at'] = (0, 0), (6, 0)
+            raw, hit = b.raw(u), b.hit(u, u['at'], e, e['at'])
+            u.update(strength=8, shoot=8)
+            self.assertEqual((b.raw(u) - raw, b.hit(u, u['at'], e, e['at']) - hit), (stronger, better))
 
     def test_bow_needs_no_reload(self):
         for weapon, left in (('bow', 1), ('rifle', 0)):

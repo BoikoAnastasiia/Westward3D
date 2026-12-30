@@ -60,12 +60,12 @@ def steps(mobility):
 def armor(level, upgrades=()):
     """Damage an outfit takes off by source, plus percent points off bleeding."""
     kinds = OUTFIT['kinds']
-    if len(upgrades) > OUTFIT['upgrades']:
-        raise ValueError('Слишком много улучшений')
+    if len(set(upgrades)) != len(upgrades):
+        raise ValueError('Каждое улучшение ставим один раз')
     base, tough = (level - 1) * OUTFIT['per_level'], upgrades.count('tough')
     worn = dict(bullet=base + tough * kinds['tough']['less'], blow=base + tough * kinds['tough']['blow_less'],
                 fire=base + upgrades.count('fire') * kinds['fire']['less'])
-    return dict(worn, bleed=upgrades.count('bleed') * kinds['bleed']['chance_less'])
+    return dict(worn, bleed=upgrades.count('wounds') * kinds['wounds']['chance_less'])
 
 
 def fighter(background='soldier', rank=1, weapon='revolver', quality=None, outfit=None):
@@ -106,7 +106,7 @@ def foe(kind, rank=1, rng=None):
             stats[key] += 1
     o = FOES['outfit']
     outfit = (shifted(rank, o['level_shift_percent'], rng),
-              tuple(rng.choices(list(OUTFIT['kinds']), k=rng.choices(range(OUTFIT['upgrades'] + 1), o['upgrade_percent'])[0])))
+              tuple(rng.sample(list(OUTFIT['kinds']), k=rng.choices(range(OUTFIT['upgrades'] + 1), o['upgrade_percent'])[0])))
     meds = FOES['medicine_percent']
     return dict(record, **stats, medicine=rng.choices(list(meds), list(meds.values()))[0], name=kind, rank=rank, outfit=outfit, armor=armor(*outfit),
                 health=75 + 5 * stats['endurance'], quality=gun_quality(rank),
@@ -183,8 +183,9 @@ class Battle:
         spread = COMBAT['weapons'].get(u['weapon'], {}).get('damage_percent')
         if spread:
             raw = (raw * spread[min(d, len(spread)) - 1] + 50) // 100
-        if u['weapon'] == 'knife':
-            raw += 2 * (u['strength'] - 5)
+        if u['weapon'] in ('knife', 'bow'):
+            step = COMBAT['weapons'][u['weapon']].get('strength_damage', COMBAT['strength']['damage_step'])
+            raw += step * (u['strength'] - 5)
         return raw
 
     def power(self, u, target, d=None):
