@@ -165,6 +165,10 @@ class JourneyTests(unittest.TestCase):
             whole = journey.trip_xp(self.r, chapter, fights)
             self.assertGreater(journey.order_xp(self.r, chapter) / whole, 2 / 3)
 
+    def test_outgrown_orders_teach_little(self):
+        self.assertEqual([journey.lesson(self.r, 100, rank, 3) for rank in range(1, 8)], [100, 100, 100, 100, 50, 10, 10])
+        self.assertEqual(journey.lesson(self.r, 500, 6, 7), 500)
+
     def test_ranks_keep_up_with_chapters(self):
         import economy_trial as economy
         ranch = economy.read('ranch')

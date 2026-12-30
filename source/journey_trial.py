@@ -259,6 +259,12 @@ def order_xp(rules, chapter, order='ordinary'):
     return round(rules['xp']['order_by_chapter'][chapter - 1] * rules['xp']['order_percent'][order] / 100)
 
 
+def lesson(rules, earned, rank, order_rank):
+    """Hidden rule: work far below the fighter's rank teaches little. The order rank is its strongest usual enemy."""
+    steps = rules['xp']['outgrown_percent']
+    return round(earned * steps[min(max(rank - order_rank, 0), len(steps) - 1)] / 100)
+
+
 def trip_xp(rules, chapter, fights=(), *, peaceful=(), hunts=(), order='ordinary'):
     """Experience for one survivor of a finished trip. It is never split."""
     xp = rules['xp']
@@ -269,7 +275,8 @@ def trip_xp(rules, chapter, fights=(), *, peaceful=(), hunts=(), order='ordinary
 
 def career(rules, ranch, trips, hired=1, share=1, before_last_boss=False):
     """Total experience after every chapter, or just before the last boss. Easy order first, one long in the middle, the boss last."""
-    from ranch_trial import award_trip_xp
+    from ranch_trial import award_trip_xp, rank_index
+    strongest = [c['ranks'][1] for c in json.loads((Path(__file__).parent.parent / 'data/design/enemies.json').read_text())['chapters']]
     total, result, turn = 0, {}, 0.0
     for chapter in range(hired, len(trips) + 1):
         n = round(trips[chapter - 1])
@@ -283,6 +290,7 @@ def career(rules, ranch, trips, hired=1, share=1, before_last_boss=False):
             order = 'boss' if i == n - 1 else 'easy' if i == 0 else 'long' if i == 2 else 'ordinary'
             foes = ('common' if chapter < 4 else 'seasoned',) * (2 if chapter < 3 else 3)
             earned = trip_xp(rules, chapter, [foes] * (1 if order == 'easy' else 2), order=order)
+            earned = lesson(rules, earned, rank_index(ranch, total) + 1, strongest[chapter - 1])
             total = award_trip_xp(ranch, total, earned, activity='manual_hard' if order in ('boss', 'long') else 'ordinary')
         result[chapter] = total
     return result

@@ -61,6 +61,7 @@
     "peaceful_share": 0.5,
     "order_by_chapter": [40, 50, 60, 70, 80, 110, 140, 180, 230, 500],
     "order_percent": {"easy": 60, "ordinary": 100, "long": 150, "sheriff": 150, "boss": 200},
+    "outgrown_percent": [100, 100, 50, 10],
     "building": 10
   },
   "hunt": {
