@@ -94,10 +94,28 @@ def idle_day(ranch, days, *, deployed=False, available=True, bonus=0):
     return days, state
 
 
-def start_local_hunt(ranch, member, day, rng):
+def check_free(member, day):
+    """One errand a day, a hunt counts as one."""
     if (member['status'] != 'home' or member.get('hunt_day', -1) >= day
             or member.get('is_owner', False)):
-        raise ValueError('Охотник недоступен')
+        raise ValueError('Боец занят')
+
+
+def start_errand(ranch, member, day, name):
+    check_free(member, day)
+    member.update(status='errand', hunt_day=day, pending_loot=ranch['errands'][name]['brings'].copy())
+
+
+def finish_errand(member, day):
+    """Only a hunt resets the idle days, an errand just does not add one."""
+    if member['status'] != 'errand' or member['hunt_day'] != day:
+        return {}
+    member['status'] = 'home'
+    return member.pop('pending_loot')
+
+
+def start_local_hunt(ranch, member, day, rng):
+    check_free(member, day)
     roll = rng.randrange(100)
     for outcome in ranch['local_hunt']['outcomes']:
         roll -= outcome['weight']
@@ -115,7 +133,7 @@ def finish_local_hunt(ranch, member, day):
 
 
 def member_day(ranch, member, day, available=True):
-    if member['status'] == 'hunting' or member.get('hunt_day') == day:
+    if member['status'] in ('hunting', 'errand') or member.get('hunt_day') == day:
         return 'stay'
     deployed = member['status'] == 'deployed'
     if deployed:

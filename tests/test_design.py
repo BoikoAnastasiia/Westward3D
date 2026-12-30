@@ -155,6 +155,27 @@ class DesignTests(unittest.TestCase):
         self.assertEqual(fill_barrels(r, 'pump', 0, 48), 48)
         self.assertEqual(r['water']['sources']['pump']['chapter'], 6)
 
+    def test_errands(self):
+        from ranch_trial import finish_errand, start_errand, water_need
+        r = design.read('ranch')
+        m = dict(status='home', idle=5)
+        start_errand(r, m, 3, 'water')
+        with self.assertRaises(ValueError):
+            start_local_hunt(r, m, 3, Random(1))
+        loot = finish_errand(m, 3)
+        self.assertGreaterEqual(loot['water'], water_need(r, 6, coop=True))
+        self.assertLess(loot['water'], r['water']['sources']['well']['per_day'])
+        self.assertEqual((finish_errand(m, 3), m['status']), ({}, 'home'))
+        self.assertEqual((member_day(r, m, 3), m['idle']), ('stay', 5))
+        with self.assertRaises(ValueError):
+            start_errand(r, m, 3, 'wood')
+        start_errand(r, m, 4, 'wood')
+        outings, items = design.read('outings')['places'], design.read('resources')['items']
+        for name in ('wood', 'clay', 'stone'):
+            n = r['errands'][name]['brings'][name]
+            self.assertIn(name, items)
+            self.assertIn(n, [p['finds'].get(name) for p in outings.values()])
+
     def test_unconscious_days(self):
         r = design.read('ranch')
         self.assertEqual(evening(r,1,1,1),(0,0,0))

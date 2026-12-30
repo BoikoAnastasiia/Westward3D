@@ -163,6 +163,13 @@
       "manual_hard": 7000
     }
   },
+  "errands": {
+    "status": "draft",
+    "water": {"name": "Принести воды", "brings": {"water": 10}},
+    "wood": {"name": "Собрать дерево", "brings": {"wood": 6}},
+    "clay": {"name": "Накопать глины", "brings": {"clay": 6}},
+    "stone": {"name": "Набрать камня", "brings": {"stone": 3}}
+  },
   "local_hunt": {
     "bonus_days": 3,
     "outcomes": [
