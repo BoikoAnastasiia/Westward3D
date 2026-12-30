@@ -35,6 +35,22 @@ class CraftingTest(unittest.TestCase):
             self.assertEqual(bool(a['leather']), bool(a['hide_cents']), a['name'])
             self.assertLessEqual(a['leather'] * self.cents['leather'], a['hide_cents'], a['name'])
 
+    def test_crafting_takes_no_time(self):
+        recipes = [r for g in ('infirmary', 'workshop', 'kitchen') for r in self.loot[g].values()]
+        for r in recipes + list(c.read('resources')['jobs'].values()):
+            self.assertNotIn('hours', r)
+
+    def test_enemy_outfit_is_worse_than_a_new_one(self):
+        """Weak on the body, and never more than a quarter of the leather back."""
+        trophy = self.craft['trophy_outfit']
+        self.assertGreater(trophy['protection_divisor'], 1)
+        last = 0
+        for scrap, new in zip(trophy['scrap'], self.craft['outfit_levels'], strict=True):
+            self.assertLessEqual(4 * scrap['leather'], new['leather'])
+            self.assertLess(self.value(scrap), self.value(new) / 2)
+            self.assertGreater(self.value(scrap), last)
+            last = self.value(scrap)
+
     def test_no_instant_profit(self):
         t = self.loot['trade']
         self.assertLessEqual(t['sell_max'], t['buy_min'])

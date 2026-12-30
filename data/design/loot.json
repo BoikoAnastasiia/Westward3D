@@ -415,8 +415,7 @@
   "whiskey": {
    "cost": {
     "corn": 2
-   },
-   "hours": 3
+   }
   }
  },
  "infirmary": {
@@ -424,59 +423,50 @@
    "cost": {
     "cloth": 2,
     "healing_herbs": 2
-   },
-   "hours": 4
+   }
   },
   "root_brew": {
    "cost": {
     "healing_root": 1,
     "healing_herbs": 2
-   },
-   "hours": 2
+   }
   },
   "balm_1": {
    "cost": {
     "healing_herbs": 1
-   },
-   "hours": 1
+   }
   },
   "balm_2": {
    "cost": {
     "healing_herbs": 2
-   },
-   "hours": 1
+   }
   },
   "balm_3": {
    "cost": {
     "healing_herbs": 3
-   },
-   "hours": 2
+   }
   },
   "balm_4": {
    "cost": {
     "healing_herbs": 4
-   },
-   "hours": 3
+   }
   },
   "balm_5": {
    "cost": {
     "healing_herbs": 6
-   },
-   "hours": 4
+   }
   },
   "antidote": {
    "cost": {
     "healing_herbs": 3
-   },
-   "hours": 2
+   }
   }
  },
  "workshop": {
   "poison": {
    "cost": {
     "poison_herbs": 2
-   },
-   "hours": 2
+   }
   }
  },
  "mushrooms": {

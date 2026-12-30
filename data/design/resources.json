@@ -834,8 +834,7 @@
       },
       "output": {
         "board": 2
-      },
-      "hours": 0
+      }
     },
     "split": {
       "name": "Наколоть дров",
@@ -844,16 +843,14 @@
       },
       "output": {
         "firewood": 1
-      },
-      "hours": 2
+      }
     },
     "fence": {
       "name": "Поставить секцию ограды",
       "cost": {
         "wood": 2
       },
-      "decor": "fence",
-      "hours": 8
+      "decor": "fence"
     },
     "patch": {
       "name": "Прикрыть пробоину",
@@ -861,8 +858,7 @@
         "board": 1,
         "nails": 1
       },
-      "decor": "patch",
-      "hours": 2
+      "decor": "patch"
     },
     "frame": {
       "name": "Выправить раму",
@@ -870,8 +866,7 @@
         "board": 2,
         "nails": 1
       },
-      "decor": "frame",
-      "hours": 4
+      "decor": "frame"
     },
     "glaze": {
       "name": "Вставить стекло",
@@ -880,24 +875,21 @@
         "reeds": 1
       },
       "decor": "glazed",
-      "requires_decor": "frame",
-      "hours": 2
+      "requires_decor": "frame"
     },
     "shutters": {
       "name": "Покрасить ставни",
       "cost": {
         "paint": 1
       },
-      "decor": "painted",
-      "hours": 2
+      "decor": "painted"
     },
     "crack": {
       "name": "Замазать трещину",
       "cost": {
         "clay": 1
       },
-      "decor": "sealed",
-      "hours": 1
+      "decor": "sealed"
     },
     "masonry": {
       "name": "Восстановить кладку",
@@ -905,8 +897,7 @@
         "brick": 1,
         "clay": 1
       },
-      "decor": "masonry",
-      "hours": 4
+      "decor": "masonry"
     },
     "cot": {
       "name": "Сколотить грубую кровать с соломой",
@@ -914,16 +905,14 @@
         "board": 3,
         "nails": 1
       },
-      "decor": "cot",
-      "hours": 4
+      "decor": "cot"
     },
     "curtains": {
       "name": "Повесить шторы",
       "cost": {
         "cloth": 1
       },
-      "decor": "curtains",
-      "hours": 1
+      "decor": "curtains"
     },
     "pillow": {
       "name": "Набить подушку",
@@ -931,8 +920,7 @@
         "cloth": 1,
         "feathers": 2
       },
-      "decor": "pillow",
-      "hours": 2
+      "decor": "pillow"
     },
     "rack": {
       "name": "Сделать вешалку",
@@ -941,24 +929,21 @@
         "board": 1,
         "nails": 1
       },
-      "decor": "rack",
-      "hours": 2
+      "decor": "rack"
     },
     "mat": {
       "name": "Сплести коврик",
       "cost": {
         "reeds": 2
       },
-      "decor": "mat",
-      "hours": 2
+      "decor": "mat"
     },
     "rug": {
       "name": "Положить шкуру",
       "cost": {
         "hide": 1
       },
-      "decor": "rug",
-      "hours": 0
+      "decor": "rug"
     },
     "slaughter": {
       "name": "Пустить курицу на мясо",
@@ -967,8 +952,7 @@
       },
       "output": {
         "chicken": 1
-      },
-      "hours": 1
+      }
     },
     "shelf": {
       "name": "Сколотить книжный шкаф",
@@ -976,15 +960,13 @@
         "board": 3,
         "nails": 1
       },
-      "decor": "bookshelf",
-      "hours": 4
+      "decor": "bookshelf"
     },
     "bow": {
       "name": "Самодельный лук",
       "cost": {
         "wood": 2
       },
-      "hours": 4,
       "output": {
         "bow": 1
       }
@@ -994,7 +976,6 @@
       "cost": {
         "wood": 2
       },
-      "hours": 0,
       "output": {
         "beam": 1
       },

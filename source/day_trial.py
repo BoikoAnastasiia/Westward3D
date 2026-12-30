@@ -2,7 +2,7 @@
 def schedule(clock, jobs, actions):
     hour = clock['start']
     for action in actions:
-        cost = jobs[action]['hours'] if action in jobs else clock['hours'][action]
+        cost = 0 if action in jobs else clock['hours'][action]  # crafting is instant
         if hour + cost > clock['end']:
             raise ValueError('Недостаточно часов')
         hour += cost

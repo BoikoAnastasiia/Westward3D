@@ -2,6 +2,8 @@
  "schema": 1,
  "status": "draft",
  "agreed": [
+  "all_crafting_is_instant",
+  "enemy_outfits_can_be_taken_and_dismantled",
   "improve_with_materials_or_money",
   "metal_from_ore_old_guns_shop",
   "hides_to_leather"
@@ -41,6 +43,19 @@
   {"leather": 68, "cloth": 9},
   {"leather": 92, "cloth": 12}
  ],
+ "trophy_outfit": {
+  "protection_divisor": 3,
+  "scrap": [
+   {"leather": 1},
+   {"leather": 3},
+   {"leather": 5},
+   {"leather": 8, "metal": 1},
+   {"leather": 12, "metal": 1},
+   {"leather": 17, "metal": 2},
+   {"leather": 23, "metal": 2}
+  ]
+ },
+ "made_sells_for_materials": true,
  "outfit_upgrades": [
   {
    "name": "Стёганая подкладка",

@@ -39,7 +39,6 @@ class BuildPlanTest(unittest.TestCase):
         wood = b.read('loot')['materials']['wood']['price_cents'] * t['buy_min'] / 100
         for job in ('saw', 'beam'):
             j = b.read('resources')['jobs'][job]
-            self.assertEqual(j['hours'], 0)
             (item, n), = j['output'].items()
             self.assertLessEqual(own[item] * n * t['sell_max'] / 100, wood * j['cost']['wood'], job)
 

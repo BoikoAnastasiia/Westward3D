@@ -349,9 +349,9 @@ class DesignTests(unittest.TestCase):
     def test_day_budget(self):
         c = design.read('ranch')['clock']
         jobs = design.read('resources')['jobs']
-        self.assertEqual(schedule(c,jobs,['outing','lesson','patch','clean']),20)
-        self.assertEqual(schedule(c,jobs,['fence','frame']),20)
-        for plan in (['outing','outing'],['fence','outing'],['outing','frame','lesson']):
+        self.assertEqual(schedule(c,jobs,['outing','lesson','patch','clean']),18)
+        self.assertEqual(schedule(c,jobs,['fence','frame','cot']),c['start'])
+        for plan in (['outing','outing'],['outing','lesson','lesson','lesson']):
             with self.assertRaises(ValueError):
                 schedule(c,jobs,plan)
 

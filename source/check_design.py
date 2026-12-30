@@ -254,7 +254,7 @@ def validate_resources(rules, ranch, data):
     for key,job in data['jobs'].items():
         require(job['cost'] and (('decor' in job) != ('output' in job)),key+' результат')
         require('requires_decor' not in job or job['requires_decor'] in decor,key+' подготовка')
-        number(job['hours'],[0,ranch['clock']['end']-ranch['clock']['start']],key)
+        require('hours' not in job,key+' крафт мгновенный')
         for group in (job['cost'],job.get('output',{})):
             for item,n in group.items():
                 require(item in items,key+' материал '+item)
