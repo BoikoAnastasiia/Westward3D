@@ -174,9 +174,13 @@ class WeaponTest(unittest.TestCase):
         b, u, e = self.fight('revolver', perks={'mark'})
         u['at'], e['at'] = (0, 0), (5, 0)
         self.assertLess(b.hit(u, u['at'], e, e['at']), 100)
-        u['marked'] = e
+        e['marked'] = u['side']
         self.assertEqual(b.hit(u, u['at'], e, e['at']), 100)
-        self.assertEqual(b.hit(u, u['at'], dict(e), e['at']) == 100, False)
+        friend = dict(u)
+        self.assertEqual(b.hit(friend, u['at'], e, e['at']), 100)
+        b.attack(friend, e, 'shot')
+        self.assertIsNone(e['marked'])
+        self.assertLess(b.hit(u, u['at'], e, e['at']), 100)
 
     def test_nobody_overspends_focus(self):
         for seed in range(12):

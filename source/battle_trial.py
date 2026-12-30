@@ -170,7 +170,7 @@ class Battle:
     def hit(self, u, start, target, end, mode='shot'):
         """Percent to hit, or 0 when the shot is impossible."""
         p = self.aim(u, start, target, end, mode)
-        return COMBAT['mark']['hit_percent'] if p and u.get('marked') is target and u['weapon'] not in ('knife', 'bite') else p
+        return COMBAT['mark']['hit_percent'] if p and target.get('marked') == u['side'] and u['weapon'] not in ('knife', 'bite') else p
 
     def aim(self, u, start, target, end, mode):
         d = distance(start, end)
@@ -239,7 +239,8 @@ class Battle:
             bleeds = u['weapon'] in BLEEDS and self.rng.random() * 100 >= target['armor']['bleed']
             close = u['weapon'] in ('knife', 'bite')
             raw = self.raw(u, distance(u['at'], target['at']))
-            if u.get('marked') is target:
+            if target.get('marked') == u['side'] and u['weapon'] not in ('knife', 'bite'):
+                target['marked'] = None
                 raw = raw * COMBAT['mark']['damage_percent'] // 100
             self.hurt(target, self.roll(raw, target['armor']['blow' if close else 'bullet']), bleeds)
 
@@ -344,15 +345,15 @@ class Battle:
             self.throw(u)
             return
         e = foes[target]
-        if 'mark' in u['perks'] and gun and u['loaded'] and u.get('marked') is not e and self.hit(u, u['at'], e, e['at'], mode) <= 65 and u['focus'] >= SKILL['mark']:
-            u.update(marked=e, focus=u['focus'] - SKILL['mark'])
+        if 'mark' in u['perks'] and gun and u['loaded'] and e.get('marked') != u['side'] and self.hit(u, u['at'], e, e['at'], mode) <= 65 and u['focus'] >= SKILL['mark']:
+            e['marked'] = u['side']
+            u['focus'] -= SKILL['mark']
             self.throw(u)
             return
         if gun and not u['loaded']:
             self.reload(u, load)
         u['focus'] -= attack + SKILL['aim'] * (mode == 'aimed')
         self.attack(u, e, mode)
-        u['marked'] = None
         if gun and not u['loaded'] and u['spare'] and u['focus'] >= load:
             self.reload(u, load)
         if 'hip' in u['perks'] and u['weapon'] == 'revolver' and u['focus'] >= SKILL['hip'] and u['loaded']:
