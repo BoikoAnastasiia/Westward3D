@@ -6,6 +6,8 @@ namespace Westward
     public class TreeSpot : MonoBehaviour
     {
         public int Number;
+        /// <summary>Who is already going to fell it.</summary>
+        public string By;
         Transform tree;
         GameObject stump;
         float shake, fall = -1, grown = 1;
@@ -43,7 +45,7 @@ namespace Westward
         public void Fell(Vector3 from)
         {
             var away = transform.position - from; away.y = 0;
-            axis = Vector3.Cross(Vector3.up, away.normalized); fall = 0; shake = 0;
+            axis = Vector3.Cross(Vector3.up, away.normalized); fall = 0; shake = 0; By = null;
             stump.SetActive(true);
             foreach (var c in GetComponents<Collider>()) c.enabled = false;
         }

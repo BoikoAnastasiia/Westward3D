@@ -106,25 +106,30 @@ public class RanchDayTests
     [Test] public void OwnerFellsTreesAndTheyGrowBack()
     {
         var d = New();
-        d.StartTree(3);
+        d.StartTree(d.Owner, 3);
         Assert.AreEqual((0, 10, 12), (d.Stock.wood, d.Owner.HoursLeft, d.People[1].HoursLeft));
-        Assert.AreEqual(Refusal.Busy, d.CheckTree(3));
+        Assert.AreEqual(Refusal.Busy, d.CheckTree(d.Owner, 3));
         d.Fell(3); d.Fell(3);
         Assert.AreEqual(5, d.Stock.wood);
-        d.StartTree(4);
+        d.StartTree(d.Owner, 4);
         d.EndDay(); // the tree that was being cut is not lost
         Assert.AreEqual(10, d.Stock.wood);
-        for (int i = 1; i < d.Numbers.TreeDays; i++) { Assert.AreEqual(Refusal.Busy, d.CheckTree(3)); d.EndDay(); }
-        Assert.AreEqual(Refusal.None, d.CheckTree(3));
-        for (int i = 0; i < 6; i++) d.StartTree(i);
-        Assert.AreEqual(Refusal.NoHours, d.CheckTree(7));
+        for (int i = 1; i < d.Numbers.TreeDays; i++) { Assert.AreEqual(Refusal.Busy, d.CheckTree(d.Owner, 3)); d.EndDay(); }
+        Assert.AreEqual(Refusal.None, d.CheckTree(d.Owner, 3));
+        for (int i = 0; i < 6; i++) d.StartTree(d.Owner, i);
+        Assert.AreEqual(Refusal.NoHours, d.CheckTree(d.Owner, 7));
+        // The others still have their hours, but a tree is felled only once.
+        Assert.AreEqual(Refusal.None, d.CheckTree(d.People[1], 7));
+        Assert.AreEqual(Refusal.Busy, d.CheckTree(d.People[1], 5));
+        d.StartTree(d.People[1], 7);
+        Assert.AreEqual((0, 10, 12), (d.Owner.HoursLeft, d.People[1].HoursLeft, d.People[2].HoursLeft));
     }
 
     [Test] public void OwnerAwayCannotFell()
     {
         var d = New();
         d.Start(d.Owner, d.JobOf("water"));
-        Assert.AreEqual(Refusal.Busy, d.CheckTree(0));
+        Assert.AreEqual(Refusal.Busy, d.CheckTree(d.Owner, 0));
     }
 
     [Test] public void FenceTakesWood()

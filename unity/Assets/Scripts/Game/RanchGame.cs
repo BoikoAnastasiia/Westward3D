@@ -21,6 +21,9 @@ namespace Westward
         Camera cam;
         readonly List<Walker> walkers = new List<Walker>();
         Place hot, open, pressed;
+        /// <summary>The man who does what is clicked in the yard.</summary>
+        Walker chosen;
+        Walker hotMan, pressedMan;
         bool night, pressedYard;
         Vector2 pressedAt;
         float sunHour, puff;
@@ -38,8 +41,9 @@ namespace Westward
             walkers.Add(Walker.Make(yard.transform, ranch.People[0], new Vector3(-2.2f, 0, 1), "#E4D8BE", "#3E352E", "#E6D9B8", "#3B4763", "#C8602F", "#7D5C42"));
             walkers.Add(Walker.Make(yard.transform, ranch.People[1], new Vector3(1, 0, -1.5f), "#5F8C98", "#6B5138", "#A9824F", "#7A5A3C", "#D8C08A", "#8A5A32"));
             walkers.Add(Walker.Make(yard.transform, ranch.People[2], new Vector3(4.2f, 0, 0.5f), "#B4533A", "#3F4A55", "#5B3B26", "#4A3B30", "#8A9A6A", "#2E221B"));
-            Hud.Build(ranch, yard.Places, walkers, EndDay, by => Eye.Turn += by);
-            Hud.Say("Нажми на дерево, забор или указатель");
+            Hud.Build(ranch, yard.Places, walkers, EndDay, by => Eye.Turn += by, Choose);
+            Hud.Say("Выбери человека и нажми на дерево или забор");
+            Choose(ranch.Owner);
             Redraw();
             SetSun(8);
             if (shots >= 0 && shots + 1 < args.Length) StartCoroutine(Shots(args[shots + 1]));
@@ -51,19 +55,24 @@ namespace Westward
             SetSun(Mathf.MoveTowards(sunHour, hour, Time.deltaTime * 2));
             if ((puff -= Time.deltaTime) < 0) { puff = 0.45f; Bits.Smoke(yard.transform, new Vector3(5.4f, 8.3f, 14.3f)); }
             var mouse = Mouse.current;
-            Place now = null;
+            Place now = null; Walker man = null;
             if (mouse != null && !night)
             {
                 var at = mouse.position.ReadValue();
                 bool ui = Hud.OverUi(at);
-                if (!ui && Physics.Raycast(cam.ScreenPointToRay(at), out var hit, 300)) now = hit.collider.GetComponentInParent<Place>();
+                if (!ui && Physics.Raycast(cam.ScreenPointToRay(at), out var hit, 300))
+                {
+                    man = hit.collider.GetComponentInParent<Walker>();
+                    if (!man) now = hit.collider.GetComponentInParent<Place>();
+                }
                 // Open on release: a panel opened on press would catch the same click with its buttons.
-                if (mouse.leftButton.wasPressedThisFrame) { pressed = now; pressedYard = !ui; pressedAt = at; }
+                if (mouse.leftButton.wasPressedThisFrame) { pressed = now; pressedMan = man; pressedYard = !ui; pressedAt = at; }
                 if (mouse.leftButton.isPressed && pressedYard && (at - pressedAt).magnitude > 8) Eye.Dragging = true;
-                if (mouse.leftButton.wasReleasedThisFrame && pressedYard && !Eye.Dragging && !ui && pressed == now) { if (now) Open(now); else Close(); }
+                if (mouse.leftButton.wasReleasedThisFrame && pressedYard && !Eye.Dragging && !ui && pressed == now && pressedMan == man) { if (man) Choose(man.Who); else if (now) Open(now); else Close(); }
                 if (!mouse.leftButton.isPressed) Eye.Dragging = false;
             }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Close();
+            if (man != hotMan) { if (hotMan) hotMan.Mark(hotMan == chosen); hotMan = man; if (man) man.Mark(true); }
             if (now != hot) { if (hot) hot.Glow(hot == open); hot = now; if (hot) hot.Glow(true); }
         }
 
@@ -78,13 +87,22 @@ namespace Westward
             Sun.intensity = Mathf.Lerp(1.75f, 1.3f, t);
         }
 
+        void Choose(Person who)
+        {
+            Close();
+            if (chosen) chosen.Mark(false);
+            chosen = walkers.Find(w => w.Who == who); chosen.Mark(true);
+            Redraw();
+        }
+
         void Redraw()
         {
-            Hud.Refresh(ranch);
+            string name = chosen.Who.Name;
+            Hud.Refresh(ranch, chosen.Who);
             yard.ShowWood(ranch.Stock.wood);
             foreach (var p in yard.Places)
-                if (p.GetComponent<TreeSpot>()) p.Title = $"Срубить: +{ranch.Numbers.TreeWood} дерева, {ranch.Numbers.TreeHours} ч";
-                else if (p.GetComponent<Fence>() is Fence f && f) p.Title = f.Ordered ? ranch.Owner.Name + " сейчас починит" : ranch.CanMendFence ? $"Починить: {ranch.Numbers.FenceWood} дерева" : $"Чтобы починить, нужно {ranch.Numbers.FenceWood} дерева";
+                if (p.GetComponent<TreeSpot>() is TreeSpot t && t) p.Title = t.By != null ? t.By + " сейчас срубит" : $"{name} срубит: +{ranch.Numbers.TreeWood} дерева, {ranch.Numbers.TreeHours} ч";
+                else if (p.GetComponent<Fence>() is Fence f && f) p.Title = f.By != null ? f.By + " сейчас починит" : ranch.CanMendFence ? $"{name} починит: {ranch.Numbers.FenceWood} дерева" : $"Чтобы починить, нужно {ranch.Numbers.FenceWood} дерева";
             yard.ShowWell(ranch.WellGrowing ? 1 + ranch.Numbers.WellDays - ranch.WellDaysLeft : 0, ranch.WellBuilt);
             if (open) Show(open);
         }
@@ -131,27 +149,35 @@ namespace Westward
             return way.ToArray();
         }
 
-        bool OwnerCan()
+        bool ChosenIsHere()
         {
             if (night) return false;
-            if (ranch.Owner.Doing == null && !walkers[0].Gone) return true;
-            Hud.Say(ranch.Owner.Name + " ещё не вернулся");
+            if (chosen.Who.Doing == null && !chosen.Gone) return true;
+            Hud.Say(chosen.Who.Name + " ещё не вернулся. " + Others(0));
             return false;
+        }
+
+        /// <summary>Who else is at home and has the hours.</summary>
+        string Others(int hours)
+        {
+            var free = walkers.FindAll(w => w != chosen && w.Who.Doing == null && !w.Gone && w.Who.HoursLeft >= hours).ConvertAll(w => w.Who.Name);
+            return free.Count > 0 ? "Выбери другого: " + string.Join(" или ", free) : "Больше никто не свободен";
         }
 
         void Chop(Place p)
         {
-            var tree = p.GetComponent<TreeSpot>(); var otis = walkers[0]; var at = p.transform.localPosition;
-            if (!OwnerCan()) return;
-            var no = ranch.CheckTree(tree.Number);
-            if (no == Refusal.NoHours) Hud.Say($"{ranch.Owner.Name} сегодня не успеет: нужно {ranch.Numbers.TreeHours} ч, осталось {ranch.Owner.HoursLeft}");
+            var tree = p.GetComponent<TreeSpot>(); var man = chosen; var who = man.Who; var at = p.transform.localPosition;
+            if (tree.By != null || !ChosenIsHere()) return;
+            var no = ranch.CheckTree(who, tree.Number);
+            if (no == Refusal.NoHours) Hud.Say($"{who.Name} сегодня не успеет, осталось {who.HoursLeft} ч. {Others(ranch.Numbers.TreeHours)}");
             if (no != Refusal.None) return;
-            ranch.StartTree(tree.Number);
-            otis.Do(Route(at, 1.05f), at, true, 5, () => tree.Hit(otis.transform.position), () =>
+            ranch.StartTree(who, tree.Number);
+            tree.By = who.Name;
+            man.Do(Route(at, 1.05f), at, true, 5, () => tree.Hit(man.transform.position), () =>
             {
                 ranch.Fell(tree.Number);
-                tree.Fell(otis.transform.position);
-                Hud.Gained(ranch.Owner, "wood", ranch.Numbers.TreeWood);
+                tree.Fell(man.transform.position);
+                Hud.Gained(who, "wood", ranch.Numbers.TreeWood);
                 Redraw();
             });
             Redraw();
@@ -160,12 +186,11 @@ namespace Westward
         void Mend(Place p)
         {
             var fence = p.GetComponent<Fence>();
-            if (fence.Ordered) return;
-            if (!OwnerCan()) return;
+            if (fence.By != null || !ChosenIsHere()) return;
             if (!ranch.CanMendFence) { Hud.Say("Нужно дерево. Сруби любое дерево у двора"); return; }
             ranch.MendFence();
-            var at = p.transform.localPosition; fence.Ordered = true;
-            walkers[0].Do(Route(at, 1), at, false, 3, () => Bits.Throw(yard.transform, at + Vector3.up * 0.9f, 3, "#B9854F", 0.07f), fence.Mend);
+            var at = p.transform.localPosition; fence.By = chosen.Who.Name;
+            chosen.Do(Route(at, 1), at, false, 3, () => Bits.Throw(yard.transform, at + Vector3.up * 0.9f, 3, "#B9854F", 0.07f), fence.Mend);
             Redraw();
         }
 
@@ -299,6 +324,26 @@ namespace Westward
             Time.timeScale = 1;
             yield return Shot("fence-mended");
             Eye.ResetView();
+            yield return new WaitForSeconds(1);
+            // The owner spends all his hours, then the others are chosen: one by the card, one by the figure.
+            foreach (int i in new[] { 5, 6, 7, 8, 9 }) Chop(yard.Firewood[i]);
+            yield return Tap(On(yard.Firewood[1]));
+            Debug.Log($"SHOTS tired owner: hours={Owner.HoursLeft}, says: {Hud.NewsText}");
+            yield return Tap(Hud.Spot("card-1"));
+            yield return Tap(On(yard.Firewood[3]));
+            Debug.Log($"SHOTS card chooses {chosen.Who.Name}, chops: {walkers[1].AtChores}, hours={Eli.HoursLeft}");
+            yield return Tap(On(yard.Firewood[3]));
+            Debug.Log($"SHOTS second click on the same tree, hours={Eli.HoursLeft}");
+            yield return Tap(cam.WorldToScreenPoint(walkers[2].transform.position + Vector3.up * 1.2f));
+            yield return Tap(On(yard.Firewood[4]));
+            Debug.Log($"SHOTS figure chooses {chosen.Who.Name}, chops: {walkers[2].AtChores}, hours={Tom.HoursLeft}");
+            yield return new WaitForSeconds(1.5f);
+            Look(new MouseState { position = On(yard.Firewood[2]) });
+            yield return new WaitForSeconds(0.3f);
+            yield return Shot("three-choppers");
+            wood = ranch.Stock.wood;
+            for (int i = 0; i < 100 && (walkers[1].AtChores || walkers[2].AtChores); i++) yield return new WaitForSeconds(0.2f);
+            Debug.Log($"SHOTS Eli and Tom are done: {!walkers[1].AtChores && !walkers[2].AtChores}, wood {wood} -> {ranch.Stock.wood}");
             yield return Tap(Hud.Spot("end"));
             yield return new WaitForSeconds(1.2f);
             Debug.Log($"SHOTS click on end of day: day {ranch.Day}, says: {Hud.NewsText}");
@@ -308,7 +353,7 @@ namespace Westward
                 if (ranch.CanDigWell) { Open(yard.Well); yield return Shot("well"); yield return Tap(Hud.Spot("build")); Debug.Log("SHOTS click on build: " + ranch.WellGrowing); Close(); }
                 Order(Eli, ranch.Stock.stone < 8 ? "Холмы" : "Лес");
                 Order(Tom, ranch.Stock.clay < 6 ? "Ручей" : ranch.Stock.stone < 8 ? "Холмы" : "Лес");
-                if (ranch.Stock.water < 6) Order(Owner, "Родник"); else if (d < 8) Chop(yard.Firewood[1 + d]);
+                if (ranch.Stock.water < 6) Order(Owner, "Родник"); else if (d < 8) { Choose(Owner); Chop(yard.Firewood[1 + d]); }
                 EndDay();
                 yield return new WaitForSeconds(1.3f);
                 Debug.Log($"SHOTS morning {ranch.Day} food={ranch.Stock.food} water={ranch.Stock.water} wood={ranch.Stock.wood} clay={ranch.Stock.clay} stone={ranch.Stock.stone} hide={ranch.Stock.hide} well={ranch.WellBuilt}, says: {Hud.NewsText}");

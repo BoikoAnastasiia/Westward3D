@@ -16,7 +16,7 @@ namespace Westward
         Place anchor;
         Label day, help;
         readonly Dictionary<string, Label> stock = new Dictionary<string, Label>();
-        readonly Dictionary<Person, (Label left, VisualElement[] cells)> cards = new Dictionary<Person, (Label, VisualElement[])>();
+        readonly Dictionary<Person, (VisualElement card, Label left, VisualElement[] cells)> cards = new Dictionary<Person, (VisualElement, Label, VisualElement[])>();
         readonly Dictionary<Place, Label> labels = new Dictionary<Place, Label>();
         List<Walker> men;
 
@@ -50,7 +50,7 @@ namespace Westward
             foreach (var c in e.Children()) Untouchable(c);
         }
 
-        public void Build(RanchDay ranch, List<Place> places, List<Walker> walkers, Action endDay, Action<float> turn)
+        public void Build(RanchDay ranch, List<Place> places, List<Walker> walkers, Action endDay, Action<float> turn, Action<Person> choose)
         {
             men = walkers;
             root = GetComponent<UIDocument>().rootVisualElement;
@@ -79,6 +79,8 @@ namespace Westward
             foreach (var who in ranch.People)
             {
                 var card = Put(team, new VisualElement(), who.IsOwner ? "card card-owner" : "card");
+                card.name = "card-" + ranch.People.IndexOf(who);
+                card.RegisterCallback<ClickEvent>(_ => choose(who));
                 Face(card, who);
                 var side = Put(card, new VisualElement(), "card-side");
                 var row = Row(side, "card-top");
@@ -88,10 +90,10 @@ namespace Westward
                 var bar = Put(side, new VisualElement(), "bar");
                 var cells = new VisualElement[ranch.Numbers.HoursInDay];
                 for (int i = 0; i < cells.Length; i++) cells[i] = Put(bar, new VisualElement(), "cell");
-                cards[who] = (left, cells);
+                cards[who] = (card, left, cells);
             }
 
-            help = Put(root, new Label("Потяни мышкой за землю — двор повернётся\nКолесо приближает, WASD двигает\nПробел возвращает камеру"), "help");
+            help = Put(root, new Label("Нажми на человека или на его карточку, потом на дерево или забор\nПотяни мышкой за землю — двор повернётся\nКолесо приближает, WASD двигает\nПробел возвращает камеру"), "help");
             help.style.display = DisplayStyle.None;
             foreach (var e in new VisualElement[] { root, dusk, news, team, help }) e.pickingMode = PickingMode.Ignore;
             foreach (var l in labels.Values) l.pickingMode = PickingMode.Ignore;
@@ -111,7 +113,7 @@ namespace Westward
             return Put(parent, new Icon("man", w.Shirt, w.Hat), "face");
         }
 
-        public void Refresh(RanchDay r)
+        public void Refresh(RanchDay r, Person chosen)
         {
             day.text = "День " + r.Day;
             foreach (var (icon, n) in Parts(r.Stock))
@@ -121,6 +123,7 @@ namespace Westward
             }
             foreach (var (who, card) in cards)
             {
+                card.card.EnableInClassList("card-chosen", who == chosen);
                 card.left.text = who.Doing != null ? who.Doing.Name.Split(' ').Last().ToLower() : who.HoursLeft + " ч";
                 for (int c = 0; c < card.cells.Length; c++) card.cells[c].EnableInClassList("used", c >= who.HoursLeft);
             }
@@ -209,7 +212,7 @@ namespace Westward
         /// <summary>Where a button is, in mouse pixels. For the self-check.</summary>
         public Vector2 Spot(string name)
         {
-            var c = root.Q<Button>(name).worldBound.center * (Screen.width / root.worldBound.width);
+            var c = root.Q<VisualElement>(name).worldBound.center * (Screen.width / root.worldBound.width);
             return new Vector2(c.x, Screen.height - c.y);
         }
 

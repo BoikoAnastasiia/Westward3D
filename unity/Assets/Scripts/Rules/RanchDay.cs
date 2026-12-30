@@ -148,15 +148,15 @@ namespace Westward.Rules
             return haul;
         }
 
-        public Refusal CheckTree(int tree) => Owner.Doing != null || Growing[tree] > 0 || beingCut.Contains(tree) ? Refusal.Busy
-            : Numbers.TreeHours > Owner.HoursLeft ? Refusal.NoHours : Refusal.None;
+        public Refusal CheckTree(Person who, int tree) => who.Doing != null || Growing[tree] > 0 || beingCut.Contains(tree) ? Refusal.Busy
+            : Numbers.TreeHours > who.HoursLeft ? Refusal.NoHours : Refusal.None;
 
-        /// <summary>Only the owner works in the yard. The hours go at once, the wood comes with <see cref="Fell"/>.</summary>
-        public void StartTree(int tree)
+        /// <summary>Anybody at home can do it. The hours go at once, the wood comes with <see cref="Fell"/>.</summary>
+        public void StartTree(Person who, int tree)
         {
-            var no = CheckTree(tree);
+            var no = CheckTree(who, tree);
             if (no != Refusal.None) throw new InvalidOperationException(no.ToString());
-            Owner.HoursLeft -= Numbers.TreeHours;
+            who.HoursLeft -= Numbers.TreeHours;
             beingCut.Add(tree);
         }
 

@@ -5,8 +5,8 @@ namespace Westward
     /// <summary>One piece of the fence: a wreck until the player mends it.</summary>
     public class Fence : MonoBehaviour
     {
-        /// <summary>The owner is already on his way to it.</summary>
-        public bool Ordered;
+        /// <summary>Who is already going to mend it.</summary>
+        public string By;
         Transform wreck, neat;
         float born = -1;
 

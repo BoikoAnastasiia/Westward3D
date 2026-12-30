@@ -20,7 +20,7 @@ namespace Westward
         bool away;
         float working, step;
         Transform body, legL, legR, armL, armR;
-        GameObject buckets, sack, axe, hammer;
+        GameObject buckets, sack, axe, hammer, ring;
 
         class Chore { public Vector3[] Way; public Vector3 At; public bool Axe; public int Hits; public Action Hit, Done; }
         readonly List<Chore> chores = new List<Chore>();
@@ -105,8 +105,14 @@ namespace Westward
             foreach (float x in new[] { -0.45f, 0.45f }) Shapes.Post(w.buckets.transform, new Vector3(x, 0.6f, 0.05f), 0.34f, 0.34f, "#8A8F92");
             w.sack = Shapes.Ball(w.body, new Vector3(0, 1.4f, -0.36f), new Vector3(0.6f, 0.7f, 0.5f), "#B99A6B");
             w.Carry(false, false);
+            var touch = w.body.gameObject.AddComponent<BoxCollider>(); touch.center = new Vector3(0, 1.15f, 0); touch.size = new Vector3(1.1f, 2.4f, 1.1f);
+            w.ring = Shapes.Ring(w.body, Vector3.zero, 0.75f, "#FFD66B");
+            w.Mark(false);
             return w;
         }
+
+        /// <summary>The ring under the feet of the chosen man.</summary>
+        public void Mark(bool on) => ring.SetActive(on);
 
         void Carry(bool water, bool load) { buckets.SetActive(water); sack.SetActive(load); }
 
