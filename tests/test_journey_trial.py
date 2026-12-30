@@ -64,8 +64,14 @@ class JourneyTests(unittest.TestCase):
         self.assertEqual(journey.hardship(self.r, man, 0, Random(1)), man)
         for seed in range(50):
             weak = journey.hardship(self.r, man, 1, Random(seed))
-            self.assertEqual(sum(man.values()) - sum(weak.values()), 1)
-            self.assertEqual(journey.hardship(self.r, man, 30, Random(seed)), dict.fromkeys(man, 1))
+            if weak:
+                self.assertEqual(sum(man.values()) - sum(weak.values()), 1)
+            self.assertIsNone(journey.hardship(self.r, man, 200, Random(seed)))
+        strong = dict(man, endurance=5)
+        dead = lambda m, days: sum(journey.hardship(self.r, m, days, Random(i)) is None for i in range(2000))
+        self.assertEqual(dead(strong, 4), 0)
+        self.assertGreater(dead(man, 2), dead(man, 1))
+        self.assertGreater(dead(man, 1), 0)
         for kind, cents in self.r['village_prices_cents'].items():
             self.assertGreater(cents, 0, kind)
 

@@ -194,12 +194,13 @@ def shown(rules, tile, squad=()):
 
 
 def hardship(rules, stats, days, rng):
-    """Days without food, water or both. Like an injury, but endurance is safe: nobody starves to death."""
+    """Days without food, water or both. Works like an injury: endurance below 1 is death."""
     h, stats = rules['hardship'], dict(stats)
     for _ in range(days * h['stats_lowered_per_day']):
-        can = [k for k in h['stats'] if stats[k] > h['min']]
-        if can:
-            stats[rng.choice(can)] -= h['by']
+        can = [k for k in h['stats'] if stats[k] > h['min'] or k == h['deadly_below_min']]
+        stats[rng.choice(can)] -= h['by']
+        if stats[h['deadly_below_min']] < h['min']:
+            return None
     return stats
 
 
