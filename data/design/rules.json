@@ -47,6 +47,9 @@
       "expedition_wipeout": "return_to_ranch",
       "retain_ranch_progress": true,
       "owner_can_die": false,
+      "owner_grows": false,
+      "owner_changes_outfit": false,
+      "owner_hunts_with_helper": true,
       "owner_defeat": "unconscious_then_recover",
       "service": "escort_only",
       "client_transport": [
