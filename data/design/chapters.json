@@ -39,7 +39,7 @@
   "home": {"name": "Дом", "levels": [
    {"chapter": 1, "gives": "Своя крыша, 3 места", "beds": 3, "cost": {"wood": 9, "board": 6, "clay": 8, "nails": 12}, "look": "Хозяин латает дыры досками. Стены ещё в трещинах, но внутри сухо", "build": {"by": "self", "days": 3}},
    {"chapter": 2, "gives": "Жилое крыло, 5 мест", "beds": 5, "cost": {"money": 10000, "wood": 12, "board": 24, "beam": 6, "clay": 18, "nails": 36, "glass": 2}, "look": "Сбоку вырастает деревянное крыло с двумя окнами", "build": {"by": "self", "days": 6}},
-   {"chapter": 4, "gives": "Черепичная крыша", "beds": 5, "cost": {"money": 20000, "board": 12, "beam": 6, "clay": 60, "nails": 36}, "look": "Вместо заплаток ровная красная черепица и новая труба", "build": {"by": "crew", "days": 4}},
+   {"chapter": 4, "gives": "Черепичная крыша, 6 мест", "beds": 6, "cost": {"money": 20000, "board": 12, "beam": 6, "clay": 60, "nails": 36}, "look": "Вместо заплаток ровная красная черепица и новая труба", "build": {"by": "crew", "days": 4}},
    {"chapter": 9, "gives": "Второй этаж, 8 мест", "beds": 8, "cost": {"money": 80000, "board": 64, "beam": 24, "clay": 96, "stone": 24, "nails": 96, "glass": 8}, "look": "Каменное основание, второй этаж и балкон над крыльцом", "build": {"by": "crew", "days": 8}}
   ]},
   "office": {"name": "Кабинет", "levels": [

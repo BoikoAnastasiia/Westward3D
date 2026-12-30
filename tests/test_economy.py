@@ -23,7 +23,7 @@ class EconomyTest(unittest.TestCase):
         self.assertEqual(h.price(h.DATA['breeds']['mustang']), 10000)
         self.assertEqual(h.price(h.DATA['breeds']['thoroughbred']), 100000)
         roof = e.read('chapters')['buildings']['home']['levels'][2]
-        self.assertEqual((roof['gives'], roof['cost']['money']), ('Черепичная крыша', 20000))
+        self.assertEqual((roof['gives'], roof['cost']['money']), ('Черепичная крыша, 6 мест', 20000))
 
     def test_better_goods_cost_more(self):
         p = e.read('prices')

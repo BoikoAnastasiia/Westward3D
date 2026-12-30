@@ -698,7 +698,7 @@ class DesignTests(unittest.TestCase):
 
     def test_every_level_gives_its_total(self):
         r = design.read('ranch')
-        for field,name,totals in (('beds','home',[3,5,5,8]),('stalls','stable',[4,6,6,8]),('hen_capacity','coop',[5,10]),
+        for field,name,totals in (('beds','home',[3,5,6,8]),('stalls','stable',[4,6,6,8]),('hen_capacity','coop',[5,10]),
                                   ('reserve_food','kitchen',[48,48,96])):
             built = [f'{name}_{i}' for i in range(1,len(totals)+1)]
             self.assertEqual([capacity(r,built[:i],field) for i in range(1,len(totals)+1)],totals)

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "status": "draft",
- "agreed": ["meat_same_for_all", "bear_gives_20_leather", "guts_always_one_cent", "hide_depends_on_survival_and_weapon", "bow_with_full_survival_is_100", "shotgun_20_to_75_by_survival", "spoiled_hide_gives_one_leather", "spoiled_small_hide_gives_nothing", "weak_herbs_first_strong_later", "root_as_is"],
+ "agreed": ["meat_same_for_all", "bear_gives_20_leather", "guts_always_one_cent", "hide_depends_on_survival_and_weapon", "bow_with_full_survival_is_100", "shotgun_20_to_75_by_survival", "spoiled_hide_gives_half_leather", "spoiled_hide_costs_30_percent", "spoiled_small_hide_gives_nothing", "weak_herbs_first_strong_later", "root_as_is"],
  "animals": {
   "rabbit": {
    "guts": "guts",
@@ -465,7 +465,7 @@
   },
   "trophy_percent": [15, 25, 40, 55, 70, 85],
   "owner_skill": 5, "owner_weapon": "revolver", "always": ["meat", "guts", "fat"], "guts_cents": 1,
-  "spoiled_hide": {"cents": 35, "load": 0.2, "leather": 1, "whole_gives_at_least": 2}
+  "spoiled_hide": {"leather_percent": 50, "cents_percent": 30, "found": "raccoon"}
  },
  "mushrooms": {"count": 2, "xp": 5, "chance_percent": {"mushrooms": 60, "puffball": 20, "fly_agaric": 20}},
  "trade": {

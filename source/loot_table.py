@@ -20,19 +20,21 @@ def hide_chance(survival, weapon):
     return DATA['hunting']['hide_percent'][weapon][survival]
 
 
-def spoiled_leather(data, whole):
-    """Leather from a spoiled hide. Small beasts leave nothing."""
-    s = data['hunting']['spoiled_hide']
-    return s['leather'] * (whole >= s['whole_gives_at_least'])
+def spoiled_hide(data, beast):
+    """Leather and cents of a spoiled hide. Half of one leather is nothing, so small beasts leave no hide."""
+    s, a = data['hunting']['spoiled_hide'], data['animals'][beast]
+    leather = a['leather'] * s['leather_percent'] // 100
+    return dict(leather=leather, cents=a['hide_cents'] * s['cents_percent'] // 100 if leather else 0)
 
 
 def leather_rows(data):
-    """Beasts grouped by the leather from one whole hide, the best first."""
-    rows = {}
-    for a in data['animals'].values():
-        if a['leather']:
-            rows.setdefault(a['leather'], []).append(a['name'].lower())
-    return sorted(rows.items(), reverse=True)
+    """Leather and price of a whole and a spoiled hide, the best beast first."""
+    beasts = sorted((k for k, a in data['animals'].items() if a['leather']), key=lambda k: -data['animals'][k]['leather'])
+    lines = ['| Зверь | Целая: кожи | Целая: цена | Испорченная: кожи | Испорченная: цена |', '|---|---:|---:|---:|---:|']
+    for k in beasts:
+        a, bad = data['animals'][k], spoiled_hide(data, k)
+        lines.append(f"| {a['name']} | {a['leather']} | {usd(a['hide_cents'])} | {bad['leather'] or '—'} | {usd(bad['cents'])} |")
+    return lines
 
 
 def usd(cents):
@@ -88,13 +90,12 @@ def render(data):
               '| Мясо, кишки, медвежий жир | Всегда | Всегда | Всегда | Всегда | Всегда | Всегда |', '',
               f"Хозяин — опытный охотник, у него всегда как при навыке {h['owner_skill']}.", '',
               'Предложение: если зверя ранили разным оружием, считаем худшее. Подстрелили из дробовика, добили из лука — считаем по дробовику.', '',
-              f"**Испорченная шкура, решено автором.** Если шкура не уцелела, достаётся испорченная. Она одинаковая, чья бы ни была, и даёт 1 кожу. С зайца и другой мелочи испорченной шкуры нет, не достаётся ничего. Ещё их находим в заброшенных местах. Предложение: стоит такая {usd(h['spoiled_hide']['cents'])}, как одна кожа, весит {str(h['spoiled_hide']['load']).replace('.', ',')}.", '',
+              f"**Испорченная шкура, решено автором.** Если шкура не уцелела, достаётся испорченная. Кожи из неё вдвое меньше, цена — {h['spoiled_hide']['cents_percent']}% от целой. С зайца и другой мелочи не достаётся ничего. Половину кожи округляем вниз. Весит она как целая. Ещё испорченные шкуры енота находим в заброшенных местах.", '',
               '**Кишки** стоят 1 цент и ничего не весят. Из них делаем [тетиву](CRAFT.md#оружие): с мелкого зверя для простого лука, с оленя и других крупных для хорошего, с медведя для лучшего. '
               'Тетиву из кишок [знали хикарилья-апачи](https://www.naaer.hoodmuseum.dartmouth.edu/southwest/tools-technology/work-1). Медвежья — игровая условность.']
     lines += ['', '### Сколько кожи со шкуры', '',
-              'Решены автором медведь и испорченные шкуры зайца, енота, лисицы и койота. Остальное — предложение, в том числе 1 кожа с испорченной шкуры крупного зверя. Выделываем в мастерской, мгновенно.', '',
-              '| Зверь | Целая шкура, кожи | Испорченная, кожи |', '|---|---:|---:|']
-    lines += [f"| {', '.join(who).capitalize()} | {n} | {spoiled_leather(data, n) or '—'} |" for n, who in leather_rows(data)]
+              'Решены автором медведь и испорченные шкуры, остальное — предложение. Выделываем в мастерской, мгновенно.', '']
+    lines += leather_rows(data)
     lines += ['', '## Сундук разбойников', '',
               '**Решено автором.** Когда победили всех разбойников, может появиться сундук. Дальше предложение.', '',
               f"Шанс {c['medium']}% на средней местности и {c['danger']}% на опасной. У главаря сундук есть всегда, даже если остальные разбежались. "
