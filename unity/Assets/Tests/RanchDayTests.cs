@@ -41,7 +41,7 @@ public class RanchDayTests
             Assert.AreEqual("none", Looks.Roll(t, new System.Random(seed), "german", true).Beard);
         }
         var builds = Enumerable.Range(0, 300).Select(i => Looks.Roll(t, new System.Random(i), "mexican", false).Build).Distinct().Count();
-        Assert.AreEqual(4, builds);
+        Assert.AreEqual(5, builds);
     }
 
     [Test] public void WayGoesAroundTheHouse()

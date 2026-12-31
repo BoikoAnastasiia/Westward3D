@@ -30,35 +30,37 @@ namespace Westward
             Textures.PaintAll();
             Directory.CreateDirectory("Assets/Resources/Look");
             AssetDatabase.DeleteAsset("Assets/Resources/Paint.mat");
-            void Look(Kind kind, string texture, float along, float across, float strength, float wrap, float shine = 0, float glow = 0, float sway = 0, bool bothSides = false, float foot = 1, string mortar = "#C2A88C")
+            void Look(Kind kind, string texture, float along, float across, float strength, float wrap, float relief = 0.004f, float rough = 0.8f, float metal = 0, float glow = 0, float sway = 0, bool bothSides = false, float foot = 1, string mortar = "#C2A88C")
             {
                 var m = new Material(Shader.Find("Westward/Painted"));
                 m.SetTexture("_Detail", AssetDatabase.LoadAssetAtPath<Texture2D>(Textures.Folder + texture + ".png"));
                 m.SetVector("_Tile", new Vector4(along, across, 0, 0));
-                m.SetFloat("_Strength", strength); m.SetFloat("_Wrap", wrap); m.SetFloat("_Shine", shine); m.SetFloat("_Glow", glow); m.SetFloat("_Sway", sway);
+                m.SetFloat("_Strength", strength); m.SetFloat("_Wrap", wrap); m.SetFloat("_Relief", relief); m.SetFloat("_Rough", rough); m.SetFloat("_Metal", metal); m.SetFloat("_Through", kind == Kind.Leaf ? 0.55f : 0); m.SetFloat("_Glow", glow); m.SetFloat("_Sway", sway);
                 m.SetFloat("_Cull", bothSides ? 0 : 2);
                 m.SetColor("_Mortar", Shapes.Hex(mortar)); m.SetFloat("_Foot", foot);
-                int surface = kind == Kind.Ground ? 1 : kind == Kind.Water ? 2 : 0;
+                int surface = kind == Kind.Ground ? 1 : kind == Kind.Water ? 2 : kind == Kind.Face ? 3 : 0;
                 m.SetFloat("_Surface", surface);
-                if (surface > 0) m.EnableKeyword(surface == 1 ? "_SURFACE_GROUND" : "_SURFACE_WATER");
+                if (surface > 0) m.EnableKeyword(surface == 1 ? "_SURFACE_GROUND" : surface == 2 ? "_SURFACE_WATER" : "_SURFACE_FACE");
                 Save(m, "Assets/Resources/Look/" + kind + ".mat");
             }
             Save(new Material(Shader.Find("Westward/Smoke")), "Assets/Resources/Look/Smoke.mat");
-            Look(Kind.Plain, "Brush", 2, 2, 0.35f, 0.25f);
-            Look(Kind.Wood, "Wood", 3, 1.1f, 0.95f, 0.15f);
-            Look(Kind.Bark, "Bark", 1.8f, 1.2f, 1, 0.15f);
-            Look(Kind.Stone, "Stone", 3.2f, 3.2f, 1, 0.12f);
-            Look(Kind.Brick, "Brick", 2, 1.6f, 1, 0.12f);
-            Look(Kind.Leaf, "Brush", 1.5f, 1.5f, 0.5f, 0.35f, sway: 1, bothSides: true);
-            Look(Kind.Cloth, "Cloth", 0.8f, 0.8f, 0.75f, 0.22f, bothSides: true, foot: 0);
-            Look(Kind.Soaked, "Drips", 0.8f, 0.8f, 0.9f, 0.18f, 0.22f, bothSides: true, foot: 0, mortar: "#2F4A2A");
-            Look(Kind.Leather, "Leather", 0.6f, 0.6f, 0.9f, 0.15f, 0.12f, bothSides: true, foot: 0);
-            Look(Kind.Skin, "Brush", 0.6f, 0.6f, 0.16f, 0.34f, foot: 0);
-            Look(Kind.Hair, "Bark", 0.3f, 0.16f, 0.75f, 0.28f, bothSides: true, foot: 0);
-            Look(Kind.Metal, "Brush", 1.5f, 1.5f, 0.5f, 0.1f, 0.6f);
+            Look(Kind.Plain, "Brush", 2, 2, 0.35f, 0.2f);
+            Look(Kind.Wood, "Wood", 3, 1.1f, 0.95f, 0.1f, 0.012f, 0.68f);
+            Look(Kind.Bark, "Bark", 1.8f, 1.2f, 1, 0.1f, 0.035f, 0.85f);
+            Look(Kind.Stone, "Stone", 3.2f, 3.2f, 1, 0.08f, 0.03f, 0.72f);
+            Look(Kind.Brick, "Brick", 2, 1.6f, 1, 0.08f, 0.022f, 0.8f);
+            Look(Kind.Leaf, "Brush", 1.5f, 1.5f, 0.5f, 0.3f, 0.002f, 0.62f, sway: 1, bothSides: true);
+            Look(Kind.Cloth, "Cloth", 0.8f, 0.8f, 0.75f, 0.18f, 0.004f, 0.86f, bothSides: true, foot: 0);
+            Look(Kind.Soaked, "Drips", 0.8f, 0.8f, 0.9f, 0.16f, 0.0015f, 0.5f, bothSides: true, foot: 0, mortar: "#2F4A2A");
+            Look(Kind.Leather, "Leather", 0.6f, 0.6f, 0.9f, 0.12f, 0.003f, 0.52f, bothSides: true, foot: 0);
+            Look(Kind.Skin, "Brush", 0.6f, 0.6f, 0.16f, 0.3f, 0.001f, 0.55f, foot: 0);
+            Look(Kind.Face, "Brush", 1, 1, 1, 0.3f, 0.0018f, 0.52f, foot: 0);
+            Look(Kind.Hair, "Bark", 0.3f, 0.16f, 0.75f, 0.24f, 0.003f, 0.5f, bothSides: true, foot: 0);
+            Look(Kind.Metal, "Brush", 1.5f, 1.5f, 0.5f, 0.1f, 0.002f, 0.36f, 0.75f);
             Look(Kind.Glow, "Brush", 2, 2, 0.2f, 0.5f, glow: 0.7f);
-            Look(Kind.Ground, "Brush", 2, 2, 1, 0.12f);
-            Look(Kind.Water, "Brush", 2, 2, 1, 0.3f, 0.35f);
+            Look(Kind.Ground, "Brush", 2, 2, 1, 0.08f);
+            Look(Kind.Water, "Brush", 2, 2, 1, 0.3f, rough: 0.16f);
+            Save(new Material(Shader.Find("Westward/Sky")), "Assets/Resources/Look/Sky.mat");
             var panel = ScriptableObject.CreateInstance<PanelSettings>();
             panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/UI/Ranch.tss");
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -74,8 +76,11 @@ namespace Westward
                 return e;
             }
             Effect<Tonemapping>().mode.value = TonemappingMode.Neutral;
-            var bloom = Effect<Bloom>(); bloom.threshold.value = 1.05f; bloom.intensity.value = 0.3f;
-            var colour = Effect<ColorAdjustments>(); colour.saturation.value = -4; colour.contrast.value = 14; colour.postExposure.value = 0.12f;
+            var bloom = Effect<Bloom>(); bloom.threshold.value = 1; bloom.intensity.value = 0.45f; bloom.scatter.value = 0.72f; bloom.highQualityFiltering.value = true;
+            var colour = Effect<ColorAdjustments>(); colour.saturation.value = 5; colour.contrast.value = 22; colour.postExposure.value = 0.05f;
+            var tones = Effect<SplitToning>(); tones.shadows.value = new Color(0.47f, 0.49f, 0.53f); tones.highlights.value = new Color(0.53f, 0.51f, 0.47f); tones.balance.value = 10;
+            // Close to a man the far side of the yard is soft. YardCamera turns it on.
+            var depth = Effect<DepthOfField>(); depth.mode.value = DepthOfFieldMode.Gaussian; depth.gaussianMaxRadius.value = 1; depth.highQualitySampling.value = true; depth.active = false;
             var corners = Effect<Vignette>(); corners.intensity.value = 0.2f; corners.smoothness.value = 0.6f;
             EditorUtility.SetDirty(look);
             AssetDatabase.SaveAssets();
@@ -90,8 +95,7 @@ namespace Westward
             var eye = new GameObject("Камера", typeof(Camera), typeof(AudioListener), typeof(YardCamera));
             eye.tag = "MainCamera";
             var cam = eye.GetComponent<Camera>();
-            cam.fieldOfView = 34; cam.farClipPlane = 260; cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(0.93f, 0.85f, 0.72f);
+            cam.fieldOfView = 34; cam.farClipPlane = 260; cam.allowMSAA = true; cam.clearFlags = CameraClearFlags.Skybox;
             cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             cam.GetUniversalAdditionalCameraData().antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             var volume = new GameObject("Цвет").AddComponent<Volume>();
@@ -103,18 +107,21 @@ namespace Westward
             var game = new GameObject("Ранчо").AddComponent<RanchGame>();
             game.Hud = hud; game.Sun = sun; game.Eye = eye.GetComponent<YardCamera>();
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.56f, 0.6f, 0.76f);
-            RenderSettings.ambientEquatorColor = new Color(0.5f, 0.47f, 0.5f);
-            RenderSettings.ambientGroundColor = new Color(0.4f, 0.31f, 0.24f);
-            RenderSettings.fog = true; RenderSettings.fogMode = FogMode.Linear;
-            RenderSettings.fogColor = cam.backgroundColor;
-            RenderSettings.fogStartDistance = 72; RenderSettings.fogEndDistance = 175;
+            RenderSettings.skybox = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Sky.mat");
+            RenderSettings.fog = false; // the haze is in Air.hlsl
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
             var pipe = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
-            pipe.shadowDistance = 95;
+            pipe.shadowDistance = 95; pipe.msaaSampleCount = 4;
+            var raw = new SerializedObject(pipe); raw.FindProperty("m_MainLightShadowmapResolution").intValue = 4096; raw.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(pipe);
+            foreach (var part in AssetDatabase.LoadAllAssetsAtPath("Assets/Settings/PC_Renderer.asset"))
+            {
+                if (!part || part.GetType().Name != "ScreenSpaceAmbientOcclusion") continue;
+                var shade = new SerializedObject(part); shade.FindProperty("m_Settings.Intensity").floatValue = 1.1f; shade.FindProperty("m_Settings.Radius").floatValue = 0.5f;
+                shade.FindProperty("m_Settings.DirectLightingStrength").floatValue = 0.3f; shade.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(part);
+            }
             PlayerSettings.companyName = "Westward"; PlayerSettings.productName = "Путь на Запад";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.westward.ranch");
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
@@ -128,7 +135,7 @@ namespace Westward
         public static void BuildMac()
         {
             MakeScene();
-            var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, "Build/Ranch.app", BuildTarget.StandaloneOSX, BuildOptions.None);
+            var report = BuildPipeline.BuildPlayer(new[] { ScenePath }, System.Environment.GetEnvironmentVariable("RANCH_APP") ?? "Build/Ranch.app", BuildTarget.StandaloneOSX, BuildOptions.None);
             Debug.Log("BUILD " + report.summary.result + " " + report.summary.totalErrors);
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.totalErrors == 0 ? 0 : 1);
         }

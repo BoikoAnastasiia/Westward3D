@@ -5,7 +5,7 @@ namespace Westward.Rules
 {
     [Serializable] public class Span { public float from, to; }
     [Serializable] public class Kin { public string id, name; public int weight; public float grey; public Span girth, shoulders; }
-    [Serializable] public class OriginLooks { public string id; public string[] skins, hairs; }
+    [Serializable] public class OriginLooks { public string id, kin; public string[] skins, hairs; }
 
     /// <summary>What a person can look like. Filled from data/design/looks.json.</summary>
     [Serializable]
@@ -20,7 +20,9 @@ namespace Westward.Rules
     /// <summary>The body and the face. They never change what a person can do.</summary>
     public class Looks
     {
-        public string Build = "usual", Age = "middle", Hair = "short", Beard = "none", Skin, HairColour, Scarf;
+        public string Build = "usual", Age = "middle", Hair = "short", Beard = "none", Skin, HairColour, Scarf, Kin = "european";
+        /// <summary>The number from which the small things of the face are rolled.</summary>
+        public int Face = 3;
         public float Height = 1, Girth = 1, Shoulders = 1, Nose = 1, Jaw = 1, Grey;
         public bool Woman;
 
@@ -59,12 +61,13 @@ namespace Westward.Rules
                 Nose = In(t.nose) * (woman ? 0.85f : 1), Jaw = In(t.jaw) * (woman ? 0.92f : 1), Age = age.id, Grey = age.grey,
                 Skin = One(home.skins), HairColour = One(home.hairs), Hair = Pick(woman ? t.hair_women : t.hair_men).id,
                 Beard = woman ? "none" : Pick(t.beards).id, Scarf = One(t.scarves),
+                Kin = string.IsNullOrEmpty(home.kin) ? "european" : home.kin, Face = dice.Next(),
             };
         }
 
         /// <summary>The owner is always the man from the approved picture.</summary>
         public static Looks Owner() => new Looks
-            { Hair = "long", Beard = "full", Skin = "#D9A27C", HairColour = "#6A4630", Scarf = "#C8602F", Height = 1.03f, Girth = 1.05f, Shoulders = 1.08f, Nose = 1.15f };
+            { Age = "old", Grey = 0.72f, Hair = "long", Beard = "full", Skin = "#D9A27C", HairColour = "#6A4630", Scarf = "#C8602F", Height = 1.03f, Girth = 1.05f, Shoulders = 1.08f, Nose = 1.15f };
     }
 
     /// <summary>One outfit for all: everybody buys or makes the same. Upgrades are the three from outfit.json.</summary>

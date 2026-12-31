@@ -80,8 +80,8 @@ namespace Westward
                     // The same skin, hair, beard and clothes as the figure in the yard.
                     var l = who.Looks; bool full = l.Beard == "full" || l.Beard == "long";
                     string hair = "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Shapes.Hex(l.HairColour), Shapes.Hex("#C9C3B8"), l.Grey));
-                    string Dye(string hex) => who.Outfit.Guard ? "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Shapes.Hex(hex), Figure.Green, 0.6f)) : hex;
-                    string coat = who.IsOwner ? "#3B4763" : Dye(Figure.Vest), hat = who.IsOwner ? "#E6D9B8" : Dye(Figure.Felt), shirt = who.IsOwner ? "#E4D8BE" : Dye(Figure.Shirt);
+                    string Dye(string hex) => who.Outfit.Guard ? "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Shapes.Hex(hex), Human.Green, 0.6f)) : hex;
+                    string coat = who.IsOwner ? "#3B4763" : Dye(Human.Vest), hat = who.IsOwner ? "#E6D9B8" : Dye(Human.Felt), shirt = who.IsOwner ? "#E4D8BE" : Dye(Human.Shirt);
                     float w = 4.3f * Mathf.Lerp(1, l.Girth, 0.45f), body = 8 * Mathf.Lerp(1, l.Girth, 0.6f);
                     if (l.Hair == "long" || l.Hair == "braid") Shape(hair, 12 - w - 0.9f, 9, 12 + w + 0.9f, 9, 12 + w + 1.4f, 17.5f, 12 - w - 1.4f, 17.5f);
                     Dot(coat, 12, 25.5f, body); Shape(shirt, 10, 17, 14, 17, 12.8f, 24, 11.2f, 24); Shape(l.Scarf, 8, 16.2f, 16, 16.2f, 13, 19.6f, 12, 21.4f, 11, 19.6f);

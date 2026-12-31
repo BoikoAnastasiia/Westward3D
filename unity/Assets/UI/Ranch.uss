@@ -1,4 +1,5 @@
-.root { flex-grow: 1; font-size: 14px; color: #f3e4c6; }
+.root {
+    -unity-text-generator: standard; /* the advanced one sometimes throws letters of a system font all over the screen */ flex-grow: 1; font-size: 14px; color: #f3e4c6; }
 .row { flex-direction: row; align-items: center; }
 .icon { width: 19px; height: 19px; flex-shrink: 0; }
 .strip { position: absolute; left: 0; right: 0; top: 0; height: 36px; flex-direction: row; align-items: center; justify-content: center; background-color: rgba(43, 30, 21, 0.94); border-bottom-width: 2px; border-color: #8a6238; }

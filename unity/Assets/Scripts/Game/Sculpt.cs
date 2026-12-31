@@ -182,6 +182,15 @@ namespace Westward
             return this;
         }
 
+        /// <summary>A thin flat leaf, half the cost of Leaf.</summary>
+        public void Needle(Vector3 root, Vector3 tip, float width, Vector3 normal, string dark, string light, float swayRoot, float swayTip)
+        {
+            var d = tip - root; var side = Vector3.Cross(d, Vector3.up).normalized * width / 2; var mid = root + d * 0.4f;
+            float k = R(0.82f, 1.15f); Color a = Tone(Paint(dark), k), b = Tone(Paint(light), k); a.a = swayRoot; b.a = swayTip; var m = Color.Lerp(a, b, 0.45f); normal.Normalize();
+            var u = new Vector2(R(0, 9), R(0, 9)); Vector2 U(Vector3 p) => u + new Vector2(p.x + p.y, p.z);
+            Tri(root, mid - side, mid + side, normal, normal, normal, a, m, m, U(root), U(mid - side), U(mid + side)); Tri(mid - side, tip, mid + side, normal, normal, normal, m, b, m, U(mid - side), U(tip), U(mid + side));
+        }
+
         /// <summary>Unity turns very short vectors into zero, small parts need them.</summary>
         static Vector3 One(Vector3 a) { float len = Mathf.Sqrt(a.x * a.x + a.y * a.y + a.z * a.z); return len > 1e-18f ? a / len : Vector3.up; }
 

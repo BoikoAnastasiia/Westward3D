@@ -42,7 +42,7 @@ namespace Westward
             QualitySettings.vSyncCount = 0; int frames = Time.frameCount; float since = Time.realtimeSinceStartup;
             yield return new WaitForSeconds(2);
             Debug.Log($"SHOTS frames per second without limit: {(Time.frameCount - frames) / (Time.realtimeSinceStartup - since):0}");
-            QualitySettings.vSyncCount = 1;
+            Application.targetFrameRate = 60; // without waiting for the screen: a covered window must not stop the check
             yield return Shot("morning");
             // A drag that starts on the sign turns the yard and opens nothing.
             var spot = On(P("Родник"));
@@ -118,7 +118,14 @@ namespace Westward
             for (int i = 0; i < 3000 && me.Walks; i++) { if (!yard.Paths.Free(me.transform.localPosition)) through++; yield return null; }
             Debug.Log($"SHOTS behind the house: stands at {me.transform.localPosition}, frames inside walls {through}");
             me.Come(new Vector3(0, 0, -2)); while (me.Walks) yield return null;
+            // The owner is already chosen: one press on him brings the eye near, the next one back.
+            Vector2 Body(Walker w) => cam.WorldToScreenPoint(w.transform.position + Vector3.up * 1.2f);
+            yield return Tap(Body(me)); yield return new WaitForSeconds(1.5f); yield return Shot("owner-near");
+            Debug.Log($"SHOTS press on the owner: near {Eye.Follow == me.transform}, distance {Eye.Distance:0.0}");
+            yield return Tap(Body(me)); yield return new WaitForSeconds(1.5f); Debug.Log($"SHOTS second press: far {!Eye.Follow}, distance {Eye.Distance:0}");
+            yield return Tap(Hud.Spot("card-0")); yield return new WaitForSeconds(1); Debug.Log($"SHOTS press on his card: near {Eye.Follow == me.transform}"); Eye.ResetView(); yield return new WaitForSeconds(1);
             // Upgrades on the clothes, on and off.
+            Choose(Eli);
             yield return Tap(Hud.Spot("fit")); yield return new WaitForSeconds(1.5f);
             foreach (var part in new[] { "tough", "pouch", "guard" }) yield return Tap(Hud.Spot("fit-" + part));
             while (chosen.Walks) yield return null; yield return new WaitForSeconds(1); yield return Shot("fitting");
@@ -173,10 +180,10 @@ namespace Westward
             Application.Quit();
         }
 
-        /// <summary>Pictures of many different people, of the upgrades and of all pastimes.</summary>
+        /// <summary>Pictures of many different people, of every movement step by step, of the upgrades and of all pastimes.</summary>
         IEnumerator Gallery(string folder)
         {
-            Directory.CreateDirectory(folder); int n = 0; Hud.Hide(); Eye.enabled = false;
+            Directory.CreateDirectory(folder); int n = 0; Hud.Hide(); Eye.enabled = false; bool moves = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-moves") >= 0, people = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-people") >= 0;
             foreach (var w in walkers) w.gameObject.SetActive(false);
             IEnumerator Shot(string name, Vector3 at, float turn, float tilt, float far)
             {
@@ -190,43 +197,45 @@ namespace Westward
                 var w = Walker.Make(show, new Person { Name = "Показ" + show.childCount, IsOwner = owner, Looks = l, Outfit = o }, at, yard.Paths); w.Chosen = true; return w;
             }
             void Clear() { foreach (Transform t in show) { t.gameObject.SetActive(false); Destroy(t.gameObject); } }
+            // A row of the owners (or of fat men), each in his own moment.
+            IEnumerator Row(string name, float turn, bool owner, params System.Func<Build, Stance>[] all)
+            {
+                var fat = new Looks { Height = 1, Girth = 1.5f, Age = "middle", Skin = "#D9A27C", HairColour = "#5A3A24", Scarf = "#A33B2A", Face = 77 };
+                for (int i = 0; i < all.Length; i++) { var w = One(owner ? Looks.Owner() : fat, new Outfit(), new Vector3((i - (all.Length - 1) / 2f) * 1.25f, 0, -4), owner); w.transform.localRotation = Quaternion.Euler(0, turn, 0); w.Freeze(all[i]); }
+                yield return Shot(name, new Vector3(0, 0.95f, -4), 0, 5, all.Length * 1.27f); Clear();
+            }
+            System.Func<Build, Stance> Gesture(int what) => b => { for (float t = 0; t < 900; t += 0.25f) if (Stance.Doing(t, 0) == what && Mathf.Repeat(t, 8.5f) > (what == 6 ? 1.9f : 1.6f)) return Stance.Stand(t, 0, b); return default; };
+            if (moves || !people)
+            {
+                yield return Row("gestures", 180, true, Gesture(0), Gesture(2), Gesture(4), Gesture(5), Gesture(6), Gesture(7)); yield return Row("gestures-side", 125, true, Gesture(0), Gesture(2), Gesture(4), Gesture(5), Gesture(6), Gesture(7)); yield return Row("gestures-fat", 180, false, Gesture(0), Gesture(2), Gesture(4), Gesture(3), Gesture(6), Gesture(7));
+                System.Func<Build, Stance> Go(int i, float fast) => b => Stance.Walk(i / 8f, fast, Mathf.Lerp(1.4f, 2.75f, fast), false, b); var steps = new System.Func<Build, Stance>[8];
+                foreach (float fast in new[] { 0f, 1f }) { for (int i = 0; i < 8; i++) steps[i] = Go(i, fast); yield return Row(fast > 0 ? "run" : "walk", 90, true, steps); }
+                for (int i = 0; i < 8; i++) { float k = new[] { 0, 0.2f, 0.36f, 0.5f, 0.66f, 0.85f, 0.94f, 0.999f }[i]; steps[i] = b => Stance.Chop(k, b); }
+                yield return Row("chop", 180, true, steps); yield return Row("chop-side", 90, true, steps);
+                yield return Row("work", 135, true, b => Stance.Nail(0.62f, b), b => Stance.Nail(0.999f, b), b => Stance.Walk(0.1f, 0.5f, 2, true, b), b => Stance.Walk(0.1f, 1, 2.7f, false, b).ToolOnShoulder(), b => Stance.Walk(0.4f, 0.6f, 2, false, b).SackOnShoulder());
+                foreach (var way in new[] { Rest.Way.Whittle, Rest.Way.Doze, Rest.Way.Lie }) { var rest = yard.Rests.Find(r => r.Kind == way); var w = One(Looks.Owner(), new Outfit(), rest.At, true); w.StartResting(rest); yield return Shot(way.ToString(), rest.At + Vector3.up * 0.5f, way == Rest.Way.Lie ? rest.Turn + 125 : 28, 22, 3.6f); w.gameObject.SetActive(false); }
+                { var trunk = yard.Firewood[0].transform.localPosition; var w = One(Looks.Owner(), new Outfit(), trunk + new Vector3(1.6f, 0, 0), true); w.Do(trunk, 1.35f, 1.8f, true, 50, () => { }, () => { }); yield return new WaitForSeconds(0.45f); for (int i = 0; i < 2; i++) yield return Shot("chop-tree", w.transform.position + Vector3.up, 205, 10, 4); Clear(); }
+            }
+            if (moves) { Application.Quit(); yield break; }
             var dice = new System.Random(5); var all = new System.Collections.Generic.List<Looks>();
             string[] from = { "english", "african_american", "mexican", "irish", "chinese", "scandinavian", "german" };
             for (int i = 0; i < 14; i++) all.Add(Looks.Roll(looks, dice, from[i % 7], i == 3 || i == 9, all));
-            foreach (int i in new[] { 5, 8 }) while (all[i].Build != "stout") all[i] = Looks.Roll(looks, dice, from[i % 7], false);
-            while (all[4].Build != "thin") all[4] = Looks.Roll(looks, dice, from[4], false);
+            One(Looks.Owner(), new Outfit(), new Vector3(0, 0, -4), true); yield return Shot("owner-face", new Vector3(0, 1.68f, -4), 24, -4, 1.3f); yield return Shot("owner-back", new Vector3(0, 1.1f, -4), 215, 6, 3.6f); Clear();
             for (int half = 0; half < 2; half++)
             {
                 for (int i = 0; i < 7; i++) One(all[half * 7 + i], new Outfit(), new Vector3((i - 3) * 1.05f, 0, -4));
-                yield return Shot("people", new Vector3(0, 1.05f, -4), 0, 8, 6.6f);
-                yield return Shot("faces", new Vector3(-1.6f, 1.75f, -4), 0, 4, 2.6f); yield return Shot("faces", new Vector3(1.6f, 1.75f, -4), 0, 4, 2.6f);
-                Clear();
+                yield return Shot("people", new Vector3(0, 1.05f, -4), 0, 6, 6.6f); yield return Shot("faces", new Vector3(-1.6f, 1.7f, -4), 0, 4, 2.6f); yield return Shot("faces", new Vector3(1.6f, 1.7f, -4), 0, 4, 2.6f); Clear();
             }
-            One(Looks.Owner(), new Outfit(), new Vector3(-1, 0, -4), true); var back = One(Looks.Owner(), new Outfit(), new Vector3(0.4f, 0, -4), true); back.transform.localRotation = Quaternion.Euler(0, 20, 0);
-            yield return Shot("owner", new Vector3(-0.3f, 1.1f, -4), 0, 8, 5); yield return Shot("owner-face", new Vector3(-1, 1.8f, -4), 18, 4, 2);
-            Clear();
+            // From the shortest to the tallest, from the thinnest to the fattest.
+            { int i = 0; foreach (var (tall, wide, age, beard) in new[] { (0.88f, 0.8f, "middle", "none"), (0.89f, 1.56f, "old", "full"), (0.97f, 1.26f, "middle", "none"), (1f, 1f, "young", "none"), (1.06f, 1.5f, "middle", "full"), (1.12f, 0.8f, "old", "none"), (1.12f, 1.58f, "young", "none") }) One(new Looks { Height = tall, Girth = wide, Age = age, Beard = beard, Grey = age == "old" ? 0.75f : 0, Skin = "#D9A27C", HairColour = "#5A3A24", Scarf = looks.scarves[i], Face = i * 7919 + 11 }, new Outfit(), new Vector3((i++ - 3) * 1.15f, 0, -4)); }
+            yield return Shot("sizes", new Vector3(0, 1.05f, -4), 0, 6, 8); Clear();
             for (int turn = 0; turn < 2; turn++)
             {
                 for (int i = 0; i < 5; i++) One(all[0], new Outfit { Tough = i == 1 || i == 4, Pouch = i == 2 || i == 4, Guard = i == 3 || i == 4 }, new Vector3((i - 2) * 1.2f, 0, -4)).transform.localRotation = Quaternion.Euler(0, turn == 0 ? 165 : 20, 0);
                 yield return Shot("upgrades", new Vector3(0, 1.05f, -4), 0, 8, 5.4f);
-                if (turn == 0) yield return Shot("upgrades-close", new Vector3(1.8f, 1.15f, -4), 0, 6, 4);
+                if (turn == 0) yield return Shot("upgrades-close", new Vector3(1.8f, 1.15f, -4), 0, 6, 3.4f);
                 Clear();
             }
-            var kinds = new[] { Rest.Way.Lie, Rest.Way.Whittle, Rest.Way.Doze };
-            for (int i = 0; i < 3; i++)
-            {
-                var rest = yard.Rests.Find(r => r.Kind == kinds[i]); var w = One(all[i * 2 + 1 == 3 ? 4 : i * 2], new Outfit(), rest.At); w.StartResting(rest);
-                yield return Shot(kinds[i].ToString(), rest.At + Vector3.up * 0.5f, kinds[i] == Rest.Way.Lie ? rest.Turn + 125 : 28, 24, 4.6f);
-            }
-            var stout = all.Find(l => l.Build == "stout" && !l.Woman) ?? all[0];
-            for (int i = 0; i < 4; i++) { var w = One(i % 2 == 0 ? all[0] : stout, new Outfit(), new Vector3(-4 + i * 1.4f, 0, -5)); w.Come(new Vector3(4 + i * 1.4f, 0, -5)); }
-            yield return new WaitForSeconds(0.35f); yield return Shot("run", new Vector3(0.5f, 1, -5), 0, 10, 8);
-            Clear();
-            var tree = yard.Firewood[0].transform.localPosition; var man = One(all[0], new Outfit(), tree + new Vector3(1.6f, 0, 0)); man.Do(tree, 1.35f, 1.8f, true, 50, () => { }, () => { });
-            yield return new WaitForSeconds(0.45f); for (int i = 0; i < 2; i++) yield return Shot("chop", man.transform.position + Vector3.up, 205, 12, 5);
-            Clear();
-            var own = One(Looks.Owner(), new Outfit(), new Vector3(0, 0, -5), true); own.Come(new Vector3(5, 0, -5));
-            yield return new WaitForSeconds(0.3f); yield return Shot("owner-run", new Vector3(2.4f, 1, -5), 0, 10, 6);
             Application.Quit();
         }
     }

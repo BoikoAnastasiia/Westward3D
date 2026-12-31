@@ -1,5 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Westward
 {
@@ -12,10 +14,11 @@ namespace Westward
         [System.NonSerialized] public bool Dragging;
         /// <summary>Stays with this man until the player moves the view.</summary>
         [System.NonSerialized] public Transform Follow;
-        float turn, tilt, distance;
+        float turn, tilt, distance, rise = 1;
         Vector3 look;
 
-        void Start() { Snap(); }
+        DepthOfField depth;
+        void Start() { var all = FindFirstObjectByType<Volume>(); if (all) all.profile.TryGet(out depth); Snap(); }
         public void Snap() { turn = Turn; tilt = Tilt; distance = Distance; look = Look; Apply(); }
 
         public void ResetView() { Follow = null; Turn = -28; Tilt = 40; Distance = 58; Look = new Vector3(5.6f, 0, 2.8f); }
@@ -47,18 +50,22 @@ namespace Westward
                 if (wheel != 0) Distance *= Mathf.Exp(-Mathf.Clamp(wheel, -3, 3) * 0.06f);
             }
             if (Follow) Look = Follow.position;
-            Tilt = Mathf.Clamp(Tilt, 12, 75); Distance = Mathf.Clamp(Distance, 5, 74);
+            Tilt = Mathf.Clamp(Tilt, Follow ? 2 : 12, 75); Distance = Mathf.Clamp(Distance, Follow ? 1.8f : 5, 74);
             Look = new Vector3(Mathf.Clamp(Look.x, -22, 24), 0, Mathf.Clamp(Look.z, -19, 30));
             float k = 1 - Mathf.Exp(-10 * dt);
             turn = Mathf.Lerp(turn, Turn, k); tilt = Mathf.Lerp(tilt, Tilt, k);
             distance = Mathf.Lerp(distance, Distance, k); look = Vector3.Lerp(look, Look, k);
+            // Beside a man the eye goes from his chest to his face.
+            rise = Mathf.Lerp(rise, Follow ? Mathf.Lerp(1.68f, 1, Mathf.InverseLerp(2, 6, Distance)) : 1, k);
             Apply();
         }
 
         void Apply()
         {
             transform.rotation = Quaternion.Euler(tilt, turn, 0);
-            transform.position = look + Vector3.up - transform.forward * distance;
+            transform.position = look + Vector3.up * rise - transform.forward * distance;
+            if (!depth) return;
+            depth.active = Follow && distance < 9; depth.gaussianStart.value = distance * 1.5f; depth.gaussianEnd.value = distance * 1.5f + 14;
         }
     }
 }

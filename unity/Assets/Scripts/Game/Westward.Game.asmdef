@@ -1,1 +1,11 @@
-{"name": "Westward.Game", "rootNamespace": "Westward", "references": ["Westward.Rules", "Unity.InputSystem"], "autoReferenced": true}
+{
+    "name": "Westward.Game",
+    "rootNamespace": "Westward",
+    "references": [
+        "Westward.Rules",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
+    "autoReferenced": true
+}

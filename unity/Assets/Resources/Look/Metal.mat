@@ -32,10 +32,13 @@ Material:
     - _Cull: 2
     - _Foot: 1
     - _Glow: 0
-    - _Shine: 0.6
+    - _Metal: 0.75
+    - _Relief: 0.002
+    - _Rough: 0.36
     - _Strength: 0.5
     - _Surface: 0
     - _Sway: 0
+    - _Through: 0
     - _Wrap: 0.1
     m_Colors:
     - _Mortar: {r: 0.7607843, g: 0.65882355, b: 0.54901963, a: 1}

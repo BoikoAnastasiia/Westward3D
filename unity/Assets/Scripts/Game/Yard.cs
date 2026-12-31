@@ -385,19 +385,20 @@ namespace Westward
                 if (Clear(x, z, 4) && (x < -21 || x > 23 || z > 25 || z < -16)) Plants.Bush(g, On(x, z), R(0.8f, 1.5f), i);
             }
             // Grass grows where the ground is painted green.
+            Plants.Lawn(g, (x, z) => Clear(x, z, -0.2f));
             var grass = new Sculpt(Kind.Leaf, 22); var flowers = new Sculpt(Kind.Leaf, 23);
-            for (int i = 0; i < 19000; i++)
+            for (int i = 0; i < 5000; i++)
             {
                 float x = R(-40, 36), z = R(-36, 40), thick = Land.Grass(x, z);
                 if (thick < R(0.35f, 0.85f) || !Clear(x, z, R(-0.3f, 2))) continue;
                 Plants.Grass(grass, On(x, z), R(0.55f, 1.15f), 4, thick < 0.6f);
-                if (i % 60 != 0) continue;
+                if (i % 16 != 0) continue;
                 string hex = flowers.Pick("#E9D9B0", "#E0B040", "#B98CC0", "#D8785A");
-                for (int k = 0; k < 4; k++)
+                for (int k = 0; k < 9; k++)
                 {
-                    var at = On(x + R(-0.5f, 0.5f), z + R(-0.5f, 0.5f)); var top = at + Vector3.up * R(0.35f, 0.6f);
-                    flowers.Leaf(at, top, 0.03f, 0, Vector3.up, "#6B7336", "#8E9446", 0, 0.9f);
-                    for (int q = 0; q < 5; q++) { float a = q * 1.257f; flowers.Leaf(top, top + new Vector3(Mathf.Cos(a), 0.35f, Mathf.Sin(a)) * 0.12f, 0.09f, 0.01f, Vector3.up, "#C98F2E", hex, 0.9f, 0.9f); }
+                    var at = On(x + R(-0.5f, 0.5f), z + R(-0.5f, 0.5f)); var top = at + Vector3.up * R(0.2f, 0.45f);
+                    flowers.Leaf(at, top, 0.014f, 0, Vector3.up, "#6B7336", "#8E9446", 0, 0.9f);
+                    for (int q = 0; q < 5; q++) { float a = q * 1.257f; flowers.Leaf(top, top + new Vector3(Mathf.Cos(a), 0.35f, Mathf.Sin(a)) * 0.05f, 0.036f, 0.005f, Vector3.up, "#C98F2E", hex, 0.9f, 0.9f); }
                 }
             }
             for (int i = 0; i < 70; i++) { float x = R(-9.2f, 9.2f); if (Mathf.Abs(x) > 2.9f) Plants.Grass(grass, new Vector3(x, 0, 5.5f + R(-0.25f, 0.2f)), R(0.7f, 1.4f), 5, i % 3 == 0); }

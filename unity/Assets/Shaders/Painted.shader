@@ -1,4 +1,4 @@
-// Everything in the yard: a painted detail texture over the vertex colour, soft light and coloured shadows.
+// Everything in the yard: a painted detail texture over the vertex colour. The same texture gives relief, so light plays on every board and stone.
 Shader "Westward/Painted"
 {
     Properties
@@ -8,7 +8,10 @@ Shader "Westward/Painted"
         _Strength ("Detail strength", Range(0, 1.5)) = 0.8
         _Mortar ("Mortar colour", Color) = (0.7, 0.62, 0.52, 1)
         _Wrap ("Soft light", Range(0, 1)) = 0.2
-        _Shine ("Shine", Range(0, 1)) = 0
+        _Relief ("Relief in metres", Range(0, 0.1)) = 0.004
+        _Rough ("Roughness", Range(0.05, 1)) = 0.8
+        _Metal ("Metal", Range(0, 1)) = 0
+        _Through ("Light through the leaf", Range(0, 1)) = 0
         _Glow ("Glow", Range(0, 3)) = 0
         _Sway ("Wind", Range(0, 1)) = 0
         _Foot ("Earthy foot", Range(0, 1)) = 1
@@ -22,15 +25,16 @@ Shader "Westward/Painted"
 
         HLSLINCLUDE
         #pragma target 3.5
-        #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_WATER
+        #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_WATER _SURFACE_FACE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/PackNormalsTexture.hlsl"
+        #include "Air.hlsl"
 
         TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
         CBUFFER_START(UnityPerMaterial)
-            float4 _Tile; half4 _Mortar; float _Strength, _Wrap, _Shine, _Glow, _Sway, _Foot, _Cull, _Surface;
+            float4 _Tile; half4 _Mortar; float _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface;
         CBUFFER_END
 
         struct Input
@@ -41,7 +45,7 @@ Shader "Westward/Painted"
         struct Drawn
         {
             float4 clip : SV_POSITION; float3 world : TEXCOORD0; half3 normal : TEXCOORD1; float2 uv : TEXCOORD2;
-            half4 color : COLOR; float4 land : TEXCOORD3; half fog : TEXCOORD4;
+            half4 color : COLOR; float4 land : TEXCOORD3;
         };
 
         float3 Wind(float3 p, half bend)
@@ -58,7 +62,6 @@ Shader "Westward/Painted"
             o.clip = TransformWorldToHClip(o.world);
             o.normal = TransformObjectToWorldNormal(v.normal);
             o.uv = v.uv; o.color = v.color; o.land = v.land;
-            o.fog = ComputeFogFactor(o.clip.z);
             return o;
         }
 
@@ -76,13 +79,23 @@ Shader "Westward/Painted"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_fog
+
+            /// Turns the normal by the slope of the relief, which is given at this pixel and one pixel to the right and up.
+            half3 Bump(float3 world, half3 n, half here, half right, half above, float metres)
+            {
+                float3 x = ddx(world), y = ddy(world), a = cross(y, n), b = cross(n, x); float size = dot(x, a);
+                float3 slope = sign(size) * ((right - here) * a + (above - here) * b) * metres;
+                return normalize(abs(size) * n - slope);
+            }
+            half Height(half4 d) { return d.r - d.g * 0.9; }
+            half Soil(float2 p) { return Tex(p / 3.1).r * 0.55 + Tex(p.yx / 1.07).r * 0.45; }
 
             half4 Frag(Drawn i, bool front : SV_IsFrontFace) : SV_Target
             {
                 half3 n = SafeNormalize(i.normal);
                 if (!front && _Surface > 0.5) n = -n;
-                half3 paint; half shine = _Shine; half ruts = 1;
+                half3 paint; half rough = _Rough;
+                float3 px = ddx(i.world), py = ddy(i.world);
                 #if defined(_SURFACE_GROUND)
                     // land: distance to a path, to the stream, to the edge of the yard, thickness of the grass
                     half big = Tex(i.world.xz / 23).r, mid = Tex(i.world.zx / 8.3).r, fine = Tex(i.world.xz / 3.1).r;
@@ -102,6 +115,11 @@ Shader "Westward/Painted"
                     half bank = 1 - smoothstep(2.5, 4.3, i.land.y + edge * 0.35), wet = 1 - smoothstep(2.1, 2.9, i.land.y + edge * 0.12);
                     paint = lerp(paint, S(158, 108, 80) * (0.7 + fine * 0.6), bank * 0.85);
                     paint = lerp(paint, S(96, 62, 46) * (0.8 + fine * 0.4), wet);
+                    // trodden earth, small stones, damp shine by the water
+                    half grain = Tex(i.world.xz / 1.07).r, stone = smoothstep(0.66, 0.74, Tex(i.world.zx / 0.83).r) * smoothstep(0.5, 0.62, mid) * (1 - green);
+                    paint *= lerp(1, 0.62 + grain * 0.76, 0.6); paint = lerp(paint, S(196, 178, 152) * (0.7 + grain * 0.6), stone * 0.6);
+                    n = Bump(i.world, n, Soil(i.world.xz), Soil(i.world.xz + px.xz), Soil(i.world.xz + py.xz), 0.03);
+                    rough = lerp(0.9, 0.3, wet);
                 #elif defined(_SURFACE_WATER)
                     float2 flow = float2(i.uv.x - _Time.y * 0.55, i.uv.y);
                     half a = Tex(flow * float2(0.16, 0.42)).r, b = Tex(flow * float2(0.31, 0.7) + float2(_Time.y * 0.05, 0.37)).r;
@@ -110,9 +128,17 @@ Shader "Westward/Painted"
                     half ripple = smoothstep(0.58, 0.72, a * 0.55 + b * 0.5);
                     paint = lerp(paint, S(176, 214, 204), ripple * 0.55);
                     paint = lerp(paint, S(226, 236, 222), smoothstep(0.78, 0.98, side + (b - 0.5) * 0.7 + (a - 0.5) * 0.4) * 0.5);
-                    n = normalize(half3((a - 0.5) * 0.7, 1, (b - 0.5) * 0.7));
+                    float2 w = i.world.xz; float t = _Time.y;
+                    half2 wave = half2(Tex(w / 2.3 + float2(t * 0.09, t * 0.05)).r, Tex(w / 1.9 - float2(t * 0.07, t * 0.1)).r) + half2(Tex(w / 0.8 + t * 0.12).r, Tex(w / 0.9 - t * 0.11).r) * 0.6 - 0.8;
+                    n = normalize(half3(wave.x * 0.34, 1, wave.y * 0.34));
+                #elif defined(_SURFACE_FACE)
+                    // the face is a picture, the vertex colour turns it to the skin of this person
+                    half4 d = Tex(i.uv); paint = d.rgb * i.color.rgb;
+                    n = Bump(i.world, n, d.g, Tex(i.uv + ddx(i.uv)).g, Tex(i.uv + ddy(i.uv)).g, _Relief);
                 #else
-                    half4 d = Tex(i.uv / _Tile.xy);
+                    float2 uv = i.uv / _Tile.xy; half4 d = Tex(uv);
+                    n = Bump(i.world, n, Height(d), Height(Tex(uv + ddx(uv))), Height(Tex(uv + ddy(uv))), _Relief);
+                    rough = saturate(_Rough + (0.5 - d.r) * 0.35);
                     half patch = Tex(i.world.xz / 7 + i.world.y / 9).r;
                     paint = lerp(i.color.rgb, _Mortar.rgb, d.g);
                     paint *= lerp(1, d.r * 2, _Strength);
@@ -128,13 +154,32 @@ Shader "Westward/Painted"
                     ao = f.indirectAmbientOcclusion;
                 #endif
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.world), i.world, half4(1, 1, 1, 1));
-                half lit = saturate(dot(n, sun.direction) * (1 - _Wrap) + _Wrap) * sun.shadowAttenuation;
-                half3 c = paint * (sun.color * lit * lerp(1, ao, 0.35) + SampleSH(n) * ao);
-                half3 eye = normalize(GetWorldSpaceViewDir(i.world));
-                half spark = pow(saturate(dot(n, normalize(sun.direction + eye))), 60);
-                c += sun.color * spark * shine * sun.shadowAttenuation;
+                half shade = sun.shadowAttenuation * CloudShade(i.world, sun.direction), facing = dot(n, sun.direction);
+                half3 eye = normalize(GetWorldSpaceViewDir(i.world)), sky = SampleSH(n) * ao;
+                half rim = pow(1 - saturate(dot(n, eye)), 4);
+                #if defined(_SURFACE_FACE)
+                    // blood under the skin: the edge of the shadow is red
+                    half3 soft = half3(0.45, 0.22, 0.14), lit = saturate((facing + soft) / (1 + soft)) * shade;
+                #else
+                    half lit = saturate(facing * (1 - _Wrap) + _Wrap) * shade;
+                #endif
+                half3 c = paint * (sun.color * lit * lerp(1, ao, 0.35) + sky);
+                // sunlight through leaves and grass
+                c += paint * sun.color * shade * _Through * (saturate(-facing) * 0.7 + pow(saturate(dot(-eye, sun.direction)), 3) * 0.8) * half3(1.1, 1, 0.55);
+                // the gloss of the sun and of the sky
+                half3 halfway = normalize(sun.direction + eye), base = lerp(0.04, paint, _Metal);
+                half rr = rough * rough, nh = saturate(dot(n, halfway)), lh = saturate(dot(sun.direction, halfway)), q = nh * nh * (rr * rr - 1) + 1.0001;
+                half3 gloss = base * min(rr * rr / (q * q * max(0.1, lh * lh) * (rough * 4 + 2)), 24) * saturate(facing) * shade;
+                c += sun.color * gloss;
+                #if defined(_SURFACE_WATER)
+                    float3 back = reflect(-eye, n); back.y = abs(back.y);
+                    c = lerp(c, Air(back, sun.direction) * (0.75 + 0.25 * shade), 0.1 + 0.75 * pow(1 - saturate(dot(n, eye)), 3));
+                #else
+                    half bright = saturate(dot(paint, half3(0.6, 0.8, 0.6)) * 4 + 0.15); // black hair must not turn blue
+                    c += _SkyTop.rgb * bright * (base * (1 - rough) * 1.2 + rim * (1 - rough * 0.6) * 0.16 * saturate(1 - _Through * 3)) * ao;
+                #endif
                 c += paint * _Glow;
-                return half4(MixFog(c, i.fog), 1);
+                return half4(Haze(c, i.world, sun.direction), 1);
             }
             ENDHLSL
         }

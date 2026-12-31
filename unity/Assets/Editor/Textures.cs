@@ -114,18 +114,18 @@ namespace Westward
             c = new Canvas(4); c.Dabs(420, 52, 26, 0.5f, 0.5f, 0.38f, 0.62f, 0.7f); c.Dabs(900, 22, 7, 0.3f, 0.6f, 0.33f, 0.68f, 0.55f); c.Dabs(700, 3, 2, 0, 3, 0.25f, 0.8f, 0.6f);
             for (int i = 0; i < 12; i++) c.Crack(c.R(0, N), c.R(0, N), c.R(0, 6), (int)c.R(12, 40), 0.35f, 2.2f);
             c.Save("Stone");
-            // Cloth, leather with scuffs, and cloth with the drips of the green solution. Down is towards smaller x.
+            // Cloth, leather with scuffs, and cloth with the drips of the green solution. Down is towards bigger y.
             c = new Canvas(7); c.Weave(); c.Save("Cloth");
             c = new Canvas(8); c.Dabs(260, 60, 40, 0, 3, 0.36f, 0.62f, 0.55f); c.Dabs(900, 12, 7, 0, 3, 0.34f, 0.66f, 0.4f); c.Dabs(260, 26, 1.5f, 0.4f, 0.9f, 0.68f, 0.86f, 0.5f);
             for (int i = 0; i < 26; i++) c.Crack(c.R(0, N), c.R(0, N), c.R(0, 6), (int)c.R(5, 16), 0.4f, 1.4f);
             c.Save("Leather");
             c = new Canvas(9); c.Weave();
-            for (int i = 0; i < 44; i++)
+            for (int i = 0; i < 34; i++)
             {
-                float x = c.R(0, N), y = c.R(0, N), r = c.R(4, 8.5f), len = c.R(60, 260), wave = c.R(0, 6);
-                for (int k = 0; k < 4; k++) c.Drop(x + c.R(-6, 14), y + c.R(-12, 12), c.R(6, 13), c.R(0.4f, 0.65f));
-                for (float s = 0; s < len; s += 2) c.Drop(x - s, y + Mathf.Sin(s * 0.03f + wave) * 4, r * Mathf.Lerp(1, 0.55f, s / len), 0.85f);
-                c.Drop(x - len, y + Mathf.Sin(len * 0.03f + wave) * 4, r * 1.15f, 1);
+                float x = c.R(0, N), y = c.R(0, N), r = c.R(3, 6.5f), len = c.R(60, 240), wave = c.R(0, 6);
+                for (int k = 0; k < 4; k++) c.Drop(x + c.R(-12, 12), y + c.R(-14, 6), c.R(5, 12), c.R(0.25f, 0.45f));
+                for (float s = 0; s < len; s += 2) c.Drop(x + Mathf.Sin(s * 0.03f + wave) * 3, y + s, r * Mathf.Lerp(1, 0.55f, s / len), 0.55f);
+                c.Drop(x + Mathf.Sin(len * 0.03f + wave) * 3, y + len, r * 1.1f, 0.7f);
             }
             c.Save("Drips");
             // Brick: 4 by 8, every brick its own tone, crumbled corners.

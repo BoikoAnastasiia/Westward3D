@@ -48,9 +48,9 @@ namespace Westward
             for (int i = 0; i < homes.Length; i++) { var w = Walker.Make(yard.transform, ranch.People[i], homes[i], yard.Paths); w.FindRest = yard.FreeRest; walkers.Add(w); }
             // The hired men are free in the morning: one lies in the grass, one cuts a stick on the log.
             walkers[1].StartResting(yard.Rests.Find(r => r.Kind == Rest.Way.Lie)); walkers[2].StartResting(yard.Rests[0]);
-            Hud.Build(ranch, yard.Places, EndDay, by => Eye.Turn += by, Choose, Fit);
+            Hud.Build(ranch, yard.Places, EndDay, by => Eye.Turn += by, Press, Fit);
             flag = Shapes.Ring(yard.transform, Vector3.zero, 0.3f, "#FFD66B"); flag.SetActive(false);
-            Hud.Say("Выбери человека и нажми, куда идти или что сделать");
+            Hud.Say("Выбери человека и нажми, куда идти. Ещё раз на него — посмотреть вблизи");
             Choose(ranch.Owner);
             Redraw();
             SetSun(8);
@@ -64,7 +64,7 @@ namespace Westward
             float hour = 8 + (ranch.Numbers.HoursInDay - ranch.People[0].HoursLeft);
             SetSun(Mathf.MoveTowards(sunHour, hour, Time.deltaTime * 2));
             if ((puff -= Time.deltaTime) < 0) { puff = 0.45f; Bits.Smoke(yard.transform, new Vector3(5.4f, 8.3f, 14.3f)); }
-            if (fitting) chosen.Face(Eye.transform.position);
+            if (fitting || Eye.Follow == chosen.transform) chosen.Face(Eye.transform.position);
             var mouse = Mouse.current;
             Place now = null; Walker man = null; Vector3? ground = null;
             if (flagLife > 0 && (flagLife -= Time.deltaTime) <= 0) flag.SetActive(false);
@@ -81,8 +81,8 @@ namespace Westward
                 }
                 // Open on release: a panel opened on press would catch the same click with its buttons.
                 if (mouse.leftButton.wasPressedThisFrame) { pressed = now; pressedMan = man; pressedYard = !ui; pressedAt = at; }
-                if (mouse.leftButton.isPressed && pressedYard && (at - pressedAt).magnitude > 8) Eye.Dragging = true;
-                if (mouse.leftButton.wasReleasedThisFrame && pressedYard && !Eye.Dragging && !ui && pressed == now && pressedMan == man) { if (man) Choose(man.Who); else if (now) Open(now); else if (open) Close(); else if (ground != null) Come(ground.Value); }
+                if (mouse.leftButton.isPressed && pressedYard && (at - pressedAt).magnitude > Mathf.Max(8, Screen.height * 0.012f)) Eye.Dragging = true;
+                if (mouse.leftButton.wasReleasedThisFrame && pressedYard && !Eye.Dragging && !ui && pressed == now && pressedMan == man) { if (man) Press(man.Who); else if (now) Open(now); else if (open) Close(); else if (ground != null) Come(ground.Value); }
                 if (!mouse.leftButton.isPressed) Eye.Dragging = false;
             }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Close();
@@ -96,10 +96,25 @@ namespace Westward
         {
             sunHour = hour;
             float t = (hour - 8) / 12;
-            Sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(50, 14, t * t), Mathf.Lerp(-45, 62, t), 0);
-            Sun.color = Color.Lerp(Shapes.Hex("#FFEBC8"), Shapes.Hex("#FF9C57"), t * t);
-            Sun.intensity = Mathf.Lerp(1.75f, 1.3f, t);
+            Sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(43, 12, t * t), Mathf.Lerp(-45, 62, t), 0);
+            Sun.color = Color.Lerp(Shapes.Hex("#FFEBD0"), Shapes.Hex("#FF9450"), t * t); Sun.intensity = Mathf.Lerp(2.25f, 1.7f, t);
+            // The sky, the light from it and the haze change together.
+            Color Sky(string day, string evening) => Color.Lerp(Shapes.Hex(day), Shapes.Hex(evening), t * t).linear;
+            Shader.SetGlobalColor("_SkyTop", Sky("#7FA3C4", "#6A7296")); Shader.SetGlobalColor("_SkyLow", Sky("#DCD8CB", "#D8AE96")); Shader.SetGlobalColor("_SkyWarm", Sky("#F6E3BC", "#FFB26E"));
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.55f, 0.59f, 0.68f), new Color(0.5f, 0.48f, 0.66f), t); RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.47f, 0.45f, 0.47f), new Color(0.5f, 0.4f, 0.42f), t);
+            RenderSettings.ambientGroundColor = new Color(0.4f, 0.3f, 0.22f);
         }
+
+        /// <summary>The first press chooses a man, the second one brings the eye to him and then back.</summary>
+        void Press(Person who)
+        {
+            bool near = Eye.Follow, same = chosen && chosen.Who == who;
+            if (!same) Choose(who);
+            if (fitting) return;
+            if (near && same) Eye.ResetView(); else if (near || same) Near();
+        }
+
+        void Near() { if (!Eye.Follow) { Eye.Distance = 4.2f; Eye.Tilt = 8; } Eye.Follow = chosen.transform; }
 
         void Choose(Person who)
         {
@@ -139,7 +154,6 @@ namespace Westward
 
         void ShowFitting()
         {
-            if (chosen.Who.IsOwner) { var other = walkers.Find(w => !w.Who.IsOwner && !w.Gone); if (other) { Choose(other.Who); return; } }
             Hud.ShowFitting(chosen.Who);
             if (chosen.Gone || chosen.AtChores) return;
             if (chosen.Rest != null) chosen.Come(chosen.Home);

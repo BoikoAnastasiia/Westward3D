@@ -34,13 +34,13 @@ namespace Westward
                         var root = Vector3.up * (y + s.R(0, 0.12f)); var tip = root + outward * len + Vector3.down * len * s.R(0.42f, 0.62f);
                         var soft = outward + Vector3.up * 0.75f;
                         string dark = s.Pick("#24402F", "#2B4630"), light = s.Pick("#55744A", "#658049", "#4A6A45");
-                        s.Leaf(root, tip, len * 0.26f, len * 0.07f, soft, dark, light, 0.05f, 0.35f);
-                        // Side twigs make the ragged edge.
-                        for (int f = 0; f < 4; f++)
+                        s.Leaf(root, tip, len * 0.1f, len * 0.04f, soft, dark, light, 0.05f, 0.35f);
+                        // Many thin side twigs make the feathery paw.
+                        for (int f = 0; f < 14; f++)
                             foreach (int d in new[] { -1, 1 })
                             {
-                                var from = Vector3.Lerp(root, tip, 0.22f + f * 0.19f);
-                                s.Leaf(from, from + (outward * 0.8f + side * d) * len * (0.34f - f * 0.055f) + Vector3.down * len * 0.24f, len * 0.105f, 0.02f, soft, dark, light, 0.1f, 0.4f);
+                                var from = Vector3.Lerp(root, tip, 0.1f + f * 0.063f); float w = Mathf.Sin((f + 3f) / 16.5f * Mathf.PI);
+                                s.Needle(from, from + (outward * s.R(0.75f, 1.05f) + side * (d * s.R(0.85f, 1.1f))) * (len * 0.33f * w) + Vector3.down * (len * s.R(0.1f, 0.24f)), len * 0.045f, soft + side * (d * 0.35f), dark, light, 0.1f, 0.4f);
                             }
                     }
                 }
@@ -107,13 +107,47 @@ namespace Westward
             go.transform.localPosition = at; go.transform.localScale = Vector3.one * size; go.transform.localRotation = Quaternion.Euler(0, look * 50 + at.x * 40, 0);
         }
 
+        /// <summary>Thin short blades all over the green places. They are cut into squares, so only what is seen is drawn.</summary>
+        public static void Lawn(Transform parent, System.Func<float, float, bool> clear)
+        {
+            const float size = 12, west = -48, south = -40; const int wide = 8, deep = 8;
+            var rnd = new System.Random(77); float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            Color L(string hex) => Shapes.Hex(hex).linear;
+            Color[] foot = { L("#5F6632"), L("#7C6E3C") }, top = { L("#8F9A4A"), L("#A6A552"), L("#7F8F45") }, straw = { L("#CDB36C"), L("#BFA257") };
+            for (int q = 0; q < wide * deep; q++)
+            {
+                float x0 = west + q % wide * size, z0 = south + q / wide * size; bool near = x0 > -30 && x0 < 28 && z0 > -28 && z0 < 28;
+                var v = new List<Vector3>(); var n = new List<Vector3>(); var c = new List<Color>(); var u = new List<Vector2>(); var t = new List<int>();
+                for (int i = 0; i < (near ? 2300 : 900); i++)
+                {
+                    float x = R(x0, x0 + size), z = R(z0, z0 + size), thick = Land.Grass(x, z);
+                    if (thick < R(0.3f, 0.66f) || !clear(x, z)) continue;
+                    bool dry = thick < R(0.4f, 0.75f); float tall = Mathf.Lerp(0.13f, 0.34f, Mathf.InverseLerp(0.35f, 0.9f, thick));
+                    for (int b = 0; b < 9; b++)
+                    {
+                        float a = R(0, 6.283f), h = tall * R(0.6f, 1.35f), lean = h * R(0.15f, 0.75f), bx = x + R(-0.13f, 0.13f), bz = z + R(-0.13f, 0.13f), w = R(0.005f, 0.0095f);
+                        var root = new Vector3(bx, Land.Height(x, z) - 0.02f, bz); var way = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var side = new Vector3(-way.z, 0, way.x) * w;
+                        var mid = root + Vector3.up * h * 0.55f + way * lean * 0.3f; int k = v.Count; var up = (Vector3.up * 1.6f + way).normalized; float tone = R(0.8f, 1.15f);
+                        Color low = foot[dry ? 1 : 0] * tone, high = (dry ? straw[rnd.Next(2)] : top[rnd.Next(3)]) * tone; low.a = 0; var half = Color.Lerp(low, high, 0.6f); half.a = 0.2f; high.a = 0.6f;
+                        v.Add(root - side); v.Add(root + side); v.Add(mid - side * 0.8f); v.Add(mid + side * 0.8f); v.Add(root + Vector3.up * h + way * lean);
+                        c.Add(low); c.Add(low); c.Add(half); c.Add(half); c.Add(high); for (int e = 0; e < 5; e++) { n.Add(up); u.Add(new Vector2(bx, bz)); }
+                        t.Add(k); t.Add(k + 2); t.Add(k + 1); t.Add(k + 1); t.Add(k + 2); t.Add(k + 3); t.Add(k + 2); t.Add(k + 4); t.Add(k + 3);
+                    }
+                }
+                if (v.Count == 0) continue;
+                var mesh = new Mesh { name = "Трава", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetColors(c); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); mesh.UploadMeshData(true);
+                Shapes.Put("Трава", parent, mesh, Kind.Leaf).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+        }
+
         public static void Grass(Sculpt s, Vector3 at, float size, int blades, bool dry)
         {
-            for (int i = 0; i < blades; i++)
+            for (int i = 0; i < blades * 2; i++)
             {
                 float a = s.R(0, 6.283f), lean = s.R(0.08f, 0.38f), h = s.R(0.3f, 0.7f) * size;
                 var root = at + new Vector3(s.R(-0.16f, 0.16f), -0.03f, s.R(-0.16f, 0.16f)) * size;
-                s.Leaf(root, root + new Vector3(Mathf.Cos(a) * lean * size, h, Mathf.Sin(a) * lean * size), 0.075f * size, 0.01f, Vector3.up + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.3f,
+                s.Leaf(root, root + new Vector3(Mathf.Cos(a) * lean * size, h, Mathf.Sin(a) * lean * size), 0.034f * size, 0.008f, Vector3.up + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.3f,
                     dry ? "#8A7A40" : "#6B7336", dry ? s.Pick("#D0B66C", "#C2A75A") : s.Pick("#A3A14E", "#8E9446", "#B5AB58"), 0, 0.9f, 0.3f);
             }
         }

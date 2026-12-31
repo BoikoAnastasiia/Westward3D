@@ -59,7 +59,7 @@ namespace Westward
             root.AddToClassList("root");
             // A draft: the font is taken from the system, nothing is copied into the project.
             var font = FontAsset.CreateFontAsset("PT Serif", "Bold") ?? FontAsset.CreateFontAsset("Georgia", "Bold");
-            // All letters at once: filled little by little, the sheet of letters was once seen broken.
+            // All letters at once. Broken letters came from the advanced text generator, see .root in Ranch.uss.
             if (font) font.TryAddCharacters("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789 .,:;!?+−-–—%«»()/·×");
             if (font) root.style.unityFontDefinition = FontDefinition.FromSDFFont(font);
             foreach (var p in places) labels[p] = Put(root, new Label(p.Title), "label");
@@ -94,7 +94,7 @@ namespace Westward
                 cards[who] = (card, left, cells);
             }
 
-            help = Put(root, new Label("Нажми на человека или на его карточку\nПотом на землю — он туда пойдёт, на дерево или забор — займётся делом\nПотяни мышкой за землю — двор повернётся\nКолесо приближает, WASD двигает\nПробел возвращает камеру"), "help");
+            help = Put(root, new Label("Нажми на человека или на его карточку\nНажми ещё раз — камера подойдёт к нему, ещё раз — вернётся\nПотом на землю — он туда пойдёт, на дерево или забор — займётся делом\nПотяни мышкой за землю — двор повернётся\nКолесо приближает, WASD двигает\nПробел возвращает камеру"), "help");
             help.style.display = DisplayStyle.None;
             foreach (var e in new VisualElement[] { root, dusk, news, team, help }) e.pickingMode = PickingMode.Ignore;
             foreach (var l in labels.Values) l.pickingMode = PickingMode.Ignore;
@@ -120,7 +120,7 @@ namespace Westward
         public void ShowFitting(Person who)
         {
             fitting.Clear(); fitting.style.display = DisplayStyle.Flex;
-            Put(fitting, new Label(who.IsOwner ? "Примерка — для наёмников" : "Примерка: " + who.Name), "title");
+            Put(fitting, new Label(who.IsOwner ? "Улучшения примеряют Эли и Том" : "Примерка: " + who.Name), "title");
             if (who.IsOwner) return;
             void Row(string id, string text, bool on) => Click(fitting, text, on ? "fit-row fit-on" : "fit-row", () => fit(id)).name = "fit-" + id;
             Row("tough", "Прочность: кожа и заклёпки", who.Outfit.Tough); Row("guard", "Пропитка: зелёная, с подтёками", who.Outfit.Guard); Row("pouch", "Подсумок: карманы и бутыльки", who.Outfit.Pouch); Row("face", "Другая внешность", false);
