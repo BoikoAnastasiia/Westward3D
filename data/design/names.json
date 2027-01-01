@@ -126,7 +126,127 @@
     "Холт",
     "Барлоу",
     "Кроу"
-   ]
+   ],
+   "en": {
+    "m": [
+     "John",
+     "William",
+     "Thomas",
+     "Henry",
+     "Samuel",
+     "James",
+     "George",
+     "Charles",
+     "Eli",
+     "Ezra",
+     "Caleb",
+     "Josiah",
+     "Silas",
+     "Amos",
+     "Nathaniel",
+     "Benjamin",
+     "Luther",
+     "Walter",
+     "Hiram",
+     "Rufus",
+     "Gideon",
+     "Isaac",
+     "Levi",
+     "Tobias",
+     "Moses",
+     "Oscar",
+     "Perry",
+     "Clay",
+     "Joseph",
+     "Edward",
+     "Robert",
+     "Wesley",
+     "Clint",
+     "Jesse",
+     "Harvey",
+     "Virgil",
+     "Wyatt",
+     "Austin",
+     "Newton",
+     "Elijah",
+     "Jeremiah",
+     "Orville",
+     "Kit",
+     "Barnaby",
+     "Seth",
+     "Noah",
+     "Frank",
+     "David",
+     "Charlie",
+     "Clayton",
+     "Douglas"
+    ],
+    "f": [
+     "Mary",
+     "Sarah",
+     "Ellen",
+     "Martha",
+     "Abigail",
+     "Hannah",
+     "Clara",
+     "Ruth",
+     "Agnes",
+     "Ida",
+     "Louisa",
+     "Harriet",
+     "Annie",
+     "Nancy",
+     "Lydia",
+     "Edith",
+     "Flora",
+     "Pearl",
+     "Cora",
+     "Minerva",
+     "Bella",
+     "Ruby",
+     "Della",
+     "Josephine",
+     "Violet",
+     "Daisy",
+     "Alice",
+     "Charlotte"
+    ],
+    "surnames": [
+     "Carter",
+     "Hayes",
+     "Walker",
+     "Turner",
+     "Cooper",
+     "Mason",
+     "Parker",
+     "Brooks",
+     "Cole",
+     "Doyle",
+     "Foster",
+     "Graves",
+     "Harper",
+     "Hobbs",
+     "King",
+     "Lawson",
+     "Mercer",
+     "Nash",
+     "Pike",
+     "Reed",
+     "Slater",
+     "Stone",
+     "Tate",
+     "Webb",
+     "Wilkes",
+     "Young",
+     "Baxter",
+     "Crane",
+     "Dawson",
+     "Flint",
+     "Holt",
+     "Barlow",
+     "Crow"
+    ]
+   }
   },
   {
    "id": "african_american",
@@ -182,7 +302,61 @@
     "Уоллес",
     "Адамс",
     "Симмонс"
-   ]
+   ],
+   "en": {
+    "m": [
+     "Isaiah",
+     "Nat",
+     "Booker",
+     "Frederick",
+     "Dangerfield",
+     "Bass",
+     "Solomon",
+     "Ezekiel",
+     "Abraham",
+     "Marcus",
+     "Jeremiah",
+     "Horace",
+     "Price",
+     "Elias",
+     "Cornelius",
+     "Reuben",
+     "Caesar",
+     "Jordan",
+     "Moses",
+     "Samson",
+     "Aaron",
+     "Joshua"
+    ],
+    "f": [
+     "Harriet",
+     "Sojourner",
+     "Phoebe",
+     "Dinah",
+     "Esther",
+     "Jemima",
+     "Clementine",
+     "Stella"
+    ],
+    "surnames": [
+     "Washington",
+     "Freeman",
+     "Jefferson",
+     "Jackson",
+     "Douglass",
+     "Reeves",
+     "Love",
+     "Pickett",
+     "Robinson",
+     "Garrison",
+     "Turner",
+     "Banks",
+     "Henderson",
+     "Wallace",
+     "Adams",
+     "Simmons"
+    ]
+   }
   },
   {
    "id": "irish",
@@ -232,7 +406,55 @@
     "Маккой",
     "Флаэрти",
     "Куинн"
-   ]
+   ],
+   "en": {
+    "m": [
+     "Patrick",
+     "Sean",
+     "Liam",
+     "Brendan",
+     "Declan",
+     "Finn",
+     "Connor",
+     "Michael",
+     "Daniel",
+     "Cormac",
+     "Eamon",
+     "Owen",
+     "Dermot",
+     "Rory",
+     "Kieran",
+     "Donal",
+     "Fergus",
+     "Killian"
+    ],
+    "f": [
+     "Bridget",
+     "Nora",
+     "Maeve",
+     "Kathleen",
+     "Siobhan",
+     "Eileen",
+     "Moira",
+     "Rose",
+     "Mairead",
+     "Una"
+    ],
+    "surnames": [
+     "O'Brien",
+     "Murphy",
+     "Kelly",
+     "O'Neill",
+     "Gallagher",
+     "Casey",
+     "Byrne",
+     "Ryan",
+     "Donnelly",
+     "McCoy",
+     "Flaherty",
+     "Quinn"
+    ]
+   }
   },
   {
    "id": "german",
@@ -282,7 +504,55 @@
     "Брандт",
     "Штайн",
     "Кох"
-   ]
+   ],
+   "en": {
+    "m": [
+     "Karl",
+     "Friedrich",
+     "Otto",
+     "Hermann",
+     "August",
+     "Ludwig",
+     "Emil",
+     "Konrad",
+     "Wilhelm",
+     "Max",
+     "Heinrich",
+     "Rudolf",
+     "Walter",
+     "Hans",
+     "Klaus",
+     "Josef",
+     "Dietrich",
+     "Leopold"
+    ],
+    "f": [
+     "Anna",
+     "Greta",
+     "Emma",
+     "Ilse",
+     "Bertha",
+     "Frieda",
+     "Marlene",
+     "Katharina",
+     "Hedwig",
+     "Lina"
+    ],
+    "surnames": [
+     "Schmidt",
+     "Mueller",
+     "Weber",
+     "Fischer",
+     "Bauer",
+     "Kraus",
+     "Vogel",
+     "Zimmer",
+     "Lange",
+     "Brandt",
+     "Stein",
+     "Koch"
+    ]
+   }
   },
   {
    "id": "mexican",
@@ -334,7 +604,57 @@
     "Мендоса",
     "Салазар",
     "Дельгадо"
-   ]
+   ],
+   "en": {
+    "m": [
+     "Miguel",
+     "Juan",
+     "Diego",
+     "Rafael",
+     "Mateo",
+     "Emilio",
+     "Joaquin",
+     "Tomas",
+     "Luis",
+     "Ramon",
+     "Carlos",
+     "Jose",
+     "Pedro",
+     "Antonio",
+     "Francisco",
+     "Manuel",
+     "Javier",
+     "Pablo",
+     "Enrique",
+     "Alberto"
+    ],
+    "f": [
+     "Maria",
+     "Carmen",
+     "Rosita",
+     "Isabel",
+     "Lucia",
+     "Dolores",
+     "Juana",
+     "Elena",
+     "Consuelo",
+     "Pilar"
+    ],
+    "surnames": [
+     "Garcia",
+     "Morales",
+     "Ortega",
+     "Ramirez",
+     "Vega",
+     "Soto",
+     "Castillo",
+     "Reyes",
+     "Herrera",
+     "Mendoza",
+     "Salazar",
+     "Delgado"
+    ]
+   }
   },
   {
    "id": "scandinavian",
@@ -374,7 +694,45 @@
     "Дальберг",
     "Экман",
     "Сёренсен"
-   ]
+   ],
+   "en": {
+    "m": [
+     "Lars",
+     "Olaf",
+     "Nils",
+     "Sven",
+     "Erik",
+     "Anders",
+     "Johan",
+     "Gustav",
+     "Harald",
+     "Magnus",
+     "Knut",
+     "Torvald",
+     "Einar",
+     "Sigurd"
+    ],
+    "f": [
+     "Ingrid",
+     "Astrid",
+     "Signe",
+     "Helga",
+     "Karin",
+     "Solveig",
+     "Marit",
+     "Gudrun"
+    ],
+    "surnames": [
+     "Larsen",
+     "Hansen",
+     "Lind",
+     "Berg",
+     "Nielsen",
+     "Dahlberg",
+     "Ekman",
+     "Sorensen"
+    ]
+   }
   },
   {
    "id": "chinese",
@@ -414,7 +772,45 @@
     "Хуан",
     "У",
     "Лян"
-   ]
+   ],
+   "en": {
+    "m": [
+     "Wei",
+     "Jun",
+     "Ming",
+     "Liang",
+     "Feng",
+     "Zhao",
+     "Hao",
+     "Jian",
+     "Tao",
+     "Bo",
+     "Long",
+     "Sheng",
+     "Guang",
+     "Wen"
+    ],
+    "f": [
+     "Mei",
+     "Lin",
+     "Xiu",
+     "Lan",
+     "Yu",
+     "Hua",
+     "Xue",
+     "Qing"
+    ],
+    "surnames": [
+     "Chen",
+     "Li",
+     "Wang",
+     "Zhang",
+     "Liu",
+     "Huang",
+     "Wu",
+     "Liang"
+    ]
+   }
   }
  ],
  "leader_traits": {

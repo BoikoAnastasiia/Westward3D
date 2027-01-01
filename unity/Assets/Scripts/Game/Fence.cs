@@ -100,7 +100,7 @@ namespace Westward
             if (gate) { f.NewGate(half, sort == Sort.Gate); New(will, half, seed); } else { New(will, half, seed); will.Put("Доски", f.neat); }
             f.neat.gameObject.SetActive(false);
 
-            var p = Place.Add(g, sort == Sort.Gate ? "Сломанные ворота" : sort == Sort.Wicket ? "Сломанная калитка" : bare ? "Место для забора" : "Сломанный забор", new Vector3(0, 0.6f, 0), new Vector3(bare ? 1.3f : 1.7f, 1.4f, len));
+            var p = Place.Add(g, sort == Sort.Gate ? "Broken gate" : sort == Sort.Wicket ? "Broken wicket" : bare ? "Place for a fence" : "Broken fence", new Vector3(0, 0.6f, 0), new Vector3(bare ? 1.3f : 1.7f, 1.4f, len));
             p.Named = false; p.LabelHeight = 2.6f;
             // Under the mouse an empty place shows the line of the fence that will stand here.
             if (bare) { var ghost = Shapes.Group("Контур", g, Vector3.zero); Ghost.Put(will, ghost); p.Parts = new[] { ghost }; } else p.Parts = new[] { f.wreck };

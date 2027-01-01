@@ -3,57 +3,57 @@
   "agreed": ["town_by_signpost", "each_ware_in_one_shop", "no_walking_there", "vegetables_at_market_only", "no_seeds"],
   "sell_percent": 90, "buy_percent": 110,
   "shops": [
-    {"id": "market", "name": "Рынок", "note": "", "wares": [
-      {"item": "corn", "name": "Кукуруза", "cents": 137},
-      {"item": "beans", "name": "Фасоль", "cents": 148},
-      {"item": "potato", "name": "Картофель", "cents": 146},
-      {"item": "tomato", "name": "Помидоры", "cents": 207},
-      {"item": "carrot", "name": "Морковь", "cents": 87},
-      {"item": "pumpkin", "name": "Тыква", "cents": 153},
-      {"item": "berries", "name": "Ягоды", "cents": 34},
-      {"item": "mushrooms", "name": "Съедобные грибы", "cents": 51},
-      {"item": "eggs", "name": "Яйца, 5 штук", "cents": 17}
+    {"id": "market", "name": "Рынок", "en": "Market", "note": "", "wares": [
+      {"item": "corn", "name": "Кукуруза", "en": "Corn", "cents": 137},
+      {"item": "beans", "name": "Фасоль", "en": "Beans", "cents": 148},
+      {"item": "potato", "name": "Картофель", "en": "Potatoes", "cents": 146},
+      {"item": "tomato", "name": "Помидоры", "en": "Tomatoes", "cents": 207},
+      {"item": "carrot", "name": "Морковь", "en": "Carrots", "cents": 87},
+      {"item": "pumpkin", "name": "Тыква", "en": "Pumpkin", "cents": 153},
+      {"item": "berries", "name": "Ягоды", "en": "Berries", "cents": 34},
+      {"item": "mushrooms", "name": "Съедобные грибы", "en": "Edible mushrooms", "cents": 51},
+      {"item": "eggs", "name": "Яйца, 5 штук", "en": "Eggs, 5 pieces", "cents": 17}
     ]},
-    {"id": "grocery", "name": "Продовольственная лавка", "note": "", "wares": [
-      {"item": "food", "name": "Еда", "cents": 50}
+    {"id": "grocery", "name": "Продовольственная лавка", "en": "Gaskill Brothers", "note": "", "wares": [
+      {"item": "food", "name": "Еда", "en": "Food", "cents": 50}
     ]},
-    {"id": "smith", "name": "Кузница", "note": "", "wares": [
-      {"item": "nails", "name": "Гвозди", "cents": 10},
-      {"item": "metal", "name": "Металл", "cents": 48}
+    {"id": "smith", "name": "Кузница", "en": "Blacksmith", "note": "", "wares": [
+      {"item": "nails", "name": "Гвозди", "en": "Nails", "cents": 10},
+      {"item": "metal", "name": "Металл", "en": "Metal", "cents": 48}
     ]},
-    {"id": "mason", "name": "Каменщик", "note": "", "wares": [
-      {"item": "stone", "name": "Камень", "cents": 135},
-      {"item": "clay", "name": "Глина", "cents": 23},
-      {"item": "brick", "name": "Старый кирпич", "cents": 6}
+    {"id": "mason", "name": "Каменщик", "en": "Stone & Brick", "note": "", "wares": [
+      {"item": "stone", "name": "Камень", "en": "Stone", "cents": 135},
+      {"item": "clay", "name": "Глина", "en": "Clay", "cents": 23},
+      {"item": "brick", "name": "Старый кирпич", "en": "Old bricks", "cents": 6}
     ]},
-    {"id": "carpenter", "name": "Плотник", "note": "", "wares": [
-      {"item": "wood", "name": "Дерево", "cents": 47},
-      {"item": "board", "name": "Доска", "cents": 23}
+    {"id": "carpenter", "name": "Плотник", "en": "Carpenter", "note": "", "wares": [
+      {"item": "wood", "name": "Дерево", "en": "Wood", "cents": 47},
+      {"item": "board", "name": "Доска", "en": "Boards", "cents": 23}
     ]},
-    {"id": "guns", "name": "Оружейная лавка", "note": "", "wares": [
-      {"item": "revolver", "name": "Ржавый револьвер", "cents": 590},
-      {"item": "rifle", "name": "Ржавая винтовка", "cents": 790},
-      {"item": "shotgun", "name": "Ржавый дробовик", "cents": 1180},
-      {"item": "bow", "name": "Самодельный лук", "cents": 235},
-      {"item": "knife", "name": "Ржавый нож", "cents": 85},
-      {"item": "powder_bomb", "name": "Пороховая бомба", "cents": 315}
+    {"id": "guns", "name": "Оружейная лавка", "en": "Holt & Son", "note": "", "wares": [
+      {"item": "revolver", "name": "Ржавый револьвер", "en": "Rusty Revolver", "cents": 590},
+      {"item": "rifle", "name": "Ржавая винтовка", "en": "Rusty Rifle", "cents": 790},
+      {"item": "shotgun", "name": "Ржавый дробовик", "en": "Rusty Shotgun", "cents": 1180},
+      {"item": "bow", "name": "Самодельный лук", "en": "Homemade Bow", "cents": 235},
+      {"item": "knife", "name": "Ржавый нож", "en": "Rusty Knife", "cents": 85},
+      {"item": "powder_bomb", "name": "Пороховая бомба", "en": "Powder bomb", "cents": 315}
     ]},
-    {"id": "tanner", "name": "Кожевник", "note": "", "wares": [
-      {"item": "hide", "name": "Шкура оленя", "cents": 287},
-      {"item": "leather", "name": "Кожа", "cents": 35},
-      {"item": "cloth", "name": "Ткань", "cents": 94}
+    {"id": "tanner", "name": "Кожевник", "en": "Ortega Leather", "note": "", "wares": [
+      {"item": "hide", "name": "Шкура оленя", "en": "Deer hide", "cents": 287},
+      {"item": "leather", "name": "Кожа", "en": "Leather", "cents": 35},
+      {"item": "cloth", "name": "Ткань", "en": "Cloth", "cents": 94}
     ]},
-    {"id": "chemist", "name": "Аптека", "note": "", "wares": [
-      {"item": "yarrow", "name": "Тысячелистник", "cents": 33},
-      {"item": "herbs", "name": "Горная мята", "cents": 47},
-      {"item": "jimsonweed", "name": "Дурман", "cents": 37},
-      {"item": "bandage", "name": "Бинт", "cents": 31},
-      {"item": "antidote", "name": "Противоядие", "cents": 235},
-      {"item": "medkit", "name": "Аптечка", "cents": 2150}
+    {"id": "chemist", "name": "Аптека", "en": "Drugstore", "note": "", "wares": [
+      {"item": "yarrow", "name": "Тысячелистник", "en": "Yarrow", "cents": 33},
+      {"item": "herbs", "name": "Горная мята", "en": "Mountain mint", "cents": 47},
+      {"item": "jimsonweed", "name": "Дурман", "en": "Jimsonweed", "cents": 37},
+      {"item": "bandage", "name": "Бинт", "en": "Bandage", "cents": 31},
+      {"item": "antidote", "name": "Противоядие", "en": "Antidote", "cents": 235},
+      {"item": "medkit", "name": "Аптечка", "en": "Medicine kit", "cents": 2150}
     ]},
-    {"id": "saloon", "name": "Салун", "note": "Здесь будем нанимать людей", "wares": [
-      {"item": "whiskey", "name": "Виски", "cents": 63}
+    {"id": "saloon", "name": "Салун", "en": "Joe's Saloon", "note": "", "wares": [
+      {"item": "whiskey", "name": "Виски", "en": "Whiskey", "cents": 63}
     ]},
-    {"id": "bank", "name": "Банк", "note": "Закрыт до четвёртой главы", "wares": []}
+    {"id": "bank", "name": "Банк", "en": "Bank", "note": "Closed for now", "wares": []}
   ]
 }

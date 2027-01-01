@@ -44,7 +44,7 @@ namespace Westward.Rules
 
         public void Take(Goods need)
         {
-            if (!Covers(need)) throw new InvalidOperationException("Не хватает материалов");
+            if (!Covers(need)) throw new InvalidOperationException("Not enough materials");
             food -= need.food; water -= need.water; wood -= need.wood; board -= need.board; nails -= need.nails;
             clay -= need.clay; stone -= need.stone; hide -= need.hide;
             yarrow -= need.yarrow; herbs -= need.herbs; jimsonweed -= need.jimsonweed;
@@ -53,7 +53,7 @@ namespace Westward.Rules
 
     [Serializable] public class Drop { public string item; public int count, percent; }
     /// <summary>A small thing for the house.</summary>
-    [Serializable] public class Find { public string id, name; }
+    [Serializable] public class Find { public string id, name, en; }
 
     /// <summary>Water from the spring or a trip outside. Every drop is rolled on its own.</summary>
     public class Job
@@ -74,6 +74,10 @@ namespace Westward.Rules
         public Job Doing;
         /// <summary>The weapon in the hands, an id from <see cref="RanchDay.Arms"/>. The owner does not go on trips and has none.</summary>
         public string Arm = "";
+        /// <summary>Shown when he is hired: the rank from zero, what he was, six numbers and his pay for a day on the trail.</summary>
+        public string Surname = ""; public int Rank, Wage; public Past Past; public int[] Stats = new int[6];
+        /// <summary>He worked for us once.</summary>
+        public bool Former;
     }
 
     /// <summary>Numbers of the ranch. The game fills them from data/design/ranch.json.</summary>
@@ -88,16 +92,16 @@ namespace Westward.Rules
     }
 
     /// <summary>A sort of plant by the yard: what it gives, how long it takes and when it grows back.</summary>
-    [Serializable] public class Wild { public string id, name, item; public int give, count, hours, grow_days; }
+    [Serializable] public class Wild { public string id, name, en, item; public int give, count, hours, grow_days; }
 
     /// <summary>One broken part of the house. No days means that it is done at once.</summary>
-    [Serializable] public class Repair { public string id, name; public int days; public Goods cost = new Goods(); }
+    [Serializable] public class Repair { public string id, name, en; public int days; public Goods cost = new Goods(); }
 
     /// <summary>A thing on a shelf. The price is the base one, the same as in design/CATALOG.md.</summary>
     /// <summary>What a weapon can do. Made by source/arms.py from data/design/combat.json: the chance to hit and the damage for every cell of distance, nothing for a knife.</summary>
     [Serializable] public class Weapon { public string id, kind, name; public int level, damage, shots, strength; public int[] aim, hurt; public int Reach => aim.Length == 0 ? 1 : aim.Length; }
-    [Serializable] public class Ware { public string item, name; public int cents; }
-    [Serializable] public class Shop { public string id, name, note; public List<Ware> wares = new List<Ware>(); }
+    [Serializable] public class Ware { public string item, name, en; public int cents; }
+    [Serializable] public class Shop { public string id, name, en, note; public List<Ware> wares = new List<Ware>(); }
     /// <summary>The town: every ware is traded only in its own shop.</summary>
     [Serializable] public class Market { public int sell_percent = 90, buy_percent = 110; public List<Shop> shops = new List<Shop>(); }
 
@@ -134,6 +138,7 @@ namespace Westward.Rules
         /// <summary>Money in cents.</summary>
         public int Cents;
         public Market Market = new Market();
+        public Hiring Hiring;
         public List<Weapon> Arms = new List<Weapon>();
         public Weapon ArmOf(string id) => Arms.Find(a => a.id == id);
         /// <summary>What was bought and has no use in the yard yet: weapons, medicine, vegetables.</summary>
@@ -213,8 +218,8 @@ namespace Westward.Rules
         public int PriceToBuy(Ware w) => (w.cents * Market.buy_percent + 99) / 100;
         public int PriceToSell(Ware w) => w.cents * Market.sell_percent / 100;
         public bool CanBuy(Ware w) => Cents >= PriceToBuy(w);
-        public void Buy(Ware w) { if (!CanBuy(w)) throw new InvalidOperationException("Не хватает денег"); Cents -= PriceToBuy(w); Put(w.item, 1); }
-        public void Sell(Ware w, int n = 1) { if (n < 1 || Owned(w.item) < n) throw new InvalidOperationException("Этого у нас нет"); Put(w.item, -n); Cents += PriceToSell(w) * n; }
+        public void Buy(Ware w) { if (!CanBuy(w)) throw new InvalidOperationException("Not enough money"); Cents -= PriceToBuy(w); Put(w.item, 1); }
+        public void Sell(Ware w, int n = 1) { if (n < 1 || Owned(w.item) < n) throw new InvalidOperationException("We have none of it"); Put(w.item, -n); Cents += PriceToSell(w) * n; }
 
         public bool CanMendFence => Stock.wood >= Numbers.FenceWood;
         public void MendFence() => Stock.Take(new Goods { wood = Numbers.FenceWood });
@@ -229,7 +234,7 @@ namespace Westward.Rules
         /// <summary>The materials go at once. A big part is ready after its days, a small one right away.</summary>
         public void StartRepair(string id)
         {
-            if (!CanRepair(id)) throw new InvalidOperationException("Это пока не починить");
+            if (!CanRepair(id)) throw new InvalidOperationException("Cannot be mended yet");
             Stock.Take(RepairOf(id).cost);
             mending[id] = RepairOf(id).days;
         }
@@ -238,7 +243,7 @@ namespace Westward.Rules
 
         public void DigWell()
         {
-            if (!CanDigWell) throw new InvalidOperationException("Колодец пока не построить");
+            if (!CanDigWell) throw new InvalidOperationException("The well cannot be built yet");
             Stock.Take(Numbers.WellCost);
             WellDaysLeft = Numbers.WellDays;
         }

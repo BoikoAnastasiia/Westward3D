@@ -154,7 +154,7 @@ namespace Westward
                 var shade = new SerializedObject(part); shade.FindProperty("m_Settings.Intensity").floatValue = 1.1f; shade.FindProperty("m_Settings.Radius").floatValue = 0.5f;
                 shade.FindProperty("m_Settings.DirectLightingStrength").floatValue = 0.3f; shade.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(part);
             }
-            PlayerSettings.companyName = "Westward"; PlayerSettings.productName = "Путь на Запад";
+            PlayerSettings.companyName = "Westward"; PlayerSettings.productName = "Westward";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.westward.ranch");
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1440; PlayerSettings.defaultScreenHeight = 900;

@@ -28,12 +28,12 @@ namespace Westward
                     Vector3 A = new Vector3(x0, y, z0), B = new Vector3(x1, y, z0), C = new Vector3(x1, y, z1), D = new Vector3(x0, y, z1); Line(A, B, w); Line(B, C, w); Line(C, D, w); Line(D, A, w);
                 }
                 if (tall > 0) foreach (var (x, z) in new[] { (x0, z0), (x1, z0), (x1, z1), (x0, z1) }) { float h = Mathf.Max(0, Land.Height(x, z)); s.Box(Sculpt.At(x, h + tall / 2, z), new Vector3(w, tall, w), hex); }
-                if (name.StartsWith("Огород")) for (int i = 1; i < 4; i++) { float x = Mathf.Lerp(x0, x1, i / 4f), z = Mathf.Lerp(z0, z1, i / 4f); Line(new Vector3(x, 0.15f, z0), new Vector3(x, 0.15f, z1), 0.1f); Line(new Vector3(x0, 0.15f, z), new Vector3(x1, 0.15f, z), 0.1f); }
+                if (name.StartsWith("Garden")) for (int i = 1; i < 4; i++) { float x = Mathf.Lerp(x0, x1, i / 4f), z = Mathf.Lerp(z0, z1, i / 4f); Line(new Vector3(x, 0.15f, z0), new Vector3(x, 0.15f, z1), 0.1f); Line(new Vector3(x0, 0.15f, z), new Vector3(x1, 0.15f, z), 0.1f); }
                 s.Put(name, all).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 Names.Add((new Vector3((x0 + x1) / 2, tall, (z0 + z1) / 2), name, free)); Debug.Log($"PLAN {name.Replace('\n', ' ')}: {r[2]} x {r[3]}, busy {100 * bad / n}%");
             }
-            One("Второй этаж", a.house, 7.5f); One("Жилое\nкрыло", a.west, 4.5f); One("Мастерская", a.east, 4.5f); One("Лазарет", a.clinic, 4); One("Учебный\nдвор", a.yard, 0);
-            One("Конюшня", a.stable, 5); One("Загон", a.paddock, 0); One("Курятник", a.coop, 3); One("Склад", a.store, 3.5f); One("Ворота", a.gate, 0); One("Огород и поле\n16 участков", a.garden, 0);
+            One("Second floor", a.house, 7.5f); One("Living\nwing", a.west, 4.5f); One("Workshop", a.east, 4.5f); One("Infirmary", a.clinic, 4); One("Training\nyard", a.yard, 0);
+            One("Stable", a.stable, 5); One("Paddock", a.paddock, 0); One("Coop", a.coop, 3); One("Storehouse", a.store, 3.5f); One("Gate", a.gate, 0); One("Garden and field\n16 plots", a.garden, 0);
         }
 
         static bool Busy(Yard yard, float x, float z) => Land.ToStream(x, z) < 3 || x < Yard.Woods || Physics.CheckSphere(new Vector3(x, 1.2f, z), 0.6f, 1 << Yard.Rocks) || Land.Height(x, z) > 1.2f;

@@ -17,14 +17,14 @@ namespace Westward
         readonly List<Icon> faces = new List<Icon>();
         Place anchor;
         Label day, help, money;
-        VisualElement team;
+        VisualElement team; Action<Person> choose;
         readonly List<VisualElement> onlyAtHome = new List<VisualElement>(); Button back; bool inTown;
         readonly Dictionary<string, Label> stock = new Dictionary<string, Label>();
         readonly Dictionary<Person, (VisualElement card, Label left, VisualElement[] cells)> cards = new Dictionary<Person, (VisualElement, Label, VisualElement[])>();
         readonly Dictionary<Place, Label> labels = new Dictionary<Place, Label>();
 
         static readonly Dictionary<string, string> Names = new Dictionary<string, string>
-            { ["food"] = "Еда", ["meat"] = "Мясо", ["water"] = "Вода", ["wood"] = "Дерево", ["board"] = "Доски", ["nails"] = "Гвозди", ["clay"] = "Глина", ["stone"] = "Камень", ["hide"] = "Шкуры", ["find"] = "Украшение", ["yarrow"] = "Тысячелистник", ["herbs"] = "Мята", ["jimsonweed"] = "Дурман" };
+            { ["food"] = "Food", ["meat"] = "Meat", ["water"] = "Water", ["wood"] = "Wood", ["board"] = "Boards", ["nails"] = "Nails", ["clay"] = "Clay", ["stone"] = "Stone", ["hide"] = "Hides", ["find"] = "Decoration", ["yarrow"] = "Yarrow", ["herbs"] = "Mint", ["jimsonweed"] = "Jimsonweed" };
 
         static IEnumerable<(string icon, int n)> Parts(Goods g) =>
             new[] { ("food", g.food), ("water", g.water), ("wood", g.wood), ("board", g.board), ("nails", g.nails), ("clay", g.clay), ("stone", g.stone), ("hide", g.hide), ("yarrow", g.yarrow), ("herbs", g.herbs), ("jimsonweed", g.jimsonweed) };
@@ -62,7 +62,7 @@ namespace Westward
             // A draft: the font is taken from the system, nothing is copied into the project.
             var font = FontAsset.CreateFontAsset("PT Serif", "Bold") ?? FontAsset.CreateFontAsset("Georgia", "Bold");
             // All letters at once. Broken letters came from the advanced text generator, see .root in Ranch.uss.
-            if (font) font.TryAddCharacters("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789 .,:;!?+−-–—%«»()/·×");
+            if (font) font.TryAddCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;!?+−-–—%“”‘’'\"()/·×$&");
             if (font) root.style.unityFontDefinition = FontDefinition.FromSDFFont(font);
             foreach (var p in places) labels[p] = Put(root, new Label(p.Title), "label");
             dusk = Put(root, new VisualElement(), "dusk");
@@ -79,7 +79,28 @@ namespace Westward
             var purse = Row(strip, "purse"); purse.Add(new Icon("money")); money = Put(purse, new Label(), "stock-number"); purse.name = "stock-money";
             news = Put(root, new VisualElement(), "news");
 
-            team = Put(root, new VisualElement(), "team");
+            team = Put(root, new VisualElement(), "team"); this.choose = choose; Team(ranch);
+            help = Put(root, new Label("Drag the ground or press WASD: the camera flies over the yard\nDrag with the right button or press Q and E: the yard turns\nThe wheel zooms, space brings the camera back\nHold Option: everything you can use lights up\n\nClick a person, then the ground: they walk there\nDouble-click the ground: they run\nClick the person again: the camera comes closer"), "help");
+            help.style.display = DisplayStyle.None;
+            foreach (var e in new VisualElement[] { root, dusk, news, team, help }) e.pickingMode = PickingMode.Ignore;
+            foreach (var l in labels.Values) l.pickingMode = PickingMode.Ignore;
+            var corner = Put(root, new VisualElement(), "corner");
+            corner.pickingMode = PickingMode.Ignore;
+            Click(corner, "?", "small", () => help.style.display = help.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None);
+            Click(corner, "", "small", showAll).Add(new Icon("eye"));
+            var l1 = Click(corner, "", "small", () => turn(45)); l1.Add(new Icon("left")); l1.name = "turn";
+            Click(corner, "", "small", () => turn(-45)).Add(new Icon("right"));
+            foreach (var (text, name, classes, act) in new (string, string, string, Action)[] { ("Plan", "plan", "end fit", plan), ("Try on", "fit", "end fit", () => fit("open")), ("End day", "end", "end", endDay) }) { var b = Click(corner, text, classes, act); b.name = name; onlyAtHome.Add(b); }
+            onlyAtHome.Add(team); back = Click(corner, "To the ranch", "end", home); back.name = "back"; back.style.display = DisplayStyle.None;
+            fitting = Put(root, new VisualElement(), "fitting"); fitting.style.display = DisplayStyle.None;
+            panel = Put(root, new VisualElement(), "panel");
+            panel.style.display = DisplayStyle.None;
+        }
+
+        /// <summary>The cards of our people. Drawn anew when somebody comes or leaves.</summary>
+        public void Team(RanchDay ranch)
+        {
+            team.Clear(); cards.Clear();
             foreach (var who in ranch.People)
             {
                 var card = Put(team, new VisualElement(), who.IsOwner ? "card card-owner" : "card");
@@ -96,22 +117,6 @@ namespace Westward
                 for (int i = 0; i < cells.Length; i++) cells[i] = Put(bar, new VisualElement(), "cell");
                 cards[who] = (card, left, cells);
             }
-
-            help = Put(root, new Label("Тяни мышкой за землю или жми WASD — камера летит по двору\nТяни правой кнопкой или жми Q и E — двор поворачивается\nКолесо приближает, пробел возвращает камеру\nДержи Option — светится всё, с чем можно что-то сделать\n\nНажми на человека, потом на землю — он туда пойдёт\nНажми на землю дважды — побежит\nНажми на человека ещё раз — камера подойдёт к нему"), "help");
-            help.style.display = DisplayStyle.None;
-            foreach (var e in new VisualElement[] { root, dusk, news, team, help }) e.pickingMode = PickingMode.Ignore;
-            foreach (var l in labels.Values) l.pickingMode = PickingMode.Ignore;
-            var corner = Put(root, new VisualElement(), "corner");
-            corner.pickingMode = PickingMode.Ignore;
-            Click(corner, "?", "small", () => help.style.display = help.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None);
-            Click(corner, "", "small", showAll).Add(new Icon("eye"));
-            var l1 = Click(corner, "", "small", () => turn(45)); l1.Add(new Icon("left")); l1.name = "turn";
-            Click(corner, "", "small", () => turn(-45)).Add(new Icon("right"));
-            foreach (var (text, name, classes, act) in new (string, string, string, Action)[] { ("План", "plan", "end fit", plan), ("Примерка", "fit", "end fit", () => fit("open")), ("Завершить день", "end", "end", endDay) }) { var b = Click(corner, text, classes, act); b.name = name; onlyAtHome.Add(b); }
-            onlyAtHome.Add(team); back = Click(corner, "На ранчо", "end", home); back.name = "back"; back.style.display = DisplayStyle.None;
-            fitting = Put(root, new VisualElement(), "fitting"); fitting.style.display = DisplayStyle.None;
-            panel = Put(root, new VisualElement(), "panel");
-            panel.style.display = DisplayStyle.None;
         }
 
         Icon Face(VisualElement parent, Person who)
@@ -124,23 +129,23 @@ namespace Westward
         public void ShowFitting(Person who)
         {
             fitting.Clear(); fitting.style.display = DisplayStyle.Flex;
-            Put(fitting, new Label(who.IsOwner ? "Улучшения примеряют Эли и Том" : "Примерка: " + who.Name), "title");
+            Put(fitting, new Label(who.IsOwner ? "Only Eli and Tom try upgrades on" : "Try on: " + who.Name), "title");
             if (who.IsOwner) return;
             void Row(string id, string text, bool on) => Click(fitting, text, on ? "fit-row fit-on" : "fit-row", () => fit(id)).name = "fit-" + id;
-            Row("tough", "Прочность: кожа и заклёпки", who.Outfit.Tough); Row("guard", "Пропитка: зелёная, с подтёками", who.Outfit.Guard); Row("pouch", "Подсумок: карманы и бутыльки", who.Outfit.Pouch); Row("face", "Другая внешность", false);
+            Row("tough", "Toughness: leather and rivets", who.Outfit.Tough); Row("guard", "Soaking: green, with streaks", who.Outfit.Guard); Row("pouch", "Pouch: pockets and vials", who.Outfit.Pouch); Row("face", "Another look", false);
         }
 
         public void CloseFitting() => fitting.style.display = DisplayStyle.None;
         /// <summary>In the town only the goods, the money and the way back are left.</summary>
         public void Visit(bool town) { inTown = town; foreach (var e in onlyAtHome) e.style.display = town ? DisplayStyle.None : DisplayStyle.Flex; back.style.display = town ? DisplayStyle.Flex : DisplayStyle.None; }
-        static string Money(int cents) => $"${cents / 100},{cents % 100:00}";
+        static string Money(int cents) => $"${cents / 100}.{cents % 100:00}";
 
         public void Hide() => root.style.display = DisplayStyle.None;
 
         public void Refresh(RanchDay r, Person chosen)
         {
             faces.RemoveAll(f => f.panel == null); foreach (var f in faces) f.Fresh();
-            day.text = "День " + r.Day; money.text = Money(r.Cents);
+            day.text = "Day " + r.Day; money.text = Money(r.Cents);
             foreach (var (icon, n) in Parts(r.Stock))
             {
                 stock[icon].text = n.ToString();
@@ -151,7 +156,7 @@ namespace Westward
             foreach (var (who, card) in cards)
             {
                 card.card.EnableInClassList("card-chosen", who == chosen);
-                card.left.text = who.Doing != null ? who.Doing.Name.Split(' ').Last().ToLower() : who.HoursLeft + " ч";
+                card.left.text = who.Doing != null ? who.Doing.Name.Split(' ').Last().ToLower() : who.HoursLeft + " h";
                 for (int c = 0; c < card.cells.Length; c++) card.cells[c].EnableInClassList("used", c >= who.HoursLeft);
             }
         }
@@ -187,12 +192,12 @@ namespace Westward
         public void DayDone(int number, NightReport n)
         {
             var line = News(5);
-            Put(line, new Label($"День {number} завершён"), "news-name");
+            Put(line, new Label($"Day {number} is over"), "news-name");
             line.Add(new Icon("food")); Put(line, new Label("−" + n.Food), "news-number");
             line.Add(new Icon("water")); Put(line, new Label("−" + n.Water), "news-number");
-            string lack = n.HungryNight && n.ThirstyNight ? "еды и воды не хватило" : n.HungryNight ? "еды не хватило" : n.ThirstyNight ? "воды не хватило" : "";
+            string lack = n.HungryNight && n.ThirstyNight ? "not enough food and water" : n.HungryNight ? "not enough food" : n.ThirstyNight ? "not enough water" : "";
             if (lack != "") Put(line, new Label(lack), "low");
-            if (n.WellDone) Put(line, new Label("Колодец готов!"), "news-find");
+            if (n.WellDone) Put(line, new Label("The well is ready!"), "news-find");
             Untouchable(line);
         }
 
@@ -215,7 +220,7 @@ namespace Westward
             foreach (var (_, label) in planned) label.RemoveFromHierarchy(); planned.Clear(); legend?.RemoveFromHierarchy(); legend = null;
             if (all == null) return;
             foreach (var (at, name, free) in all) { var l = new Label(name); root.Insert(0, l); foreach (var c in new[] { "label", free ? "label-plan" : "label-plan-busy" }) l.AddToClassList(c); l.pickingMode = PickingMode.Ignore; planned.Add((at, l)); }
-            legend = Put(root, new Label("Зелёное — место подходит, деревья здесь срубим. Рыжее — мешает речка или скала"), "legend"); legend.pickingMode = PickingMode.Ignore;
+            legend = Put(root, new Label("Green: the place is good, the trees here will be cut. Orange: the creek or a rock is in the way"), "legend"); legend.pickingMode = PickingMode.Ignore;
         }
 
         public void PlaceLabels(Camera cam, Place hot, bool near)
@@ -277,7 +282,7 @@ namespace Westward
             Put(row, new Label(title), "title");
             if (note != "") Put(row, new Label(note), "soft");
             if (days + hours == 0) return;
-            var time = Row(row, "time"); time.Add(new Icon("hourglass")); Put(time, new Label(days > 0 ? Days(days) : hours + " ч"), "soft");
+            var time = Row(row, "time"); time.Add(new Icon("hourglass")); Put(time, new Label(days > 0 ? Days(days) : hours + " h"), "soft");
         }
 
         public void AskWho(RanchDay r, Place place, Action<Person, Job> send)
@@ -306,20 +311,20 @@ namespace Westward
         void ShowArm(RanchDay r, Weapon arm, Action again)
         {
             var box = Put(panel, new VisualElement(), "arm");
-            if (arm == null) { Put(box, new Label("Нажми на оружие, и здесь будет видно, что оно умеет"), "arm-hint"); return; }
+            if (arm == null) { Put(box, new Label("Click a weapon to see what it can do"), "arm-hint"); return; }
             Put(box, new Label(arm.name), "title");
             var all = r.People.Where(p => !p.IsOwner).Select(p => (key: p.Name, who: p, other: r.ArmOf(p.Arm))).Concat(r.Arms.Where(a => r.Owned(a.id) > 0).Select(a => (key: a.id, who: (Person)null, other: a))).ToList();
             if (!all.Exists(x => x.key == against)) against = all.Count > 0 ? all[0].key : ""; var (_, man, old) = all.Find(x => x.key == against);
-            Put(box, new Label("Сравнить с тем, что есть"), "soft"); var chips = Row(box, "chips");
+            Put(box, new Label("Compare with what you have"), "soft"); var chips = Row(box, "chips");
             foreach (var x in all)
             {
                 var chip = Click(chips, "", x.key == against ? "chip chip-on" : "chip", () => { against = x.key; again(); }); chip.name = "chip-" + x.key;
-                if (x.who != null) Put(chip, new Icon("man", x.who), "face"); else chip.Add(Picture(x.other.kind)); Put(chip, new Label(x.who != null ? x.who.Name : "ранчо"), "man-name");
+                if (x.who != null) Put(chip, new Icon("man", x.who), "face"); else chip.Add(Picture(x.other.id)); Put(chip, new Label(x.who != null ? x.who.Name : "ranch"), "man-name");
             }
             // The chance to hit for every cell: a wide bar is the new weapon, a thin mark is the old one.
             if (arm.aim.Length > 0)
             {
-                Put(box, new Label("Меткость на каждой клетке, %"), "soft"); var bars = Row(box, "bars"); const float high = 62;
+                Put(box, new Label("Chance to hit on each square, %"), "soft"); var bars = Row(box, "bars"); const float high = 62;
                 for (int i = 0; i < 10; i++)
                 {
                     var one = Put(bars, new VisualElement(), "bar-one"); var well = Put(one, new VisualElement(), "bar-well"); int mine = i < arm.aim.Length ? arm.aim[i] : 0, theirs = old != null && i < old.aim.Length ? old.aim[i] : 0;
@@ -327,25 +332,27 @@ namespace Westward
                     Put(one, new Label(mine > 0 ? mine.ToString() : "–"), "bar-number"); Put(one, new Label((i + 1).ToString()), "bar-cell");
                 }
             }
-            var head = Row(box, "versus"); Put(head, new Label(""), "versus-name"); Put(head, new Label("Это"), "versus-new"); Put(head, new Label(man != null ? "У него" : "Ранчо"), "versus-old");
+            var head = Row(box, "versus"); Put(head, new Label(""), "versus-name"); Put(head, new Label("This"), "versus-new"); Put(head, new Label(man != null ? "Theirs" : "Ranch"), "versus-old");
             string Hurt(Weapon a) => a.hurt.Length > 0 && a.hurt[0] != a.damage ? string.Join(", ", a.hurt.Take(3)) : a.damage.ToString();
             void Compare(string name, int mine, int theirs, string text = null, string textOld = null) { var line = Row(box, "versus"); Put(line, new Label(name), "versus-name"); Put(line, new Label(text ?? mine.ToString()), "versus-new" + (old == null || mine == theirs ? "" : mine > theirs ? " better" : " worse")); Put(line, new Label(old == null ? "–" : textOld ?? theirs.ToString()), "versus-old"); }
-            int First(Weapon a) => a == null ? 0 : a.hurt.Length > 0 ? a.hurt[0] : a.damage; int Shots(Weapon a) => a == null ? 0 : a.aim.Length == 0 || a.shots == 0 ? 99 : a.shots; string Load(Weapon a) => a == null ? null : Shots(a) == 99 ? "всегда" : a.shots.ToString();
-            Compare("Урон", First(arm), First(old), Hurt(arm), old == null ? null : Hurt(old)); Compare("Достаёт, клеток", arm.Reach, old?.Reach ?? 0); Compare("До перезарядки", Shots(arm), Shots(old), Load(arm), Load(old));
-            if (arm.hurt.Length > 0 && arm.hurt[0] != arm.damage) Put(box, new Label("Урон на 1, 2 и 3 клетке"), "soft"); if (arm.strength > 0) Put(box, new Label("Нужна сила " + arm.strength), "soft");
-            if (old != null) Put(box, new Label((man != null ? man.Name + ": " : "На ранчо: ") + old.name), "soft arm-old");
+            int First(Weapon a) => a == null ? 0 : a.hurt.Length > 0 ? a.hurt[0] : a.damage; int Shots(Weapon a) => a == null ? 0 : a.aim.Length == 0 || a.shots == 0 ? 99 : a.shots; string Load(Weapon a) => a == null ? null : Shots(a) == 99 ? "always" : a.shots.ToString();
+            Compare("Damage", First(arm), First(old), Hurt(arm), old == null ? null : Hurt(old)); Compare("Range, squares", arm.Reach, old?.Reach ?? 0); Compare("Shots before reload", Shots(arm), Shots(old), Load(arm), Load(old));
+            if (arm.hurt.Length > 0 && arm.hurt[0] != arm.damage) Put(box, new Label("Damage on squares 1, 2 and 3"), "soft"); if (arm.strength > 0) Put(box, new Label("Strength needed: " + arm.strength), "soft");
+            if (old != null) Put(box, new Label((man != null ? man.Name + ": " : "On the ranch: ") + old.name), "soft arm-old");
         }
 
         // The window of a shop is drawn anew after every deal, so what was chosen lives here.
-        bool sells; string picked, against = ""; int many = 1; Place counter;
+        bool sells, hires; Person guest; string picked, against = ""; int many = 1; Place counter;
 
         /// <summary>One shop: a table of goods with two tabs. A press takes a thing, below are its number and one button. Before a sale it asks once more.</summary>
-        public void ShowShop(RanchDay r, Place place, Action<Ware, int> trade)
+        public void ShowShop(RanchDay r, Place place, Action<Ware, int> trade, Action<Person, Person> hire = null)
         {
-            if (counter != place || anchor != place) { sells = false; picked = null; many = 1; counter = place; }
+            if (counter != place || anchor != place) { sells = hires = false; guest = null; picked = null; many = 1; counter = place; }
             OpenPanel(place, place.Shop.name, place.Shop.note); panel.AddToClassList("shop");
-            void Again() => ShowShop(r, place, trade);
-            var tabs = Row(panel, "tabs"); foreach (var (text, name, on) in new[] { ("Купить", "tab-buy", false), ("Продать", "tab-sell", true) }) Click(tabs, text, sells == on ? "tab tab-on" : "tab", () => { sells = on; picked = null; many = 1; Again(); }).name = name;
+            void Again() => ShowShop(r, place, trade, hire);
+            var tabs = Row(panel, "tabs"); foreach (var (text, name, on) in new[] { ("Buy", "tab-buy", false), ("Sell", "tab-sell", true) }) Click(tabs, text, !hires && sells == on ? "tab tab-on" : "tab", () => { hires = false; sells = on; picked = null; many = 1; Again(); }).name = name;
+            if (hire != null) Click(tabs, "Hire", hires ? "tab tab-on" : "tab", () => { hires = true; picked = null; Again(); }).name = "tab-hire";
+            if (hires) { ShowHire(r, hire, Again); return; }
             // To buy: all that is on the shelves here. To sell: all that lies on the ranch, what this shop does not take is pale.
             var here = place.Shop.wares; var all = sells ? here.Concat(r.Market.shops.Where(s => s != place.Shop).SelectMany(s => s.wares)).Where(w => r.Owned(w.item) > 0).ToList() : here;
             var table = Put(panel, new VisualElement(), "table"); var tip = new VisualElement();
@@ -357,9 +364,9 @@ namespace Westward
                 cell.RegisterCallback<PointerEnterEvent>(_ =>
                 {
                     tip.Clear(); Put(tip, new Label(w.name), "tip-name"); void Line(string a, string b) { var l = Row(tip, "tip-line"); Put(l, new Label(a), "soft"); Put(l, new Label(b), "tip-number"); }
-                    if (!mine) Line("Берёт", r.Market.shops.Find(s => s.wares.Contains(w)).name);
-                    else if (sells) Line("Дадут за штуку", Money(r.PriceToSell(w)));
-                    Line("На ранчо", own.ToString()); tip.style.display = DisplayStyle.Flex; Untouchable(tip);
+                    if (!mine) Line("Sold at", r.Market.shops.Find(s => s.wares.Contains(w)).name);
+                    else if (sells) Line("They pay for one", Money(r.PriceToSell(w)));
+                    Line("On the ranch", own.ToString()); tip.style.display = DisplayStyle.Flex; Untouchable(tip);
                     tip.style.left = Mathf.Clamp(cell.layout.x - 40, 0, 300); if (cell.layout.y > 60) { tip.style.bottom = table.layout.height - cell.layout.y + 4; tip.style.top = StyleKeyword.Auto; } else { tip.style.top = cell.layout.yMax + 4; tip.style.bottom = StyleKeyword.Auto; }
                 });
                 cell.RegisterCallback<PointerLeaveEvent>(_ => tip.style.display = DisplayStyle.None);
@@ -367,16 +374,47 @@ namespace Westward
             Put(table, tip, "tip"); tip.style.display = DisplayStyle.None;
             bool armory = here.Any(w => r.ArmOf(w.item) != null); panel.EnableInClassList("armory", armory); if (armory) ShowArm(r, r.ArmOf(picked), Again);
             var deal = Row(panel, "deal"); var take = here.Find(w => w.item == picked); int have = take != null ? r.Owned(take.item) : 0;
-            if (take == null || sells && have == 0) { picked = null; Put(deal, new Label(all.Count == 0 ? "На ранчо пока нечего продать" : "Выбери товар"), "soft"); return; }
+            if (take == null || sells && have == 0) { picked = null; Put(deal, new Label(all.Count == 0 ? "Nothing to sell on the ranch yet" : "Choose a ware"), "soft"); return; }
             int most = sells ? have : Mathf.Max(1, r.Cents / r.PriceToBuy(take)); many = Mathf.Clamp(many, 1, most); bool can = sells || r.CanBuy(take); Button go = null; bool sure = false;
             deal.Add(Picture(take.item)); Put(deal, new Label(take.name), "deal-name");
             void Count(string text, string name, int to) => Click(deal, text, to == many || to < 1 || to > most ? "count faded" : "count", () => { many = Mathf.Clamp(to, 1, most); Again(); }).name = name;
-            Count("−", "less", many - 1); Put(deal, new Label(many.ToString()), "deal-many"); Count("+", "more", many + 1); Count(sells ? "все" : "макс.", "most", most);
-            go = Click(deal, (sells ? "Продать " : "Купить ") + Money((sells ? r.PriceToSell(take) : r.PriceToBuy(take)) * many), "go" + (sells ? " go-sell" : "") + (can ? "" : " faded"), () =>
+            Count("−", "less", many - 1); Put(deal, new Label(many.ToString()), "deal-many"); Count("+", "more", many + 1); Count(sells ? "all" : "max", "most", most);
+            go = Click(deal, (sells ? "Sell " : "Buy ") + Money((sells ? r.PriceToSell(take) : r.PriceToBuy(take)) * many), "go" + (sells ? " go-sell" : "") + (can ? "" : " faded"), () =>
             {
                 if (!can) return; if (!sells) { trade(take, many); return; }
-                if (!sure) { sure = true; go.text = "Точно продать?"; go.AddToClassList("sure"); return; }
+                if (!sure) { sure = true; go.text = "Sell for sure?"; go.AddToClassList("sure"); return; }
                 int n = many; many = 1; trade(take, -n);
+            }); go.name = "deal";
+        }
+
+        /// <summary>The people in the saloon: portraits on the left, on the right the chosen one next to one of ours. Everybody is a guard, so only the numbers, the past and the pay differ.</summary>
+        void ShowHire(RanchDay r, Action<Person, Person> hire, Action again)
+        {
+            panel.AddToClassList("armory"); var h = r.Hiring; if (guest == null || !h.Waiting.Contains(guest)) guest = h.Waiting.FirstOrDefault();
+            var table = Put(panel, new VisualElement(), "table guests"); int n = 0;
+            foreach (var p in h.Waiting)
+            {
+                var one = Click(table, "", p == guest ? "guest guest-on" : "guest", () => { guest = p; again(); }); one.name = "guest-" + n++;
+                Put(one, new Icon("man", p), "face"); Put(one, new Label(p.Name), "guest-name"); Put(one, new Label(p.Surname), "guest-name"); Put(one, new Label(h.RankOf(p).name), "soft"); Put(one, new Label(p.Former ? "Worked for us" : Money(h.Price(p))), p.Former ? "guest-former" : "guest-price");
+            }
+            var box = Put(panel, new VisualElement(), "arm"); var deal = Row(panel, "deal");
+            if (guest == null) { Put(deal, new Label("Nobody is looking for work. New people come every week"), "soft"); return; }
+            Put(box, new Label(guest.Name + " " + guest.Surname), "title"); Put(box, new Label($"{h.RankOf(guest).name}, {guest.Past.name.ToLower()}"), "soft");
+            var ours = r.People.Where(p => !p.IsOwner).ToList(); if (!ours.Exists(p => p.Name == against)) against = ours.Count > 0 ? ours[0].Name : ""; var old = ours.Find(p => p.Name == against);
+            Put(box, new Label("Compare with"), "soft"); var chips = Row(box, "chips");
+            foreach (var p in ours) { var chip = Click(chips, "", p == old ? "chip chip-on" : "chip", () => { against = p.Name; again(); }); chip.name = "chip-" + p.Name; Put(chip, new Icon("man", p), "face"); Put(chip, new Label(p.Name), "man-name"); }
+            var head = Row(box, "versus"); Put(head, new Label(""), "versus-name"); Put(head, new Label(guest.Name), "versus-new"); Put(head, new Label(old?.Name ?? ""), "versus-old");
+            void Line(string name, string a, string b, int better) { var l = Row(box, "versus"); Put(l, new Label(name), "versus-name"); Put(l, new Label(a), "versus-new" + (old == null || better == 0 ? "" : better > 0 ? " better" : " worse")); Put(l, new Label(b), "versus-old"); }
+            for (int i = 0; i < HireRules.Stats.Length; i++) Line(HireRules.Stats[i], guest.Stats[i].ToString(), old == null ? "" : old.Stats[i].ToString(), old == null ? 0 : guest.Stats[i] - old.Stats[i]);
+            Line("Pay for a trail day", Money(guest.Wage), old == null ? "" : Money(old.Wage), old == null ? 0 : old.Wage - guest.Wage);
+            Put(box, new Label("Skill: " + guest.Past.skill), "soft skill"); if (old != null) Put(box, new Label(old.Name + ": " + old.Past.skill), "soft"); Put(box, new Label("Weapon: " + r.ArmOf(guest.Arm).name), "soft");
+            // Both beds are taken: the new one comes only instead of the one chosen above.
+            var leaves = h.Full ? old : null; bool can = h.Can(guest, leaves), sure = false; Button go = null;
+            Put(deal, new Label(h.Full ? $"Beds: {h.Crew} of {h.Beds}. {leaves?.Name} will leave" : $"Beds: {h.Crew} of {h.Beds}"), "soft");
+            go = Click(deal, (h.Full ? $"Take instead of {leaves?.Name} " : "Hire ") + Money(h.Price(guest)), "go go-hire" + (can ? "" : " faded"), () =>
+            {
+                if (!can) return; if (leaves != null && !sure) { sure = true; go.text = $"Let {leaves.Name} go for sure?"; go.AddToClassList("sure"); return; }
+                var who = guest; guest = null; hire(who, leaves);
             }); go.name = "deal";
         }
 
@@ -388,7 +426,7 @@ namespace Westward
                 if (n == 0) continue;
                 var one = Put(row, new VisualElement(), "drop");
                 one.Add(new Icon(icon));
-                Put(one, new Label($"{Mathf.Min(own, n)} из {n}"), own < n ? "drop-name low" : "drop-name");
+                Put(one, new Label($"{Mathf.Min(own, n)} of {n}"), own < n ? "drop-name low" : "drop-name");
             }
         }
 
@@ -406,15 +444,15 @@ namespace Westward
             }
         }
 
-        static string Days(int n) => n + (n % 10 == 1 && n % 100 != 11 ? " день" : n % 10 >= 2 && n % 10 <= 4 && n % 100 / 10 != 1 ? " дня" : " дней");
+        static string Days(int n) => n + (n == 1 ? " day" : " days");
 
         public void ShowWell(RanchDay r, Place place, Action dig)
         {
-            if (r.WellBuilt) { OpenPanel(place, "Колодец", $"вода +{r.Numbers.WellPerDay} утром"); return; }
-            if (r.WellGrowing) { OpenPanel(place, "Колодец", "", r.WellDaysLeft); return; }
-            OpenPanel(place, "Колодец", "", r.Numbers.WellDays);
+            if (r.WellBuilt) { OpenPanel(place, "Well", $"+{r.Numbers.WellPerDay} water every morning"); return; }
+            if (r.WellGrowing) { OpenPanel(place, "Well", "", r.WellDaysLeft); return; }
+            OpenPanel(place, "Well", "", r.Numbers.WellDays);
             Needs(r.Stock, r.Numbers.WellCost);
-            Click(panel, "Построить", r.CanDigWell ? "do" : "do faded", dig).name = "build";
+            Click(panel, "Build", r.CanDigWell ? "do" : "do faded", dig).name = "build";
         }
     }
 }

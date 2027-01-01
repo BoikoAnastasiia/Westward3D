@@ -1,0 +1,642 @@
+{
+ "beds": 2,
+ "newcomers": 2,
+ "every_days": 7,
+ "women_percent": 10,
+ "base_chapter": 5,
+ "chapter_percent": 10,
+ "return_percent": 20,
+ "return_from": 7,
+ "return_to": 21,
+ "return_stays": 7,
+ "wage_step": 5,
+ "stat_low": 2,
+ "stat_high": 5,
+ "stat_shifts": 2,
+ "ranks": [
+  {
+   "name": "Rookie",
+   "cents": 300,
+   "wage_from": 80,
+   "wage_to": 100
+  },
+  {
+   "name": "Blooded",
+   "cents": 1500,
+   "wage_from": 100,
+   "wage_to": 130
+  },
+  {
+   "name": "Seasoned",
+   "cents": 4000,
+   "wage_from": 140,
+   "wage_to": 180
+  },
+  {
+   "name": "Professional",
+   "cents": 9000,
+   "wage_from": 190,
+   "wage_to": 230
+  },
+  {
+   "name": "Veteran",
+   "cents": 16000,
+   "wage_from": 250,
+   "wage_to": 300
+  },
+  {
+   "name": "Master",
+   "cents": 26000,
+   "wage_from": 320,
+   "wage_to": 380
+  },
+  {
+   "name": "Ace",
+   "cents": 40000,
+   "wage_from": 400,
+   "wage_to": 500
+  }
+ ],
+ "by_rating": [
+  {
+   "from": 0,
+   "weights": [
+    100,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "from": 2,
+   "weights": [
+    80,
+    20,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "from": 5,
+   "weights": [
+    50,
+    45,
+    5,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "from": 8,
+   "weights": [
+    25,
+    47,
+    25,
+    3,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "from": 11,
+   "weights": [
+    15,
+    33,
+    40,
+    8,
+    2,
+    1,
+    1
+   ]
+  },
+  {
+   "from": 14,
+   "weights": [
+    8,
+    22,
+    38,
+    22,
+    7,
+    2,
+    1
+   ]
+  },
+  {
+   "from": 17,
+   "weights": [
+    5,
+    13,
+    30,
+    33,
+    14,
+    3,
+    2
+   ]
+  },
+  {
+   "from": 20,
+   "weights": [
+    5,
+    8,
+    22,
+    32,
+    25,
+    6,
+    2
+   ]
+  },
+  {
+   "from": 23,
+   "weights": [
+    5,
+    8,
+    14,
+    27,
+    30,
+    13,
+    3
+   ]
+  }
+ ],
+ "pasts": [
+  {
+   "id": "trapper",
+   "name": "Trapper",
+   "skill": "Tracker",
+   "stats": [
+    3,
+    3,
+    3,
+    5,
+    3,
+    5
+   ]
+  },
+  {
+   "id": "drover",
+   "name": "Drover",
+   "skill": "Friend of Beasts",
+   "stats": [
+    5,
+    5,
+    3,
+    3,
+    4,
+    2
+   ]
+  },
+  {
+   "id": "soldier",
+   "name": "Former Soldier",
+   "skill": "Sharp Eye",
+   "stats": [
+    3,
+    4,
+    5,
+    5,
+    3,
+    2
+   ]
+  },
+  {
+   "id": "brawler",
+   "name": "Brawler",
+   "skill": "Shove",
+   "stats": [
+    5,
+    3,
+    2,
+    2,
+    5,
+    5
+   ]
+  },
+  {
+   "id": "orderly",
+   "name": "Doctor's Aide",
+   "skill": "Skilled Bandaging",
+   "stats": [
+    3,
+    5,
+    5,
+    3,
+    2,
+    4
+   ]
+  }
+ ],
+ "names": [
+  {
+   "id": "english",
+   "m": [
+    "John",
+    "William",
+    "Thomas",
+    "Henry",
+    "Samuel",
+    "James",
+    "George",
+    "Charles",
+    "Eli",
+    "Ezra",
+    "Caleb",
+    "Josiah",
+    "Silas",
+    "Amos",
+    "Nathaniel",
+    "Benjamin",
+    "Luther",
+    "Walter",
+    "Hiram",
+    "Rufus",
+    "Gideon",
+    "Isaac",
+    "Levi",
+    "Tobias",
+    "Moses",
+    "Oscar",
+    "Perry",
+    "Clay",
+    "Joseph",
+    "Edward",
+    "Robert",
+    "Wesley",
+    "Clint",
+    "Jesse",
+    "Harvey",
+    "Virgil",
+    "Wyatt",
+    "Austin",
+    "Newton",
+    "Elijah",
+    "Jeremiah",
+    "Orville",
+    "Kit",
+    "Barnaby",
+    "Seth",
+    "Noah",
+    "Frank",
+    "David",
+    "Charlie",
+    "Clayton",
+    "Douglas"
+   ],
+   "f": [
+    "Mary",
+    "Sarah",
+    "Ellen",
+    "Martha",
+    "Abigail",
+    "Hannah",
+    "Clara",
+    "Ruth",
+    "Agnes",
+    "Ida",
+    "Louisa",
+    "Harriet",
+    "Annie",
+    "Nancy",
+    "Lydia",
+    "Edith",
+    "Flora",
+    "Pearl",
+    "Cora",
+    "Minerva",
+    "Bella",
+    "Ruby",
+    "Della",
+    "Josephine",
+    "Violet",
+    "Daisy",
+    "Alice",
+    "Charlotte"
+   ],
+   "surnames": [
+    "Carter",
+    "Hayes",
+    "Walker",
+    "Turner",
+    "Cooper",
+    "Mason",
+    "Parker",
+    "Brooks",
+    "Cole",
+    "Doyle",
+    "Foster",
+    "Graves",
+    "Harper",
+    "Hobbs",
+    "King",
+    "Lawson",
+    "Mercer",
+    "Nash",
+    "Pike",
+    "Reed",
+    "Slater",
+    "Stone",
+    "Tate",
+    "Webb",
+    "Wilkes",
+    "Young",
+    "Baxter",
+    "Crane",
+    "Dawson",
+    "Flint",
+    "Holt",
+    "Barlow",
+    "Crow"
+   ]
+  },
+  {
+   "id": "african_american",
+   "m": [
+    "Isaiah",
+    "Nat",
+    "Booker",
+    "Frederick",
+    "Dangerfield",
+    "Bass",
+    "Solomon",
+    "Ezekiel",
+    "Abraham",
+    "Marcus",
+    "Jeremiah",
+    "Horace",
+    "Price",
+    "Elias",
+    "Cornelius",
+    "Reuben",
+    "Caesar",
+    "Jordan",
+    "Moses",
+    "Samson",
+    "Aaron",
+    "Joshua"
+   ],
+   "f": [
+    "Harriet",
+    "Sojourner",
+    "Phoebe",
+    "Dinah",
+    "Esther",
+    "Jemima",
+    "Clementine",
+    "Stella"
+   ],
+   "surnames": [
+    "Washington",
+    "Freeman",
+    "Jefferson",
+    "Jackson",
+    "Douglass",
+    "Reeves",
+    "Love",
+    "Pickett",
+    "Robinson",
+    "Garrison",
+    "Turner",
+    "Banks",
+    "Henderson",
+    "Wallace",
+    "Adams",
+    "Simmons"
+   ]
+  },
+  {
+   "id": "irish",
+   "m": [
+    "Patrick",
+    "Sean",
+    "Liam",
+    "Brendan",
+    "Declan",
+    "Finn",
+    "Connor",
+    "Michael",
+    "Daniel",
+    "Cormac",
+    "Eamon",
+    "Owen",
+    "Dermot",
+    "Rory",
+    "Kieran",
+    "Donal",
+    "Fergus",
+    "Killian"
+   ],
+   "f": [
+    "Bridget",
+    "Nora",
+    "Maeve",
+    "Kathleen",
+    "Siobhan",
+    "Eileen",
+    "Moira",
+    "Rose",
+    "Mairead",
+    "Una"
+   ],
+   "surnames": [
+    "O'Brien",
+    "Murphy",
+    "Kelly",
+    "O'Neill",
+    "Gallagher",
+    "Casey",
+    "Byrne",
+    "Ryan",
+    "Donnelly",
+    "McCoy",
+    "Flaherty",
+    "Quinn"
+   ]
+  },
+  {
+   "id": "german",
+   "m": [
+    "Karl",
+    "Friedrich",
+    "Otto",
+    "Hermann",
+    "August",
+    "Ludwig",
+    "Emil",
+    "Konrad",
+    "Wilhelm",
+    "Max",
+    "Heinrich",
+    "Rudolf",
+    "Walter",
+    "Hans",
+    "Klaus",
+    "Josef",
+    "Dietrich",
+    "Leopold"
+   ],
+   "f": [
+    "Anna",
+    "Greta",
+    "Emma",
+    "Ilse",
+    "Bertha",
+    "Frieda",
+    "Marlene",
+    "Katharina",
+    "Hedwig",
+    "Lina"
+   ],
+   "surnames": [
+    "Schmidt",
+    "Mueller",
+    "Weber",
+    "Fischer",
+    "Bauer",
+    "Kraus",
+    "Vogel",
+    "Zimmer",
+    "Lange",
+    "Brandt",
+    "Stein",
+    "Koch"
+   ]
+  },
+  {
+   "id": "mexican",
+   "m": [
+    "Miguel",
+    "Juan",
+    "Diego",
+    "Rafael",
+    "Mateo",
+    "Emilio",
+    "Joaquin",
+    "Tomas",
+    "Luis",
+    "Ramon",
+    "Carlos",
+    "Jose",
+    "Pedro",
+    "Antonio",
+    "Francisco",
+    "Manuel",
+    "Javier",
+    "Pablo",
+    "Enrique",
+    "Alberto"
+   ],
+   "f": [
+    "Maria",
+    "Carmen",
+    "Rosita",
+    "Isabel",
+    "Lucia",
+    "Dolores",
+    "Juana",
+    "Elena",
+    "Consuelo",
+    "Pilar"
+   ],
+   "surnames": [
+    "Garcia",
+    "Morales",
+    "Ortega",
+    "Ramirez",
+    "Vega",
+    "Soto",
+    "Castillo",
+    "Reyes",
+    "Herrera",
+    "Mendoza",
+    "Salazar",
+    "Delgado"
+   ]
+  },
+  {
+   "id": "scandinavian",
+   "m": [
+    "Lars",
+    "Olaf",
+    "Nils",
+    "Sven",
+    "Erik",
+    "Anders",
+    "Johan",
+    "Gustav",
+    "Harald",
+    "Magnus",
+    "Knut",
+    "Torvald",
+    "Einar",
+    "Sigurd"
+   ],
+   "f": [
+    "Ingrid",
+    "Astrid",
+    "Signe",
+    "Helga",
+    "Karin",
+    "Solveig",
+    "Marit",
+    "Gudrun"
+   ],
+   "surnames": [
+    "Larsen",
+    "Hansen",
+    "Lind",
+    "Berg",
+    "Nielsen",
+    "Dahlberg",
+    "Ekman",
+    "Sorensen"
+   ]
+  },
+  {
+   "id": "chinese",
+   "m": [
+    "Wei",
+    "Jun",
+    "Ming",
+    "Liang",
+    "Feng",
+    "Zhao",
+    "Hao",
+    "Jian",
+    "Tao",
+    "Bo",
+    "Long",
+    "Sheng",
+    "Guang",
+    "Wen"
+   ],
+   "f": [
+    "Mei",
+    "Lin",
+    "Xiu",
+    "Lan",
+    "Yu",
+    "Hua",
+    "Xue",
+    "Qing"
+   ],
+   "surnames": [
+    "Chen",
+    "Li",
+    "Wang",
+    "Zhang",
+    "Liu",
+    "Huang",
+    "Wu",
+    "Liang"
+   ]
+  }
+ ]
+}

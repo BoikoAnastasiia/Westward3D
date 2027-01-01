@@ -39,15 +39,17 @@ namespace Westward
             var args = Environment.GetCommandLineArgs();
             int shots = Array.IndexOf(args, "-shots");
             // Sandbox: start with some food and water so the first evening is not a disaster.
-            ranch = new RanchDay(DesignData.Load(), shots < 0 ? new System.Random() : new System.Random(3), "Отис", "Эли", "Том");
+            ranch = new RanchDay(DesignData.Load(), shots < 0 ? new System.Random() : new System.Random(3), "Otis", "Eli", "Tom");
             ranch.Stock.food = 9; ranch.Stock.water = 6;
             cam = Eye.GetComponent<Camera>();
             yard = new GameObject("Двор").AddComponent<Yard>();
             yard.Build(ranch.Numbers.Trees);
-            ranch.Market = DesignData.Town(); ranch.Arms = DesignData.Arms(); foreach (var p in ranch.People) if (!p.IsOwner) p.Arm = "revolver"; // as the holsters show ranch.Cents = DesignData.FirstMoney();
+            ranch.Market = DesignData.Town(); ranch.Arms = DesignData.Arms(); foreach (var p in ranch.People) if (!p.IsOwner) p.Arm = "revolver"; // as the holsters show
+            ranch.Cents = DesignData.FirstMoney();
             looks = DesignData.Looks(); faces = shots < 0 ? new System.Random() : new System.Random(11);
             ranch.Owner.Looks = Looks.Owner();
             foreach (var p in ranch.People) if (!p.IsOwner) NewFace(p);
+            ranch.Hiring = new Hiring(ranch, DesignData.Hire(), looks, shots < 0 ? new System.Random() : new System.Random(5));
             var homes = new[] { new Vector3(-2.2f, 0, 1), new Vector3(1, 0, -1.5f), new Vector3(3.6f, 0, 0) };
             for (int i = 0; i < homes.Length; i++) { var w = Walker.Make(yard.transform, ranch.People[i], homes[i], yard.Paths); w.FindRest = yard.FreeRest; walkers.Add(w); }
             // The hired men are free in the morning: one lies in the grass, one cuts a stick on the log.
@@ -56,7 +58,7 @@ namespace Westward
             town = Town.Build(ranch.Market, looks, ranch.Owner, new System.Random(4)); var all = new List<Place>(yard.Places); all.AddRange(town.Places);
             Hud.Build(ranch, all, () => Visit(false), EndDay, by => Eye.Turn += by, Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan);
             flag = Shapes.Ring(yard.transform, Vector3.zero, 0.3f, "#FFD66B"); flag.SetActive(false);
-            Hud.Say("Тяни мышкой за землю, чтобы осмотреться. Держи Option — светится всё, с чем можно что-то сделать");
+            Hud.Say("Drag the ground to look around. Hold Option: everything you can use lights up");
             Choose(ranch.Owner);
             Redraw();
             SetSun(8);
@@ -170,8 +172,8 @@ namespace Westward
         void Come(Vector3 to, bool run = false)
         {
             if (night) return;
-            if (chosen.Who.Doing != null || chosen.Gone) { Hud.Say(chosen.Who.Name + " ещё не вернулся. " + Others(0)); return; }
-            if (chosen.AtChores) { Hud.Say(chosen.Who.Name + " сначала закончит дело"); return; }
+            if (chosen.Who.Doing != null || chosen.Gone) { Hud.Say(chosen.Who.Name + " is not back yet. " + Others(0)); return; }
+            if (chosen.AtChores) { Hud.Say(chosen.Who.Name + " will finish the work first"); return; }
             chosen.Come(to, run);
             var at = chosen.Goal; flag.transform.localPosition = new Vector3(at.x, Land.Height(at.x, at.z), at.z); flag.SetActive(true); flagLife = 1.4f;
         }
@@ -179,7 +181,7 @@ namespace Westward
         /// <summary>A new body and face, different from everybody around.</summary>
         void NewFace(Person p)
         {
-            p.Looks = Looks.Roll(looks, faces, p.Name == "Том" && p.Looks == null ? "african_american" : looks.Origin(faces), false, ranch.People.FindAll(o => o != p).ConvertAll(o => o.Looks));
+            p.Looks = Looks.Roll(looks, faces, p.Name == "Tom" && p.Looks == null ? "african_american" : looks.Origin(faces), false, ranch.People.FindAll(o => o != p).ConvertAll(o => o.Looks));
         }
 
         /// <summary>A draft only: try the upgrades on before there is a workbench.</summary>
@@ -216,7 +218,7 @@ namespace Westward
             Hud.Refresh(ranch, chosen.Who);
             yard.ShowWood(ranch.Stock.wood);
             foreach (var p in yard.Places)
-                if (p.GetComponent<TreeSpot>() is TreeSpot t && t) { var w = ranch.Numbers.Plants[t.Number]; p.Title = t.IsStone ? t.By != null ? t.By + " сейчас добудет" : $"{name} добудет: камень +{w.give}, {w.hours} ч" : t.IsHerb ? t.By != null ? t.By + " сейчас соберёт" : $"{name} соберёт: {w.name.ToLower()} +{w.give}" : t.By != null ? t.By + " сейчас срубит" : $"{name} срубит: +{w.give} {(w.give == 1 ? "дерево" : "дерева")}{(w.hours > 0 ? $", {w.hours} ч" : "")}"; }
+                if (p.GetComponent<TreeSpot>() is TreeSpot t && t) { var w = ranch.Numbers.Plants[t.Number]; p.Title = t.IsStone ? t.By != null ? t.By + " is on it" : $"{name} will quarry it: +{w.give} stone, {w.hours} h" : t.IsHerb ? t.By != null ? t.By + " is on it" : $"{name} will pick it: +{w.give} {w.name.ToLower()}" : t.By != null ? t.By + " is on it" : $"{name} will cut it: +{w.give} wood{(w.hours > 0 ? $", {w.hours} h" : "")}"; }
             yard.ShowWell(ranch.WellGrowing ? 1 + ranch.Numbers.WellDays - ranch.WellDaysLeft : 0, ranch.WellBuilt);
             if (open) Show(open);
         }
@@ -238,15 +240,24 @@ namespace Westward
 
         void Show(Place p)
         {
-            if (p.Shop != null) Hud.ShowShop(ranch, p, (ware, n) => { for (int i = 0; i < n; i++) ranch.Buy(ware); if (n < 0) ranch.Sell(ware, -n); Redraw(); });
+            if (p.Shop != null) Hud.ShowShop(ranch, p, (ware, n) => { for (int i = 0; i < n; i++) ranch.Buy(ware); if (n < 0) ranch.Sell(ware, -n); Redraw(); }, p.Shop.id == "saloon" ? Hire : null);
             else if (p == yard.Well) Hud.ShowWell(ranch, p, Dig);
             else if (p.Repair != null)
             {
                 var job = ranch.RepairOf(p.Repair); int left = ranch.RepairDaysLeft(job.id);
-                Hud.ShowRepair(ranch, p, left < 0 ? job.days : left, job.cost, left == 0 ? "сейчас починят" : left > 0 ? "чинится" : null, ranch.CanRepair(job.id), Free, who => MendHouse(who, p));
+                Hud.ShowRepair(ranch, p, left < 0 ? job.days : left, job.cost, left == 0 ? "about to be mended" : left > 0 ? "being mended" : null, ranch.CanRepair(job.id), Free, who => MendHouse(who, p));
             }
-            else if (p.GetComponent<Fence>() is Fence f && f) Hud.ShowRepair(ranch, p, 0, new Goods { wood = ranch.Numbers.FenceWood }, f.By != null ? f.By + " сейчас починит" : null, ranch.CanMendFence, Free, who => Mend(who, p));
+            else if (p.GetComponent<Fence>() is Fence f && f) Hud.ShowRepair(ranch, p, 0, new Goods { wood = ranch.Numbers.FenceWood }, f.By != null ? f.By + " is on it" : null, ranch.CanMendFence, Free, who => Mend(who, p));
             else Hud.AskWho(ranch, p, (who, job) => Send(who, job, p));
+        }
+
+        /// <summary>The new man waits for us in the yard. When the house is full he takes the place of another one, who leaves.</summary>
+        void Hire(Person who, Person instead)
+        {
+            ranch.Hiring.Hire(who, instead); int i = ranch.People.IndexOf(who); var old = instead != null ? walkers.Find(w => w.Who == instead) : null;
+            var fresh = Walker.Make(yard.transform, who, old ? old.Home : new Vector3(1 + i, 0, -1), yard.Paths); fresh.FindRest = yard.FreeRest;
+            if (old) { bool was = chosen == old; walkers[walkers.IndexOf(old)] = fresh; if (was) { chosen = fresh; chosen.Chosen = true; } old.Leave(); } else walkers.Add(fresh);
+            Hud.Team(ranch); Hud.Say(who.Name + (instead != null ? $" joins the ranch, {instead.Name} leaves" : " joins the ranch")); Redraw();
         }
 
         Town town;
@@ -266,7 +277,7 @@ namespace Westward
         {
             if (!ranch.CanDigWell) return;
             ranch.DigWell();
-            Hud.Say("Колодец копается сам, люди свободны");
+            Hud.Say("The well digs itself, your people are free");
             Redraw();
         }
 
@@ -274,7 +285,7 @@ namespace Westward
         {
             if (night) return false;
             if (chosen.Who.Doing == null && !chosen.Gone) return true;
-            Hud.Say(chosen.Who.Name + " ещё не вернулся. " + Others(0));
+            Hud.Say(chosen.Who.Name + " is not back yet. " + Others(0));
             return false;
         }
 
@@ -282,7 +293,7 @@ namespace Westward
         string Others(int hours)
         {
             var free = walkers.FindAll(w => w != chosen && w.Who.Doing == null && !w.Gone && w.Who.HoursLeft >= hours).ConvertAll(w => w.Who.Name);
-            return free.Count > 0 ? "Выбери другого: " + string.Join(" или ", free) : "Больше никто не свободен";
+            return free.Count > 0 ? "Choose another: " + string.Join(" or ", free) : "Nobody else is free";
         }
 
         void Chop(Place p)
@@ -290,7 +301,7 @@ namespace Westward
             var tree = p.GetComponent<TreeSpot>(); var man = chosen; var who = man.Who; var at = p.transform.localPosition;
             if (tree.By != null || !ChosenIsHere()) return;
             var no = ranch.CheckTree(who, tree.Number);
-            if (no == Refusal.NoHours) Hud.Say($"{who.Name} сегодня не успеет, осталось {who.HoursLeft} ч. {Others(ranch.Numbers.Plants[tree.Number].hours)}");
+            if (no == Refusal.NoHours) Hud.Say($"{who.Name} has no time today, {who.HoursLeft} h left. {Others(ranch.Numbers.Plants[tree.Number].hours)}");
             if (no != Refusal.None) return;
             ranch.StartTree(who, tree.Number);
             tree.By = who.Name;
@@ -309,7 +320,7 @@ namespace Westward
         {
             var fence = p.GetComponent<Fence>(); var man = walkers.Find(w => w.Who == who);
             if (fence.By != null || night) return;
-            if (who.Doing != null || man.Gone) { Hud.Say(who.Name + " ещё не вернулся"); return; }
+            if (who.Doing != null || man.Gone) { Hud.Say(who.Name + " is not back yet"); return; }
             if (!ranch.CanMendFence) return;
             ranch.MendFence();
             var at = p.transform.localPosition; fence.By = who.Name;
@@ -323,7 +334,7 @@ namespace Westward
         {
             var man = walkers.Find(w => w.Who == who); var part = yard.Broken[p.Repair];
             if (night || !ranch.CanRepair(p.Repair)) return;
-            if (!Free(who)) { Hud.Say(who.Name + " ещё не вернулся"); return; }
+            if (!Free(who)) { Hud.Say(who.Name + " is not back yet"); return; }
             ranch.StartRepair(p.Repair); Close();
             var at = yard.transform.InverseTransformPoint(p.Centre); at.y = 0; bool now = ranch.RepairDaysLeft(p.Repair) == 0;
             man.Do(at, 0, 0.1f, "hammer", 4, () => Bits.Throw(yard.transform, man.transform.position + man.transform.forward * 0.6f + Vector3.up * 0.9f, 3, "#B8674A", 0.06f), () => { if (now) part.Mend(); });
@@ -335,9 +346,9 @@ namespace Westward
             if (night) return;
             var walker = walkers.Find(w => w.Who == who);
             var no = ranch.Check(who, job);
-            if (walker.AtChores) { Hud.Say(who.Name + " ещё занят во дворе"); return; }
-            if (no == Refusal.Busy || walker.Gone) { Hud.Say(who.Name + " ещё не вернулся"); return; }
-            if (no == Refusal.NoHours) { Hud.Say($"{who.Name} сегодня не успеет: нужно {job.Hours} ч, осталось {who.HoursLeft}"); return; }
+            if (walker.AtChores) { Hud.Say(who.Name + " is still busy in the yard"); return; }
+            if (no == Refusal.Busy || walker.Gone) { Hud.Say(who.Name + " is not back yet"); return; }
+            if (no == Refusal.NoHours) { Hud.Say($"{who.Name} has no time today: {job.Hours} h needed, {who.HoursLeft} h left"); return; }
             ranch.Start(who, job);
             walker.Go(place, job.Id == "water", yard.BarrelSpot, () => { Back(ranch.Finish(who)); Redraw(); });
             Redraw();
@@ -369,7 +380,7 @@ namespace Westward
             var report = ranch.EndDay();
             for (int i = 0; i < ranch.Growing.Length; i++) yard.Firewood[i].GetComponent<TreeSpot>().Grow(1 - ranch.Growing[i] / (float)ranch.Numbers.Plants[i].grow_days);
             foreach (var haul in report.Late) Back(haul);
-            foreach (string id in report.Mended) { yard.Broken[id].Mend(); Hud.Say("Готово: " + ranch.RepairOf(id).name.ToLower()); }
+            ranch.Hiring.Morning(); foreach (string id in report.Mended) { yard.Broken[id].Mend(); Hud.Say("Done: " + ranch.RepairOf(id).name.ToLower()); }
             Hud.Dusk(false); yield return Over(1.1f, k => { });
             foreach (var w in walkers) w.gameObject.SetActive(true);
             yield return Over(1.5f, k => SetLight(1 - k, 1 - k));

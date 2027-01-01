@@ -62,7 +62,7 @@ namespace Westward
                 case 2: case 3: if (b.Girth < 1.35f) p.Folded(b); else p.Belt(b); break;
                 case 4: p.FarLook(s); break;
                 case 5: if (b.Bearded) p.Beard(s, b); else p.Belt(b); break;
-                case 6: if (s < 4) p.Stretch(s / 4); break;
+                case 6: if (s < 4) p.Stretch(s / 4, b); break;
                 case 7: if (s < 3) p.TipHat(s); break;
             }
             return p;
@@ -103,12 +103,13 @@ namespace Westward
             ArmL = ArmL.To(Bone.Chest, V(0.09f, -0.05f, b.Breast + 0.04f), V(-1, -1, 0), V(1, 0.15f, 0), V(0, 0, -1), 26);
         }
 
-        void Stretch(float k)
+        /// <summary>Hands on the small of the back, he leans back, then to one side and to the other.</summary>
+        void Stretch(float k, Build b)
         {
-            float e = Mathf.Sin(k * Mathf.PI); e = e * e * (3 - 2 * e); float far = Mathf.Sin(k * 9) * 6;
-            Torso.x -= 7 * e; Chest.x -= 11 * e; Neck.x -= 6 * e; Head = Vector3.Lerp(Head, V(-14, 0, 0), e); At.y += 0.012f * e; At.z += 0.02f * e;
-            ArmL.Upper = Vector3.Lerp(ArmL.Upper, V(-150, 0, -30 + far), e); ArmR.Upper = Vector3.Lerp(ArmR.Upper, V(-150, 0, 30 + far), e);
-            ArmL.Fore = Vector3.Lerp(ArmL.Fore, V(-52, 0, 0), e); ArmR.Fore = Vector3.Lerp(ArmR.Fore, V(-40, 0, 0), e); ArmL.Curl = ArmR.Curl = Mathf.Lerp(14, 62, e);
+            float e = Mathf.SmoothStep(0, 1, Mathf.Clamp01(Mathf.Min(k, 1 - k) * 5)), side = Mathf.Sin(Mathf.Clamp01((k - 0.35f) / 0.5f) * 2 * Mathf.PI), lean = Soft(0.1f, 0.25f, k) * Soft(0.5f, 0.35f, k);
+            Hips.x += 3 * e * lean; Torso.x -= (4 + 7 * lean) * e; Chest.x -= (4 + 8 * lean) * e; Neck.x -= 5 * lean * e; Head.x -= 8 * lean * e; Torso.z += side * 6 * e; Chest.z += side * 7 * e; Neck.z -= side * 4 * e; Head.y *= 1 - e;
+            if (e < 0.5f) return;
+            for (int i = 0; i < 2; i++) { float s = i == 0 ? -1 : 1; ref Arm a = ref i == 0 ? ref ArmL : ref ArmR; a = a.To(Bone.Hips, V(s * b.Waist * 0.62f, 0.09f, -b.Waist * 0.78f), V(s, 0.1f, -0.55f), V(-s * 0.5f, -0.75f, -0.1f), V(-s * 0.1f, 0, 1), 26); a.Shrug = -4 * e; }
         }
 
         void TipHat(float s)
@@ -203,6 +204,17 @@ namespace Westward
             return p;
         }
 
+        /// <summary>On his feet at the anvil: the left hand holds the iron, the right one brings the hammer down from the shoulder.</summary>
+        public static Stance Forge(float k, Build b)
+        {
+            float lift = k < 0.6f ? Mathf.SmoothStep(0, 1, k / 0.6f) : 1 - Mathf.Pow((k - 0.6f) / 0.4f, 2.4f); var p = Upright(b.Girth);
+            p.At = V(0, -0.05f, 0); p.Hips = V(5, 0, 0); p.Torso = V(9 - lift * 5, lift * 7, 0); p.Chest = V(11 - lift * 8, lift * 11, 0); p.Neck = V(8, -lift * 8, 0); p.Head = V(11, -lift * 9, 0);
+            p.FootL = new Foot { At = V(-0.16f, 0, 0.17f), Yaw = -10, Knee = V(-0.15f, 0, 1) }; p.FootR = new Foot { At = V(0.17f, 0, -0.14f), Yaw = 18, Knee = V(0.2f, 0, 1) };
+            p.ArmL = p.ArmL.Fist(Bone.Root, V(-0.16f, 1.1f, 0.42f), V(0.4f, 0.05f, 1), V(-0.9f, -0.8f, -0.2f));
+            p.ArmR = p.ArmR.Fist(Bone.Root, Vector3.Lerp(V(0.1f, 1.14f, 0.4f), V(0.27f, 1.55f, 0.16f), lift), Vector3.Slerp(V(-0.1f, 0.2f, 1), V(0.05f, 1, -0.25f), lift), V(0.9f, -0.7f, -0.4f));
+            return p;
+        }
+
         /// <summary>On one knee: both hands go down to the plant and come up with it.</summary>
         public static Stance Pick(float k, Build b)
         {
@@ -220,6 +232,15 @@ namespace Westward
             var p = Upright(b.Girth); float wide = 0.17f + Mathf.Max(0, b.Girth - 1) * 0.12f;
             p.At = V(0, seat + 0.11f + Mathf.Max(0, b.Girth - 1) * 0.03f - Hip, 0);
             p.FootL = new Foot { At = V(-wide, 0, 0.42f), Yaw = -12, Knee = V(-0.25f, 1, 0.3f) }; p.FootR = new Foot { At = V(wide, 0, 0.34f), Yaw = 14, Knee = V(0.25f, 1, 0.3f) };
+            return p;
+        }
+
+        /// <summary>Sits with the reins in both hands: on the box of a cart or astride, the legs along the sides of the horse.</summary>
+        public static Stance Drive(float t, float seat, bool astride, Build b)
+        {
+            var p = Sit(seat, b); float sway = Mathf.Sin(t * 2.6f); p.Torso = V(3 + sway, 0, sway * 1.2f); p.Chest = V(4, Mathf.Sin(t * 0.3f) * 5, 0); p.Head = V(2, Mathf.Sin(t * 0.37f) * 24, 0); float y = seat + 0.3f, z = Mathf.Max(0.38f, b.Belly + 0.24f);
+            p.ArmL = p.ArmL.Fist(Bone.Root, V(-0.1f, y, z), V(0.5f, 0.2f, 1), V(-0.6f, -1, -0.4f)); p.ArmR = p.ArmR.Fist(Bone.Root, V(0.1f, y + 0.02f, z + 0.03f), V(-0.5f, 0.2f, 1), V(0.6f, -1, -0.4f));
+            if (astride) { p.FootL = new Foot { At = V(-0.37f, 0, 0.1f), Yaw = -14, Knee = V(-0.6f, 0.4f, 1) }; p.FootR = new Foot { At = V(0.37f, 0, 0.1f), Yaw = 14, Knee = V(0.6f, 0.4f, 1) }; }
             return p;
         }
 

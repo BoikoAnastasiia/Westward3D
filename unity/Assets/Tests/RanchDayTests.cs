@@ -11,7 +11,7 @@ public class RanchDayTests
     static string Design(string file) => File.ReadAllText(Path.Combine(Application.dataPath, "../../data/design", file));
     static RanchDay New(int seed = 1)
     {
-        var d = new RanchDay(DesignData.Parse(Design("ranch.json")), new System.Random(seed), "Отис", "Эли", "Том");
+        var d = new RanchDay(DesignData.Parse(Design("ranch.json")), new System.Random(seed), "Otis", "Eli", "Tom");
         d.Stock.food = 9; d.Stock.water = 6;
         return d;
     }
@@ -27,7 +27,7 @@ public class RanchDayTests
         Assert.AreEqual(20, arms.Count); Assert.AreEqual(20, arms.Select(a => a.id).Distinct().Count());
         foreach (var a in arms)
         {
-            StringAssert.Contains($"\"{a.name.Replace(" ", "")}\"", rules); Assert.AreEqual(a.aim.Length, a.hurt.Length, a.name);
+            StringAssert.Contains($"\"{a.name.Replace(" ", "")}\"", rules, a.id); Assert.AreEqual(a.aim.Length, a.hurt.Length, a.name);
             StringAssert.IsMatch($"\"{a.kind}\":\\{{[^}}]*\"{new[] { "crude", "standard", "fine", "master" }[a.level]}\":{a.damage}[,}}]", rules, a.name);
         }
         foreach (var w in DesignData.Town().shops.Single(s => s.id == "guns").wares.Where(w => w.item != "powder_bomb")) Assert.AreEqual(w.name, arms.Single(a => a.id == w.item).name);
@@ -228,5 +228,50 @@ public class RanchDayTests
         d.Stock.wood = 3; d.MendFence();
         Assert.AreEqual(1, d.Stock.wood);
         Assert.Throws<InvalidOperationException>(() => d.MendFence());
+    }
+
+    static void OnDay(RanchDay d, int day) => typeof(RanchDay).GetProperty("Day").SetValue(d, day);
+    static RanchDay WithSaloon(int seed = 1) { var d = New(seed); d.Cents = 100000; d.Hiring = new Hiring(d, DesignData.Hire(), DesignData.Looks(), new System.Random(seed)); return d; }
+
+    [Test] public void RookieHasTheSumFromDesignAndCostsThreeDollars()
+    {
+        for (int seed = 0; seed < 60; seed++) foreach (var p in WithSaloon(seed).Hiring.Waiting.Where(p => p.Rank == 0))
+        {
+            Assert.AreEqual(22, p.Stats.Sum()); Assert.That(p.Stats, Is.All.InRange(2, 6)); Assert.AreEqual(300, WithSaloon(seed).Hiring.Price(p));
+        }
+    }
+
+    [Test] public void SaloonKeepsItsPeopleForAWeek()
+    {
+        var d = WithSaloon(); var first = d.Hiring.Waiting.ToArray(); Assert.AreEqual(2, first.Length);
+        OnDay(d, 7); d.Hiring.Morning(); CollectionAssert.AreEqual(first, d.Hiring.Waiting);
+        OnDay(d, 8); d.Hiring.Morning(); Assert.AreEqual(2, d.Hiring.Waiting.Count); Assert.IsFalse(d.Hiring.Waiting.Intersect(first).Any());
+    }
+
+    [Test] public void FullHouseTakesANewManOnlyInsteadOfAnother()
+    {
+        var d = WithSaloon(); var h = d.Hiring; var who = h.Waiting[0]; var eli = d.People[1]; int price = h.Price(who);
+        Assert.IsTrue(h.Full); Assert.IsFalse(h.Can(who)); Assert.IsFalse(h.Can(who, d.Owner)); Assert.Throws<InvalidOperationException>(() => h.Hire(who));
+        h.Hire(who, eli); Assert.AreEqual(3, d.People.Count); CollectionAssert.Contains(d.People, who); CollectionAssert.DoesNotContain(d.People, eli); Assert.AreEqual(100000 - price, d.Cents);
+        d.Cents = 0; Assert.IsFalse(h.Can(h.Waiting[0], who));
+    }
+
+    [Test] public void EveryFifthFormerManComesBackForAWeek()
+    {
+        int met = 0; const int all = 400;
+        for (int seed = 0; seed < all; seed++)
+        {
+            var d = WithSaloon(seed); var eli = d.People[1]; d.Hiring.Hire(d.Hiring.Waiting[0], eli); int days = 0, first = 0;
+            for (int day = 2; day < 40; day++) { OnDay(d, day); d.Hiring.Morning(); if (d.Hiring.Waiting.Contains(eli)) { days++; if (first == 0) first = day; } }
+            if (days > 0) { met++; Assert.AreEqual(7, days); Assert.That(first, Is.InRange(8, 22)); }
+        }
+        Assert.That(met * 100f / all, Is.InRange(14, 26));
+    }
+
+    [Test] public void EverythingOnTheScreenIsEnglish()
+    {
+        var russian = new System.Text.RegularExpressions.Regex("[а-яА-ЯёЁ]"); var town = DesignData.Town(); var hire = DesignData.Hire();
+        var names = town.shops.Select(s => s.name).Concat(town.shops.SelectMany(s => s.wares).Select(w => w.name)).Concat(DesignData.Arms().Select(a => a.name)).Concat(hire.ranks.Select(r => r.name)).Concat(hire.pasts.SelectMany(p => new[] { p.name, p.skill })).Concat(hire.names.SelectMany(n => n.m.Concat(n.f).Concat(n.surnames))).ToList();
+        foreach (var n in names) { Assert.IsNotEmpty(n); Assert.IsFalse(russian.IsMatch(n), n); }
     }
 }

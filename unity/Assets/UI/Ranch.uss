@@ -129,3 +129,13 @@
 .versus-old { color: #c9b48e; }
 .better { color: #a6d77c; }
 .worse { color: #ff8f6b; }
+.guests { min-height: 318px; align-content: flex-start; }
+.guest { width: 146px; height: 172px; margin: 3px; padding: 6px 4px; align-items: center; background-color: #33231a; border-width: 1px; border-color: #241710; border-radius: 6px; }
+.guest:hover { background-color: #543a28; border-color: #ffd66b; }
+.guest-on, .guest-on:hover { background-color: #5f4229; border-width: 2px; border-color: #ffd66b; }
+.guest > .face { width: 84px; height: 84px; }
+.guest-name { margin: 0; padding: 0; font-size: 14px; }
+.guest > .soft { margin: 0; padding: 0; font-size: 12px; }
+.guest-price, .guest-former { margin: 0; padding: 0; font-size: 14px; color: #ffd66b; }
+.arm > .skill { margin-top: 6px; }
+.go-hire { width: 210px; }

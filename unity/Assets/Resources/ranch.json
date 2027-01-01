@@ -101,16 +101,16 @@
     }
   },
   "home": {"status": "draft", "project": "home_1", "small": ["door", "window"], "repairs": [
-      {"id": "corner", "name": "Обрушенный угол", "days": 1, "cost": {"clay": 5}},
-      {"id": "breach", "name": "Пролом в стене", "days": 0, "cost": {"clay": 2}},
-      {"id": "gable", "name": "Верх боковой стены", "days": 0, "cost": {"clay": 1}},
-      {"id": "roof_corner", "name": "Крыша над углом", "days": 1, "cost": {"wood": 3, "board": 2, "nails": 3}},
-      {"id": "roof_left", "name": "Дыра в крыше слева", "days": 1, "cost": {"wood": 2, "board": 2, "nails": 3}},
-      {"id": "roof_back", "name": "Дыра в крыше сзади", "days": 0, "cost": {"wood": 2, "board": 1, "nails": 2}},
-      {"id": "roof_back_small", "name": "Малая дыра в крыше", "days": 0, "cost": {"wood": 1, "board": 1, "nails": 2}},
-      {"id": "porch", "name": "Крыльцо", "days": 0, "cost": {"wood": 1, "nails": 2}},
-      {"id": "door", "name": "Дверь", "days": 0, "cost": {"board": 2, "nails": 3}}
-    ], "window": {"name": "Разбитое окно", "days": 0, "cost": {"board": 2, "nails": 3}}, "windows": [0, 1, 2, 3, 4, 6, 7, 8, 9, 10]},
+      {"id": "corner", "name": "Обрушенный угол", "en": "Collapsed corner", "days": 1, "cost": {"clay": 5}},
+      {"id": "breach", "name": "Пролом в стене", "en": "Hole in the wall", "days": 0, "cost": {"clay": 2}},
+      {"id": "gable", "name": "Верх боковой стены", "en": "Top of the side wall", "days": 0, "cost": {"clay": 1}},
+      {"id": "roof_corner", "name": "Крыша над углом", "en": "Roof over the corner", "days": 1, "cost": {"wood": 3, "board": 2, "nails": 3}},
+      {"id": "roof_left", "name": "Дыра в крыше слева", "en": "Roof hole, left", "days": 1, "cost": {"wood": 2, "board": 2, "nails": 3}},
+      {"id": "roof_back", "name": "Дыра в крыше сзади", "en": "Roof hole, back", "days": 0, "cost": {"wood": 2, "board": 1, "nails": 2}},
+      {"id": "roof_back_small", "name": "Малая дыра в крыше", "en": "Small roof hole", "days": 0, "cost": {"wood": 1, "board": 1, "nails": 2}},
+      {"id": "porch", "name": "Крыльцо", "en": "Porch", "days": 0, "cost": {"wood": 1, "nails": 2}},
+      {"id": "door", "name": "Дверь", "en": "Door", "days": 0, "cost": {"board": 2, "nails": 3}}
+    ], "window": {"name": "Разбитое окно", "en": "Broken window", "days": 0, "cost": {"board": 2, "nails": 3}}, "windows": [0, 1, 2, 3, 4, 6, 7, 8, 9, 10]},
   "clock": {
     "start": 8,
     "end": 20,
@@ -174,7 +174,7 @@
       "manual_hard": 7000
     }
   },
-  "errands": {"status": "draft", "water": {"name": "Принести воды", "hours": 2, "brings": {"water": 10}}},
+  "errands": {"status": "draft", "water": {"name": "Принести воды", "en": "Fetch water", "hours": 2, "brings": {"water": 10}}},
   "duties": {
     "status": "draft",
     "opens": "office_2",
@@ -182,26 +182,26 @@
   },
   "trees": {"status": "draft", "count": 46, "wood": 5, "hours": 2, "grow_days": 20},
   "wild": [
-    {"id": "bush", "name": "Куст", "item": "wood", "give": 1, "count": 10, "hours": 0, "grow_days": 10},
-    {"id": "yarrow", "name": "Тысячелистник", "item": "yarrow", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
-    {"id": "herbs", "name": "Горная мята", "item": "herbs", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
-    {"id": "jimsonweed", "name": "Дурман", "item": "jimsonweed", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
-    {"id": "marble", "name": "Белый камень", "item": "stone", "give": 2, "count": 5, "hours": 3, "grow_days": 10}
+    {"id": "bush", "name": "Куст", "en": "Bush", "item": "wood", "give": 1, "count": 10, "hours": 0, "grow_days": 10},
+    {"id": "yarrow", "name": "Тысячелистник", "en": "Yarrow", "item": "yarrow", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
+    {"id": "herbs", "name": "Горная мята", "en": "Mountain mint", "item": "herbs", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
+    {"id": "jimsonweed", "name": "Дурман", "en": "Jimsonweed", "item": "jimsonweed", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
+    {"id": "marble", "name": "Белый камень", "en": "White stone", "item": "stone", "give": 2, "count": 5, "hours": 3, "grow_days": 10}
   ],
   "trips": {
     "status": "draft", "hours": 8, "bonus_days": 3,
-    "forest": {"name": "Лес", "loot": [
+    "forest": {"name": "Лес", "en": "Forest", "loot": [
       {"item": "wood", "count": 6, "percent": 100}, {"item": "meat", "count": 2, "percent": 60},
       {"item": "hide", "count": 1, "percent": 15}, {"item": "find", "count": 1, "percent": 15}],
-      "finds": [{"id": "kettle", "name": "Закопчённый чайник"}, {"id": "antlers", "name": "Вешалка из оленьих рогов"}, {"id": "lantern", "name": "Фонарь"}]},
-    "creek": {"name": "Ручей", "loot": [
+      "finds": [{"id": "kettle", "name": "Закопчённый чайник", "en": "Sooty kettle"}, {"id": "antlers", "name": "Вешалка из оленьих рогов", "en": "Antler coat rack"}, {"id": "lantern", "name": "Фонарь", "en": "Lantern"}]},
+    "creek": {"name": "Ручей", "en": "Creek", "loot": [
       {"item": "clay", "count": 6, "percent": 100}, {"item": "meat", "count": 2, "percent": 50},
       {"item": "hide", "count": 1, "percent": 10}, {"item": "find", "count": 1, "percent": 20}],
-      "finds": [{"id": "bottle", "name": "Бутылка с полевыми цветами"}, {"id": "barrel", "name": "Бочка для дождевой воды"}, {"id": "mat", "name": "Камышовый коврик"}]},
-    "hills": {"name": "Холмы", "loot": [
+      "finds": [{"id": "bottle", "name": "Бутылка с полевыми цветами", "en": "Bottle of wildflowers"}, {"id": "barrel", "name": "Бочка для дождевой воды", "en": "Rain barrel"}, {"id": "mat", "name": "Камышовый коврик", "en": "Reed mat"}]},
+    "hills": {"name": "Холмы", "en": "Hills", "loot": [
       {"item": "stone", "count": 3, "percent": 100}, {"item": "meat", "count": 2, "percent": 40},
       {"item": "hide", "count": 1, "percent": 10}, {"item": "find", "count": 1, "percent": 15}],
-      "finds": [{"id": "horseshoe", "name": "Подкова на счастье"}, {"id": "mug", "name": "Жестяная кружка"}, {"id": "jug", "name": "Глиняный кувшин"}]}
+      "finds": [{"id": "horseshoe", "name": "Подкова на счастье", "en": "Lucky horseshoe"}, {"id": "mug", "name": "Жестяная кружка", "en": "Tin mug"}, {"id": "jug", "name": "Глиняный кувшин", "en": "Clay jug"}]}
   },
   "plot": {"width": 98, "height": 104, "areas": {"house": [56, 16, 18, 13], "west": [46, 16, 10, 13], "east": [74, 16, 9, 13], "clinic": [46, 10, 10, 6], "yard": [9, 21, 11, 13], "garden": [2, 50, 60, 52], "coop": [85, 18, 10, 9], "store": [85, 30, 10, 8], "stable": [22, 24, 22, 10], "court": [54, 31, 24, 10], "gate": [61, 41, 6, 7], "paddock": [22, 9, 22, 14]}, "buildings": {"home": ["house", "west"], "office": ["house"], "kitchen": ["house", "store"], "workshop": ["east"], "infirmary": ["clinic"], "stable": ["stable", "paddock"], "yard": ["yard"], "coop": ["coop"]}},
   "livestock": {"half_units_per_coop": 0, "half_units_per_horse": 1, "postal_days": [2, 5], "rental_cents": 250, "horse_price_cents": 10000, "pack_slots": 4, "brood": {"eggs": 1, "hatch_days": 1, "grow_days": 2, "days": 3, "young": 1}, "postal_limit": 2, "purchase_cents": {"working": 10000, "select": 42000, "exceptional": 100000}},

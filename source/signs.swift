@@ -4,17 +4,17 @@ import AppKit
 
 struct Sign { let id, top, main, low: String; let board, paint, shade: UInt32; var wide: CGFloat = 1024; var tall: CGFloat = 250; var arch: CGFloat = 0; var ends = "" }
 let all = [
-    Sign(id: "saloon", top: "", main: "У ДЖО", low: "САЛУН  ·  КОМНАТЫ  ·  БИЛЬЯРД", board: 0x2E1C17, paint: 0xE9C06A, shade: 0x8E2F22, tall: 270, ends: "★"),
-    Sign(id: "grocery", top: "", main: "БРАТЬЯ ГАСКИЛЛ", low: "МУКА  ·  БОБЫ  ·  СУШЁНОЕ МЯСО", board: 0xE7D9B6, paint: 0x2F4A36, shade: 0xB4493A),
-    Sign(id: "guns", top: "", main: "ХОЛТ И СЫН", low: "ОРУЖИЕ  И  ПОРОХ", board: 0xE4D8BE, paint: 0x23303C, shade: 0xA8503A),
-    Sign(id: "smith", top: "", main: "КУЗНИЦА", low: "ПАТРИК ДОЙЛ", board: 0x3A2A20, paint: 0xE0D2B2, shade: 0x6E3A28, wide: 880),
-    Sign(id: "mason", top: "", main: "КАМЕНЬ И КИРПИЧ", low: "Л. МОРЕТТИ, КАМЕНЩИК", board: 0xC9B48E, paint: 0x5A2A1E, shade: 0xEADCBC),
-    Sign(id: "carpenter", top: "", main: "ПЛОТНИК БРУКС", low: "ДОСКИ  ·  БАЛКИ  ·  БРЁВНА", board: 0xD8B67E, paint: 0x4A2E1C, shade: 0xF0DDB0),
-    Sign(id: "tanner", top: "", main: "КОЖИ ОРТЕГИ", low: "ШКУРЫ  ·  РЕМНИ  ·  СЁДЛА", board: 0x6E4A30, paint: 0xF0DDB0, shade: 0x3A2418),
-    Sign(id: "chemist", top: "", main: "АПТЕКА", low: "ДОКТОР ЛИНДКВИСТ", board: 0x35574B, paint: 0xEFE2C2, shade: 0x1E332C, wide: 820),
-    Sign(id: "bank", top: "", main: "БАНК", low: "КАМПО", board: 0x2B2A28, paint: 0xD9B45C, shade: 0x6B5320, wide: 820, ends: "$"),
-    Sign(id: "market", top: "", main: "РЫНОК", low: "ОВОЩИ  ·  ЯЙЦА  ·  ЯГОДЫ", board: 0xEFE2C2, paint: 0xA33A2C, shade: 0xD9B77A, wide: 900),
-    Sign(id: "town", top: "", main: "КАМПО", low: "ОСНОВАН В 1868", board: 0xD9CBA8, paint: 0x3A2A20, shade: 0xF2E8CC, wide: 820),
+    Sign(id: "saloon", top: "", main: "JOE'S", low: "SALOON  ·  ROOMS  ·  BILLIARDS", board: 0x2E1C17, paint: 0xE9C06A, shade: 0x8E2F22, tall: 270, ends: "★"),
+    Sign(id: "grocery", top: "", main: "GASKILL BROS.", low: "FLOUR  ·  BEANS  ·  DRIED MEAT", board: 0xE7D9B6, paint: 0x2F4A36, shade: 0xB4493A),
+    Sign(id: "guns", top: "", main: "HOLT & SON", low: "GUNS  AND  POWDER", board: 0xE4D8BE, paint: 0x23303C, shade: 0xA8503A),
+    Sign(id: "smith", top: "", main: "BLACKSMITH", low: "PATRICK DOYLE", board: 0x3A2A20, paint: 0xE0D2B2, shade: 0x6E3A28, wide: 880),
+    Sign(id: "mason", top: "", main: "STONE & BRICK", low: "L. MORETTI, MASON", board: 0xC9B48E, paint: 0x5A2A1E, shade: 0xEADCBC),
+    Sign(id: "carpenter", top: "", main: "BROOKS, CARPENTER", low: "BOARDS  ·  BEAMS  ·  LOGS", board: 0xD8B67E, paint: 0x4A2E1C, shade: 0xF0DDB0),
+    Sign(id: "tanner", top: "", main: "ORTEGA LEATHER", low: "HIDES  ·  BELTS  ·  SADDLES", board: 0x6E4A30, paint: 0xF0DDB0, shade: 0x3A2418),
+    Sign(id: "chemist", top: "", main: "DRUGSTORE", low: "DR. LINDQVIST", board: 0x35574B, paint: 0xEFE2C2, shade: 0x1E332C, wide: 820),
+    Sign(id: "bank", top: "", main: "BANK", low: "OF CAMPO", board: 0x2B2A28, paint: 0xD9B45C, shade: 0x6B5320, wide: 820, ends: "$"),
+    Sign(id: "market", top: "", main: "MARKET", low: "VEGETABLES  ·  EGGS  ·  BERRIES", board: 0xEFE2C2, paint: 0xA33A2C, shade: 0xD9B77A, wide: 900),
+    Sign(id: "town", top: "", main: "CAMPO", low: "FOUNDED IN 1868", board: 0xD9CBA8, paint: 0x3A2A20, shade: 0xF2E8CC, wide: 820),
 ]
 func colour(_ h: UInt32, _ k: CGFloat = 1, _ a: CGFloat = 1) -> NSColor { NSColor(srgbRed: min(1, CGFloat(h >> 16 & 255) / 255 * k), green: min(1, CGFloat(h >> 8 & 255) / 255 * k), blue: min(1, CGFloat(h & 255) / 255 * k), alpha: a) }
 struct Dice: RandomNumberGenerator { var s: UInt64; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return s ^ (s >> 29) } }

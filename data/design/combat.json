@@ -262,6 +262,19 @@
   "random_fire": {"shots": 4, "weapon": "revolver", "mode": "hip"},
   "bomb_range": 4,
   "weapon_parts": {"damage": 3, "aim": 8},
+  "models_en": {
+    "revolver": ["Rusty Revolver", "“Drifter” Revolver", "“Captain” Revolver", "“Sheriff” Revolver"],
+    "rifle": ["Rusty Rifle", "“Highlander” Rifle", "“Infantryman” Rifle", "“Bison” Rifle"],
+    "shotgun": ["Rusty Shotgun", "“Farmer” Shotgun", "“Coachman” Shotgun", "“Judge” Shotgun"],
+    "bow": ["Homemade Bow", "Ash Bow", "Hickory Bow", "Osage Orange Bow"],
+    "knife": ["Rusty Knife", "Hunting Knife", "Bowie Knife", "Arkansas Toothpick"],
+    "club": ["Branch Club", "Oak Club", "Hickory Club", "Ironbound Club"],
+    "axe": ["Rusty Axe", "Logger’s Axe", "Carpenter’s Axe", "Sapper’s Axe"],
+    "whip": ["Old Whip", "Drover’s Whip", "Braided Whip", "Leaded Whip"],
+    "machete": ["Rusty Machete", "Cutter’s Machete", "Hunter’s Machete", "Sapper’s Machete"],
+    "sabre": ["Rusty Sabre", "Dragoon Sabre", "Cavalry Sabre", "Officer’s Sabre"],
+    "maul": ["Cracked Maul", "Blacksmith’s Maul", "Miner’s Maul", "Railroad Maul"]
+  },
   "models": {
     "revolver": ["Ржавый револьвер", "Револьвер «Попутчик»", "Револьвер «Капитан»", "Револьвер «Шериф»"],
     "rifle": ["Ржавая винтовка", "Винтовка «Горец»", "Винтовка «Пехотинец»", "Винтовка «Бизон»"],

@@ -79,5 +79,10 @@ namespace Westward.Rules
     }
 
     /// <summary>One outfit for all: everybody buys or makes the same. Upgrades are the three from outfit.json.</summary>
-    public class Outfit { public bool Tough, Guard, Pouch, Unarmed; }
+    public class Outfit
+    {
+        public bool Tough, Guard, Pouch, Unarmed;
+        /// <summary>A dress instead of trousers and a waistcoat: zero is none, every other number is its own colour. Head is bonnet, straw, apron or bare.</summary>
+        public int Dress; public string Head = "";
+    }
 }

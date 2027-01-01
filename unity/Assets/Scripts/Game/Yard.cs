@@ -140,11 +140,11 @@ namespace Westward
 
         /// <summary>The spring itself is far behind the rocks, a man goes out of sight there. There is no water to drink in the valley until the well is dug.</summary>
         Place spring;
-        void Spring() => spring = Register(Place.Add(Sign("Родник", new Vector3(16.4f, 0, 27), new Vector3(18, 0, 44)), "Родник", new Vector3(0, 1.1f, 0), new Vector3(2.4f, 2.4f, 2.4f)), 2.5f, "water", true,
+        void Spring() => spring = Register(Place.Add(Sign("Spring", new Vector3(16.4f, 0, 27), new Vector3(18, 0, 44)), "Spring", new Vector3(0, 1.1f, 0), new Vector3(2.4f, 2.4f, 2.4f)), 2.5f, "water", true,
             new Vector3(12, 0, 2), new Vector3(12, 0, 22), new Vector3(14.5f, 0, 34), new Vector3(13, 0, 47));
 
         /// <summary>The road to the town. Nobody walks there: a press opens the town itself, see Town.cs.</summary>
-        void TownSign() { ToTown = Place.Add(Sign("Кампо", new Vector3(-3.3f, 0, -9.6f), new Vector3(-2.2f, 0, -18)), "Кампо", new Vector3(0, 1.1f, 0), new Vector3(2.4f, 2.4f, 2.4f)); ToTown.LabelHeight = 2.5f; Places.Add(ToTown); }
+        void TownSign() { ToTown = Place.Add(Sign("Campo", new Vector3(-3.3f, 0, -9.6f), new Vector3(-2.2f, 0, -18)), "Campo", new Vector3(0, 1.1f, 0), new Vector3(2.4f, 2.4f, 2.4f)); ToTown.LabelHeight = 2.5f; Places.Add(ToTown); }
         public Place ToTown { get; private set; }
 
         void WellSite()
@@ -170,7 +170,7 @@ namespace Westward
                 Shapes.Box(wellTop, new Vector3(0, 2.85f, s * 0.5f), new Vector3(2.9f, 0.1f, 1.25f), "#6E5139").transform.localRotation = Quaternion.Euler(s * 30, 0, 0);
             Shapes.Post(wellTop, new Vector3(0, 1.12f, 0), 1.9f, 0.1f, "#B08A5A");
             Shapes.Post(wellTop, new Vector3(0.3f, 1.35f, 0.2f), 0.4f, 0.4f, "#8B6A48");
-            Well = Register(Place.Add(wellSite, "Место для постройки", new Vector3(0, 1.2f, 0), new Vector3(3.6f, 2.6f, 3.6f)), 3.4f, null, false);
+            Well = Register(Place.Add(wellSite, "Place for a building", new Vector3(0, 1.2f, 0), new Vector3(3.6f, 2.6f, 3.6f)), 3.4f, null, false);
             ShowWell(0, false);
         }
 
@@ -180,14 +180,14 @@ namespace Westward
             wellHole.gameObject.SetActive(!built && stage > 0);
             wellStones.gameObject.SetActive(built || stage > 1);
             wellTop.gameObject.SetActive(built);
-            Well.Title = built ? "Колодец" : "Место для постройки";
+            Well.Title = built ? "Well" : "Place for a building";
         }
 
         void Outside()
         {
             var body = new Vector3(0, 1.1f, 0); var size = new Vector3(2.4f, 2.4f, 2.4f);
             // Forest: a clearing with a stump and logs, then the trees.
-            var forest = Register(Place.Add(Sign("Лес", new Vector3(-17.4f, 0, -0.6f), new Vector3(-24, 0, -0.6f)), "Лес", body, size), 2.5f, "forest", true,
+            var forest = Register(Place.Add(Sign("Forest", new Vector3(-17.4f, 0, -0.6f), new Vector3(-24, 0, -0.6f)), "Forest", body, size), 2.5f, "forest", true,
                 new Vector3(-12, 0, -2.4f), new Vector3(-19, 0, -2.6f), new Vector3(-62, 0, -3.2f), new Vector3(-72, 0, -3.4f));
             forest.Also(new Vector3(-53, 2.5f, 6), new Vector3(8, 5, 70));
             Shapes.Post(transform, new Vector3(-21.4f, 0.3f, 1.4f), 0.9f, 0.6f, "#6B4A33", 0.88f, null, Kind.Bark); Shapes.Post(transform, new Vector3(-21.4f, 0.61f, 1.4f), 0.76f, 0.03f, "#C79E68");
@@ -220,7 +220,7 @@ namespace Westward
                 pebble.Rock(Matrix4x4.Translate(at), new Vector3(s, s * 0.6f, s * 0.8f), pebble.Pick("#6E665C", "#7D6F5E", "#625D58", "#7C5A46", "#504C49"), 0.18f, 3, 6);
             }
             pebble.Put("Дно", transform); stones.Put("Камни у ручья", transform); reeds.Put("Камыш", transform);
-            var creek = Register(Place.Add(Sign("Ручей", new Vector3(17.4f, 0, -7.6f), new Vector3(41, 0, -19)), "Ручей Коулмана", body, size), 2.5f, "creek", false,
+            var creek = Register(Place.Add(Sign("Creek", new Vector3(17.4f, 0, -7.6f), new Vector3(41, 0, -19)), "Coleman Creek", body, size), 2.5f, "creek", false,
                 new Vector3(12, 0, -6), new Vector3(24, 0, -11), new Vector3(38.6f, 0, -19.5f));
             creek.Also(new Vector3(24.8f, 0.3f, -19), new Vector3(7, 0.8f, 26)); creek.Also(new Vector3(36, 0.3f, -3), new Vector3(20, 0.8f, 6));
 
@@ -239,7 +239,7 @@ namespace Westward
                 cliffs.Rock(Matrix4x4.Translate(at), new Vector3(k, k * 0.75f, k * 0.9f), cliffs.Pick("#B0603F", "#BC6C48", "#9D8F80"), 0.24f, 4, 7);
             }
             cliffs.Put("Скалы", transform);
-            var hills = Register(Place.Add(Sign("Холмы", new Vector3(18.6f, 0, 10), new Vector3(26, 0, 13)), "Холмы", body, size), 2.5f, "hills", false,
+            var hills = Register(Place.Add(Sign("Hills", new Vector3(18.6f, 0, 10), new Vector3(26, 0, 13)), "Hills", body, size), 2.5f, "hills", false,
                 new Vector3(13, 0, 6), new Vector3(24, 0, 7.2f), new Vector3(31, 0, 11));
             hills.Also(new Vector3(23, 5, 9), new Vector3(10, 4, 17)); // higher than the white stone in the wall
         }
@@ -438,7 +438,7 @@ namespace Westward
         }
 
         /// <summary>A wooden rake or an iron hay fork, the head up.</summary>
-        static void Tool(Transform on, Vector3 at, float leanX, float leanZ, bool rake)
+        internal static void Tool(Transform on, Vector3 at, float leanX, float leanZ, bool rake)
         {
             var g = Shapes.Group(rake ? "Грабли" : "Вилы", on, at); g.localRotation = Quaternion.Euler(-leanX, 0, leanZ);
             var w = new Sculpt(Kind.Wood, rake ? 81 : 82); var m = new Sculpt(Kind.Metal, 83);
@@ -462,7 +462,7 @@ namespace Westward
             var sack = new Sculpt(Kind.Cloth, 90); foreach (var (x, z, a) in new[] { (-0.1f, -0.18f, 12), (0.08f, 0.24f, -20) }) sack.Round(Sculpt.At(x - 0.3f, 0.72f + z * 0.1f, z, 0, a, 0) * Sculpt.At(0, 0, 0, 0, 0, -90), sack.Pick("#B7A17A", "#A8926C"), 14, 0.72f, false, null, 0, 360, new Vector2(0, 0), new Vector2(0.15f, 0.04f), new Vector2(0.2f, 0.2f), new Vector2(0.19f, 0.42f), new Vector2(0.06f, 0.54f), new Vector2(0.1f, 0.62f), new Vector2(0, 0.62f)); sack.Put("Мешки", on);
         }
 
-        static void Wheel(Transform on, Vector3 at, float lean)
+        internal static void Wheel(Transform on, Vector3 at, float lean)
         {
             var g = Shapes.Group("Колесо", on, at); g.localRotation = Quaternion.Euler(lean, 0, 0); var w = new Sculpt(Kind.Wood, 84); var m = new Sculpt(Kind.Metal, 85);
             for (int i = 0; i < 12; i++) { if (i == 4) continue; w.Box(Sculpt.At(0, 0, 0, 0, 0, i * 30) * Sculpt.At(0, 0.54f, 0), new Vector3(0.295f, 0.08f, 0.07f), w.Pick("#8B6A48", "#7A5A3C", "#857B6D"), 0.004f); if (i != 7) w.Box(Sculpt.At(0, 0, 0, 0, 0, i * 30) * Sculpt.At(0, 0.3f, 0), new Vector3(0.035f, 0.44f, 0.035f), "#938877", 0.003f); }

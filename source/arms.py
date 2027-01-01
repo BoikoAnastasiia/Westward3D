@@ -9,7 +9,7 @@ def arms():
         w = c['weapons'][kind]
         for n, level in enumerate(LEVELS):
             damage, base = c['model_damage'][kind][level], w.get('base', []); part = w.get('damage_percent', [100] * len(base))
-            out.append({'id': kind if n == 0 else f'{kind}_{level}', 'kind': kind, 'name': c['models'][kind][n], 'level': n, 'damage': damage,
+            out.append({'id': kind if n == 0 else f'{kind}_{level}', 'kind': kind, 'name': c['models_en'][kind][n], 'level': n, 'damage': damage,
                         'aim': [min(99, a + c['aim']['quality'][level]) for a in base], 'hurt': [round(damage * p / 100) for p in part],
                         'shots': 0 if w.get('reload') is False else w.get('capacity', 0), 'strength': w.get('strength_required', 0)})
     return json.dumps({'arms': out}, ensure_ascii=False, indent=1) + '\n'

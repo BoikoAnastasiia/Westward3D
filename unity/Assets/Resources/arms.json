@@ -3,7 +3,7 @@
   {
    "id": "revolver",
    "kind": "revolver",
-   "name": "Ржавый револьвер",
+   "name": "Rusty Revolver",
    "level": 0,
    "damage": 21,
    "aim": [
@@ -32,7 +32,7 @@
   {
    "id": "revolver_standard",
    "kind": "revolver",
-   "name": "Револьвер «Попутчик»",
+   "name": "“Drifter” Revolver",
    "level": 1,
    "damage": 24,
    "aim": [
@@ -61,7 +61,7 @@
   {
    "id": "revolver_fine",
    "kind": "revolver",
-   "name": "Револьвер «Капитан»",
+   "name": "“Captain” Revolver",
    "level": 2,
    "damage": 28,
    "aim": [
@@ -90,7 +90,7 @@
   {
    "id": "revolver_master",
    "kind": "revolver",
-   "name": "Револьвер «Шериф»",
+   "name": "“Sheriff” Revolver",
    "level": 3,
    "damage": 32,
    "aim": [
@@ -119,7 +119,7 @@
   {
    "id": "rifle",
    "kind": "rifle",
-   "name": "Ржавая винтовка",
+   "name": "Rusty Rifle",
    "level": 0,
    "damage": 30,
    "aim": [
@@ -152,7 +152,7 @@
   {
    "id": "rifle_standard",
    "kind": "rifle",
-   "name": "Винтовка «Горец»",
+   "name": "“Highlander” Rifle",
    "level": 1,
    "damage": 34,
    "aim": [
@@ -185,7 +185,7 @@
   {
    "id": "rifle_fine",
    "kind": "rifle",
-   "name": "Винтовка «Пехотинец»",
+   "name": "“Infantryman” Rifle",
    "level": 2,
    "damage": 39,
    "aim": [
@@ -218,7 +218,7 @@
   {
    "id": "rifle_master",
    "kind": "rifle",
-   "name": "Винтовка «Бизон»",
+   "name": "“Bison” Rifle",
    "level": 3,
    "damage": 45,
    "aim": [
@@ -251,7 +251,7 @@
   {
    "id": "shotgun",
    "kind": "shotgun",
-   "name": "Ржавый дробовик",
+   "name": "Rusty Shotgun",
    "level": 0,
    "damage": 34,
    "aim": [
@@ -274,7 +274,7 @@
   {
    "id": "shotgun_standard",
    "kind": "shotgun",
-   "name": "Дробовик «Фермер»",
+   "name": "“Farmer” Shotgun",
    "level": 1,
    "damage": 38,
    "aim": [
@@ -297,7 +297,7 @@
   {
    "id": "shotgun_fine",
    "kind": "shotgun",
-   "name": "Дробовик «Кучер»",
+   "name": "“Coachman” Shotgun",
    "level": 2,
    "damage": 43,
    "aim": [
@@ -320,7 +320,7 @@
   {
    "id": "shotgun_master",
    "kind": "shotgun",
-   "name": "Дробовик «Судья»",
+   "name": "“Judge” Shotgun",
    "level": 3,
    "damage": 48,
    "aim": [
@@ -343,7 +343,7 @@
   {
    "id": "bow",
    "kind": "bow",
-   "name": "Самодельный лук",
+   "name": "Homemade Bow",
    "level": 0,
    "damage": 24,
    "aim": [
@@ -370,7 +370,7 @@
   {
    "id": "bow_standard",
    "kind": "bow",
-   "name": "Ясеневый лук",
+   "name": "Ash Bow",
    "level": 1,
    "damage": 28,
    "aim": [
@@ -397,7 +397,7 @@
   {
    "id": "bow_fine",
    "kind": "bow",
-   "name": "Лук из гикори",
+   "name": "Hickory Bow",
    "level": 2,
    "damage": 32,
    "aim": [
@@ -424,7 +424,7 @@
   {
    "id": "bow_master",
    "kind": "bow",
-   "name": "Лук из маклюры",
+   "name": "Osage Orange Bow",
    "level": 3,
    "damage": 37,
    "aim": [
@@ -451,7 +451,7 @@
   {
    "id": "knife",
    "kind": "knife",
-   "name": "Ржавый нож",
+   "name": "Rusty Knife",
    "level": 0,
    "damage": 22,
    "aim": [],
@@ -462,7 +462,7 @@
   {
    "id": "knife_standard",
    "kind": "knife",
-   "name": "Охотничий нож",
+   "name": "Hunting Knife",
    "level": 1,
    "damage": 25,
    "aim": [],
@@ -473,7 +473,7 @@
   {
    "id": "knife_fine",
    "kind": "knife",
-   "name": "Нож Боуи",
+   "name": "Bowie Knife",
    "level": 2,
    "damage": 29,
    "aim": [],
@@ -484,7 +484,7 @@
   {
    "id": "knife_master",
    "kind": "knife",
-   "name": "Арканзасский кинжал",
+   "name": "Arkansas Toothpick",
    "level": 3,
    "damage": 33,
    "aim": [],

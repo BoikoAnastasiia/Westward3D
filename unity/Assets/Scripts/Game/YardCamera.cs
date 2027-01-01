@@ -27,9 +27,9 @@ namespace Westward
         [System.NonSerialized] public bool Town;
         public void ResetView()
         {
-            Follow = null; Turn = Town ? -14 : -28; Tilt = Town ? 31 : 40; Distance = Town ? 50 : 58; Look = Town ? Westward.Town.At + new Vector3(0, 0, 5) : new Vector3(5.6f, 0, 2.8f);
+            Follow = null; Turn = Town ? 0 : -28; Tilt = 40; Distance = Town ? 67 : 58; Look = Town ? Westward.Town.At + new Vector3(1.2f, 0, 0.6f) : new Vector3(5.6f, 0, 2.8f);
         }
-        float Most => High ? 175 : Town ? 50 : 90;
+        float Most => High ? 175 : Town ? 70 : 90;
 
         void Update()
         {

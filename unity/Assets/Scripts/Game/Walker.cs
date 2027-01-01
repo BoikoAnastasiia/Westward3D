@@ -66,6 +66,9 @@ namespace Westward
             return w;
         }
 
+        /// <summary>He does not work here any more.</summary>
+        public void Leave() { if (Rest != null) Come(Home); gameObject.SetActive(false); Destroy(gameObject); }
+
         /// <summary>Builds the body again: new looks or new upgrades on the clothes.</summary>
         public void Dress()
         {
@@ -200,7 +203,7 @@ namespace Westward
         {
             hits = 0; swing = 0; GetUp(); way.Clear();
             if (chores.Count == 0) { Hold(null); return; }
-            Hold(chores[0].Tool == "axe" ? axe : chores[0].Tool == "pick" ? pick : chores[0].Tool == "hammer" ? hammer : null);
+            Hold(chores[0].Tool == "axe" ? axe : chores[0].Tool == "pick" ? pick : chores[0].Tool == "hammer" || chores[0].Tool == "anvil" ? hammer : null);
             Walk(chores[0].At, chores[0].Near, chores[0].Far);
         }
 
@@ -209,8 +212,8 @@ namespace Westward
             var c = chores[0];
             var to = c.At - transform.localPosition; to.y = 0;
             transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(to), 14 * Time.deltaTime);
-            float was = swing; bool big = c.Tool == "axe" || c.Tool == "pick"; swing += Time.deltaTime * (big ? 0.82f : c.Tool == "hammer" ? 1.6f : 0.9f);
-            float k = swing % 1; Set(big ? Stance.Chop(k, figure.Build) : c.Tool == "hammer" ? Stance.Nail(k, figure.Build) : Stance.Pick(k, figure.Build), hits == 0 && swing < 0.5f ? 14 : 45);
+            float was = swing; bool big = c.Tool == "axe" || c.Tool == "pick"; swing += Time.deltaTime * (big ? 0.82f : c.Tool == "hammer" ? 1.6f : c.Tool == "anvil" ? 1.15f : 0.9f);
+            float k = swing % 1; Set(big ? Stance.Chop(k, figure.Build) : c.Tool == "anvil" ? Stance.Forge(k, figure.Build) : c.Tool == "hammer" ? Stance.Nail(k, figure.Build) : Stance.Pick(k, figure.Build), hits == 0 && swing < 0.5f ? 14 : 45);
             if ((int)swing == (int)was) return;
             c.Hit();
             if (++hits < c.Hits) return;
