@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ThingBucket
+  m_Shader: {fileID: 4800000, guid: cbd7bb25acb294769a728f4beeb5a45e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _PHOTO
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Bumps:
+        m_Texture: {fileID: 2800000, guid: 04ae5af35f5cd4912814d27630ad8c19, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Detail:
+        m_Texture: {fileID: 2800000, guid: c0007871f740b4b44a465956ba73d29f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Gloss:
+        m_Texture: {fileID: 2800000, guid: a7683d564f7e24ea2af47061c723de56, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Photo:
+        m_Texture: {fileID: 2800000, guid: ca79f91b7480b44e5b3afd61874cb56d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cull: 2
+    - _Foot: 1
+    - _Glow: 0
+    - _Grime: 0.5
+    - _Metal: 0
+    - _Relief: 1
+    - _Rough: 1
+    - _Strength: 1
+    - _Surface: 0
+    - _Sway: 0
+    - _Through: 0
+    - _Tint: 0
+    - _Wrap: 0.08
+    m_Colors:
+    - _Corner: {r: 0, g: 0, b: 0, a: 1}
+    - _Mean: {r: 0.0821, g: 0.0566, b: 0.0416, a: 1}
+    - _Mortar: {r: 0.7607843, g: 0.65882355, b: 0.54901963, a: 1}
+    - _Tile: {r: 1, g: 1, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

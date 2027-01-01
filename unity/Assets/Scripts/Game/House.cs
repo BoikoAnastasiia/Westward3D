@@ -17,7 +17,7 @@ namespace Westward
 
         static void Walls(Transform h)
         {
-            var stone = new Sculpt(Kind.Stone, 2);
+            var stone = new Sculpt(Kind.Rubble, 2);
             for (int side = 0; side < 4; side++)
             {
                 float len = side % 2 == 0 ? W : D, off = side % 2 == 0 ? D / 2 : W / 2;
@@ -38,7 +38,7 @@ namespace Westward
             foreach (int s in new[] { -1, 1 }) Shapes.Gable(h, new Vector3(s * (W / 2 - 0.15f), High, 0), 0.3f, D, Ridge, "#A9583C", Kind.Brick);
 
             // Bricks that moved, faded or fell out.
-            var loose = new Sculpt(Kind.Stone, 4);
+            var loose = new Sculpt(Kind.Rubble, 4);
             for (int i = 0; i < 260; i++)
             {
                 bool front = i % 3 != 0; float x = front ? loose.R(-8.7f, 8.7f) : loose.R(-6.2f, 6.2f), y = 0.5f + Mathf.Floor(loose.R(0, 14)) * 0.2f;
@@ -52,7 +52,7 @@ namespace Westward
             loose.Box(Sculpt.At(5.4f, 8.05f, 1.8f), new Vector3(1.5f, 0.22f, 1.5f), "#8F857A", 0.04f, 0.05f);
             loose.Put("Битый кирпич", h);
 
-            var wood = new Sculpt(Kind.Wood, 5); var glass = new Sculpt(Kind.Metal, 6);
+            var wood = new Sculpt(Kind.Planks, 5); var glass = new Sculpt(Kind.Metal, 6);
             for (int i = 0; i < 4; i++)
             {
                 float x = new[] { -7.2f, -4, 4, 7.2f }[i];
@@ -112,7 +112,7 @@ namespace Westward
         static void Roof(Transform h)
         {
             float slope = Mathf.Atan2(Ridge, D / 2) * Mathf.Rad2Deg, len = Mathf.Sqrt(Ridge * Ridge + D * D / 4) + 0.7f;
-            var wood = new Sculpt(Kind.Wood, 11); var under = new Sculpt(Kind.Plain, 12);
+            var wood = new Sculpt(Kind.Planks, 11); var under = new Sculpt(Kind.Plain, 12);
             foreach (int s in new[] { -1, 1 })
             {
                 // z of the matrix goes up the slope
@@ -142,7 +142,7 @@ namespace Westward
 
         static void Porch(Transform h)
         {
-            var wood = new Sculpt(Kind.Wood, 21);
+            var wood = new Sculpt(Kind.Planks, 21);
             for (int i = 0; i < 15; i++)
             {
                 if (i == 11) continue; // a missing board

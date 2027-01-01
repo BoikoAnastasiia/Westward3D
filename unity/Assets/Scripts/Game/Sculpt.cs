@@ -39,7 +39,7 @@ namespace Westward
             normal = One(normal);
             if (Vector3.Dot(normal, mid - centre) < 0) { Array.Reverse(p); normal = -normal; }
             Vector3 along = grain, across;
-            if (kind == Kind.Brick || kind == Kind.Stone)
+            if (kind == Kind.Brick || kind == Kind.Stone || kind == Kind.Rubble)
             {
                 along = Mathf.Abs(normal.y) > 0.75f ? Vector3.right : Vector3.Cross(Vector3.up, normal).normalized;
                 across = Vector3.Cross(normal, along);

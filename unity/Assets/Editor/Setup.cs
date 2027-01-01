@@ -60,6 +60,24 @@ namespace Westward
             Look(Kind.Glow, "Brush", 2, 2, 0.2f, 0.5f, glow: 0.7f);
             Look(Kind.Ground, "Brush", 2, 2, 1, 0.08f);
             Look(Kind.Water, "Brush", 2, 2, 1, 0.3f, rough: 0.16f);
+            // Photos of real surfaces, Poly Haven, CC0. Made smaller by source/photo_assets.py.
+            var means = new System.Collections.Generic.Dictionary<string, Vector4>();
+            foreach (var line in File.ReadAllLines("Assets/Photo/means.txt")) { var w = line.Split(' '); float F(int i) => float.Parse(w[i], System.Globalization.CultureInfo.InvariantCulture); means[w[0]] = new Vector4(F(1), F(2), F(3), 1); }
+            void Photo(Material m, string photo, float along, float across, float tint, float relief, float rough, float grime)
+            {
+                Texture2D T(string tail) => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/" + photo + tail + ".jpg");
+                m.SetTexture("_Photo", T("")); m.SetTexture("_Bumps", T("_bumps")); m.SetTexture("_Gloss", T("_gloss")); m.SetVector("_Tile", new Vector4(along, across, 0, 0));
+                if (means.TryGetValue(photo, out var mean)) m.SetVector("_Mean", mean);
+                m.SetFloat("_Tint", tint); m.SetFloat("_Relief", relief); m.SetFloat("_Rough", rough); m.SetFloat("_Grime", grime); m.EnableKeyword("_PHOTO"); EditorUtility.SetDirty(m);
+            }
+            Material Made(Kind kind) => AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/" + kind + ".mat");
+            foreach (var kind in new[] { Kind.Planks, Kind.Rubble }) Look(kind, "Brush", 1, 1, 1, 0.08f);
+            Photo(Made(Kind.Brick), "Brick", 3, 3, 0.45f, 1.5f, 1, 1); Photo(Made(Kind.Planks), "Planks", 1.9f, 1.5f, 0.75f, 1.5f, 1, 0.8f); Photo(Made(Kind.Rubble), "Rubble", 1.6f, 1.6f, 0.8f, 1.3f, 1, 0.8f);
+            Photo(Made(Kind.Ground), "Ground", 2.6f, 2.6f, 0.7f, 1, 1, 0); Made(Kind.Ground).SetVector("_Corner", new Vector4(-3, 4, 12, 4));
+            foreach (var thing in new[] { "Barrel1", "Barrel2", "Bucket", "Crate", "Boulder", "Axe" })
+            {
+                var m = new Material(Made(Kind.Planks)); Photo(m, thing, 1, 1, 0, 1, 1, 0.5f); Save(m, "Assets/Resources/Look/Thing" + thing + ".mat");
+            }
             Save(new Material(Shader.Find("Westward/Sky")), "Assets/Resources/Look/Sky.mat");
             var panel = ScriptableObject.CreateInstance<PanelSettings>();
             panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/UI/Ranch.tss");
@@ -77,7 +95,7 @@ namespace Westward
             }
             Effect<Tonemapping>().mode.value = TonemappingMode.Neutral;
             var bloom = Effect<Bloom>(); bloom.threshold.value = 1; bloom.intensity.value = 0.45f; bloom.scatter.value = 0.72f; bloom.highQualityFiltering.value = true;
-            var colour = Effect<ColorAdjustments>(); colour.saturation.value = 5; colour.contrast.value = 22; colour.postExposure.value = 0.05f;
+            var colour = Effect<ColorAdjustments>(); colour.saturation.value = -8; colour.contrast.value = 26; colour.postExposure.value = 0.05f;
             var tones = Effect<SplitToning>(); tones.shadows.value = new Color(0.47f, 0.49f, 0.53f); tones.highlights.value = new Color(0.53f, 0.51f, 0.47f); tones.balance.value = 10;
             // Close to a man the far side of the yard is soft. YardCamera turns it on.
             var depth = Effect<DepthOfField>(); depth.mode.value = DepthOfFieldMode.Gaussian; depth.gaussianMaxRadius.value = 1; depth.highQualitySampling.value = true; depth.active = false;

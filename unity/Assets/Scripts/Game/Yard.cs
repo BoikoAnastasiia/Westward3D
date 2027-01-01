@@ -26,7 +26,7 @@ namespace Westward
         void Ways()
         {
             Paths.ShutBox(new Vector3(0, 0, 12.5f), 9, 6.5f); Paths.ShutBox(new Vector3(0, 0, 4.8f), 2.5f, 1.2f);
-            Paths.ShutBox(new Vector3(-5.5f, 0, 4.9f), 1.2f, 0.5f); Paths.ShutBox(new Vector3(3.4f, 0, 4.9f), 0.8f, 0.45f); Paths.ShutBox(new Vector3(-11.3f, 0, 8.4f), 0.8f, 1.3f);
+            Paths.ShutBox(new Vector3(-5.5f, 0, 4.9f), 1.2f, 0.5f); Paths.ShutBox(new Vector3(-7.6f, 0, 5), 1.4f, 0.65f); Paths.ShutRound(new Vector3(-10.2f, 0, 4.8f), 0.7f); Paths.ShutRound(new Vector3(-4.05f, 0, 4.7f), 0.3f); Paths.ShutBox(new Vector3(3.4f, 0, 4.9f), 0.8f, 0.45f); Paths.ShutBox(new Vector3(-11.3f, 0, 8.4f), 0.8f, 1.3f);
             Paths.ShutBox(wellSite.localPosition, 1.4f, 1.4f); Paths.ShutBox(new Vector3(26, 0, 16), 2.4f, 9);
             Paths.ShutRound(new Vector3(-21.4f, 0, 1.4f), 0.8f); Paths.ShutBox(new Vector3(-21.8f, 0, -5.6f), 1.4f, 0.4f); Paths.ShutBox(new Vector3(-2.2f, 0, -13), 0.6f, 0.7f);
             Paths.Shut(p => Land.ToStream(p.x, p.z), 2.9f);
@@ -93,11 +93,25 @@ namespace Westward
             s.Put("Трава", on, at);
         }
 
-        /// <summary>Only for looks, water has no upper limit.</summary>
+        /// <summary>Scanned barrels and small things by the wall. Only for looks, water has no upper limit.</summary>
         void Barrels()
         {
             var b = Shapes.Group("Бочки", transform, new Vector3(-5.5f, 0, 4.9f));
-            foreach (float x in new[] { -0.65f, 0.65f }) Barrel(Shapes.Group("Бочка", b, new Vector3(x, 0, 0), x * 50), 1.25f, true);
+            Shapes.Thing("Barrel1", b, new Vector3(-0.58f, 0, 0), 30, 1.25f); Shapes.Thing("Barrel2", b, new Vector3(0.52f, 0, 0.1f), 200, 1.25f);
+            Shapes.Thing("Crate", b, new Vector3(-1.75f, 0, 0.42f), 8, 1.15f); Shapes.Thing("Bucket", b, new Vector3(-1.7f, 0.4f, 0.4f), 60, 0.72f);
+            Shapes.Thing("Bucket", b, new Vector3(1.3f, 0.2f, -0.35f), 20, 0.8f, 82); Shapes.Thing("Axe", b, new Vector3(1.75f, 0, 0.72f), 90, 1.35f, 0, 16);
+            Shapes.Thing("Boulder", transform, new Vector3(-10.3f, -0.18f, 4.9f), 70, 0.42f); Shapes.Thing("Boulder", transform, new Vector3(-9.6f, -0.1f, 4.1f), 210, 0.2f);
+            // Crumbs of brick, pebbles and chips at the foot of the wall.
+            var bits = new Sculpt(Kind.Rubble, 61); var chips = new Sculpt(Kind.Planks, 62);
+            for (int i = 0; i < 170; i++)
+            {
+                float x = bits.R(-10, 3.2f), off = bits.R(0, 1); off = off * off * 3.4f; if (Mathf.Abs(x) < 2.7f && off < 2.8f) continue;
+                float s1 = bits.R(0.025f, 0.085f); var at = Sculpt.At(x, s1 * 0.25f, 5.6f - off, bits.R(-20, 20), bits.R(0, 360), bits.R(-20, 20));
+                if (i % 3 == 0) bits.Box(at, new Vector3(s1 * 2.6f, s1 * 1.2f, s1 * 1.6f), bits.Pick("#A9583C", "#8A4531", "#B8674A"), 0.012f);
+                else if (i % 7 == 0) chips.Box(at, new Vector3(s1 * 4, s1 * 0.3f, s1 * 0.7f), chips.Pick("#A48660", "#8C7353"), 0.008f);
+                else bits.Rock(at, new Vector3(s1, s1 * 0.6f, s1 * 0.8f), bits.Pick("#9A8F82", "#8F857A", "#A8866C"), 0.25f, 3, 6);
+            }
+            bits.Put("Крошка", transform); chips.Put("Щепки", transform);
         }
 
         /// <summary>Staves, hoops and a lid or water.</summary>

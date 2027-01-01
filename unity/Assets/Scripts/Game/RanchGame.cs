@@ -97,12 +97,12 @@ namespace Westward
             sunHour = hour;
             float t = (hour - 8) / 12;
             Sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(43, 12, t * t), Mathf.Lerp(-45, 62, t), 0);
-            Sun.color = Color.Lerp(Shapes.Hex("#FFEBD0"), Shapes.Hex("#FF9450"), t * t); Sun.intensity = Mathf.Lerp(2.25f, 1.7f, t);
+            Sun.color = Color.Lerp(Shapes.Hex("#FFE2BC"), Shapes.Hex("#FF9450"), t * t); Sun.intensity = Mathf.Lerp(2.5f, 1.7f, t);
             // The sky, the light from it and the haze change together.
             Color Sky(string day, string evening) => Color.Lerp(Shapes.Hex(day), Shapes.Hex(evening), t * t).linear;
             Shader.SetGlobalColor("_SkyTop", Sky("#7FA3C4", "#6A7296")); Shader.SetGlobalColor("_SkyLow", Sky("#DCD8CB", "#D8AE96")); Shader.SetGlobalColor("_SkyWarm", Sky("#F6E3BC", "#FFB26E"));
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.55f, 0.59f, 0.68f), new Color(0.5f, 0.48f, 0.66f), t); RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.47f, 0.45f, 0.47f), new Color(0.5f, 0.4f, 0.42f), t);
-            RenderSettings.ambientGroundColor = new Color(0.4f, 0.3f, 0.22f);
+            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.48f, 0.53f, 0.63f), new Color(0.5f, 0.48f, 0.66f), t); RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.4f, 0.4f, 0.43f), new Color(0.5f, 0.4f, 0.42f), t);
+            RenderSettings.ambientGroundColor = new Color(0.3f, 0.23f, 0.18f);
         }
 
         /// <summary>The first press chooses a man, the second one brings the eye to him and then back.</summary>

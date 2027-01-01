@@ -209,6 +209,12 @@ namespace Westward
                 yield return Shot(name, new Vector3(0, 0.95f, -4), 0, 5, all.Length * 1.27f); Clear();
             }
             System.Func<Build, Stance> Gesture(int what) => b => { for (float t = 0; t < 900; t += 0.25f) if (Stance.Doing(t, 0) == what && Mathf.Repeat(t, 8.5f) > (what == 6 ? 1.9f : 1.6f)) return Stance.Stand(t, 0, b); return default; };
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-corner") >= 0)
+            {
+                // The trial corner of the yard: as the player sees it, nearer, and beside the barrels.
+                yield return Shot("corner-far", new Vector3(-2, 1, 5), -28, 34, 26); yield return Shot("corner", new Vector3(-3.4f, 1.2f, 5), -24, 20, 11); yield return Shot("corner-barrels", new Vector3(-5.2f, 0.8f, 5), -32, 20, 4.6f); yield return Shot("corner-porch", new Vector3(-0.6f, 1.3f, 5), 28, 14, 6.5f);
+                Application.Quit(); yield break;
+            }
             if (moves || !people)
             {
                 yield return Row("gestures", 180, true, Gesture(0), Gesture(2), Gesture(4), Gesture(5), Gesture(6), Gesture(7)); yield return Row("gestures-side", 125, true, Gesture(0), Gesture(2), Gesture(4), Gesture(5), Gesture(6), Gesture(7)); yield return Row("gestures-fat", 180, false, Gesture(0), Gesture(2), Gesture(4), Gesture(3), Gesture(6), Gesture(7));

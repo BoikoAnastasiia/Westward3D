@@ -4,6 +4,13 @@ Shader "Westward/Painted"
     Properties
     {
         [NoScaleOffset] _Detail ("Detail", 2D) = "gray" {}
+        [NoScaleOffset] _Photo ("Photo of the surface", 2D) = "gray" {}
+        [NoScaleOffset] _Bumps ("Its normals", 2D) = "bump" {}
+        [NoScaleOffset] _Gloss ("Its shade, roughness and metal", 2D) = "white" {}
+        _Mean ("Mean colour of the photo, linear", Vector) = (0.2, 0.2, 0.2, 1)
+        _Tint ("Keep our colour", Range(0, 1)) = 0
+        _Grime ("Dirt and streaks", Range(0, 1)) = 0
+        _Corner ("Photo ground: x, z, radius, soft edge", Vector) = (0, 0, 0, 1)
         _Tile ("Metres in one tile", Vector) = (2, 2, 0, 0)
         _Strength ("Detail strength", Range(0, 1.5)) = 0.8
         _Mortar ("Mortar colour", Color) = (0.7, 0.62, 0.52, 1)
@@ -26,6 +33,7 @@ Shader "Westward/Painted"
         HLSLINCLUDE
         #pragma target 3.5
         #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_WATER _SURFACE_FACE
+        #pragma shader_feature_local _ _PHOTO
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
@@ -33,8 +41,9 @@ Shader "Westward/Painted"
         #include "Air.hlsl"
 
         TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
+        TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss);
         CBUFFER_START(UnityPerMaterial)
-            float4 _Tile; half4 _Mortar; float _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface;
+            float4 _Tile, _Mean, _Corner; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface;
         CBUFFER_END
 
         struct Input
@@ -122,6 +131,14 @@ Shader "Westward/Painted"
                 float3 slope = sign(size) * ((right - here) * a + (above - here) * b) * metres;
                 return normalize(abs(size) * n - slope);
             }
+            /// Turns the normal by a normal map laid along uv.
+            half3 Turned(float3 world, half3 n, float2 uv, half3 map)
+            {
+                float3 x = ddx(world), y = ddy(world), a = cross(y, n), b = cross(n, x); float2 u = ddx(uv), v = ddy(uv); float size = dot(x, a);
+                float3 t = sign(size) * (a * u.x + b * v.x), s = sign(size) * (a * u.y + b * v.y); float big = max(dot(t, t), dot(s, s));
+                return big < 1e-20 ? n : normalize((t * map.x + s * map.y) * rsqrt(big) + n * map.z);
+            }
+            half3 Normals(float2 uv, half k) { half3 m = SAMPLE_TEXTURE2D(_Bumps, sampler_Bumps, uv).xyz * 2 - 1; m.xy *= k; return m; }
             half Height(half4 d) { return d.r - d.g * 0.9; }
             half Soil(float2 p) { return Tex(p / 3.1).r * 0.55 + Tex(p.yx / 1.07).r * 0.45; }
 
@@ -129,7 +146,7 @@ Shader "Westward/Painted"
             {
                 half3 n = SafeNormalize(i.normal);
                 if (!front && _Surface > 0.5) n = -n;
-                half3 paint; half rough = _Rough;
+                half3 paint; half rough = _Rough, hollow = 1;
                 float3 px = ddx(i.world), py = ddy(i.world);
                 #if defined(_SURFACE_GROUND)
                     // land: distance to a path, to the stream, to the edge of the yard, thickness of the grass
@@ -155,6 +172,16 @@ Shader "Westward/Painted"
                     paint *= lerp(1, 0.62 + grain * 0.76, 0.6); paint = lerp(paint, S(196, 178, 152) * (0.7 + grain * 0.6), stone * 0.6);
                     n = Bump(i.world, n, Soil(i.world.xz), Soil(i.world.xz + px.xz), Soil(i.world.xz + py.xz), 0.03);
                     rough = lerp(0.9, 0.3, wet);
+                    #if defined(_PHOTO)
+                        // The trial corner: real dry earth under the same colours.
+                        half real = (1 - smoothstep(_Corner.z - _Corner.w, _Corner.z, distance(i.world.xz, _Corner.xy) + edge)) * (1 - wet);
+                        float2 p = i.world.xz / _Tile.xy, aslant = float2(p.y, -p.x) * 0.37 + 0.3; half3 m = Normals(p, 1.1), m2 = Normals(aslant, 0.7); half3 arm = SAMPLE_TEXTURE2D(_Gloss, sampler_Gloss, p).rgb;
+                        half3 earth = lerp(SAMPLE_TEXTURE2D(_Photo, sampler_Photo, p).rgb, SAMPLE_TEXTURE2D(_Photo, sampler_Photo, aslant).rgb, smoothstep(0.4, 0.62, mid) * 0.7);
+                        half3 under = lerp(S(184, 148, 108), S(208, 172, 130), big * 0.6 + mid * 0.4); under = lerp(under, S(136, 126, 74), green * 0.8);
+                        earth = lerp(earth, earth / _Mean.rgb * under, _Tint) * lerp(0.78, 1.14, smoothstep(0.35, 0.65, mid)) * lerp(0.7, 1.1, arm.r);
+                        paint = lerp(paint, earth, real); rough = lerp(rough, max(0.6, arm.g), real);
+                        half3 flat2 = SafeNormalize(i.normal), dented = normalize(flat2 + half3(m.x + m2.y * 0.5, 0, m.y - m2.x * 0.5) * 1.1); n = normalize(lerp(n, dented, real));
+                    #endif
                 #elif defined(_SURFACE_WATER)
                     float2 flow = float2(i.uv.x - _Time.y * 0.55, i.uv.y);
                     half a = Tex(flow * float2(0.16, 0.42)).r, b = Tex(flow * float2(0.31, 0.7) + float2(_Time.y * 0.05, 0.37)).r;
@@ -170,6 +197,18 @@ Shader "Westward/Painted"
                     // the face is a picture, the vertex colour turns it to the skin of this person
                     half4 d = Tex(i.uv); paint = d.rgb * i.color.rgb;
                     n = Bump(i.world, n, d.g, Tex(i.uv + ddx(i.uv)).g, Tex(i.uv + ddy(i.uv)).g, _Relief);
+                #elif defined(_PHOTO)
+                    float2 uv = i.uv / _Tile.xy; half3 arm = SAMPLE_TEXTURE2D(_Gloss, sampler_Gloss, uv).rgb; half3 photo = SAMPLE_TEXTURE2D(_Photo, sampler_Photo, uv).rgb;
+                    half3 smooth1 = n; n = Turned(i.world, n, uv, Normals(uv, _Relief));
+                    // the photo gives the detail, our colour stays as much as asked
+                    paint = photo * lerp(half3(1, 1, 1), i.color.rgb / _Mean.rgb, _Tint) * lerp(0.55, 1, arm.r);
+                    rough = clamp(arm.g * _Rough, 0.2, 1); hollow = arm.r * saturate(dot(photo, half3(3, 6, 3)) + 0.15);
+                    // dirt: splashes from the ground, water streaks down the walls, pale dust on what lies flat
+                    float side = i.world.x * smooth1.z - i.world.z * smooth1.x; half spots = Tex(float2(side, i.world.y) / 2.7 + i.world.xz * 0.03).r, streak = Tex(float2(side / 1.3, i.world.y / 9)).r, old = Tex(float2(side, i.world.y) / 11 + 0.2).r;
+                    half wall = 1 - abs(smooth1.y), mud = 1 - smoothstep(0.05, 0.95, i.world.y + (spots - 0.5) * 1.5);
+                    paint *= lerp(1, lerp(1, 0.5, smoothstep(0.5, 0.7, streak)) * lerp(1.15, 0.72, smoothstep(0.38, 0.64, old)), _Grime * wall);
+                    paint = lerp(paint, S(122, 94, 68) * (0.6 + spots * 0.8), mud * 0.72 * _Grime * _Foot * wall);
+                    paint = lerp(paint, S(168, 140, 106) * (0.7 + spots * 0.6), saturate(smooth1.y) * smoothstep(0.42, 0.7, spots) * 0.4 * _Grime);
                 #else
                     float2 uv = i.uv / _Tile.xy; half4 d = Tex(uv);
                     n = Bump(i.world, n, Height(d), Height(Tex(uv + ddx(uv))), Height(Tex(uv + ddy(uv))), _Relief);
@@ -184,10 +223,10 @@ Shader "Westward/Painted"
                     if (_Glow < 0.01) paint *= lerp(half3(1, 1, 1), half3(0.74, 0.66, 0.58), foot * 0.7 * _Foot);
                 #endif
 
-                half ao = 1;
+                half ao = hollow;
                 #if defined(_SCREEN_SPACE_OCCLUSION)
                     AmbientOcclusionFactor f = GetScreenSpaceAmbientOcclusion(GetNormalizedScreenSpaceUV(i.clip));
-                    ao = f.indirectAmbientOcclusion;
+                    ao *= f.indirectAmbientOcclusion;
                 #endif
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.world), i.world, half4(1, 1, 1, 1));
                 half shade = sun.shadowAttenuation * CloudShade(i.world, sun.direction), facing = dot(n, sun.direction);

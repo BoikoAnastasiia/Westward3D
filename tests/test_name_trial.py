@@ -36,10 +36,10 @@ class NameTests(unittest.TestCase):
         self.assertTrue(60 <= women <= 140, women)
         self.assertTrue(all(names.leader(names.DATA, rng, taken)['gender'] == 'm' for _ in range(200)))
 
-    def test_african_americans_are_a_tenth(self):
+    def test_african_americans_are_a_quarter(self):
         rng, taken = Random(4), set()
         some = sum(names.person(names.DATA, rng, taken)['origin'] == 'african_american' for _ in range(1000))
-        self.assertTrue(60 <= some <= 140, some)
+        self.assertTrue(200 <= some <= 300, some)
         looks = json.loads((Path(__file__).parent.parent / 'data/design/looks.json').read_text())
         share = lambda data: {o['id']: o['weight'] for o in data['origins']}
         self.assertEqual(share(looks), share(names.DATA))

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Westward
 {
     /// <summary>What a thing is made of. Every kind has its own painted material in Resources/Look.</summary>
-    public enum Kind { Plain, Wood, Bark, Stone, Brick, Leaf, Cloth, Metal, Glow, Ground, Water, Smoke, Skin, Hair, Leather, Soaked, Face }
+    public enum Kind { Plain, Wood, Bark, Stone, Brick, Leaf, Cloth, Metal, Glow, Ground, Water, Smoke, Skin, Hair, Leather, Soaked, Face, Planks, Rubble }
 
     /// <summary>Single parts of the yard. Bigger things are put together by Sculpt.</summary>
     public static class Shapes
@@ -32,6 +32,16 @@ namespace Westward
             go.transform.SetParent(parent, false);
             go.GetComponent<MeshFilter>().sharedMesh = mesh;
             go.GetComponent<Renderer>().sharedMaterial = Look(kind);
+            return go;
+        }
+
+        /// <summary>A scanned thing from Resources/Things with its own photo material.</summary>
+        public static GameObject Thing(string name, Transform parent, Vector3 at, float turn = 0, float size = 1, float leanX = 0, float leanZ = 0)
+        {
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer)); var t = go.transform;
+            t.SetParent(parent, false); t.localPosition = at; t.localRotation = Quaternion.Euler(leanX, turn, leanZ); t.localScale = Vector3.one * size;
+            go.GetComponent<MeshFilter>().sharedMesh = Resources.LoadAll<Mesh>("Things/" + name)[0];
+            go.GetComponent<Renderer>().sharedMaterial = Resources.Load<Material>("Look/Thing" + name);
             return go;
         }
 
