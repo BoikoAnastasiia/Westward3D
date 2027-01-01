@@ -30,6 +30,9 @@ namespace Westward
         GameObject flag;
         float flagLife;
         bool fitting;
+        /// <summary>Seconds left for the light around everything that can be used.</summary>
+        float showAll; bool allShown;
+        float lastClick = -9;
 
         void Start()
         {
@@ -48,9 +51,10 @@ namespace Westward
             for (int i = 0; i < homes.Length; i++) { var w = Walker.Make(yard.transform, ranch.People[i], homes[i], yard.Paths); w.FindRest = yard.FreeRest; walkers.Add(w); }
             // The hired men are free in the morning: one lies in the grass, one cuts a stick on the log.
             walkers[1].StartResting(yard.Rests.Find(r => r.Kind == Rest.Way.Lie)); walkers[2].StartResting(yard.Rests[0]);
-            Hud.Build(ranch, yard.Places, EndDay, by => Eye.Turn += by, Press, Fit);
+            foreach (var (id, part) in yard.Broken) part.Place.Title = ranch.RepairOf(id).name;
+            Hud.Build(ranch, yard.Places, EndDay, by => Eye.Turn += by, Press, Fit, () => showAll = showAll > 0 ? 0 : 6);
             flag = Shapes.Ring(yard.transform, Vector3.zero, 0.3f, "#FFD66B"); flag.SetActive(false);
-            Hud.Say("Выбери человека и нажми, куда идти. Ещё раз на него — посмотреть вблизи");
+            Hud.Say("Тяни мышкой за землю, чтобы осмотреться. Держи Option — светится всё, с чем можно что-то сделать");
             Choose(ranch.Owner);
             Redraw();
             SetSun(8);
@@ -77,17 +81,39 @@ namespace Westward
                 {
                     man = hit.collider.GetComponentInParent<Walker>();
                     if (!man) now = hit.collider.GetComponentInParent<Place>();
-                    if (!man && !now) ground = hit.point;
+                    if (!man && !now && hit.collider.name == "Пол") ground = hit.point;
                 }
                 // Open on release: a panel opened on press would catch the same click with its buttons.
                 if (mouse.leftButton.wasPressedThisFrame) { pressed = now; pressedMan = man; pressedYard = !ui; pressedAt = at; }
                 if (mouse.leftButton.isPressed && pressedYard && (at - pressedAt).magnitude > Mathf.Max(8, Screen.height * 0.012f)) Eye.Dragging = true;
-                if (mouse.leftButton.wasReleasedThisFrame && pressedYard && !Eye.Dragging && !ui && pressed == now && pressedMan == man) { if (man) Press(man.Who); else if (now) Open(now); else if (open) Close(); else if (ground != null) Come(ground.Value); }
+                if (mouse.leftButton.wasReleasedThisFrame && pressedYard && !Eye.Dragging && !ui && pressed == now && pressedMan == man) { if (man) Press(man.Who); else if (now) Open(now); else if (open) Close(); else if (ground != null) { Come(ground.Value, Time.unscaledTime - lastClick < 0.35f); lastClick = Time.unscaledTime; } }
                 if (!mouse.leftButton.isPressed) Eye.Dragging = false;
             }
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Close();
-            if (man != hotMan) { if (hotMan) hotMan.Mark(hotMan == chosen); hotMan = man; if (man) man.Mark(true); }
+            if (man != hotMan) { if (hotMan) hotMan.Glow(false); hotMan = man; if (man) man.Glow(true); }
             if (now != hot) { if (hot) hot.Glow(hot == open); hot = now; if (hot) hot.Glow(true); }
+            var keys = Keyboard.current; if (showAll > 0) showAll -= Time.deltaTime;
+            ShowAll(showAll > 0 || keys != null && keys.altKey.isPressed && Application.isFocused);
+        }
+
+        /// <summary>Not behind the house: a window of the back wall does not shine through the roof.</summary>
+        bool Seen(Place p)
+        {
+            var from = Eye.transform.position; var to = p.Centre - from;
+            return !Physics.Raycast(from, to, out var hit, to.magnitude - 0.8f) || hit.collider.transform.parent == null || hit.collider.name != "Стена";
+        }
+
+        /// <summary>Everything that can be pressed gets its line at once.</summary>
+        void ShowAll(bool on)
+        {
+            if (!on && !allShown) return;
+            allShown = on;
+            foreach (var p in yard.Places)
+            {
+                bool lit = p == hot || p == open;
+                if (on && !lit) { var c = p.GetComponentInChildren<Collider>(); lit = c && c.enabled && (p.Repair == null || Seen(p)); }
+                if (lit != Outline.Lit(p)) p.Glow(lit);
+            }
         }
 
         void LateUpdate() => Hud.PlaceLabels(cam, hot ? hot : open, Eye.Follow);
@@ -126,12 +152,12 @@ namespace Westward
         }
 
         /// <summary>The chosen man walks where the player clicked. It costs no hours.</summary>
-        void Come(Vector3 to)
+        void Come(Vector3 to, bool run = false)
         {
             if (night) return;
             if (chosen.Who.Doing != null || chosen.Gone) { Hud.Say(chosen.Who.Name + " ещё не вернулся. " + Others(0)); return; }
             if (chosen.AtChores) { Hud.Say(chosen.Who.Name + " сначала закончит дело"); return; }
-            chosen.Come(to);
+            chosen.Come(to, run);
             var at = chosen.Goal; flag.transform.localPosition = new Vector3(at.x, Land.Height(at.x, at.z), at.z); flag.SetActive(true); flagLife = 1.4f;
         }
 
@@ -187,14 +213,20 @@ namespace Westward
         void Show(Place p)
         {
             if (p == yard.Well) Hud.ShowWell(ranch, p, Dig);
-            else if (p == yard.Home) Hud.ShowHome(ranch, p);
-            else if (p.GetComponent<Fence>() is Fence f && f) Hud.ShowFence(ranch, p, f.By, who => walkers.Find(w => w.Who == who) is Walker w && who.Doing == null && !w.Gone, who => Mend(who, p));
+            else if (p.Repair != null)
+            {
+                var job = ranch.RepairOf(p.Repair); int left = ranch.RepairDaysLeft(job.id);
+                Hud.ShowRepair(ranch, p, left < 0 ? job.days : left, job.cost, left == 0 ? "сейчас починят" : left > 0 ? "чинится" : null, ranch.CanRepair(job.id), Free, who => MendHouse(who, p));
+            }
+            else if (p.GetComponent<Fence>() is Fence f && f) Hud.ShowRepair(ranch, p, 0, new Goods { wood = ranch.Numbers.FenceWood }, f.By != null ? f.By + " сейчас починит" : null, ranch.CanMendFence, Free, who => Mend(who, p));
             else Hud.AskWho(ranch, p, (who, job) => Send(who, job, p));
         }
 
+        bool Free(Person who) => who.Doing == null && !walkers.Find(w => w.Who == who).Gone;
+
         void Dig()
         {
-            if (!ranch.CanDigWell) { Hud.Say("Материалов пока не хватает"); return; }
+            if (!ranch.CanDigWell) return;
             ranch.DigWell();
             Hud.Say("Колодец копается сам, люди свободны");
             Redraw();
@@ -239,11 +271,23 @@ namespace Westward
             var fence = p.GetComponent<Fence>(); var man = walkers.Find(w => w.Who == who);
             if (fence.By != null || night) return;
             if (who.Doing != null || man.Gone) { Hud.Say(who.Name + " ещё не вернулся"); return; }
-            if (!ranch.CanMendFence) { Hud.Say("Нужно дерево. Сруби любое дерево у двора"); return; }
+            if (!ranch.CanMendFence) return;
             ranch.MendFence();
             var at = p.transform.localPosition; fence.By = who.Name;
             Close();
             man.Do(at, 0.8f, 1.25f, false, 3, () => Bits.Throw(yard.transform, at + Vector3.up * 0.9f, 3, "#B9854F", 0.07f), fence.Mend);
+            Redraw();
+        }
+
+        /// <summary>A part of the house: a small one is ready after a few blows, a big one after its days.</summary>
+        void MendHouse(Person who, Place p)
+        {
+            var man = walkers.Find(w => w.Who == who); var part = yard.Broken[p.Repair];
+            if (night || !ranch.CanRepair(p.Repair)) return;
+            if (!Free(who)) { Hud.Say(who.Name + " ещё не вернулся"); return; }
+            ranch.StartRepair(p.Repair); Close();
+            var at = yard.transform.InverseTransformPoint(p.Centre); at.y = 0; bool now = ranch.RepairDaysLeft(p.Repair) == 0;
+            man.Do(at, 0, 0.1f, false, 4, () => Bits.Throw(yard.transform, man.transform.position + man.transform.forward * 0.6f + Vector3.up * 0.9f, 3, "#B8674A", 0.06f), () => { if (now) part.Mend(); });
             Redraw();
         }
 
@@ -279,6 +323,7 @@ namespace Westward
             var report = ranch.EndDay();
             for (int i = 0; i < ranch.Growing.Length; i++) yard.Firewood[i].GetComponent<TreeSpot>().Grow(1 - ranch.Growing[i] / (float)ranch.Numbers.TreeDays);
             foreach (var haul in report.Late) Back(haul);
+            foreach (string id in report.Mended) { yard.Broken[id].Mend(); Hud.Say("Готово: " + ranch.RepairOf(id).name.ToLower()); }
             SetSun(8);
             Redraw();
             Hud.DayDone(number, report);

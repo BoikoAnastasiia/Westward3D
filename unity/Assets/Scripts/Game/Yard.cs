@@ -8,8 +8,8 @@ namespace Westward
     {
         public readonly List<Place> Places = new List<Place>();
         public Place Well { get; private set; }
-        /// <summary>The ruined house: the fallen corner and the holes in the roof can be pressed.</summary>
-        public Place Home { get; private set; }
+        /// <summary>The broken parts of the house by their id.</summary>
+        public Dictionary<string, House.Part> Broken { get; private set; }
         public Vector3 BarrelSpot => new Vector3(-5.5f, 0, 3.4f);
 
         public readonly Paths Paths = new Paths();
@@ -21,9 +21,8 @@ namespace Westward
         {
             var t = transform;
             Land.Build(t);
-            House.Build(t); Porch();
-            Home = Place.Add(Shapes.Group("Починка дома", t, new Vector3(7.9f, 0, 6)), "Разрушенный дом", new Vector3(0, 1.6f, 0.9f), new Vector3(4.4f, 3.2f, 3.4f), 2.6f);
-            Home.Named = false; Home.LabelHeight = 3.6f; Home.Also(new Vector3(-12.7f, 5.2f, 3.3f), new Vector3(5, 2.6f, 3)); Places.Add(Home); Barrels(); Spring(); WellSite(); Outside(); OldFence(); Trees(); Greenery(); Woodpile(); Ways(); RestPlaces();
+            Broken = House.Build(t); foreach (var part in Broken.Values) Places.Add(part.Place); Porch();
+            Barrels(); Spring(); WellSite(); Outside(); OldFence(); Trees(); Greenery(); Woodpile(); Ways(); RestPlaces();
         }
 
         /// <summary>What cannot be walked through.</summary>
@@ -150,7 +149,7 @@ namespace Westward
                 Tuft(s, new Vector3(Mathf.Cos(a + 0.2f) * 2.6f, 0, Mathf.Sin(a + 0.2f) * 2.6f), 1.2f, i * 3 + 1);
             }
             var sign = Sign("Родник", new Vector3(17.6f, 0, 26.6f), new Vector3(15.6f, 0, 29));
-            var p = Register(Place.Add(sign, "Родник", new Vector3(0, 1.1f, 0), new Vector3(2.4f, 2.4f, 2.4f), 1.3f), 2.5f, "water", false,
+            var p = Register(Place.Add(sign, "Родник", new Vector3(0, 1.1f, 0), new Vector3(2.4f, 2.4f, 2.4f)), 2.5f, "water", false,
                 new Vector3(12, 0, 2), new Vector3(12, 0, 22), new Vector3(14.1f, 0, 27.2f));
             p.Also(new Vector3(-2.6f, 0.5f, 3.4f), new Vector3(5, 1.4f, 5));
         }
@@ -178,7 +177,7 @@ namespace Westward
                 Shapes.Box(wellTop, new Vector3(0, 2.85f, s * 0.5f), new Vector3(2.9f, 0.1f, 1.25f), "#6E5139").transform.localRotation = Quaternion.Euler(s * 30, 0, 0);
             Shapes.Post(wellTop, new Vector3(0, 1.12f, 0), 1.9f, 0.1f, "#B08A5A");
             Shapes.Post(wellTop, new Vector3(0.3f, 1.35f, 0.2f), 0.4f, 0.4f, "#8B6A48");
-            Well = Register(Place.Add(wellSite, "Место для постройки", new Vector3(0, 1.2f, 0), new Vector3(3.6f, 2.6f, 3.6f), 2.3f), 3.4f, null, false);
+            Well = Register(Place.Add(wellSite, "Место для постройки", new Vector3(0, 1.2f, 0), new Vector3(3.6f, 2.6f, 3.6f)), 3.4f, null, false);
             ShowWell(0, false);
         }
 
@@ -195,7 +194,7 @@ namespace Westward
         {
             var body = new Vector3(0, 1.1f, 0); var size = new Vector3(2.4f, 2.4f, 2.4f);
             // Forest: a clearing with a stump and logs, then the trees.
-            var forest = Register(Place.Add(Sign("Лес", new Vector3(-17.4f, 0, -0.6f), new Vector3(-24, 0, -0.6f)), "Лес", body, size, 1.3f), 2.5f, "forest", true,
+            var forest = Register(Place.Add(Sign("Лес", new Vector3(-17.4f, 0, -0.6f), new Vector3(-24, 0, -0.6f)), "Лес", body, size), 2.5f, "forest", true,
                 new Vector3(-12, 0, -2.4f), new Vector3(-19, 0, -2.6f), new Vector3(-33, 0, -2.6f));
             forest.Also(new Vector3(-13, 2, -1.8f), new Vector3(8, 4, 9));
             Shapes.Post(transform, new Vector3(-21.4f, 0.3f, 1.4f), 0.9f, 0.6f, "#6B4A33", 0.88f, null, Kind.Bark); Shapes.Post(transform, new Vector3(-21.4f, 0.61f, 1.4f), 0.76f, 0.03f, "#C79E68");
@@ -221,7 +220,7 @@ namespace Westward
                 }
             }
             stones.Put("Камни у ручья", transform); reeds.Put("Камыш", transform);
-            var creek = Register(Place.Add(Sign("Ручей", new Vector3(17.4f, 0, -5.6f), new Vector3(23, 0, -7.6f)), "Ручей", body, size, 1.3f), 2.5f, "creek", false,
+            var creek = Register(Place.Add(Sign("Ручей", new Vector3(17.4f, 0, -5.6f), new Vector3(23, 0, -7.6f)), "Ручей", body, size), 2.5f, "creek", false,
                 new Vector3(12, 0, -5), new Vector3(20.6f, 0, -7.8f));
             creek.Also(new Vector3(7, 0.3f, -4), new Vector3(7, 0.8f, 8)); creek.Also(new Vector3(12, 0.3f, 3), new Vector3(8, 0.8f, 6));
 
@@ -229,14 +228,17 @@ namespace Westward
             var cliffs = new Sculpt(Kind.Stone, 35);
             // Scanned rocks, tinted to our red canyon.
             foreach (var (x, z, big, turn) in new[] { (33.5f, 18, 0.9f, 96f), (45, 28, 1.4f, 70), (47, 12, 1, 250), (61, 30, 2.5f, 80), (60, 8, 2, 250), (45, 54, 2.4f, 25), (12, 66, 2.6f, 4), (-42, 64, 2.6f, 190) })
-                Shapes.Thing("Cliff", transform, new Vector3(x, Land.Height(x, z) - 1.7f * big, z), turn, big);
+            {
+                var rock = Shapes.Thing("Cliff", transform, new Vector3(x, Land.Height(x, z) - 2.9f * big, z), turn, big); rock.layer = Rocks;
+                rock.AddComponent<MeshCollider>().sharedMesh = rock.GetComponent<MeshFilter>().sharedMesh;
+            }
             for (int i = 0; i < 26; i++)
             {
                 float k = R(0.25f, 0.95f); var at = new Vector3(R(22.8f, 25.5f), 0, R(8, 24));
                 cliffs.Rock(Matrix4x4.Translate(at), new Vector3(k, k * 0.75f, k * 0.9f), cliffs.Pick("#B0603F", "#BC6C48", "#9D8F80"), 0.24f, 4, 7);
             }
             cliffs.Put("Скалы", transform);
-            var hills = Register(Place.Add(Sign("Холмы", new Vector3(18.6f, 0, 10), new Vector3(26, 0, 13)), "Холмы", body, size, 1.3f), 2.5f, "hills", false,
+            var hills = Register(Place.Add(Sign("Холмы", new Vector3(18.6f, 0, 10), new Vector3(26, 0, 13)), "Холмы", body, size), 2.5f, "hills", false,
                 new Vector3(13, 0, 6), new Vector3(22.4f, 0, 12));
             hills.Also(new Vector3(9.6f, 2.5f, 4.5f), new Vector3(9, 5, 9)); hills.Also(new Vector3(5.6f, 0.6f, 4.5f), new Vector3(3, 1.2f, 13));
         }
@@ -335,6 +337,9 @@ namespace Westward
             s.Put("Ящик", transform, at).transform.localRotation = Quaternion.Euler(0, turn, 0);
         }
 
+        /// <summary>The layer of the big rocks: the camera does not go inside them.</summary>
+        public const int Rocks = 8;
+
         /// <summary>Trees the owner can fell. Their number is in ranch.json.</summary>
         static readonly Vector3[] spots =
         {
@@ -377,15 +382,18 @@ namespace Westward
                 float x = R(-62, -23.5f), z = R(-42, 50);
                 if (Land.ToPath(x, z) < 2.6f || (x > -28 && z > -9 && z < 5)) continue;
                 n++;
-                if (x > -31 && rnd.Next(4) == 0) Plants.Aspen(g, On(x, z), R(0.85f, 1.3f), i); else Plants.Fir(g, On(x, z), R(0.85f, 1.55f), i);
+                int sort = rnd.Next(12); if (x > -31 && sort < 3) Plants.Aspen(g, On(x, z), R(0.85f, 1.3f), i); else if (sort < 7) Plants.Pine(g, On(x, z), R(0.8f, 1.25f), i); else if (sort == 7 && x > -45) Plants.Snag(g, On(x, z), R(0.9f, 1.3f), i); else Plants.Fir(g, On(x, z), R(0.85f, 1.55f), i);
             }
-            for (int i = 0; i < 17; i++) { float x = R(-20, 26), z = R(35, 48); if (i % 4 == 0) Plants.Aspen(g, On(x, z), R(0.9f, 1.3f), i); else Plants.Fir(g, On(x, z), R(0.8f, 1.4f), i); }
+            for (int i = 0; i < 17; i++) { float x = R(-20, 26), z = R(35, 48); if (i % 4 == 0) Plants.Aspen(g, On(x, z), R(0.9f, 1.3f), i); else if (i % 4 == 1) Plants.Pine(g, On(x, z), R(0.8f, 1.2f), i); else Plants.Fir(g, On(x, z), R(0.8f, 1.4f), i); }
             foreach (var a in new[] { new Vector3(26, 0, -14), new Vector3(28.5f, 0, -11.5f), new Vector3(25, 0, -20), new Vector3(33, 0, -7) }) Plants.Aspen(g, On(a.x, a.z), R(0.85f, 1.2f), (int)a.x);
+            foreach (var (x, z, size) in new[] { (20.5f, -13.5f, 1.05f), (31f, -2.5f + 8, 0.9f), (15.5f, -25f, 1.15f), (-6f, -31f, 1f) }) if (Land.ToStream(x, z) > 2.6f) Plants.Cottonwood(g, On(x, z), size, (int)(x + 50));
+            foreach (var (x, z, size) in new[] { (21.5f, 21f, 0.9f), (24f, 27.5f, 1.15f), (17.5f, 30.5f, 1f), (27.5f, 33f, 1.2f), (13.2f, 24.5f, 0.8f), (30f, -19f, 1.1f), (36f, -12f, 1f), (3f, -27f, 0.9f), (-13f, 27f, 1f) }) if (Land.ToPath(x, z) > 2.4f) Plants.Juniper(g, On(x, z), size, (int)(x + 50));
+            Plants.Snag(g, On(18.6f, 17.6f), 1.05f, 1); Plants.Snag(g, On(29, 24), 0.9f, 0);
             bool Clear(float x, float z, float yard) => Land.ToYard(x, z) > yard && Land.ToPath(x, z) > 1.5f && Land.ToStream(x, z) > 3.2f;
-            for (int i = 0; i < 90; i++)
+            for (int i = 0; i < 190; i++)
             {
                 float x = R(-30, 45), z = R(-36, 40);
-                if (Clear(x, z, 4) && (x < -21 || x > 23 || z > 25 || z < -16)) Plants.Bush(g, On(x, z), R(0.8f, 1.5f), i);
+                if (Clear(x, z, 2.2f) && (x < -21 || x > 17 || z > 23 || z < -13 || i % 5 == 0)) Plants.Bush(g, On(x, z), R(0.8f, 1.5f), i);
             }
             // Grass grows where the ground is painted green.
             Plants.Lawn(g, (x, z) => Clear(x, z, -0.2f));
@@ -409,7 +417,7 @@ namespace Westward
             grass.Put("Трава", g).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             flowers.Put("Цветы", g);
             var pebbles = new Sculpt(Kind.Stone, 24);
-            for (int i = 0; i < 110; i++) { float k = R(0.05f, 0.17f), x = R(-22, 22), z = R(-24, 26); if (Mathf.Abs(x) > 9.5f || z < 5 || z > 20) if (Land.ToStream(x, z) > 3) pebbles.Rock(Sculpt.At(x, 0, z), new Vector3(k, k * 0.6f, k * 0.8f), pebbles.Pick("#A98F68", "#9A8F82", "#B08A6A"), 0.2f, 3, 6); }
+            for (int i = 0; i < 420; i++) { float k = Mathf.Lerp(0.025f, 0.16f, Mathf.Pow(R(0, 1), 3)), x = R(-22, 22), z = R(-24, 26); if (Mathf.Abs(x) > 9.5f || z < 5 || z > 20) if (Land.ToStream(x, z) > 3) pebbles.Rock(Sculpt.At(x, 0, z), new Vector3(k, k * 0.6f, k * 0.8f), pebbles.Pick("#A98F68", "#9A8F82", "#B08A6A"), 0.2f, 3, 6); }
             pebbles.Put("Камешки", g);
         }
     }

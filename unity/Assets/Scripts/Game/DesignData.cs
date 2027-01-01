@@ -12,7 +12,7 @@ namespace Westward
     public static class DesignData
     {
         [Serializable] class File { public Water water; public Clock clock; public Errands errands; public Trips trips; public Trees trees; public Home home; }
-        [Serializable] class Home { public int days; public HomeCost cost; }
+        [Serializable] class Home { public List<Repair> repairs; public Repair window; public int[] windows; }
         [Serializable] class Clock { public int start, end; }
         [Serializable] class Water { public Sources sources; }
         [Serializable] class Sources { public Source well; }
@@ -32,7 +32,8 @@ namespace Westward
             var f = JsonUtility.FromJson<File>(json);
             var well = f.water.sources.well;
             var n = new RanchNumbers { HoursInDay = f.clock.end - f.clock.start, WellPerDay = well.per_day, WellDays = well.days, WellCost = well.cost,
-                Trees = f.trees.count, TreeWood = f.trees.wood, TreeHours = f.trees.hours, TreeDays = f.trees.grow_days, HomeDays = f.home.days, HomeCost = f.home.cost };
+                Trees = f.trees.count, TreeWood = f.trees.wood, TreeHours = f.trees.hours, TreeDays = f.trees.grow_days, Repairs = f.home.repairs };
+            foreach (int i in f.home.windows) n.Repairs.Add(new Repair { id = "window_" + i, name = f.home.window.name, days = f.home.window.days, cost = f.home.window.cost });
             // The owner's walk is 5 water an hour, so two walks equal one errand of a hired man.
             var water = new Job { Id = "water", Name = f.errands.water.name, Hours = f.errands.water.hours };
             water.Loot.Add(new Drop { item = "water", count = f.errands.water.brings.water, percent = 100 });

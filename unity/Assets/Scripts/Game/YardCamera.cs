@@ -5,7 +5,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace Westward
 {
-    /// <summary>A drag over the ground turns, also Q and E or the right button, the wheel zooms, WASD or arrows move, space resets.</summary>
+    /// <summary>Flies over the whole yard by itself: a drag moves the ground under the hand, WASD or arrows do the same, the right button or Q and E turn, the wheel zooms, space resets.</summary>
     public class YardCamera : MonoBehaviour
     {
         public float Turn = -28, Tilt = 40, Distance = 58;
@@ -14,7 +14,7 @@ namespace Westward
         [System.NonSerialized] public bool Dragging;
         /// <summary>Stays with this man until the player moves the view.</summary>
         [System.NonSerialized] public Transform Follow;
-        float turn, tilt, distance, rise = 1;
+        float turn, tilt, distance, rise = 1, pull;
         Vector3 look;
 
         DepthOfField depth;
@@ -41,17 +41,20 @@ namespace Westward
             }
             if (mouse != null)
             {
-                if (mouse.rightButton.isPressed || Dragging)
+                var d = mouse.delta.ReadValue();
+                if (mouse.rightButton.isPressed) { Turn += d.x * 0.25f; Tilt -= d.y * 0.18f; }
+                else if (Dragging && d != Vector2.zero)
                 {
-                    var d = mouse.delta.ReadValue();
-                    Turn += d.x * 0.25f; Tilt -= d.y * 0.18f;
+                    // One pixel of the mouse is one pixel of the ground.
+                    Follow = null; float metres = 2 * distance * Mathf.Tan(GetComponent<Camera>().fieldOfView * Mathf.Deg2Rad / 2) / Screen.height;
+                    Look -= Quaternion.Euler(0, turn, 0) * new Vector3(d.x, 0, d.y / Mathf.Max(0.35f, Mathf.Sin(tilt * Mathf.Deg2Rad))) * metres; look = Look;
                 }
                 float wheel = mouse.scroll.ReadValue().y;
                 if (wheel != 0) Distance *= Mathf.Exp(-Mathf.Clamp(wheel, -3, 3) * 0.06f);
             }
             if (Follow) Look = Follow.position;
             Tilt = Mathf.Clamp(Tilt, Follow ? 2 : 12, 75); Distance = Mathf.Clamp(Distance, Follow ? 1.8f : 5, 74);
-            Look = new Vector3(Mathf.Clamp(Look.x, -22, 24), 0, Mathf.Clamp(Look.z, -19, 30));
+            Look = new Vector3(Mathf.Clamp(Look.x, -42, 40), 0, Mathf.Clamp(Look.z, -36, 44));
             float k = 1 - Mathf.Exp(-10 * dt);
             turn = Mathf.Lerp(turn, Turn, k); tilt = Mathf.Lerp(tilt, Tilt, k);
             distance = Mathf.Lerp(distance, Distance, k); look = Vector3.Lerp(look, Look, k);
@@ -63,7 +66,11 @@ namespace Westward
         void Apply()
         {
             transform.rotation = Quaternion.Euler(tilt, turn, 0);
-            transform.position = look + Vector3.up * rise - transform.forward * distance;
+            // Never inside a rock or under a hill.
+            Vector3 from = look + Vector3.up * (rise + Mathf.Max(0, Land.Height(look.x, look.z))), back = -transform.forward; float far = distance;
+            if (Physics.SphereCast(from, 0.5f, back, out var rock, distance, 1 << Yard.Rocks)) far = Mathf.Max(1.5f, rock.distance);
+            float need = distance - far; pull = Mathf.Lerp(pull, need, 1 - Mathf.Exp((need > pull ? -14 : -4) * Time.unscaledDeltaTime));
+            var at = from + back * (distance - pull); at.y = Mathf.Max(at.y, Land.Height(at.x, at.z) + 0.8f); transform.position = at;
             if (!depth) return;
             depth.active = Follow && distance < 9; depth.gaussianStart.value = distance * 1.5f; depth.gaussianEnd.value = distance * 1.5f + 14;
         }

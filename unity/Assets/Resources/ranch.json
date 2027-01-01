@@ -100,7 +100,17 @@
       "pump": {"name": "Колонка", "chapter": 6, "endless": true, "days": 1, "cost": {"money": 3000, "metal": 6}}
     }
   },
-  "home": {"status": "draft", "project": "home_1", "days": 3, "cost": {"wood": 9, "board": 6, "clay": 8, "nails": 12}},
+  "home": {"status": "draft", "project": "home_1", "small": ["door", "window"], "repairs": [
+      {"id": "corner", "name": "Обрушенный угол", "days": 1, "cost": {"clay": 5}},
+      {"id": "breach", "name": "Пролом в стене", "days": 0, "cost": {"clay": 2}},
+      {"id": "gable", "name": "Верх боковой стены", "days": 0, "cost": {"clay": 1}},
+      {"id": "roof_corner", "name": "Крыша над углом", "days": 1, "cost": {"wood": 3, "board": 2, "nails": 3}},
+      {"id": "roof_left", "name": "Дыра в крыше слева", "days": 1, "cost": {"wood": 2, "board": 2, "nails": 3}},
+      {"id": "roof_back", "name": "Дыра в крыше сзади", "days": 0, "cost": {"wood": 2, "board": 1, "nails": 2}},
+      {"id": "roof_back_small", "name": "Малая дыра в крыше", "days": 0, "cost": {"wood": 1, "board": 1, "nails": 2}},
+      {"id": "porch", "name": "Крыльцо", "days": 0, "cost": {"wood": 1, "nails": 2}},
+      {"id": "door", "name": "Дверь", "days": 0, "cost": {"board": 2, "nails": 3}}
+    ], "window": {"name": "Разбитое окно", "days": 0, "cost": {"board": 2, "nails": 3}}, "windows": [0, 1, 2, 3, 4, 6, 7, 8, 9, 10]},
   "clock": {
     "start": 8,
     "end": 20,

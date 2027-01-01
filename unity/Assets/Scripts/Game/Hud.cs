@@ -22,10 +22,10 @@ namespace Westward
         readonly Dictionary<Place, Label> labels = new Dictionary<Place, Label>();
 
         static readonly Dictionary<string, string> Names = new Dictionary<string, string>
-            { ["food"] = "Еда", ["meat"] = "Мясо", ["water"] = "Вода", ["wood"] = "Дерево", ["clay"] = "Глина", ["stone"] = "Камень", ["hide"] = "Шкуры", ["find"] = "Для дома" };
+            { ["food"] = "Еда", ["meat"] = "Мясо", ["water"] = "Вода", ["wood"] = "Дерево", ["board"] = "Доски", ["nails"] = "Гвозди", ["clay"] = "Глина", ["stone"] = "Камень", ["hide"] = "Шкуры", ["find"] = "Для дома" };
 
         static IEnumerable<(string icon, int n)> Parts(Goods g) =>
-            new[] { ("food", g.food), ("water", g.water), ("wood", g.wood), ("clay", g.clay), ("stone", g.stone), ("hide", g.hide) };
+            new[] { ("food", g.food), ("water", g.water), ("wood", g.wood), ("board", g.board), ("nails", g.nails), ("clay", g.clay), ("stone", g.stone), ("hide", g.hide) };
 
         static Icon Picture(string item) => new Icon(item == "meat" ? "food" : item);
 
@@ -51,7 +51,7 @@ namespace Westward
             foreach (var c in e.Children()) Untouchable(c);
         }
 
-        public void Build(RanchDay ranch, List<Place> places, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit)
+        public void Build(RanchDay ranch, List<Place> places, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit, Action showAll)
         {
             this.fit = fit;
             root = GetComponent<UIDocument>().rootVisualElement;
@@ -94,13 +94,14 @@ namespace Westward
                 cards[who] = (card, left, cells);
             }
 
-            help = Put(root, new Label("Нажми на человека или на его карточку\nНажми ещё раз — камера подойдёт к нему, ещё раз — вернётся\nПотом на землю — он туда пойдёт, на дерево или забор — займётся делом\nПотяни мышкой за землю — двор повернётся\nКолесо приближает, WASD двигает\nПробел возвращает камеру"), "help");
+            help = Put(root, new Label("Тяни мышкой за землю или жми WASD — камера летит по двору\nТяни правой кнопкой или жми Q и E — двор поворачивается\nКолесо приближает, пробел возвращает камеру\nДержи Option — светится всё, с чем можно что-то сделать\n\nНажми на человека, потом на землю — он туда пойдёт\nНажми на землю дважды — побежит\nНажми на человека ещё раз — камера подойдёт к нему"), "help");
             help.style.display = DisplayStyle.None;
             foreach (var e in new VisualElement[] { root, dusk, news, team, help }) e.pickingMode = PickingMode.Ignore;
             foreach (var l in labels.Values) l.pickingMode = PickingMode.Ignore;
             var corner = Put(root, new VisualElement(), "corner");
             corner.pickingMode = PickingMode.Ignore;
             Click(corner, "?", "small", () => help.style.display = help.resolvedStyle.display == DisplayStyle.None ? DisplayStyle.Flex : DisplayStyle.None);
+            Click(corner, "", "small", showAll).Add(new Icon("eye"));
             var l1 = Click(corner, "", "small", () => turn(45)); l1.Add(new Icon("left")); l1.name = "turn";
             Click(corner, "", "small", () => turn(-45)).Add(new Icon("right"));
             Click(corner, "Примерка", "end fit", () => fit("open")).name = "fit";
@@ -200,7 +201,7 @@ namespace Westward
         {
             foreach (var (place, label) in labels)
             {
-                var at = place.transform.position + Vector3.up * place.LabelHeight;
+                var at = place.Centre + Vector3.up * place.LabelHeight;
                 bool seen = place != anchor && (place.Named && !near || place == hot) && cam.WorldToViewportPoint(at).z > 0;
                 label.style.display = seen ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!seen) continue;
@@ -215,7 +216,7 @@ namespace Westward
         /// <summary>The window hangs over its place and never leaves the screen.</summary>
         void PlacePanel(Camera cam)
         {
-            var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, anchor.transform.position + Vector3.up * anchor.LabelHeight, cam);
+            var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, anchor.Centre + Vector3.up * anchor.LabelHeight, cam);
             float w = panel.layout.width, h = panel.layout.height, screenW = root.layout.width, screenH = root.layout.height;
             bool ready = w > 0 && h > 0;
             panel.style.visibility = ready ? Visibility.Visible : Visibility.Hidden;
@@ -235,7 +236,8 @@ namespace Westward
 
         public void ClosePanel() { panel.style.display = DisplayStyle.None; anchor = null; }
 
-        void OpenPanel(Place place, string title, string note)
+        /// <summary>Time is shown by an hourglass: days of a building or hours of a man.</summary>
+        void OpenPanel(Place place, string title, string note, int days = 0, int hours = 0)
         {
             if (anchor != place) panel.style.visibility = Visibility.Hidden;
             anchor = place;
@@ -244,12 +246,14 @@ namespace Westward
             var row = Row(panel, "head");
             Put(row, new Label(title), "title");
             if (note != "") Put(row, new Label(note), "soft");
+            if (days + hours == 0) return;
+            var time = Row(row, "time"); time.Add(new Icon("hourglass")); Put(time, new Label(days > 0 ? Days(days) : hours + " ч"), "soft");
         }
 
         public void AskWho(RanchDay r, Place place, Action<Person, Job> send)
         {
             var job = r.JobOf(place.Job);
-            OpenPanel(place, place.Title, job.Hours + " ч");
+            OpenPanel(place, place.Title, "", 0, job.Hours);
             var loot = Row(panel, "loot");
             foreach (var d in r.Chances(job))
             {
@@ -280,35 +284,27 @@ namespace Westward
             }
         }
 
-        /// <summary>What the broken piece needs and who will do it.</summary>
-        public void ShowFence(RanchDay r, Place place, string by, Func<Person, bool> free, Action<Person> mend)
+        /// <summary>What the broken thing needs and who will do it. What is missing and where to get it the player finds out himself.</summary>
+        public void ShowRepair(RanchDay r, Place place, int days, Goods cost, string busy, bool can, Func<Person, bool> free, Action<Person> mend)
         {
-            if (by != null) { OpenPanel(place, place.Title, by + " сейчас починит"); return; }
-            OpenPanel(place, place.Title, "часов не тратит");
-            Needs(r.Stock, new Goods { wood = r.Numbers.FenceWood });
-            Put(panel, new Label(r.CanMendFence ? "Кто починит?" : "Сначала сруби дерево у двора"), r.CanMendFence ? "ask" : "ask low");
+            OpenPanel(place, place.Title, busy ?? "", days);
+            if (busy != null) return;
+            Needs(r.Stock, cost);
             var row = Row(panel, "men");
             foreach (var who in r.People)
             {
-                var b = Click(row, "", r.CanMendFence && free(who) ? "man" : "man faded", () => mend(who));
+                var b = Click(row, "", can && free(who) ? "man" : "man faded", () => mend(who));
                 b.name = "go-" + r.People.IndexOf(who); Face(b, who); Put(b, new Label(who.Name), "man-name");
             }
         }
 
-        /// <summary>What the house needs. Boards and nails are not in the game yet, so this only shows the aim.</summary>
-        public void ShowHome(RanchDay r, Place place)
-        {
-            var need = r.Numbers.HomeCost; OpenPanel(place, place.Title, $"починка {r.Numbers.HomeDays} дня");
-            Needs(r.Stock, new Goods { wood = need.wood, clay = need.clay });
-            Put(panel, new Label($"Ещё доски {need.board} и гвозди {need.nails}"), "ask");
-            Put(panel, new Label("Досок и гвоздей в игре пока нет"), "ask low");
-        }
+        static string Days(int n) => n + (n % 10 == 1 && n % 100 != 11 ? " день" : n % 10 >= 2 && n % 10 <= 4 && n % 100 / 10 != 1 ? " дня" : " дней");
 
         public void ShowWell(RanchDay r, Place place, Action dig)
         {
             if (r.WellBuilt) { OpenPanel(place, "Колодец", $"вода +{r.Numbers.WellPerDay} утром"); return; }
-            if (r.WellGrowing) { OpenPanel(place, "Колодец", r.WellDaysLeft == 1 ? "готов завтра" : $"ещё {r.WellDaysLeft} дня"); return; }
-            OpenPanel(place, "Колодец", $"{r.Numbers.WellDays} дня");
+            if (r.WellGrowing) { OpenPanel(place, "Колодец", "", r.WellDaysLeft); return; }
+            OpenPanel(place, "Колодец", "", r.Numbers.WellDays);
             Needs(r.Stock, r.Numbers.WellCost);
             Click(panel, "Построить", r.CanDigWell ? "do" : "do faded", dig).name = "build";
         }

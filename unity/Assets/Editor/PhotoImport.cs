@@ -19,7 +19,7 @@ namespace Westward
         {
             if (!assetPath.StartsWith("Assets/Resources/Things/")) return;
             var im = (ModelImporter)assetImporter;
-            im.materialImportMode = ModelImporterMaterialImportMode.None; im.importAnimation = false; im.isReadable = false; im.useFileScale = false; im.globalScale = 1;
+            im.materialImportMode = ModelImporterMaterialImportMode.None; im.importAnimation = false; im.isReadable = assetPath.Contains("Cliff"); im.useFileScale = false; im.globalScale = 1;
         }
     }
 }

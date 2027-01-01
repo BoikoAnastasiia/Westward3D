@@ -20,7 +20,7 @@ namespace Westward
             s.Number = number;
             float size = 0.95f + number * 37 % 5 * 0.07f;
             s.tree = Shapes.Group("Ствол и крона", g, Vector3.zero);
-            if (aspen) Plants.Aspen(s.tree, Vector3.zero, size, number); else Plants.Fir(s.tree, Vector3.zero, size, number);
+            if (aspen) Plants.Aspen(s.tree, Vector3.zero, size, number); else if (number % 3 == 2) Plants.Pine(s.tree, Vector3.zero, size * 0.9f, number); else Plants.Fir(s.tree, Vector3.zero, size, number);
             var wood = new Sculpt(Kind.Bark, 80 + number);
             wood.Round(Matrix4x4.identity, aspen ? "#C9C0AC" : "#6B4A33", 10, new Vector2(0.4f, -0.1f), new Vector2(0.29f, 0.15f), new Vector2(0.26f, 0.42f));
             s.stump = wood.Put("Пень", g);
@@ -28,10 +28,10 @@ namespace Westward
             Shapes.Post(s.stump.transform, new Vector3(0, 0.445f, 0), 0.26f, 0.01f, "#A07A4C");
             s.stump.SetActive(false);
             // The clickable part follows the crown, so that a fence behind the thin top can still be clicked.
-            var p = aspen ? Place.Add(g, "", new Vector3(0, 1.4f, 0), new Vector3(0.6f, 2.8f, 0.6f), 0) : Place.Add(g, "", new Vector3(0, 1.1f, 0), new Vector3(2.1f, 2.2f, 2.1f), 0);
+            var p = aspen ? Place.Add(g, "", new Vector3(0, 1.4f, 0), new Vector3(0.6f, 2.8f, 0.6f)) : Place.Add(g, "", new Vector3(0, 1.1f, 0), new Vector3(2.1f, 2.2f, 2.1f));
             if (aspen) p.Also(new Vector3(0, 4.2f, 0), new Vector3(2, 2.8f, 2));
             else { p.Also(new Vector3(0, 3, 0), new Vector3(1.2f, 1.6f, 1.2f)); p.Also(new Vector3(0, 4.7f, 0), new Vector3(0.5f, 1.8f, 0.5f)); }
-            p.Named = false; p.LabelHeight = 3.2f;
+            p.Named = false; p.LabelHeight = 3.2f; p.Parts = new[] { s.tree };
             return p;
         }
 

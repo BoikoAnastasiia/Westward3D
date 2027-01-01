@@ -28,7 +28,7 @@ namespace Westward
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             var hand = Mouse.current; var mouse = InputSystem.AddDevice<Mouse>("Проверка"); if (hand != null) InputSystem.DisableDevice(hand); mouse.MakeCurrent();
             void Look(MouseState s) => InputSystem.QueueStateEvent(mouse, s);
-            Vector2 On(Place p) => cam.WorldToScreenPoint(p.transform.position + Vector3.up * 0.9f);
+            Vector2 On(Place p) => cam.WorldToScreenPoint(p.Centre + Vector3.up * (p.Repair == null ? 0.9f : 0));
             IEnumerator Tap(Vector2 at)
             {
                 Look(new MouseState { position = at });
@@ -38,104 +38,120 @@ namespace Westward
                 Look(new MouseState { position = at });
                 yield return null; yield return null;
             }
-            yield return new WaitForSeconds(1);
-            QualitySettings.vSyncCount = 0; int frames = Time.frameCount; float since = Time.realtimeSinceStartup;
-            yield return new WaitForSeconds(2);
-            Debug.Log($"SHOTS frames per second without limit: {(Time.frameCount - frames) / (Time.realtimeSinceStartup - since):0}");
-            Application.targetFrameRate = 60; // without waiting for the screen: a covered window must not stop the check
-            yield return Shot("morning");
-            // A drag that starts on the sign turns the yard and opens nothing.
-            var spot = On(P("Родник"));
-            float turned = Eye.Turn;
-            for (int i = 0; i <= 12; i++)
+            IEnumerator First()
             {
-                Look(new MouseState { position = spot + Vector2.left * i * 10, delta = Vector2.left * 10 }.WithButton(MouseButton.Left));
-                yield return null;
+                yield return new WaitForSeconds(1);
+                QualitySettings.vSyncCount = 0; int frames = Time.frameCount; float since = Time.realtimeSinceStartup;
+                yield return new WaitForSeconds(2);
+                Debug.Log($"SHOTS frames per second without limit: {(Time.frameCount - frames) / (Time.realtimeSinceStartup - since):0}");
+                Application.targetFrameRate = 60; // without waiting for the screen: a covered window must not stop the check
+                yield return Shot("morning");
+                // A drag that starts on the sign turns the yard and opens nothing.
+                var spot = On(P("Родник"));
+                float turned = Eye.Turn; var looked = Eye.Look;
+                for (int i = 0; i <= 12; i++)
+                {
+                    Look(new MouseState { position = spot + Vector2.left * i * 10, delta = Vector2.left * 10 }.WithButton(MouseButton.Left));
+                    yield return null;
+                }
+                Look(new MouseState { position = spot + Vector2.left * 120 });
+                yield return null; yield return null;
+                Debug.Log($"SHOTS drag moves the camera by {(Eye.Look - looked).magnitude:0.0} m, turns by {Eye.Turn - turned:0}, opens: {(open ? open.Title : "nothing")}");
+                Eye.ResetView(); yield return new WaitForSeconds(1); turned = Eye.Turn;
+                yield return Tap(Hud.Spot("turn"));
+                Debug.Log($"SHOTS button turns by {Eye.Turn - turned:0}");
+                Eye.Look = new Vector3(20, 0, 4); Eye.Turn = 48; Eye.Tilt = 26; Eye.Distance = 44;
+                yield return new WaitForSeconds(1);
+                yield return Shot("stream-and-hills");
+                Eye.ResetView();
+                yield return new WaitForSeconds(1);
+                foreach (var title in new[] { "Холмы", "Ручей", "Лес", "Родник" })
+                {
+                    yield return Tap(On(P(title)));
+                    Debug.Log($"SHOTS click on {title} opens: {(open ? open.Title : "nothing")}, nobody sent: {ranch.People.TrueForAll(p => p.Doing == null)}");
+                    if (title == "Ручей") yield return Shot("window");
+                }
+                yield return Tap(Hud.Spot("go-1"));
+                Debug.Log("SHOTS click on Eli gives: " + (Eli.Doing == null ? "nothing" : Eli.Doing.Name));
+                Order(Tom, "Ручей");
+                Close();
+                yield return new WaitForSeconds(2.2f);
+                yield return Shot("walking");
+                Time.timeScale = 4;
+                for (int i = 0; i < 40 && ranch.People.Exists(p => p.Doing != null); i++) yield return new WaitForSeconds(1);
+                yield return new WaitForSeconds(2);
+                Time.timeScale = 1;
+                var tree = yard.Firewood[0]; int free = Owner.HoursLeft;
+                Eye.Look = tree.transform.position; Eye.Distance = 26;
+                yield return new WaitForSeconds(1);
+                var pieces = yard.Places.FindAll(p => p.GetComponent<Fence>());
+                yield return Tap(On(pieces[1]));
+                yield return new WaitForSeconds(0.3f); yield return Shot("fence-no-wood"); int had = ranch.Stock.wood;
+                yield return Tap(Hud.Spot("go-0")); Debug.Log($"SHOTS fence without wood: window {(open ? open.Title : "none")}, says: {Hud.NewsText}, mending: {pieces[1].GetComponent<Fence>().By ?? "nobody"}, wood {had}");
+                Close();
+                Eye.Look = new Vector3(2, 0, 8); Eye.Distance = 34; yield return new WaitForSeconds(1);
+                foreach (string id in new[] { "corner", "breach", "roof_corner", "roof_left", "window_0", "window_2", "door" })
+                {
+                    var part = yard.Broken[id].Place; yield return Tap(On(part)); yield return new WaitForSeconds(0.3f);
+                    Debug.Log($"SHOTS house {id}: window {(open ? open.Title : "none")}"); if (id == "corner" || id == "roof_left" || id == "window_2") yield return Shot("house-" + id); Close();
+                }
+                ranch.Stock.clay += 8; foreach (string id in new[] { "breach", "corner" }) { Open(yard.Broken[id].Place); yield return new WaitForSeconds(0.2f); yield return Tap(Hud.Spot("go-0")); }
+                Time.timeScale = 4; for (int i = 0; i < 300 && walkers[0].AtChores; i++) yield return new WaitForSeconds(0.1f); Time.timeScale = 1;
+                Debug.Log($"SHOTS wall: breach left {ranch.RepairDaysLeft("breach")} days, corner {ranch.RepairDaysLeft("corner")}, clay {ranch.Stock.clay}"); yield return Shot("breach-mended"); ranch.Stock.clay = 0;
+                showAll = 2; yield return new WaitForSeconds(0.5f); yield return Shot("everything-glows"); yield return new WaitForSeconds(2);
+                Eye.Look = tree.transform.position; yield return new WaitForSeconds(1);
+                Look(new MouseState { position = On(tree) });
+                yield return new WaitForSeconds(0.3f);
+                yield return Shot("tree-label");
+                int wood = ranch.Stock.wood;
+                yield return Tap(On(tree)); yield return Tap(On(tree));
+                Time.timeScale = 2; for (int i = 0; i < 400 && ranch.Stock.wood == wood; i++) { if (i == 70) yield return Shot("chopping"); yield return new WaitForSeconds(0.1f); }
+                Time.timeScale = 1; yield return new WaitForSeconds(0.85f);
+                yield return Shot("falling");
+                yield return new WaitForSeconds(2);
+                Debug.Log($"SHOTS one tree gives {ranch.Stock.wood - wood} wood for {free - Owner.HoursLeft} h");
+                yield return Tap(On(pieces[1])); yield return new WaitForSeconds(0.3f); yield return Shot("fence-window"); yield return Tap(Hud.Spot("go-0"));
+                yield return Tap(On(pieces[0])); yield return new WaitForSeconds(0.3f); yield return Tap(Hud.Spot("go-0"));
+                yield return Tap(On(pieces[1])); yield return new WaitForSeconds(0.3f); Close();
+                Debug.Log($"SHOTS two pieces ordered, wood={ranch.Stock.wood}, at work: {walkers[0].AtChores}, hours={Owner.HoursLeft}");
+                Time.timeScale = 4;
+                for (int i = 0; i < 300 && walkers[0].AtChores; i++) { if (i == 35) yield return Shot("mending"); yield return new WaitForSeconds(0.1f); }
+                yield return new WaitForSeconds(0.6f);
+                Time.timeScale = 1;
+                yield return Shot("fence-mended");
+                Eye.ResetView();
+                yield return new WaitForSeconds(1);
+                // A click on the ground: he goes there, around things, and spends no hours.
+                Vector2 Ground(float x, float z) => cam.WorldToScreenPoint(yard.transform.TransformPoint(new Vector3(x, Land.Height(x, z), z)));
+                int before = Owner.HoursLeft; var me = walkers[0];
+                foreach (var to in new[] { new Vector3(4, 0, -5), new Vector3(-3, 0, -4) })
+                {
+                    yield return Tap(Ground(to.x, to.z)); bool went = me.Walks; if (to.x > 0) { yield return new WaitForSeconds(0.4f); yield return Shot("goes-where-clicked"); }
+                    Time.timeScale = 3; for (int i = 0; i < 200 && me.Walks; i++) yield return new WaitForSeconds(0.1f); Time.timeScale = 1;
+                    var gap = me.transform.localPosition - to; gap.y = 0;
+                    Debug.Log($"SHOTS click on ground {to}: went {went}, missed by {gap.magnitude:0.0} m, hours spent {before - Owner.HoursLeft}");
+                }
+                Time.timeScale = 3; me.Come(new Vector3(0, 0, 21)); int through = 0;
+                for (int i = 0; i < 3000 && me.Walks; i++) { if (!yard.Paths.Free(me.transform.localPosition)) through++; yield return null; }
+                Debug.Log($"SHOTS behind the house: stands at {me.transform.localPosition}, frames inside walls {through}");
+                me.Come(new Vector3(0, 0, -2)); while (me.Walks) yield return null; Time.timeScale = 1;
+                // The owner is already chosen: one press on him brings the eye near, the next one back.
+                Vector2 Body(Walker w) => cam.WorldToScreenPoint(w.transform.position + Vector3.up * 1.2f);
+                yield return Tap(Body(me)); yield return new WaitForSeconds(1.5f); yield return Shot("owner-near");
+                Debug.Log($"SHOTS press on the owner: near {Eye.Follow == me.transform}, distance {Eye.Distance:0.0}");
+                yield return Tap(Body(me)); yield return new WaitForSeconds(1.5f); Debug.Log($"SHOTS second press: far {!Eye.Follow}, distance {Eye.Distance:0}");
+                yield return Tap(Hud.Spot("card-0")); yield return new WaitForSeconds(1); Debug.Log($"SHOTS press on his card: near {Eye.Follow == me.transform}"); Eye.ResetView(); yield return new WaitForSeconds(1);
             }
-            Look(new MouseState { position = spot + Vector2.left * 120 });
-            yield return null; yield return null;
-            Debug.Log($"SHOTS drag turns by {Eye.Turn - turned:0}, opens: {(open ? open.Title : "nothing")}");
-            turned = Eye.Turn;
-            yield return Tap(Hud.Spot("turn"));
-            Debug.Log($"SHOTS button turns by {Eye.Turn - turned:0}");
-            Eye.Look = new Vector3(20, 0, 4); Eye.Turn = 48; Eye.Tilt = 26; Eye.Distance = 44;
-            yield return new WaitForSeconds(1);
-            yield return Shot("stream-and-hills");
-            Eye.ResetView();
-            yield return new WaitForSeconds(1);
-            foreach (var title in new[] { "Холмы", "Ручей", "Лес", "Родник" })
-            {
-                yield return Tap(On(P(title)));
-                Debug.Log($"SHOTS click on {title} opens: {(open ? open.Title : "nothing")}, nobody sent: {ranch.People.TrueForAll(p => p.Doing == null)}");
-                if (title == "Ручей") yield return Shot("window");
-            }
-            yield return Tap(Hud.Spot("go-1"));
-            Debug.Log("SHOTS click on Eli gives: " + (Eli.Doing == null ? "nothing" : Eli.Doing.Name));
-            Order(Tom, "Ручей");
-            Close();
-            yield return new WaitForSeconds(2.2f);
-            yield return Shot("walking");
-            Time.timeScale = 4;
-            for (int i = 0; i < 40 && ranch.People.Exists(p => p.Doing != null); i++) yield return new WaitForSeconds(1);
-            yield return new WaitForSeconds(2);
-            Time.timeScale = 1;
-            var tree = yard.Firewood[0]; int free = Owner.HoursLeft;
-            Eye.Look = tree.transform.position; Eye.Distance = 26;
-            yield return new WaitForSeconds(1);
-            var pieces = yard.Places.FindAll(p => p.GetComponent<Fence>());
-            yield return Tap(On(pieces[1]));
-            yield return new WaitForSeconds(0.3f); yield return Shot("fence-no-wood"); int had = ranch.Stock.wood;
-            yield return Tap(Hud.Spot("go-0")); Debug.Log($"SHOTS fence without wood: window {(open ? open.Title : "none")}, says: {Hud.NewsText}, mending: {pieces[1].GetComponent<Fence>().By ?? "nobody"}, wood {had}");
-            Close();
-            Eye.Look = yard.Home.transform.position; yield return new WaitForSeconds(1); yield return Tap(On(yard.Home)); yield return new WaitForSeconds(0.3f);
-            Debug.Log($"SHOTS the ruined house: window {(open ? open.Title : "none")}"); yield return Shot("house-window"); Close();
-            Eye.Look = tree.transform.position; yield return new WaitForSeconds(1);
-            Look(new MouseState { position = On(tree) });
-            yield return new WaitForSeconds(0.3f);
-            yield return Shot("tree-label");
-            int wood = ranch.Stock.wood;
-            yield return Tap(On(tree)); yield return Tap(On(tree));
-            for (int i = 0; i < 300 && ranch.Stock.wood == wood; i++) { if (i == 45) yield return Shot("chopping"); yield return new WaitForSeconds(0.1f); }
-            yield return new WaitForSeconds(0.85f);
-            yield return Shot("falling");
-            yield return new WaitForSeconds(2);
-            Debug.Log($"SHOTS one tree gives {ranch.Stock.wood - wood} wood for {free - Owner.HoursLeft} h");
-            yield return Tap(On(pieces[1])); yield return new WaitForSeconds(0.3f); yield return Shot("fence-window"); yield return Tap(Hud.Spot("go-0"));
-            yield return Tap(On(pieces[0])); yield return new WaitForSeconds(0.3f); yield return Tap(Hud.Spot("go-0"));
-            yield return Tap(On(pieces[1])); yield return new WaitForSeconds(0.3f); Close();
-            Debug.Log($"SHOTS two pieces ordered, wood={ranch.Stock.wood}, at work: {walkers[0].AtChores}, hours={Owner.HoursLeft}");
-            Time.timeScale = 2;
-            for (int i = 0; i < 300 && walkers[0].AtChores; i++) { if (i == 25) yield return Shot("mending"); yield return new WaitForSeconds(0.1f); }
-            yield return new WaitForSeconds(0.6f);
-            Time.timeScale = 1;
-            yield return Shot("fence-mended");
-            Eye.ResetView();
-            yield return new WaitForSeconds(1);
-            // A click on the ground: he goes there, around things, and spends no hours.
-            Vector2 Ground(float x, float z) => cam.WorldToScreenPoint(yard.transform.TransformPoint(new Vector3(x, Land.Height(x, z), z)));
-            int before = Owner.HoursLeft; var me = walkers[0];
-            foreach (var to in new[] { new Vector3(4, 0, -5), new Vector3(-3, 0, -4) })
-            {
-                yield return Tap(Ground(to.x, to.z)); bool went = me.Walks; if (to.x > 0) { yield return new WaitForSeconds(0.4f); yield return Shot("goes-where-clicked"); }
-                for (int i = 0; i < 100 && me.Walks; i++) yield return new WaitForSeconds(0.1f);
-                var gap = me.transform.localPosition - to; gap.y = 0;
-                Debug.Log($"SHOTS click on ground {to}: went {went}, missed by {gap.magnitude:0.0} m, hours spent {before - Owner.HoursLeft}");
-            }
-            me.Come(new Vector3(0, 0, 21)); int through = 0;
-            for (int i = 0; i < 3000 && me.Walks; i++) { if (!yard.Paths.Free(me.transform.localPosition)) through++; yield return null; }
-            Debug.Log($"SHOTS behind the house: stands at {me.transform.localPosition}, frames inside walls {through}");
-            me.Come(new Vector3(0, 0, -2)); while (me.Walks) yield return null;
-            // The owner is already chosen: one press on him brings the eye near, the next one back.
-            Vector2 Body(Walker w) => cam.WorldToScreenPoint(w.transform.position + Vector3.up * 1.2f);
-            yield return Tap(Body(me)); yield return new WaitForSeconds(1.5f); yield return Shot("owner-near");
-            Debug.Log($"SHOTS press on the owner: near {Eye.Follow == me.transform}, distance {Eye.Distance:0.0}");
-            yield return Tap(Body(me)); yield return new WaitForSeconds(1.5f); Debug.Log($"SHOTS second press: far {!Eye.Follow}, distance {Eye.Distance:0}");
-            yield return Tap(Hud.Spot("card-0")); yield return new WaitForSeconds(1); Debug.Log($"SHOTS press on his card: near {Eye.Follow == me.transform}"); Eye.ResetView(); yield return new WaitForSeconds(1);
+            // Two halves, so that they can run side by side: -later starts from the clothes.
+            bool later = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-later") >= 0;
+            if (later) { yield return new WaitForSeconds(1); QualitySettings.vSyncCount = 0; Application.targetFrameRate = 60; n = 30; }
+            else { yield return First(); Application.Quit(); yield break; }
+            int wood;
             // Upgrades on the clothes, on and off.
             Choose(Eli);
             yield return Tap(Hud.Spot("fit")); yield return new WaitForSeconds(1.5f);
             foreach (var part in new[] { "tough", "pouch", "guard" }) yield return Tap(Hud.Spot("fit-" + part));
-            while (chosen.Walks) yield return null; yield return new WaitForSeconds(1); yield return Shot("fitting");
+            Time.timeScale = 3; while (chosen.Walks) yield return null; Time.timeScale = 1; yield return new WaitForSeconds(1); yield return Shot("fitting");
             var o = chosen.Who.Outfit; string face = chosen.Who.Looks.HairColour + chosen.Who.Looks.Height;
             yield return Tap(Hud.Spot("fit-face"));
             Debug.Log($"SHOTS fitting {chosen.Who.Name}: {o.Tough} {o.Pouch} {o.Guard}, new face {face != chosen.Who.Looks.HairColour + chosen.Who.Looks.Height}");
@@ -163,7 +179,7 @@ namespace Westward
             yield return new WaitForSeconds(0.3f);
             yield return Shot("three-choppers");
             wood = ranch.Stock.wood;
-            for (int i = 0; i < 100 && (walkers[1].AtChores || walkers[2].AtChores); i++) yield return new WaitForSeconds(0.2f);
+            Time.timeScale = 4; for (int i = 0; i < 300 && (walkers[1].AtChores || walkers[2].AtChores); i++) yield return new WaitForSeconds(0.2f); Time.timeScale = 1;
             Debug.Log($"SHOTS Eli and Tom are done: {!walkers[1].AtChores && !walkers[2].AtChores}, wood {wood} -> {ranch.Stock.wood}");
             yield return Tap(Hud.Spot("end"));
             yield return new WaitForSeconds(1.2f);
@@ -217,12 +233,18 @@ namespace Westward
                 // The trial corner of the yard: as the player sees it, nearer, and beside the barrels.
                 yield return Shot("corner-far", new Vector3(-2, 1, 5), -28, 34, 26); yield return Shot("corner", new Vector3(-3.4f, 1.2f, 5), -24, 20, 11); yield return Shot("corner-barrels", new Vector3(-5.2f, 0.8f, 5), -32, 20, 4.6f); yield return Shot("corner-porch", new Vector3(-0.6f, 1.3f, 5), 28, 14, 6.5f);
                 yield return Shot("yard", new Vector3(5.6f, 1, 2.8f), -28, 40, 58); yield return Shot("ruin", new Vector3(5.5f, 2, 7), -32, 30, 17); yield return Shot("breach", new Vector3(7.6f, 1.4f, 6.5f), -30, 16, 8.5f); yield return Shot("back", new Vector3(0, 2, 12), 150, 32, 30); yield return Shot("cliffs", new Vector3(30, 2, 15), 60, 30, 34);
+                // What glows under the mouse.
+                IEnumerator Lit(string name, Vector3 at, float turn, float tilt, float far, params string[] ids) { foreach (string id in ids) yard.Broken[id].Place.Glow(true); yield return Shot(name, at, turn, tilt, far); foreach (string id in ids) yard.Broken[id].Place.Glow(false); }
+                yield return Lit("lit-corner", new Vector3(5.5f, 2, 7), -32, 30, 17, "corner"); yield return Lit("lit-roof", new Vector3(2, 4, 8), -28, 36, 24, "roof_left"); yield return Lit("lit-window", new Vector3(-4, 1.8f, 6), -10, 20, 11, "window_0", "door");
+                var near = One(Looks.Owner(), new Outfit(), new Vector3(0, 0, -4), true); near.Chosen = false; near.Glow(true); yard.Firewood[0].Glow(true); yard.Places.Find(x => x.GetComponent<Fence>()).Glow(true); yield return Shot("lit-man", new Vector3(0, 1, -4), -20, 22, 7);
+                Eye.Look = new Vector3(1, 0, 3); showAll = 9; yield return null; yield return Shot("lit-all", new Vector3(1, 1, 3), -28, 40, 50); showAll = 0; near.Glow(false); Clear();
+                yield return Shot("far-rim", new Vector3(20, 3, 20), 30, 12, 20); yield return Shot("ground", new Vector3(0, 0, -2), -28, 42, 20); yield return Shot("east-trees", new Vector3(20, 1, -10), 100, 24, 24);
                 Application.Quit(); yield break;
             }
             if (moves || !people)
             {
                 yield return Row("gestures", 180, true, Gesture(0), Gesture(2), Gesture(4), Gesture(5), Gesture(6), Gesture(7)); yield return Row("gestures-side", 125, true, Gesture(0), Gesture(2), Gesture(4), Gesture(5), Gesture(6), Gesture(7)); yield return Row("gestures-fat", 180, false, Gesture(0), Gesture(2), Gesture(4), Gesture(3), Gesture(6), Gesture(7));
-                System.Func<Build, Stance> Go(int i, float fast) => b => Stance.Walk(i / 8f, fast, Mathf.Lerp(1.4f, 2.75f, fast), false, b); var steps = new System.Func<Build, Stance>[8];
+                System.Func<Build, Stance> Go(int i, float fast) => b => Stance.Walk(i / 8f, fast, Mathf.Lerp(1.55f, 2.75f, fast), false, b); var steps = new System.Func<Build, Stance>[8];
                 foreach (float fast in new[] { 0f, 1f }) { for (int i = 0; i < 8; i++) steps[i] = Go(i, fast); yield return Row(fast > 0 ? "run" : "walk", 90, true, steps); }
                 for (int i = 0; i < 8; i++) { float k = new[] { 0, 0.2f, 0.36f, 0.5f, 0.66f, 0.85f, 0.94f, 0.999f }[i]; steps[i] = b => Stance.Chop(k, b); }
                 yield return Row("chop", 180, true, steps); yield return Row("chop-side", 90, true, steps);

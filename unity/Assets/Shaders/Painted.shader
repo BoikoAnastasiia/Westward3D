@@ -7,6 +7,8 @@ Shader "Westward/Painted"
         [NoScaleOffset] _Photo ("Photo of the surface", 2D) = "gray" {}
         [NoScaleOffset] _Bumps ("Its normals", 2D) = "bump" {}
         [NoScaleOffset] _Gloss ("Its shade, roughness and metal", 2D) = "white" {}
+        [NoScaleOffset] _Sand ("Dust over the ground", 2D) = "gray" {}
+        [NoScaleOffset] _SandBumps ("Its normals", 2D) = "bump" {}
         _Mean ("Mean colour of the photo, linear", Vector) = (0.2, 0.2, 0.2, 1)
         _Tint ("Keep our colour", Range(0, 1)) = 0
         _Grime ("Dirt and streaks", Range(0, 1)) = 0
@@ -33,7 +35,7 @@ Shader "Westward/Painted"
         HLSLINCLUDE
         #pragma target 3.5
         #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_WATER _SURFACE_FACE
-        #pragma shader_feature_local _ _PHOTO
+        #pragma shader_feature_local _ _PHOTO _ROCK
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
@@ -41,7 +43,7 @@ Shader "Westward/Painted"
         #include "Air.hlsl"
 
         TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
-        TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss);
+        TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss); TEXTURE2D(_Sand); TEXTURE2D(_SandBumps);
         CBUFFER_START(UnityPerMaterial)
             float4 _Tile, _Mean, _Corner; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface;
         CBUFFER_END
@@ -174,13 +176,26 @@ Shader "Westward/Painted"
                     rough = lerp(0.9, 0.3, wet);
                     #if defined(_PHOTO)
                         // The trial corner: real dry earth under the same colours.
-                        half real = (1 - smoothstep(_Corner.z - _Corner.w, _Corner.z, distance(i.world.xz, _Corner.xy) + edge)) * (1 - wet);
-                        float2 p = i.world.xz / _Tile.xy, aslant = float2(p.y, -p.x) * 0.37 + 0.3; half3 m = Normals(p, 1.1), m2 = Normals(aslant, 0.7); half3 arm = SAMPLE_TEXTURE2D(_Gloss, sampler_Gloss, p).rgb;
-                        half3 earth = lerp(SAMPLE_TEXTURE2D(_Photo, sampler_Photo, p).rgb, SAMPLE_TEXTURE2D(_Photo, sampler_Photo, aslant).rgb, smoothstep(0.4, 0.62, mid) * 0.7);
-                        half3 under = lerp(S(184, 148, 108), S(208, 172, 130), big * 0.6 + mid * 0.4); under = lerp(under, S(118, 122, 62), green * 0.95); under *= lerp(1, 1.3, path);
+                        half dry0 = (1 - smoothstep(_Corner.z - _Corner.w, _Corner.z, distance(i.world.xz, _Corner.xy) + edge)) * (1 - wet);
+                        // Every patch of the ground takes its own piece of the picture, turned its own way: no piece is seen twice.
+                        float2 p = i.world.xz / _Tile.xy;
+                        float zone = (Tex(i.world.xz / 13.7 + 0.13).r + Tex(i.world.zx / 31).r) * 14;
+                        float k = floor(zone), share = frac(zone);
+                        float4 t1, t2; sincos(k * 2.4, t1.x, t1.y); sincos(k * 2.4 + 2.4, t2.x, t2.y); t1.zw = frac(float2(k * 0.37, k * 0.71)); t2.zw = frac(float2((k + 1) * 0.37, (k + 1) * 0.71));
+                        float2 p1 = float2(p.x * t1.y - p.y * t1.x, p.x * t1.x + p.y * t1.y) + t1.zw, p2 = float2(p.x * t2.y - p.y * t2.x, p.x * t2.x + p.y * t2.y) + t2.zw, dx = ddx(p), dy = ddy(p);
+                        #define TURNED(map, smp, q, t) SAMPLE_TEXTURE2D_GRAD(map, smp, q, float2(dx.x * t.y - dx.y * t.x, dx.x * t.x + dx.y * t.y), float2(dy.x * t.y - dy.y * t.x, dy.x * t.x + dy.y * t.y))
+                        half3 e1 = TURNED(_Photo, sampler_Photo, p1, t1).rgb, e2 = TURNED(_Photo, sampler_Photo, p2, t2).rgb; half mix1 = smoothstep(0.25, 0.75, share + dot(e2 - e1, half3(1, 1, 1)) * 0.25);
+                        half3 b1 = TURNED(_Bumps, sampler_Bumps, p1, t1).xyz * 2 - 1, b2 = TURNED(_Bumps, sampler_Bumps, p2, t2).xyz * 2 - 1; half3 arm = lerp(TURNED(_Gloss, sampler_Gloss, p1, t1).rgb, TURNED(_Gloss, sampler_Gloss, p2, t2).rgb, mix1);
+                        half2 m = lerp(half2(b1.x * t1.y + b1.y * t1.x, b1.y * t1.y - b1.x * t1.x), half2(b2.x * t2.y + b2.y * t2.x, b2.y * t2.y - b2.x * t2.x), mix1) * 1.1, m2 = 0;
+                        half3 earth = lerp(e1, e2, mix1);
+                        // Dust trodden smooth lies over the rough earth in spots.
+                        half dust = smoothstep(0.47, 0.6, Tex(i.world.xz / 5.3 + 0.4).r * 0.5 + Tex(i.world.zx / 17).r * 0.35 + fine * 0.15 + dirt * 0.05) * (1 - green) * 0.85; float2 ps = i.world.xz / 2.9;
+                        half3 sand = SAMPLE_TEXTURE2D(_Sand, sampler_Photo, ps).rgb / half3(0.16, 0.13, 0.095) * _Mean.rgb; earth = lerp(earth, sand, dust); m = lerp(m, (SAMPLE_TEXTURE2D(_SandBumps, sampler_Bumps, ps).xy * 2 - 1) * 0.8, dust); arm = lerp(arm, half3(1, 0.9, 0), dust);
+                        half3 under = lerp(S(184, 148, 108), S(208, 172, 130), big * 0.6 + mid * 0.4); under = lerp(under, S(118, 122, 62), green * 0.95); under *= lerp(1, 1.22, path);
+                        under = lerp(under, S(176, 122, 86), smoothstep(0.5, 0.68, Tex(i.world.xz / 41 + 0.7).r) * 0.5 * (1 - green)); under *= 1 - 0.22 * path * smoothstep(-1.5, 2.5, i.land.z) * (1 - smoothstep(0.08, 0.28, rut));
                         earth = lerp(earth, earth / _Mean.rgb * under, _Tint) * lerp(0.78, 1.14, smoothstep(0.35, 0.65, mid)) * lerp(0.7, 1.1, arm.r);
-                        paint = lerp(paint, earth, real); rough = lerp(rough, max(0.6, arm.g), real);
-                        half3 flat2 = SafeNormalize(i.normal), dented = normalize(flat2 + half3(m.x + m2.y * 0.5, 0, m.y - m2.x * 0.5) * 1.1); n = normalize(lerp(n, dented, real));
+                        paint = lerp(paint, earth, dry0); rough = lerp(rough, max(0.6, arm.g), dry0);
+                        half3 flat2 = SafeNormalize(i.normal), dented = normalize(flat2 + half3(m.x + m2.y * 0.5, 0, m.y - m2.x * 0.5) * 1.1); n = normalize(lerp(n, dented, dry0));
                     #endif
                 #elif defined(_SURFACE_WATER)
                     float2 flow = float2(i.uv.x - _Time.y * 0.55, i.uv.y);
@@ -197,6 +212,17 @@ Shader "Westward/Painted"
                     // the face is a picture, the vertex colour turns it to the skin of this person
                     half4 d = Tex(i.uv); paint = d.rgb * i.color.rgb;
                     n = Bump(i.world, n, d.g, Tex(i.uv + ddx(i.uv)).g, Tex(i.uv + ddy(i.uv)).g, _Relief);
+                #elif defined(_ROCK)
+                    // The stone lies over the rock from three sides by its place in the world, red layers go through all rocks at the same height.
+                    half3 w = pow(abs(n), 4); w /= w.x + w.y + w.z; float3 p = i.world / _Tile.x; float2 sx = p.zy, sy = p.xz, sz = p.xy;
+                    half3 photo = SAMPLE_TEXTURE2D(_Photo, sampler_Photo, sx).rgb * w.x + SAMPLE_TEXTURE2D(_Photo, sampler_Photo, sy).rgb * w.y + SAMPLE_TEXTURE2D(_Photo, sampler_Photo, sz).rgb * w.z;
+                    half3 arm = SAMPLE_TEXTURE2D(_Gloss, sampler_Gloss, sx).rgb * w.x + SAMPLE_TEXTURE2D(_Gloss, sampler_Gloss, sy).rgb * w.y + SAMPLE_TEXTURE2D(_Gloss, sampler_Gloss, sz).rgb * w.z;
+                    half3 mx = Normals(sx, _Relief), my = Normals(sy, _Relief), mz = Normals(sz, _Relief); half flatness = n.y;
+                    n = normalize(n + half3(0, mx.y, mx.x) * w.x + half3(my.x, 0, my.y) * w.y + half3(mz.x, mz.y, 0) * w.z);
+                    half wide = Tex(i.world.xz / 19 + i.world.y / 23).r, layer = Tex(float2(i.world.y / 7 + wide * 0.35, 0.37)).r, thin = Tex(float2(i.world.y / 1.9 + wide * 0.8, 0.71)).r;
+                    half3 red = lerp(S(150, 82, 56), S(198, 122, 82), smoothstep(0.38, 0.62, layer)); red = lerp(red, S(214, 158, 116), smoothstep(0.56, 0.68, thin) * 0.55); red *= lerp(0.78, 1.18, smoothstep(0.35, 0.65, wide));
+                    paint = lerp(photo, photo / _Mean.rgb * red, _Tint) * lerp(0.6, 1, arm.r); paint = lerp(paint, S(196, 158, 118) * (0.7 + photo.g), smoothstep(0.72, 0.95, flatness) * 0.5);
+                    rough = clamp(arm.g, 0.5, 1); hollow = arm.r;
                 #elif defined(_PHOTO)
                     float2 uv = i.uv / _Tile.xy; half3 arm = SAMPLE_TEXTURE2D(_Gloss, sampler_Gloss, uv).rgb; half3 photo = SAMPLE_TEXTURE2D(_Photo, sampler_Photo, uv).rgb;
                     half3 smooth1 = n; n = Turned(i.world, n, uv, Normals(uv, _Relief));
@@ -280,6 +306,19 @@ Shader "Westward/Painted"
                 return c;
             }
             half4 FragNone() : SV_Target { return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            // The shape for the glowing line, see Outline.cs
+            Name "Mask"
+            Tags { "LightMode" = "Mask" }
+            ZTest Always ZWrite Off
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment FragMask
+            half4 FragMask(Drawn i) : SV_Target { return half4(1, 0, 0, 1); }
             ENDHLSL
         }
 

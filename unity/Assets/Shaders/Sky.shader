@@ -26,6 +26,15 @@ Shader "Westward/Sky"
                 c = lerp(c, white, cloud * 0.85);
                 float near = saturate(dot(d, sun.direction));
                 c += sun.color * (pow(near, 900) * 5 + pow(near, 24) * 0.12) * (1 - cloud * 0.7);
+                // The plain goes on behind the yard, red mesas stand at its end in two rows. Nothing is seen through.
+                float2 a = normalize(d.xz); float h = d.y / max(1e-3, length(d.xz)); half3 air = Air(float3(a.x, 0.03, a.y), sun.direction); half light = 0.72 + 0.28 * saturate(dot(a, -normalize(sun.direction.xz)) * 0.5 + 0.5);
+                for (int k = 0; k < 2; k++)
+                {
+                    float2 q = a * (k == 0 ? 5.5 : 3.6) + (k == 0 ? 11 : 31); float n = Clouds(q), top = (k == 0 ? 0.035 : 0.012) + smoothstep(0.42, 0.5, n) * 0.045 + smoothstep(0.55, 0.6, n) * (k == 0 ? 0.05 : 0.035) + Puff(a * 60) * 0.006;
+                    half3 rock = lerp(half3(0.33, 0.13, 0.075), half3(0.5, 0.25, 0.15), smoothstep(0.4, 0.6, Puff(float2(h * 90 + Puff(a * 14) * 2, 3)))) * sun.color * 0.42 * light * (0.8 + 0.4 * Puff(a * 45 + 5));
+                    c = lerp(c, lerp(rock, air, k == 0 ? 0.62 : 0.42), smoothstep(0.0025, -0.0025, h - top));
+                }
+                half3 plain = half3(0.42, 0.28, 0.17) * sun.color * 0.5; c = lerp(c, lerp(plain, air, saturate(0.55 + h * 1.2)), smoothstep(0.004, -0.004, h));
                 return half4(c, 1);
             }
             ENDHLSL

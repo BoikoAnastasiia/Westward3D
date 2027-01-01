@@ -6,6 +6,11 @@ namespace Westward
     public class Place : MonoBehaviour
     {
         public string Title, Job;
+        /// <summary>The broken part of the house, see repairs in ranch.json.</summary>
+        public string Repair;
+        /// <summary>The middle of the thing, when it does not stand in its own zero.</summary>
+        public Vector3 Middle;
+        public Vector3 Centre => transform.TransformPoint(Middle);
         public float LabelHeight = 3;
         /// <summary>The name is seen all the time, otherwise only under the mouse.</summary>
         public bool Named = true;
@@ -14,18 +19,14 @@ namespace Westward
         /// <summary>The man goes out of sight there.</summary>
         public bool Away;
 
-        GameObject ring;
+        /// <summary>What the glowing line goes around. Empty means everything inside.</summary>
+        public Transform[] Parts = new Transform[0];
 
-        public static Place Add(Transform on, string title, Vector3 centre, Vector3 size, float ringRadius)
+        public static Place Add(Transform on, string title, Vector3 centre, Vector3 size)
         {
             var p = on.gameObject.AddComponent<Place>();
             p.Title = title;
             p.Also(centre, size);
-            if (ringRadius > 0)
-            {
-                p.ring = Shapes.Ring(on, new Vector3(centre.x, 0, centre.z), ringRadius, "#FFD66B");
-                p.ring.SetActive(false);
-            }
             return p;
         }
 
@@ -36,10 +37,7 @@ namespace Westward
             box.center = centre; box.size = size;
         }
 
-        public void Glow(bool on)
-        {
-            if (ring) ring.SetActive(on);
-            else transform.localScale = Vector3.one * (on ? 1.05f : 1);
-        }
+        /// <summary>Nothing moves or grows, only a glowing line around what will change.</summary>
+        public void Glow(bool on) => Outline.Set(this, on, Parts);
     }
 }

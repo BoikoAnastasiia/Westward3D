@@ -56,12 +56,20 @@ public class RanchDayTests
         Assert.IsTrue(p.Free(near)); Assert.Less(near.z, 4);
     }
 
+    [Test] public void PartsOfTheHouseAreMendedOneByOne()
+    {
+        var d = New(); d.Stock.clay = 7;
+        d.StartRepair("breach"); Assert.AreEqual((0, 5), (d.RepairDaysLeft("breach"), d.Stock.clay)); Assert.IsFalse(d.CanRepair("breach"));
+        d.StartRepair("corner"); Assert.AreEqual((1, 0), (d.RepairDaysLeft("corner"), d.Stock.clay)); Assert.IsFalse(d.CanRepair("gable"));
+        CollectionAssert.AreEqual(new[] { "corner" }, d.EndDay().Mended); Assert.IsEmpty(d.EndDay().Mended);
+    }
+
     [Test] public void NumbersComeFromDesign()
     {
         var d = New();
         Assert.AreEqual(12, d.People[0].HoursLeft);
         Assert.AreEqual((8, 8, 6), (d.Numbers.WellCost.stone, d.Numbers.WellCost.wood, d.Numbers.WellCost.clay));
-        Assert.AreEqual((3, 9, 6, 8, 12), (d.Numbers.HomeDays, d.Numbers.HomeCost.wood, d.Numbers.HomeCost.board, d.Numbers.HomeCost.clay, d.Numbers.HomeCost.nails));
+        Assert.AreEqual(19, d.Numbers.Repairs.Count); Assert.IsTrue(d.Numbers.Repairs.All(r => r.name != "" && r.cost.wood + r.cost.board + r.cost.clay + r.cost.nails > 0));
         Assert.AreEqual(4, d.Numbers.Jobs.Count);
         Assert.IsTrue(d.Numbers.Jobs.All(j => j.Loot.Count > 0 && j.Loot.All(l => l.count > 0 && l.percent > 0)));
         Assert.IsTrue(d.Numbers.Jobs.Where(j => j.Id != "water").All(j => j.Hours == 8 && j.Finds.Count == 3 && j.Loot.Any(l => l.item == "meat")));

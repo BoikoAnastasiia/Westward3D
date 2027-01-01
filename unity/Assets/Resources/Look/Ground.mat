@@ -41,6 +41,14 @@ Material:
         m_Texture: {fileID: 2800000, guid: 8d7c5959ce1ce4105ab69d801b2a3d4d, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Sand:
+        m_Texture: {fileID: 2800000, guid: fbd19f8ee124841b6a6370bec2a6135e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SandBumps:
+        m_Texture: {fileID: 2800000, guid: da07a8abc4faa40538bcbfe9f7bf6a49, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
     - _Cull: 2

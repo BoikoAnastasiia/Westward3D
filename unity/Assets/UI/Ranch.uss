@@ -64,3 +64,6 @@
 .fit-on { background-color: #72844a; }
 .ask { font-size: 12px; padding: 0; margin: 4px 0 0 0; -unity-text-align: middle-center; }
 .ask.low { color: #ff8f6b; }
+.time { margin-left: 12px; }
+.time > .icon { width: 15px; height: 15px; }
+.time > .soft { margin-left: 3px; margin-right: 0; }

@@ -6,8 +6,10 @@ blender -b --python source/photo_assets.py -- <папка со скачанны�
 import sys
 from pathlib import Path
 
+import bmesh
 import bpy
 import numpy as np
+from mathutils import Matrix
 
 ROOT = Path(__file__).resolve().parents[1]
 FROM = Path(sys.argv[-1])
@@ -16,14 +18,14 @@ THINGS = ROOT / 'unity/Assets/Resources/Things'
 SIZE = 1024
 # Имя в игре, имя на сайте. boards — убрать щели и положить волокна вдоль x, turn — только положить.
 SURFACES = [('Brick', 'broken_brick_wall', ''), ('Rubble', 'rock_face_03', ''),
-            ('Planks', 'weathered_planks', 'boards'), ('Ground', 'brown_mud_dry', ''), ('Bark', 'pine_bark', 'turn')]
+            ('Planks', 'weathered_planks', 'boards'), ('Ground', 'brown_mud_dry', ''), ('Bark', 'pine_bark', 'turn'), ('Sand', 'sand_03', '')]
 # Имя в игре, папка, начало имён частей, имя картинок, сколько треугольников оставить.
 MODELS = [('Barrel1', 'wooden_barrels_01', 'wooden_barrels_01_barrel01', 'wooden_barrels_01_barrel01', 4000),
           ('Barrel2', 'wooden_barrels_01', 'wooden_barrels_01_barrel02', 'wooden_barrels_01_barrel02', 4000),
           ('Bucket', 'wooden_bucket_02', 'wooden_bucket_02', 'wooden_bucket_02', 2500),
           ('Crate', 'wooden_crate_01', 'wooden_crate_01', 'wooden_crate_01', 3000),
           ('Boulder', 'namaqualand_boulder_03', 'boulder', 'namaqualand_boulder_03', 2500),
-          ('Cliff', 'namaqualand_cliff_02', 'drone_rock', 'namaqualand_cliff_02', 7000),
+          ('Cliff', 'namaqualand_cliff_02', 'drone_rock', 'namaqualand_cliff_02', 12000),
           ('Axe', 'wooden_axe', 'wooden_axe', 'wooden_axe', 1400)]
 
 
@@ -94,6 +96,43 @@ def surfaces():
     (PHOTO / 'means.txt').write_text('\n'.join(means) + '\n')
 
 
+def solid_rock(o):
+    """У скана есть только лицевая корка. Делает из неё целую скалу без дыр: спина, подножие, одна сплошная поверхность."""
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
+    bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if e.is_boundary], sides=12)
+    deep = max(v.co.y for v in bm.verts) + 0.5
+    edge = [(e.verts[0], e.verts[1]) for e in bm.edges if e.is_boundary]
+    front = list(bm.faces)
+    twin = {v: bm.verts.new((v.co.x, 2 * deep - v.co.y * 0.8, v.co.z)) for v in list(bm.verts)}
+    for f in front:
+        bm.faces.new([twin[v] for v in reversed(f.verts)])
+    for a, b in edge:
+        bm.faces.new((a, b, twin[b], twin[a]))
+    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=16, radius=1,
+                              matrix=Matrix.Translation((0.4, deep, 0)) @ Matrix.Diagonal((9.6, 6.2, 2.6, 1)))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(o.data)
+    bm.free()
+    o.data.materials.clear()
+    for uv in list(o.data.uv_layers):
+        o.data.uv_layers.remove(uv)
+    mod = o.modifiers.new('whole', 'REMESH')
+    mod.mode, mod.voxel_size, mod.use_smooth_shade = 'VOXEL', 0.13, True
+    for size, strength in ((2.6, 1.1), (0.9, 0.35)):
+        noise = bpy.data.textures.new('noise', 'CLOUDS')
+        noise.noise_scale = size
+        mod = o.modifiers.new('rough', 'DISPLACE')
+        mod.texture, mod.strength, mod.mid_level = noise, strength, 0.5
+    for m in list(o.modifiers):
+        bpy.ops.object.modifier_apply(modifier=m.name)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    print('ROCK open edges', sum(e.is_boundary for e in bm.edges))
+    bm.free()
+
+
 def models():
     for name, folder, start, image, keep in MODELS:
         bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -108,25 +147,13 @@ def models():
         if len(parts) > 1:
             bpy.ops.object.join()
         o = bpy.context.view_layer.objects.active
-        if name == 'Cliff':  # скан разрезан по швам картинки, без сшивки упрощение рвёт его щелями
-            bpy.ops.object.mode_set(mode='EDIT')
-            bpy.ops.mesh.select_all(action='SELECT')
-            bpy.ops.mesh.remove_doubles(threshold=0.002)
-            bpy.ops.object.mode_set(mode='OBJECT')
+        if name == 'Cliff':
+            solid_rock(o)
         o.data.calc_loop_triangles()
         total = len(o.data.loop_triangles)
         mod = o.modifiers.new('less', 'DECIMATE')
         mod.ratio = min(1, keep / total)
         bpy.ops.object.modifier_apply(modifier='less')
-        if name == 'Cliff':  # у скана есть только лицевая сторона, ставим два спина к спине
-            deep = max(v.co.y for v in o.data.vertices)
-            back = o.copy()
-            back.data = o.data.copy()
-            bpy.context.collection.objects.link(back)
-            for v in back.data.vertices:
-                v.co = (-v.co.x, 2 * deep - 1.4 - v.co.y, v.co.z)
-            back.select_set(True)
-            bpy.ops.object.join()
         # Стоит на земле серединой в нуле.
         co = np.array([v.co for v in o.data.vertices])
         low, high = co.min(0), co.max(0)
@@ -137,6 +164,8 @@ def models():
         print('THING', name, total, '->', len(o.data.polygons), np.round(high - low, 2))
         bpy.ops.wm.obj_export(filepath=str(THINGS / (name + '.obj')), export_selected_objects=True, export_materials=False,
                               export_triangulated_mesh=True, forward_axis='NEGATIVE_Z', up_axis='Y')
+        if name == 'Cliff':
+            continue  # рисунок камня кладёт шейдер, по месту
         for kind, tail in (('diff', ''), ('nor_gl', '_bumps'), ('arm', '_gloss')):
             write(read(FROM / folder / 'textures' / f'{image}_{kind}_1k.jpg'), PHOTO / (name + tail + '.jpg'))
 

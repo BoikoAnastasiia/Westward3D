@@ -7,7 +7,7 @@ namespace Westward
     {
         /// <summary>Who is already going to mend it.</summary>
         public string By;
-        Transform wreck, neat;
+        Transform wreck, neat, weeds;
         float born = -1;
 
         public static Place Make(Transform parent, Vector3 a, Vector3 b, int seed)
@@ -48,7 +48,8 @@ namespace Westward
                     }
                     Shapes.Box(rail, Vector3.zero, new Vector3(0.1f, 0.15f, span), Grey(), 0.025f);
                 }
-            for (int i = 0; i < 11; i++) Yard.Tuft(f.wreck, new Vector3(R(-0.8f, 0.8f), 0, R(-half, half)), R(0.7f, 1.5f), rnd.Next());
+            f.weeds = Shapes.Group("Бурьян", g, Vector3.zero);
+            for (int i = 0; i < 11; i++) Yard.Tuft(f.weeds, new Vector3(R(-0.8f, 0.8f), 0, R(-half, half)), R(0.7f, 1.5f), rnd.Next());
 
             f.neat = Shapes.Group("Новый", g, Vector3.zero);
             foreach (float z in new[] { -half, 0, half })
@@ -59,14 +60,14 @@ namespace Westward
             foreach (float y in new[] { 0.35f, 0.7f, 1.02f }) Shapes.Box(f.neat, new Vector3(0.1f, y, 0), new Vector3(0.08f, 0.17f, len), "#B9854F", 0.012f);
             f.neat.gameObject.SetActive(false);
 
-            var p = Place.Add(g, "Сломанный забор", new Vector3(0, 0.6f, 0), new Vector3(1.7f, 1.4f, len), 0);
-            p.Named = false; p.LabelHeight = 2.6f;
+            var p = Place.Add(g, "Сломанный забор", new Vector3(0, 0.6f, 0), new Vector3(1.7f, 1.4f, len));
+            p.Named = false; p.LabelHeight = 2.6f; p.Parts = new[] { f.wreck };
             return p;
         }
 
         public void Mend()
         {
-            wreck.gameObject.SetActive(false); neat.gameObject.SetActive(true);
+            wreck.gameObject.SetActive(false); weeds.gameObject.SetActive(false); neat.gameObject.SetActive(true);
             foreach (var c in GetComponents<Collider>()) c.enabled = false;
             born = Time.time;
         }

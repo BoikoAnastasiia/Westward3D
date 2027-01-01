@@ -16,7 +16,8 @@ namespace Westward
     /// <summary>One man in the yard: walks, works with his hands, goes on errands, rests when nobody needs him.</summary>
     public class Walker : MonoBehaviour
     {
-        const float Fast = 5.2f, Slow = 1.9f, WorkSeconds = 1.4f;
+        /// <summary>Metres a second: an idle stroll, a usual step, a hurried one for a long way, a run.</summary>
+        const float Stroll = 1.15f, Usual = 1.6f, Hurry = 2.1f, Fast = 4.2f, WorkSeconds = 1.4f;
         public Person Who;
         public Vector3 Home;
         public Paths Paths;
@@ -30,7 +31,7 @@ namespace Westward
         readonly List<Chore> chores = new List<Chore>();
         Vector3[] beyond; // the end of the way outside the yard
         Vector3 unload;
-        bool out1, away, stroll;
+        bool out1, away, stroll, run;
         Action done;
         float working, step, swing, pause, idle, wait = 5, speed, own;
         int hits;
@@ -112,6 +113,8 @@ namespace Westward
 
         /// <summary>The ring under the feet of the chosen man.</summary>
         public void Mark(bool on) => ring.SetActive(on);
+        /// <summary>The mouse is over him: a glowing line around the figure.</summary>
+        public void Glow(bool on) => Outline.Set(this, on, body);
 
         void Carry(bool water, bool load) { buckets.SetActive(water); sack.SetActive(load); }
         void Hold(GameObject tool) { axe.SetActive(tool == axe); hammer.SetActive(tool == hammer); }
@@ -141,11 +144,11 @@ namespace Westward
         void GetUp()
         {
             if (Rest != null) Rest.By = null;
-            Rest = null; idle = 0; stroll = false; wait = UnityEngine.Random.Range(5f, 9f); Relaxed(false);
+            Rest = null; idle = 0; stroll = run = false; wait = UnityEngine.Random.Range(5f, 9f); Relaxed(false);
         }
 
         /// <summary>The player clicked on the ground. He goes there and stays.</summary>
-        public void Come(Vector3 to) { GetUp(); wait = 25; Walk(to); }
+        public void Come(Vector3 to, bool fast = false) { GetUp(); run = fast; wait = 25; Walk(to); }
 
         public void Face(Vector3 to) { if (!Walks && Rest == null && !AtChores) { to -= transform.position; to.y = 0; transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(to), 6 * Time.deltaTime); } }
 
@@ -243,8 +246,10 @@ namespace Westward
         void Step()
         {
             var to = way.Peek() - transform.localPosition; to.y = 0;
-            float top = stroll ? Slow : sack.activeSelf || buckets.activeSelf ? Fast * 0.72f : Fast;
-            speed = Mathf.MoveTowards(speed, top, 14 * Time.deltaTime);
+            float left = to.magnitude; if (way.Count > 1) { var from = way.Peek(); foreach (var p1 in way) { left += (p1 - from).magnitude; from = p1; } }
+            float top = run ? Fast : stroll ? Stroll : sack.activeSelf || buckets.activeSelf ? Usual : left > 8 ? Hurry : Usual;
+            if (left < 1.1f) top = Mathf.Min(top, Mathf.Lerp(0.55f, top, left / 1.1f)); // the last steps are slower
+            speed = Mathf.MoveTowards(speed, top, (run ? 6 : 2.6f) * Time.deltaTime);
             float move = speed * Time.deltaTime;
             if (to.magnitude <= move)
             {
@@ -256,9 +261,8 @@ namespace Westward
                 return;
             }
             transform.localPosition = Grounded(transform.localPosition + to.normalized * move);
-            transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(to), 10 * Time.deltaTime);
-            float fast = Mathf.InverseLerp(Slow, Fast, speed);
-            float stride = Mathf.Lerp(1.4f, 2.75f, fast), size = Who.Looks.Height * 1.05f; stride *= size; step += move / stride;
+            transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(to), 6 * Time.deltaTime);
+            float fast = Mathf.InverseLerp(Hurry, Fast, speed), size = Who.Looks.Height * 1.05f, stride = Stance.Stride(speed) * size; step += move / stride;
             var p = Stance.Walk(step, fast, stride / size, buckets.activeSelf, figure.Build);
             if (axe.activeSelf) p = p.ToolOnShoulder(); else if (sack.activeSelf) p = p.SackOnShoulder();
             Set(p, 34);

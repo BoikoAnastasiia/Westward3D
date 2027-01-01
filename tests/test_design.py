@@ -141,7 +141,11 @@ class DesignTests(unittest.TestCase):
 
     def test_ruined_house_asks_for_the_first_building(self):
         home, first = design.read('ranch')['home'], design.read('chapters')['buildings']['home']['levels'][0]
-        self.assertEqual((home['days'], home['cost']), (first['build']['days'], first['cost']))
+        big = [r for r in home['repairs'] if r['id'] not in home['small']]
+        cost = {k: sum(r['cost'].get(k, 0) for r in big) for k in first['cost']}
+        self.assertEqual((sum(r['days'] for r in big), cost), (first['build']['days'], first['cost']))
+        frame = design.read('resources')['jobs']['frame']['cost']  # окно и дверь чиним как раму
+        self.assertEqual([home['window']['cost']] + [r['cost'] for r in home['repairs'] if r['id'] == 'door'], [frame, frame])
 
     def test_water(self):
         from ranch_trial import carry_water, water_need

@@ -120,6 +120,8 @@ namespace Westward
         // --- Walking ---------------------------------------------------------------------------
 
         /// <summary>u is the part of the double step, stride its length. A planted foot moves back exactly as fast as he goes. fast 0 is a stroll, 1 is a run.</summary>
+        public static float Stride(float speed) => speed < 1.15f ? 1.3f * Mathf.Lerp(0.6f, 1, speed / 1.15f) : speed < 2.1f ? Mathf.Lerp(1.3f, 1.8f, (speed - 1.15f) / 0.95f) : Mathf.Lerp(1.8f, 2.75f, (speed - 2.1f) / 2.1f);
+
         public static Stance Walk(float u, float fast, float stride, bool loaded, Build b)
         {
             float duty = Mathf.Lerp(0.62f, 0.37f, fast), wave = 2 * Mathf.PI * u, mid = 2 * Mathf.PI * (u - duty / 2), wide = 0.075f + Mathf.Max(0, b.Girth - 1) * 0.06f - fast * 0.02f, old = b.Old ? 1 : 0;
@@ -143,14 +145,15 @@ namespace Westward
             var p = Upright(b.Girth); float hang = p.ArmR.Upper.z;
             p.FootL = Step(u, -1); p.FootR = Step(u + 0.5f, 1);
             p.At = V(-Mathf.Cos(mid) * Mathf.Lerp(0.024f, 0.012f, fast), Mathf.Lerp(-0.034f + bounce * 0.017f, -0.055f - bounce * 0.036f, fast), 0);
-            p.Hips = V(Mathf.Lerp(1, 6, fast), swing * Mathf.Lerp(6, 10, fast), -Mathf.Cos(mid) * Mathf.Lerp(3.4f, 4, fast));
-            p.Torso = V(Mathf.Lerp(1, 4, fast), -swing * Mathf.Lerp(4, 9, fast), Mathf.Cos(mid) * 3); p.Chest = V(Mathf.Lerp(1, 5, fast) + old * 2, -swing * Mathf.Lerp(7, 14, fast), Mathf.Cos(mid) * 1.5f);
-            p.Neck = V(-fast * 5, swing * Mathf.Lerp(3, 8, fast), 0); p.Head = V(-fast * 7 + Mathf.Cos(2 * mid - 0.7f) * Mathf.Lerp(1, 2.4f, fast), swing * Mathf.Lerp(2, 5, fast), 0);
+            p.Hips = V(Mathf.Lerp(1, 6, fast), swing * Mathf.Lerp(4.5f, 8, fast), -Mathf.Cos(mid) * Mathf.Lerp(3.4f, 4, fast));
+            p.Torso = V(Mathf.Lerp(1, 4, fast), -swing * Mathf.Lerp(2.2f, 6, fast), Mathf.Cos(mid) * 3); p.Chest = V(Mathf.Lerp(1, 5, fast) + old * 2, -swing * Mathf.Lerp(4.2f, 9, fast), Mathf.Cos(mid) * 1.5f);
+            p.Neck = V(-fast * 5, swing * Mathf.Lerp(1.2f, 4, fast), 0); p.Head = V(-fast * 7 + Mathf.Cos(2 * mid - 0.7f) * Mathf.Lerp(1, 2.4f, fast), swing * Mathf.Lerp(2, 5, fast), 0);
             // Hands follow the opposite legs, a little late.
-            float late = Mathf.Cos(wave - 0.35f), reach = Mathf.Lerp(b.Old ? 15 : 20, 40, fast), bend = Mathf.Lerp(-16, -84, fast);
-            p.ArmR.Upper = V(-late * reach + Mathf.Lerp(2, 12, fast), -fast * 14, hang + fast * 5); p.ArmL.Upper = V(late * reach + Mathf.Lerp(2, 12, fast), fast * 14, -hang - fast * 5);
-            p.ArmR.Fore = V(bend - late * Mathf.Lerp(9, 16, fast), 0, 0); p.ArmL.Fore = V(bend + late * Mathf.Lerp(9, 16, fast), 0, 0);
-            p.ArmL.Curl = p.ArmR.Curl = Mathf.Lerp(18, 62, fast);
+            // At a walk they only hang and give a little, further back than forward; the elbow bends after the shoulder. The right one is calmer.
+            float late = Mathf.Cos(wave - 0.3f), later = Mathf.Cos(wave - 0.75f), reach = Mathf.Lerp((b.Old ? 9 : 11.5f) * Mathf.Clamp(stride / 1.55f, 0.6f, 1.2f), 32, fast), bend = Mathf.Lerp(-19, -78, fast), calm = Mathf.Lerp(0.72f, 1, fast);
+            p.ArmR.Upper = V(-late * reach * calm + 5, -fast * 12, hang + fast * 5); p.ArmL.Upper = V(late * reach + 5, fast * 12, -hang - fast * 5);
+            p.ArmR.Fore = V(bend - later * Mathf.Lerp(6, 14, fast) * calm, 0, 0); p.ArmL.Fore = V(bend + later * Mathf.Lerp(7, 14, fast), 0, 0);
+            p.ArmL.Curl = p.ArmR.Curl = Mathf.Lerp(24, 62, fast);
             if (!loaded) return p;
             for (int i = 0; i < 2; i++) { float s = i == 0 ? -1 : 1; ref Arm a = ref i == 0 ? ref p.ArmL : ref p.ArmR; a = a.Fist(Bone.Root, V(s * b.Bucket, 0.795f + p.At.y, 0.02f - s * swing * 0.025f), front, V(s * 0.4f, 0, -1)); a.Shrug = -3; }
             p.Chest.x += 3; return p;
@@ -231,13 +234,13 @@ namespace Westward
             return p;
         }
 
-        /// <summary>On his back in the grass, hands under the head, one leg over the other, the foot keeps time.</summary>
+        /// <summary>On his back in the grass, hands under the head, legs stretched, one boot over the other.</summary>
         public static Stance Lie(float t, Build b)
         {
             float breath = Wave(t, 1.2f), beat = Mathf.Max(0, Wave(t, 3.1f)) * Mathf.Clamp01(Wave(t, 0.4f) + 0.7f); var p = Upright(b.Girth); float low = 0.115f + Mathf.Max(0, b.Girth - 1) * 0.05f;
             p.At = V(0, low - Hip, 0); p.Hips = V(-90, 0, 0); p.Torso = V(0, 0, 0); p.Chest = V(1 + breath * 0.8f, 0, 0); p.Neck = V(12, 0, 0); p.Head = V(12, Wave(t, 0.21f) * 16, 0); p.Hat = V(18, 0, 0);
             for (int i = 0; i < 2; i++) { float s = i == 0 ? -1 : 1; ref Arm a = ref i == 0 ? ref p.ArmL : ref p.ArmR; a = a.To(Bone.Head, V(s * 0.055f, 0.03f, -0.115f), V(s, 0.25f, -0.4f), V(-s, 0.35f, 0), V(0, 0.1f, 1), 12); }
-            p.FootL = new Foot { At = V(-0.1f, 0, 0.5f), Yaw = -4, Knee = V(-0.1f, 1, 0) }; p.FootR = new Foot { At = V(-0.2f, 0.5f, 0.6f), Roll = -28 - beat * 16, Yaw = -14, Knee = V(0.5f, 1, 0) };
+            p.FootL = new Foot { At = V(0.02f, 0.03f, 0.9f), Roll = -64, Yaw = -10, Knee = V(-0.25f, 1, 0) }; p.FootR = new Foot { At = V(-0.03f, 0.14f, 0.87f), Roll = -60 - beat * 7, Yaw = 6, Knee = V(0.2f, 1, 0) };
             return p;
         }
     }

@@ -6,16 +6,13 @@ namespace Westward.Rules
 {
     /// <summary>What a trip brings or a building costs.</summary>
     [Serializable]
-    public class HomeCost { public int wood, board, clay, nails; }
-
-    [System.Serializable]
     public class Goods
     {
-        public int food, water, wood, clay, stone, hide;
+        public int food, water, wood, board, nails, clay, stone, hide;
 
         public void Add(Goods other)
         {
-            food += other.food; water += other.water; wood += other.wood;
+            food += other.food; water += other.water; wood += other.wood; board += other.board; nails += other.nails;
             clay += other.clay; stone += other.stone; hide += other.hide;
         }
 
@@ -26,6 +23,8 @@ namespace Westward.Rules
                 case "meat": food += n; break; // one portion of meat feeds one man
                 case "water": water += n; break;
                 case "wood": wood += n; break;
+                case "board": board += n; break;
+                case "nails": nails += n; break;
                 case "clay": clay += n; break;
                 case "stone": stone += n; break;
                 case "hide": hide += n; break;
@@ -33,13 +32,13 @@ namespace Westward.Rules
             }
         }
 
-        public bool Covers(Goods need) => food >= need.food && water >= need.water && wood >= need.wood
+        public bool Covers(Goods need) => food >= need.food && water >= need.water && wood >= need.wood && board >= need.board && nails >= need.nails
             && clay >= need.clay && stone >= need.stone && hide >= need.hide;
 
         public void Take(Goods need)
         {
             if (!Covers(need)) throw new InvalidOperationException("Не хватает материалов");
-            food -= need.food; water -= need.water; wood -= need.wood;
+            food -= need.food; water -= need.water; wood -= need.wood; board -= need.board; nails -= need.nails;
             clay -= need.clay; stone -= need.stone; hide -= need.hide;
         }
     }
@@ -72,10 +71,12 @@ namespace Westward.Rules
     {
         public int HoursInDay = 12, WellPerDay = 16, WellDays = 2, FenceWood = 2, Trees, TreeWood, TreeHours, TreeDays;
         public Goods WellCost = new Goods();
-        public int HomeDays;
-        public HomeCost HomeCost = new HomeCost();
+        public List<Repair> Repairs = new List<Repair>();
         public List<Job> Jobs = new List<Job>();
     }
+
+    /// <summary>One broken part of the house. No days means that it is done at once.</summary>
+    [Serializable] public class Repair { public string id, name; public int days; public Goods cost = new Goods(); }
 
     public enum Refusal { None, Busy, NoHours }
 
@@ -91,6 +92,8 @@ namespace Westward.Rules
         public int Food, Water;
         public bool HungryNight, ThirstyNight, WellDone;
         public List<Haul> Late = new List<Haul>();
+        /// <summary>Parts of the house that are ready this morning.</summary>
+        public List<string> Mended = new List<string>();
     }
 
     /// <summary>
@@ -177,6 +180,21 @@ namespace Westward.Rules
         public bool CanMendFence => Stock.wood >= Numbers.FenceWood;
         public void MendFence() => Stock.Take(new Goods { wood = Numbers.FenceWood });
 
+        /// <summary>Parts of the house: days left, 0 is ready.</summary>
+        readonly Dictionary<string, int> mending = new Dictionary<string, int>();
+        public Repair RepairOf(string id) => Numbers.Repairs.First(r => r.id == id);
+        /// <summary>Minus one when nobody has started.</summary>
+        public int RepairDaysLeft(string id) => mending.TryGetValue(id, out int days) ? days : -1;
+        public bool CanRepair(string id) => !mending.ContainsKey(id) && Stock.Covers(RepairOf(id).cost);
+
+        /// <summary>The materials go at once. A big part is ready after its days, a small one right away.</summary>
+        public void StartRepair(string id)
+        {
+            if (!CanRepair(id)) throw new InvalidOperationException("Это пока не починить");
+            Stock.Take(RepairOf(id).cost);
+            mending[id] = RepairOf(id).days;
+        }
+
         public bool CanDigWell => !WellBuilt && !WellGrowing && Stock.Covers(Numbers.WellCost);
 
         public void DigWell()
@@ -200,6 +218,7 @@ namespace Westward.Rules
             Stock.food -= night.Food;
             Stock.water -= night.Water;
             if (WellGrowing) { WellDaysLeft--; WellBuilt = night.WellDone = WellDaysLeft == 0; }
+            foreach (string id in mending.Keys.ToList()) if (mending[id] > 0 && --mending[id] == 0) night.Mended.Add(id);
             if (WellBuilt) Stock.water += Numbers.WellPerDay;
             foreach (var who in People) who.HoursLeft = Numbers.HoursInDay;
             Day++;
