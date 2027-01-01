@@ -27,7 +27,7 @@ namespace Westward
             {
                 var old = Vector3.zero; for (int i = 0; i <= 6; i++) { var mid = Vector3.Lerp(nose, poll, i / 6f); var far = Ring("cheek" + i, mid, long1, 28, 0.03f, 0.19f); var p = mid + Vector3.right * s * ((s > 0 ? far[0] : far[14]) + 0.006f) - from; if (i > 0) bridle.Box(Matrix4x4.TRS((p + old) / 2, Quaternion.LookRotation(p - old), Vector3.one), new Vector3(0.008f, 0.02f, (p - old).magnitude + 0.006f), "#3A2418", 0, 0); old = p; }
             }
-            bridle.Put("Уздечка", head);
+            bridle.Bare("Уздечка", head);
             var tack = new Sculpt(Kind.Leather, 17); var cloth = new Sculpt(Kind.Cloth, 18);
             void Belt(float z, float half, string hex) => Around(tack, "belt" + z, new Vector3(0, 1.11f, z), Vector3.forward, half, hex, Vector3.zero);
             // The blanket and the saddle lie on the back as it is, from side to side.
@@ -52,7 +52,7 @@ namespace Westward
                     tack.Box(Sculpt.At(s * low, 0.83f, 0.02f), new Vector3(0.008f, 0.1f, 0.032f), "#4A2F1E", 0, 0);
                     bow.Net(Sculpt.At(s * low, 0.715f, 0.02f), "#7A5230", 24, 6, true, (r, k) => { float a = r / 24f * 2 * Mathf.PI, q = k / 6f * 2 * Mathf.PI, w = 1 + 0.1f * Mathf.Cos(q); return new Vector3(Mathf.Sin(a) * 0.07f * w, Mathf.Max(-0.07f, Mathf.Cos(a) * 0.085f) * w, 0.026f * Mathf.Sin(q) * (Mathf.Cos(a) < -0.5f ? 1.5f : 1)); });
                 }
-                bow.Put("Стремена", body);
+                bow.Bare("Стремена", body);
             }
             if (harness)
             {
@@ -60,7 +60,7 @@ namespace Westward
                 tack.Net(Matrix4x4.Translate(new Vector3(0, 1.2f, 0.58f)) * Matrix4x4.Rotate(Quaternion.Euler(-28, 0, 0)), "#5B3823", 14, 7, true, (r, k) => { float a = r / 14f * 2 * Mathf.PI, q = k / 7f * 2 * Mathf.PI, w = 1 + 0.15f * Mathf.Cos(q); return new Vector3(Mathf.Sin(a) * 0.22f * w, Mathf.Cos(a) * 0.35f * w, 0.055f * Mathf.Sin(q)); });
             }
             Hair(skin, look);
-            if (!tack.Empty) tack.Put("Упряжь", body); if (!cloth.Empty) cloth.Put("Попона", body);
+            if (!tack.Empty) tack.Bare("Упряжь", body); if (!cloth.Empty) cloth.Bare("Попона", body);
         }
 
         /// <summary>The mane falls to the right side of the neck, a tuft lies on the forehead, the tail hangs from its bone: all of single locks.</summary>
@@ -87,7 +87,7 @@ namespace Westward
             mane.Put("Грива", neck);
             var fore = new Sculpt(Kind.Hair, 22); from = skin.Rest("Head");
             for (int layer = 0; layer < 3; layer++) { float much = 1 - layer * 0.17f, own1 = R(0, 9); fore.Veil(hex, 8, 14, (r1, i) => { float q = i / 7f - 1, u = r1 / 8f * much * (1 - 0.25f * q * q + 0.08f * Mathf.Sin(i * 2.3f + own1)); return new Vector3(q * 0.036f * (1 + u * 0.5f) + 0.006f * Mathf.Sin(u * 5 + own1), Mathf.Lerp(1.972f, 1.735f, u) + 0.02f * Mathf.Sin(u * 3), Mathf.Lerp(0.915f, 1.148f, Mathf.Pow(u, 0.72f)) + 0.012f + layer * 0.004f + 0.003f * Mathf.Sin(i * 1.7f + own1)) - from; }, (r1, i) => new Vector3((i / 7f - 1) * 0.5f, 0.6f, 0.8f), 0.85f + layer * 0.08f); }
-            fore.Put("Чёлка", head);
+            fore.Bare("Чёлка", head);
             var brush = new Sculpt(Kind.Hair, 23); from = skin.Rest("Tail");
             for (int layer = 0; layer < 6; layer++)
             {
@@ -107,9 +107,9 @@ namespace Westward
         /// <summary>A small horse with long ears and a load of firewood on both sides is a donkey.</summary>
         public void Donkey(string hex)
         {
-            var ears = new Sculpt(Kind.Coat, 24); foreach (int s in new[] { -1, 1 }) { var m = Matrix4x4.Translate(new Vector3(s * 0.055f, 1.93f, 0.9f) - crown) * Matrix4x4.Rotate(Quaternion.Euler(-8, 0, -s * 20)); ears.Round(m, hex, 12, 0.5f, false, null, 0, 360, new Vector2(0.03f, 0), new Vector2(0.052f, 0.12f), new Vector2(0.042f, 0.25f), new Vector2(0.012f, 0.36f), new Vector2(0, 0.37f)); ears.Round(m * Sculpt.At(0, 0.03f, 0.014f), "#C9AE96", 10, 0.3f, false, null, 0, 360, new Vector2(0.01f, 0), new Vector2(0.034f, 0.1f), new Vector2(0.026f, 0.2f), new Vector2(0, 0.29f)); } ears.Put("Уши", head);
+            var ears = new Sculpt(Kind.Coat, 24); foreach (int s in new[] { -1, 1 }) { var m = Matrix4x4.Translate(new Vector3(s * 0.055f, 1.93f, 0.9f) - crown) * Matrix4x4.Rotate(Quaternion.Euler(-8, 0, -s * 20)); ears.Round(m, hex, 12, 0.5f, false, null, 0, 360, new Vector2(0.03f, 0), new Vector2(0.052f, 0.12f), new Vector2(0.042f, 0.25f), new Vector2(0.012f, 0.36f), new Vector2(0, 0.37f)); ears.Round(m * Sculpt.At(0, 0.03f, 0.014f), "#C9AE96", 10, 0.3f, false, null, 0, 360, new Vector2(0.01f, 0), new Vector2(0.034f, 0.1f), new Vector2(0.026f, 0.2f), new Vector2(0, 0.29f)); } ears.Bare("Уши", head);
             var logs = new Sculpt(Kind.Bark, 25); var ends = new Sculpt(Kind.Plain, 26); var rope = new Sculpt(Kind.Burlap, 27); foreach (int s in new[] { -1, 1 }) { for (int i = 0; i < 9; i++) logs.Log(Sculpt.At(s * (0.47f + i % 3 * 0.12f), 0.98f + i / 3 * 0.16f + i % 3 * 0.02f, -0.1f + logs.R(-0.07f, 0.07f), logs.R(-4, 4) + 90, logs.R(-4, 4)), logs.R(0.05f, 0.075f), logs.R(0.85f, 1.05f), logs.Pick("#6E5139", "#7A6048", "#857B6D"), ends, "#CFA76C", 3, 7); foreach (float z in new[] { -0.38f, 0.18f }) { rope.Box(Sculpt.At(s * 0.8f, 1.15f, z), new Vector3(0.03f, 0.56f, 0.03f), "#C2AC7C", 0, 0); rope.Box(Sculpt.At(s * 0.4f, 1.44f, z, 0, 0, -s * 4), new Vector3(0.84f, 0.03f, 0.03f), "#C2AC7C", 0, 0); } }
-            rope.Box(Sculpt.At(0, 1.42f, -0.1f), new Vector3(0.62f, 0.05f, 0.75f), "#9C7B50"); logs.Put("Дрова", body); ends.Put("Спилы", body); rope.Put("Верёвки", body);
+            rope.Box(Sculpt.At(0, 1.42f, -0.1f), new Vector3(0.62f, 0.05f, 0.75f), "#9C7B50"); logs.Put("Дрова", body); ends.Bare("Спилы", body); rope.Bare("Верёвки", body);
         }
 
         /// <summary>gone is the way in metres, going from 0 standing to 1 walking.</summary>
@@ -197,7 +197,7 @@ namespace Westward
             // The box of the driver, the board for his feet, the boot with mail behind.
             w.Box(Sculpt.At(0, 1.72f, 1.42f), new Vector3(1.5f, 0.5f, 0.5f), red); skin.Box(Sculpt.At(0, 2.02f, 1.42f), new Vector3(1.46f, 0.1f, 0.46f), "#4A2F1E", 0, 0.03f); w.Box(Sculpt.At(0, 1.42f, 1.95f, -28), new Vector3(1.4f, 0.06f, 0.75f), red); skin.Box(Sculpt.At(0, 1.35f, -1.4f, 10), new Vector3(1.2f, 0.95f, 0.5f), "#5B3823", 0, 0.06f);
             foreach (var (x, y, z, wide, tall, deep, hex) in new[] { (-0.3f, 2.66f, 0.3f, 0.7f, 0.38f, 0.9f, "#6A4A30"), (0.36f, 2.62f, 0.5f, 0.5f, 0.3f, 0.6f, "#4B5A50"), (0.1f, 2.64f, -0.6f, 1, 0.34f, 0.6f, "#7C5A38") }) { skin.Box(Sculpt.At(x, y, z), new Vector3(wide, tall, deep), hex, 0, 0.03f); foreach (float q in new[] { -0.28f, 0.28f }) skin.Box(Sculpt.At(x + q * wide, y, z), new Vector3(0.05f, tall + 0.015f, deep + 0.015f), "#2E1E14", 0, 0); }
-            w.Put("Кузов", box); iron.Put("Железо", box); skin.Put("Кожа", box); dark.Put("Внутри", box);
+            w.Put("Кузов", box); iron.Put("Железо", box); skin.Put("Кожа", box); dark.Bare("Внутри", box);
         }
 
         /// <summary>A light black buggy with thin red wheels and a folding top.</summary>
@@ -220,7 +220,7 @@ namespace Westward
             s = Mathf.Clamp(back ? Length - s : s, 0, Length - 0.001f); int i = 0; while (far[i + 1] <= s) i++; return Vector3.Lerp(road[i], road[i + 1], (s - far[i]) / (far[i + 1] - far[i]));
         }
         /// <summary>Everybody keeps to the right, so two carts pass each other.</summary>
-        (Vector3 at, Quaternion turn) Spot(float s) { var ahead = On(s + 1) - On(s - 1); var turn = Quaternion.LookRotation(ahead); return (On(s) + turn * Vector3.right * side, turn); }
+        (Vector3 at, Quaternion turn) Spot(float s) { var ahead = On(s + 1) - On(s - 1); var turn = Quaternion.LookRotation(ahead); var at = On(s); return (at + turn * Vector3.right * Mathf.Lerp(side, 0.35f, Mathf.SmoothStep(0, 1, (at.z - 2.5f) / 6)), turn); } // in a narrow lane it goes in the middle
 
         void Place1(float dt)
         {
@@ -251,7 +251,9 @@ namespace Westward
             {
                 if ((c.Team.localPosition - now).sqrMagnitude > 80 || !c.Inside(next, out _)) continue;
                 bool already = c.Inside(now, out var b); if (!already && Mathf.Abs(b.x) >= 1.15f) return now;
-                return now + c.Team.localRotation * Vector3.right * ((b.x < 0 ? -1 : 1) * Mathf.Max(0.004f, (next - now).magnitude));
+                // To the nearer side, but not under another cart. He hurries.
+                var aside = c.Team.localRotation * Vector3.right * ((b.x < 0 ? -1 : 1) * Mathf.Max(0.004f, (next - now).magnitude * 1.6f));
+                return carts.Any(o => o != c && o.Inside(now + aside * 12, out _)) ? now - aside : now + aside;
             }
             return next;
         }
@@ -268,10 +270,10 @@ namespace Westward
                 // Nobody drives into the one before.
                 foreach (var c in carts) { var p = c.Tail; if ((c.Team.localPosition - me).sqrMagnitude > 0.05f && Vector3.Dot(c.Team.localRotation * Vector3.forward, ahead - me) > 1.2f && new Vector2(p.x - ahead.x, p.z - ahead.z).magnitude < 3) return true; } return false;
             }
-            var main = Smooth1(new Vector2(-130, 0), new Vector2(-112, 0), new Vector2(-80, 0.3f), new Vector2(-50, -0.4f), new Vector2(-20, 0.3f), new Vector2(10, -0.3f), new Vector2(40, 0.3f), new Vector2(75, 0), new Vector2(112, 0), new Vector2(130, 0));
-            var round = Smooth1(new Vector2(-130, 0), new Vector2(-112, 0), new Vector2(-75, -0.5f), new Vector2(-50, 0), new Vector2(-43.2f, 2.6f), new Vector2(-41.6f, 9), new Vector2(-41.6f, 16), new Vector2(-41.6f, 22), new Vector2(-39.6f, 27.4f), new Vector2(-33, 29), new Vector2(-15, 29), new Vector2(5, 29), new Vector2(22, 29), new Vector2(33, 29), new Vector2(38.8f, 27.2f), new Vector2(40.5f, 22), new Vector2(40.5f, 16), new Vector2(40.5f, 9), new Vector2(42.2f, 2.6f), new Vector2(49, 0), new Vector2(75, 0), new Vector2(112, 0), new Vector2(130, 0));
+            Vector2 M(float x) => new Vector2(x, Bend(x)); var line = new List<Vector2>(); for (float x = -130; x <= 130; x += 6.5f) line.Add(M(x)); var main = Smooth1(line.ToArray());
+            var around = new List<Vector2>(); for (float x = -130; x < -45; x += 7) around.Add(M(x)); around.AddRange(new[] { new Vector2(-43.2f, 2.6f), new Vector2(-41.6f, 9), new Vector2(-41.6f, 16), new Vector2(-41.6f, 22), new Vector2(-39.6f, 27.4f), new Vector2(-33, 29), new Vector2(-15, 29), new Vector2(5, 29), new Vector2(22, 29), new Vector2(33, 29), new Vector2(38.8f, 27.2f), new Vector2(40.5f, 22), new Vector2(40.5f, 16), new Vector2(40.5f, 9), new Vector2(42.2f, 2.6f) }); for (float x = 48; x <= 130; x += 7) around.Add(M(x)); var round = Smooth1(around.ToArray());
             Looks One(string people, bool woman = false) => Looks.Roll(looks, rnd, people, woman, new List<Looks>());
-            carts.Add(Cart.Make(transform, Cart.Size.Small, round, One("mexican"), 0, 62, 0.35f, Blocked)); carts.Add(Cart.Make(transform, Cart.Size.Coach, main, One("english"), 1, 84, 3, Blocked, One("african_american"))); carts.Add(Cart.Make(transform, Cart.Size.Big, main, One("african_american"), 2, 74, 3, Blocked)); carts.Add(Cart.Make(transform, Cart.Size.Buggy, main, One("english"), 3, 150, 3, Blocked, One("english", true))); carts.Add(Cart.Make(transform, Cart.Size.Rider, main, One("mexican"), 4, 132, 3, Blocked));
+            carts.Add(Cart.Make(transform, Cart.Size.Small, round, One("mexican"), 0, 62, Aside, Blocked)); carts.Add(Cart.Make(transform, Cart.Size.Coach, main, One("english"), 1, 84, Aside, Blocked, One("african_american"))); carts.Add(Cart.Make(transform, Cart.Size.Big, main, One("african_american"), 2, 74, Aside, Blocked)); carts.Add(Cart.Make(transform, Cart.Size.Buggy, main, One("english"), 3, 150, Aside, Blocked, One("english", true))); carts.Add(Cart.Make(transform, Cart.Size.Rider, main, One("mexican"), 4, 132, Aside, Blocked));
             // Two donkeys with firewood wait by the market.
             for (int i = 0; i < 2; i++) { var at = market + new Vector3(-15.9f, 0, 4.6f - i * 3.6f); var g = Shapes.Group("Ослик", transform, at, 8 - i * 14); g.localScale = Vector3.one * 0.74f; var d = new Horse(g, Vector3.zero, 0, 3, false, false); d.Donkey("#7E776E"); tied.Add(d); paths.ShutRound(at, 0.9f); }
             foreach (var w in folk) w.Around = Around;
@@ -282,6 +284,8 @@ namespace Westward
         public List<Transform> Women() { var all = new List<Transform>(); foreach (var w in GetComponentsInChildren<Walker>()) if (w.Who.Outfit.Dress > 0) all.Add(w.transform); return all; }
         public List<(Transform, int)> Carts() { var all = new List<(Transform, int)>(); foreach (var c in carts) all.Add((c.Team, all.Count)); return all; }
 
+        /// <summary>Everybody keeps to the right, so two carts pass each other.</summary>
+        const float Aside = 1.7f;
         void Tied() { foreach (var h in tied) h.Move(0, 0); }
     }
 }

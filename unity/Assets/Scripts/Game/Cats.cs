@@ -10,7 +10,7 @@ namespace Westward
 
         class Cat
         {
-            public Vector3 At, From, To; public float Yaw, Step, Wait, Arch, Seat, Swat, Hop, Pace, Time, Calm, Look, Seed; public Mood Mood; public Roof Roof; public Roof Goal; public Cat Foe; public bool Loses;
+            public Vector3 At, From, To; public float Yaw, Step, Wait, Arch, Seat, Swat, Hop, Pace, Time, Calm, Look, Seed; public Mood Mood; public Roof Roof; public Roof Goal; public Cat Foe; public List<Vector3> Ledge; public bool Loses;
             public readonly Queue<Vector3> Way = new Queue<Vector3>(); public Transform T; public Transform[] Bones;
         }
 
@@ -34,7 +34,7 @@ namespace Westward
 
         void Fill()
         {
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < 8; i++)
             {
                 var g = Shapes.Group("Кошка " + i, transform, Vector3.zero); g.localScale = Vector3.one * Size; var beast = new Beast(g, "cat", Kind.Fur, i); beast.Fluffy(0.0105f, 8, 11, b => b == "Head" ? 0.5f : b.StartsWith("Paw") || b.StartsWith("Foot") ? 0.3f : b.StartsWith("Fore") || b.StartsWith("Shin") ? 0.55f : b.StartsWith("Tail") ? 1.35f : b == "Neck" || b == "Chest" ? 1.25f : 1);
                 // Whiskers.
@@ -42,8 +42,17 @@ namespace Westward
                
                 if (rest == null) { rest = new Vector3[Names.Length]; for (int k = 0; k < rest.Length; k++) rest[k] = beast.Rest(Names[k]); }
                 var cat = new Cat { T = g, Bones = System.Array.ConvertAll(Names, beast.Bone), Wait = R(1, 7), Yaw = R(0, 360), Seed = R(0, 50), Seat = 1, Calm = R(8, 20) }; cats.Add(cat);
+                if (i >= 5 && Porch(i - 5, cat)) continue;
                 if (i % 2 == 1 && roofs.Count > 0) { cat.Roof = roofs[rnd.Next(roofs.Count)]; cat.At = Gentle(cat.Roof, null); } else cat.At = Free(new Vector3(R(-28, 30), 0, R(-18, 6)), 4);
             }
+        }
+
+        /// <summary>Three cats live on the porches of the main street and by the market, where everybody sees them, and never come down. Only low porches: a false front would hide a cat on the roof.</summary>
+        bool Porch(int which, Cat c)
+        {
+            var near = roofs.FindAll(r => r.Middle.z > 5 && r.Middle.z < 19 && Mathf.Abs(r.Middle.x) < 42); near.Sort((a, b) => a.Middle.x.CompareTo(b.Middle.x)); var good = new List<(Roof, List<Vector3>)>();
+            foreach (var r in near) { float front = 99; foreach (var p in r.Spots) front = Mathf.Min(front, p.z); var ledge = r.Spots.FindAll(p => p.z < front + 1.7f && p.z > front + 0.25f && p.y < 3.45f && r.Rough(p) < 0.25f); if (ledge.Count > 25) good.Add((r, ledge)); }
+            if (good.Count == 0) return false; var (roof, where) = good[Mathf.Min(good.Count - 1, which * good.Count / 3 + good.Count / 6)]; c.Roof = roof; c.Ledge = where; c.At = where[rnd.Next(where.Count)]; c.Yaw = 180 + R(-40, 40); return true;
         }
 
         static readonly string[] Names = { "Hips", "Mid", "Chest", "Neck", "Head", "Tail0", "Tail1", "Tail2", "Tail3", "Tail4", "Tail5", "ArmL", "ForeL", "PawL", "ArmR", "ForeR", "PawR", "LegL", "ShinL", "FootL", "LegR", "ShinR", "FootR" };
@@ -64,6 +73,7 @@ namespace Westward
         void Next(Cat c)
         {
             float what = R(0, 1);
+            if (c.Ledge != null) { var to = c.Ledge[rnd.Next(c.Ledge.Count)]; if (c.Roof.Walks(c.At, to)) { c.Way.Clear(); c.Way.Enqueue(to); c.Mood = Mood.Walk; } c.Wait = R(5, 16); return; }
             if (c.Roof != null)
             {
                 if (what < 0.62f) { var to = Gentle(c.Roof, c.At); if (to != c.At) { c.Way.Clear(); c.Way.Enqueue(to); c.Mood = Mood.Walk; c.Wait = R(4, 14); } else c.Wait = R(2, 5); return; }

@@ -43,7 +43,7 @@ namespace Westward
                 if (surface > 0) m.EnableKeyword(surface == 1 ? "_SURFACE_GROUND" : surface == 3 ? "_SURFACE_FACE" : "_SURFACE_HAIR");
                 Save(m, "Assets/Resources/Look/" + kind + ".mat");
             }
-            Save(new Material(Shader.Find("Westward/Smoke")), "Assets/Resources/Look/Smoke.mat");
+            Save(new Material(Shader.Find("Westward/Smoke")), "Assets/Resources/Look/Smoke.mat"); { var soot = new Material(Shader.Find("Westward/Smoke")); soot.SetColor("_Tone", new Color(0.13f, 0.12f, 0.115f, 0.9f)); soot.SetFloat("_Ragged", 1); Save(soot, "Assets/Resources/Look/Soot.mat"); }
             Look(Kind.Plain, "Brush", 2, 2, 0.35f, 0.2f);
             Look(Kind.Wood, "Wood", 3, 1.1f, 0.95f, 0.1f, 0.012f, 0.68f);
             Look(Kind.Bark, "Bark", 1.8f, 1.2f, 1, 0.1f, 0.035f, 0.85f);
@@ -113,6 +113,13 @@ namespace Westward
                 (Kind.Hide, "DeepHide", 0.85f, 0.9f, 0.5f, "Leather", 0.7f, 0f), (Kind.Boots, "DeepBoot", 0.42f, 1f, 0.15f, "Leather", 0.3f, 0.7f) }) { var m = Made(kind); Deep(m, "_DEEP", sheet, tile, tile, deep, aged); Threads(m, threads, near); m.SetFloat("_Worn", worn); }
             foreach (var kind in new[] { Kind.Painted, Kind.Rotten }) { Look(kind, "Brush", 1, 1, 1, 0.1f); Photo(Made(kind), "Planks", 1.9f, 1.5f, 0.85f, 1.4f, 1, kind == Kind.Rotten ? 0.5f : 0); }
             Deep(Made(Kind.Painted), "_AGED", "DeepPaint", 1.3f, 1.3f, 0.9f, 0.2f); Deep(Made(Kind.Rotten), "_ROT", "DeepMoss", 1.1f, 1.1f, 1, 0);
+            // The houses of the town: the same boards and bricks, but with peeled paint, rot and moss. The ranch is mended by its master and keeps clean ones.
+            foreach (var kind in new[] { Kind.Old, Kind.OldBrick }) { bool brick = kind == Kind.OldBrick; Look(kind, "Brush", 1, 1, 1, 0.1f); Photo(Made(kind), brick ? "Brick" : "Planks", brick ? 3 : 1.9f, brick ? 3 : 1.5f, brick ? 0.92f : 0.85f, 1.6f, 1, 0.55f); Deep(Made(kind), "_WEAR", "DeepMoss", 1.1f, 1.1f, 1, 0.85f); Made(kind).SetFloat("_Worn", brick ? 1 : 0); }
+            // Iron of an engine: paint burnt off, soot, rust in the seams.
+            Look(Kind.Iron, "Clay", 0.9f, 0.9f, 0.9f, 0.1f, 0.0016f, 0.5f, 0.45f, foot: 0.4f, mortar: "#6A3A22"); Deep(Made(Kind.Iron), "_DEEP", "DeepPaint", 0.9f, 0.9f, 0.45f, 0.9f); Threads(Made(Kind.Iron), "Goose", 0.5f); Made(Kind.Iron).SetFloat("_Worn", 0);
+            // Skin of a plucked bird and raw meat: bumps of the feathers, thin fibres, a wet shine.
+            Look(Kind.Flesh, "Brush", 0.3f, 0.3f, 0.3f, 0.34f, 0.0006f, 0.42f, bothSides: true, foot: 0); Deep(Made(Kind.Flesh), "_DEEP", "DeepHide", 0.35f, 0.35f, 0.5f, 0.25f); Threads(Made(Kind.Flesh), "Goose", 0.11f);
+            Look(Kind.Meat, "Brush", 0.34f, 0.34f, 0.9f, 0.28f, 0.0008f, 0.34f, bothSides: true, foot: 0, mortar: "#D9BE9C"); Deep(Made(Kind.Meat), "_DEEP", "DeepHide", 0.5f, 0.5f, 0.35f, 0.3f); Threads(Made(Kind.Meat), "Goose", 0.25f); Made(Kind.Meat).SetTexture("_Detail", Sheet("PrintMeat"));
             // Every painted sign, here and in any village: the picture lies on old boards, Town.Painted gives each one its own wear.
             var sign = new Material(Made(Kind.Painted)); sign.DisableKeyword("_AGED"); Deep(sign, "_SIGN", "DeepPaint", 1, 1, 0.8f, 0.2f); sign.SetFloat("_Foot", 0); sign.renderQueue = 2450; Save(sign, "Assets/Resources/Look/Sign.mat");
             Look(Kind.Coat, "Fur", 0.38f, 0.38f, 0.55f, 0.2f, 0.0014f, 0.6f, foot: 0); { var m = Made(Kind.Coat); m.SetTexture("_Detail", Sheet("Coat")); m.SetFloat("_Worn", 1); m.EnableKeyword("_FUR"); EditorUtility.SetDirty(m); }
@@ -135,7 +142,7 @@ namespace Westward
             }
             Effect<Tonemapping>().mode.value = TonemappingMode.Neutral;
             var bloom = Effect<Bloom>(); bloom.threshold.value = 1; bloom.intensity.value = 0.45f; bloom.scatter.value = 0.72f; bloom.highQualityFiltering.value = true;
-            var colour = Effect<ColorAdjustments>(); colour.saturation.value = -8; colour.contrast.value = 26; colour.postExposure.value = 0.05f;
+            var colour = Effect<ColorAdjustments>(); colour.saturation.value = -2; colour.contrast.value = 26; colour.postExposure.value = 0.05f;
             var tones = Effect<SplitToning>(); tones.shadows.value = new Color(0.47f, 0.49f, 0.53f); tones.highlights.value = new Color(0.53f, 0.51f, 0.47f); tones.balance.value = 10;
             // Close to a man the far side of the yard is soft. YardCamera turns it on.
             var depth = Effect<DepthOfField>(); depth.mode.value = DepthOfFieldMode.Gaussian; depth.gaussianMaxRadius.value = 1; depth.highQualitySampling.value = true; depth.active = false;

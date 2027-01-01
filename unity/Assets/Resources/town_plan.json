@@ -18,25 +18,25 @@
   },
   {
    "id": "smith",
-   "x": -35.75,
+   "x": -36.0,
    "z": 9.5,
-   "wide": 8.5,
+   "wide": 8,
    "deep": 9,
    "kind": "open"
   },
   {
    "id": "carpenter",
-   "x": -27.75,
+   "x": -28.5,
    "z": 9.5,
-   "wide": 7.5,
+   "wide": 7,
    "deep": 9,
    "kind": "open"
   },
   {
    "id": "mason",
-   "x": -20.5,
+   "x": -20.3,
    "z": 9.5,
-   "wide": 7,
+   "wide": 6.6,
    "deep": 9,
    "kind": "open"
   },
@@ -74,17 +74,17 @@
   },
   {
    "id": "chemist",
-   "x": 29.15,
+   "x": 30.05,
    "z": 9.5,
-   "wide": 6.5,
+   "wide": 5.9,
    "deep": 9,
    "kind": "open"
   },
   {
    "id": "guns",
-   "x": 35.65,
+   "x": 35.95,
    "z": 9.5,
-   "wide": 6.5,
+   "wide": 5.9,
    "deep": 9,
    "kind": "open"
   },
@@ -162,25 +162,25 @@
   },
   {
    "id": "sweets",
-   "x": 12.75,
+   "x": 12.55,
    "z": 35,
-   "wide": 6.5,
+   "wide": 6.1,
    "deep": 7,
    "kind": "later"
   },
   {
    "id": "doctor",
-   "x": 19.5,
+   "x": 18.95,
    "z": 35,
-   "wide": 7,
+   "wide": 6.7,
    "deep": 7,
    "kind": "later"
   },
   {
    "id": "sheriff",
-   "x": 26.5,
+   "x": 26.8,
    "z": 35,
-   "wide": 7,
+   "wide": 6.4,
    "deep": 7,
    "kind": "later"
   },
@@ -270,7 +270,7 @@
    "z": 54.5,
    "wide": 8,
    "deep": 9,
-   "kind": "later"
+   "kind": "open"
   },
   {
    "id": "hut1",
@@ -374,7 +374,7 @@
  "streets": [
   {
    "z": 0,
-   "wide": 15
+   "wide": 6.6
   },
   {
    "z": 29,

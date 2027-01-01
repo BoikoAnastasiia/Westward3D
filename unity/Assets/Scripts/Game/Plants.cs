@@ -198,8 +198,12 @@ namespace Westward
                 // The same meadow for a far eye: half of the blades, each a single wider triangle, so it covers the ground as before.
                 var v2 = new List<Vector3>(); var n2 = new List<Vector3>(); var c2 = new List<Color>(); var u2 = new List<Vector2>(); var t2 = new List<int>();
                 for (int b = 0; b + 4 < v.Count; b += 5) { if (b / 5 % 9 % 2 == 1) continue; var middle = (v[b] + v[b + 1]) / 2; int k = v2.Count; for (int e = 0; e < 2; e++) { v2.Add(middle + (v[b + e] - middle) * 2.7f); n2.Add(n[b]); c2.Add(Color.Lerp(c[b], c[b + 2], 0.35f)); u2.Add(u[b]); } v2.Add(v[b + 4]); n2.Add(n[b]); c2.Add(c[b + 4]); u2.Add(u[b]); t2.Add(k); t2.Add(k + 2); t2.Add(k + 1); }
+                // From high above: every second of those blades, twice as wide.
+                var v3 = new List<Vector3>(); var n3 = new List<Vector3>(); var c3 = new List<Color>(); var u3 = new List<Vector2>(); var t3 = new List<int>();
+                for (int b = 0; b + 2 < v2.Count; b += 6) { var middle = (v2[b] + v2[b + 1]) / 2; int k = v3.Count; for (int e = 0; e < 3; e++) { v3.Add(e < 2 ? middle + (v2[b + e] - middle) * 1.9f : v2[b + 2]); n3.Add(n2[b]); c3.Add(c2[b + e]); u3.Add(u2[b]); } t3.Add(k); t3.Add(k + 2); t3.Add(k + 1); }
+                var high1 = Shapes.Put("Трава с высоты", parent, Done("Трава с высоты", v3, n3, c3, u3, t3), Kind.Leaf).GetComponent<Renderer>(); high1.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 var close1 = Shapes.Put("Трава", parent, Done("Трава", v, n, c, u, t), Kind.Leaf).GetComponent<Renderer>(); var far1 = Shapes.Put("Трава вдали", parent, Done("Трава вдали", v2, n2, c2, u2, t2), Kind.Leaf).GetComponent<Renderer>(); close1.shadowCastingMode = far1.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-                meadow.Add(close1, far1);
+                meadow.Add(close1, far1, high1);
             }
         }
 
@@ -218,12 +222,12 @@ namespace Westward
     /// <summary>Near the eye the grass is drawn blade by blade, far away in its simple shape.</summary>
     public class Meadow : MonoBehaviour
     {
-        readonly List<(Renderer near, Renderer far)> squares = new List<(Renderer, Renderer)>(); Transform eye; const float Near = 21;
-        public void Add(Renderer near, Renderer far) { far.enabled = false; squares.Add((near, far)); }
+        readonly List<(Renderer near, Renderer far, Renderer high)> squares = new List<(Renderer, Renderer, Renderer)>(); Transform eye; const float Near = 21, High = 72;
+        public void Add(Renderer near, Renderer far, Renderer high) { far.enabled = high.enabled = false; squares.Add((near, far, high)); }
         void Update()
         {
             if (!eye) { if (!Camera.main) return; eye = Camera.main.transform; }
-            foreach (var (near, far) in squares) { float away = near.bounds.SqrDistance(eye.position); bool close = away < (near.enabled ? Near * Near * 1.1f : Near * Near); if (near.enabled != close) { near.enabled = close; far.enabled = !close; } }
+            foreach (var (near, far, high) in squares) { float away = near.bounds.SqrDistance(eye.position); bool close = away < (near.enabled ? Near * Near * 1.1f : Near * Near); bool top = away > (high.enabled ? High * High * 0.9f : High * High); if (near.enabled != close || high.enabled != top) { near.enabled = close; high.enabled = top; far.enabled = !close && !top; } }
         }
     }
 }

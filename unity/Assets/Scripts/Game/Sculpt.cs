@@ -47,7 +47,7 @@ namespace Westward
             normal = One(normal);
             if (Vector3.Dot(normal, mid - centre) < 0) { Array.Reverse(p); normal = -normal; }
             Vector3 along = grain, across;
-            if (kind == Kind.Brick || kind == Kind.Stone || kind == Kind.Rubble)
+            if (kind == Kind.Brick || kind == Kind.OldBrick || kind == Kind.Stone || kind == Kind.Rubble)
             {
                 along = Mathf.Abs(normal.y) > 0.75f ? Vector3.right : Vector3.Cross(Vector3.up, normal).normalized;
                 across = Vector3.Cross(normal, along);
@@ -70,9 +70,9 @@ namespace Westward
         {
             var h = size / 2; float small = Mathf.Min(size.x, Mathf.Min(size.y, size.z));
             float b = bevel < 0 ? Mathf.Min(0.035f, small * 0.16f) : bevel;
-            var col = Tone(Paint(hex), kind == Kind.Plain || kind == Kind.Brick ? 1 : R(0.9f, 1.1f)); var worn = Tone(col, 1.22f);
+            var col = Tone(Paint(hex), kind == Kind.Plain || kind == Kind.Brick || kind == Kind.OldBrick ? 1 : R(0.9f, 1.1f)); var worn = Tone(col, 1.22f);
             if (grain == default) grain = size.y >= size.x && size.y >= size.z ? Vector3.up : size.x >= size.z ? Vector3.right : Vector3.forward;
-            var shift = kind == Kind.Brick ? Vector2.zero : new Vector2(R(0, 9), R(0, 9));
+            var shift = kind == Kind.Brick || kind == Kind.OldBrick ? Vector2.zero : new Vector2(R(0, 9), R(0, 9));
             var move = new Vector3[8];
             if (skew > 0) for (int i = 0; i < 8; i++) move[i] = new Vector3(R(-skew, skew), R(-skew, skew), R(-skew, skew));
             Vector3 P(int axis, int sx, int sy, int sz)
@@ -304,6 +304,8 @@ namespace Westward
             return mesh;
         }
 
+        /// <summary>Thin and small things: the shadow of the big thing they lie on is enough.</summary>
+        public void Bare(string name, Transform parent, Vector3 at = default) => Put(name, parent, at).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         public GameObject Put(string name, Transform parent, Vector3 at = default)
         {
             var go = Shapes.Put(name, parent, ToMesh(name), kind);

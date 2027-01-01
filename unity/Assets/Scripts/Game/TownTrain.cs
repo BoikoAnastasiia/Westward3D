@@ -20,7 +20,7 @@ namespace Westward
 
         void Wheel(Transform on, float x, float z, float r, int spokes, string hex)
         {
-            var g = Shapes.Group("Колесо", on, new Vector3(x, r, z)); var s = new Sculpt(Kind.Metal, 451); float e = Mathf.Sign(x); s.Round(Sculpt.At(0, 0, 0, 0, 0, 90), "#6A625C", 24, 1, true, null, 0, 360, new Vector2(r - 0.07f, -0.05f), new Vector2(r, -0.05f), new Vector2(r, 0.05f), new Vector2(r - 0.07f, 0.05f), new Vector2(r - 0.07f, -0.05f));
+            var g = Shapes.Group("Колесо", on, new Vector3(x, r, z)); var s = new Sculpt(Kind.Iron, 451); float e = Mathf.Sign(x); s.Round(Sculpt.At(0, 0, 0, 0, 0, 90), "#6A625C", 24, 1, true, null, 0, 360, new Vector2(r - 0.07f, -0.05f), new Vector2(r, -0.05f), new Vector2(r, 0.05f), new Vector2(r - 0.07f, 0.05f), new Vector2(r - 0.07f, -0.05f));
             for (int i = 0; i < spokes; i++) s.Box(Sculpt.At(0, 0, 0, i * 360f / spokes) * Sculpt.At(0, r / 2, 0), new Vector3(0.05f, r, 0.055f), hex, 0, 0); s.Round(Sculpt.At(0, 0, 0, 0, 0, 90), hex, 12, new Vector2(0, -0.08f), new Vector2(0.11f, -0.08f), new Vector2(0.11f, 0.08f), new Vector2(0, 0.08f)); s.Put("Обод", g); wheels.Add((g, r));
         }
         void Truck(Transform on, float z) { foreach (float q in new[] { -0.62f, 0.62f }) foreach (int s in new[] { -1, 1 }) Wheel(on, s * 0.74f, z + q, 0.36f, 8, "#4A3A32"); }
@@ -28,7 +28,7 @@ namespace Westward
         /// <summary>The front looks to +z of the group.</summary>
         void Loco(Transform g)
         {
-            var iron = new Sculpt(Kind.Metal, 452); var brass = new Sculpt(Kind.Metal, 453); var paint = new Sculpt(Kind.Painted, 454); var dark = new Sculpt(Kind.Plain, 455); const string black = "#2A2B2D", red = "#8E2F22", gold = "#D9A94A";
+            var iron = new Sculpt(Kind.Iron, 452); var brass = new Sculpt(Kind.Iron, 453); var paint = new Sculpt(Kind.Painted, 454); var dark = new Sculpt(Kind.Plain, 455); const string black = "#2A2B2D", red = "#8E2F22", gold = "#C0913E";
             // The boiler with brass belts, the smoke box, the wide stack.
             iron.Round(Sculpt.At(0, 1.95f, -1.7f, 90), "#36424A", 28, new Vector2(0, 0), new Vector2(0.72f, 0), new Vector2(0.72f, 1.2f), new Vector2(0.64f, 1.7f), new Vector2(0.62f, 4.3f), new Vector2(0, 4.3f)); iron.Round(Sculpt.At(0, 1.95f, 2.55f, 90), black, 28, new Vector2(0, 0), new Vector2(0.67f, 0), new Vector2(0.67f, 0.9f), new Vector2(0.58f, 0.98f), new Vector2(0.2f, 1.04f), new Vector2(0, 1.05f)); foreach (float z in new[] { -1, 0.1f, 1.2f, 2.5f }) brass.Round(Sculpt.At(0, 1.95f, z, 90), gold, 28, 1, true, null, 0, 360, new Vector2(z < 0 ? 0.73f : 0.65f, 0), new Vector2(z < 0 ? 0.735f : 0.66f, 0.02f), new Vector2(z < 0 ? 0.73f : 0.65f, 0.07f));
             iron.Round(Sculpt.At(0, 2.55f, 3), black, 22, new Vector2(0.3f, 0), new Vector2(0.22f, 0.15f), new Vector2(0.21f, 0.55f), new Vector2(0.56f, 1.2f), new Vector2(0.58f, 1.32f), new Vector2(0.4f, 1.55f), new Vector2(0.3f, 1.58f), new Vector2(0.28f, 1.5f), new Vector2(0, 1.3f)); brass.Round(Sculpt.At(0, 3.74f, 3), gold, 22, new Vector2(0.575f, 0), new Vector2(0.6f, 0.05f), new Vector2(0.585f, 0.12f));
@@ -43,7 +43,11 @@ namespace Westward
             // The cowcatcher: bars spread from the middle down to the rails.
             for (int i = -7; i <= 7; i++) { Vector3 a = new Vector3(i * 0.06f, 0.95f, 4.25f), b = new Vector3(i * 0.145f, 0.12f, 5.15f - Mathf.Abs(i) * 0.085f); paint.Box(Matrix4x4.TRS((a + b) / 2, Quaternion.LookRotation(b - a), Vector3.one), new Vector3(0.05f, 0.05f, (b - a).magnitude), red, 0, 0); } for (int s = -1; s <= 1; s += 2) { Vector3 a = new Vector3(0, 0.12f, 5.18f), b = new Vector3(s * 1.05f, 0.12f, 4.5f); paint.Box(Matrix4x4.TRS((a + b) / 2, Quaternion.LookRotation(b - a), Vector3.one), new Vector3(0.07f, 0.07f, (b - a).magnitude), red, 0, 0); }
             Truck(g, 2.9f); foreach (float z in new[] { 0.75f, -1.05f }) foreach (int s in new[] { -1, 1 }) Wheel(g, s * 0.74f, z, 0.78f, 14, red);
-            foreach (int s in new[] { -1, 1 }) { var rod = Shapes.Group("Дышло", g, Vector3.zero); var r = new Sculpt(Kind.Metal, 456); r.Box(Sculpt.At(s * 0.9f, 0.78f, -0.15f), new Vector3(0.05f, 0.12f, 2), "#A8A29A", 0, 0.01f); r.Box(Sculpt.At(s * 0.98f, 0.84f, 1.6f, 4), new Vector3(0.05f, 0.1f, 1.9f), "#A8A29A", 0, 0.01f); r.Put("Дышло", rod); if (s < 0) rodL = rod; else rodR = rod; }
+            foreach (int s in new[] { -1, 1 }) { var rod = Shapes.Group("Дышло", g, Vector3.zero); var r = new Sculpt(Kind.Iron, 456); r.Box(Sculpt.At(s * 0.9f, 0.78f, -0.15f), new Vector3(0.05f, 0.12f, 2), "#A8A29A", 0, 0.01f); r.Box(Sculpt.At(s * 0.98f, 0.84f, 1.6f, 4), new Vector3(0.05f, 0.1f, 1.9f), "#A8A29A", 0, 0.01f); r.Put("Дышло", rod); if (s < 0) rodL = rod; else rodR = rod; }
+            // Rivets along every seam of the boiler and of the smoke box, a belly black with oil, rust that runs from the belts.
+            foreach (var (z, r) in new[] { (-1.55f, 0.72f), (-0.62f, 0.72f), (0.02f, 0.655f), (1.05f, 0.64f), (2.4f, 0.625f), (2.66f, 0.675f), (3.38f, 0.675f) }) for (int i = 0; i < 26; i++) { float a = i * 360f / 26; iron.Box(Sculpt.At(0, 1.95f, z, 0, 0, a) * Sculpt.At(0, r + 0.006f, 0), new Vector3(0.032f, 0.022f, 0.032f), "#4A4643", 0, 0.008f); }
+            for (int i = 0; i < 14; i++) { float a = i * 360f / 14; iron.Box(Sculpt.At(0, 1.95f, 3.5f, 0, 0, a) * Sculpt.At(0, 0.52f, 0), new Vector3(0.045f, 0.045f, 0.06f), "#55504C", 0, 0.01f); } iron.Round(Sculpt.At(0, 1.95f, 3.52f, 90), "#3A3632", 20, new Vector2(0.3f, 0), new Vector2(0.3f, 0.04f), new Vector2(0, 0.06f)); iron.Box(Sculpt.At(0, 1.95f, 3.6f, 0, 0, 35), new Vector3(0.5f, 0.05f, 0.03f), "#6F6A64", 0, 0.01f);
+            foreach (int s in new[] { -1, 1 }) { iron.Post(Sculpt.At(s * 0.78f, 2.35f, 0.6f, 90), 0.02f, 5, "#8A7F72"); foreach (float z in new[] { -1.4f, 0.4f, 2.2f }) iron.Box(Sculpt.At(s * 0.72f, 2.33f, z), new Vector3(0.12f, 0.03f, 0.03f), "#8A7F72", 0, 0); iron.Box(Sculpt.At(s * 0.5f, 1.5f, 3.9f, -40), new Vector3(0.05f, 0.05f, 1), "#3A3632", 0, 0); }
             iron.Put("Котёл", g); brass.Put("Латунь", g); paint.Put("Краска", g); dark.Put("Стекло", g);
         }
 
@@ -55,7 +59,7 @@ namespace Westward
 
         void Wagon(Transform g, float long1, string hex, bool people)
         {
-            var wood = new Sculpt(Kind.Painted, 460 + (int)long1); var dark = new Sculpt(Kind.Plain, 461); var iron = new Sculpt(Kind.Metal, 462); float e = long1 / 2, body = people ? e - 0.8f : e - 0.15f; const float w = 1.22f; const string trim = "#4A2A1E";
+            var wood = new Sculpt(Kind.Painted, 460 + (int)long1); var dark = new Sculpt(Kind.Plain, 461); var iron = new Sculpt(Kind.Iron, 462); float e = long1 / 2, body = people ? e - 0.8f : e - 0.15f; const float w = 1.22f; const string trim = "#4A2A1E";
             iron.Box(Sculpt.At(0, 0.86f, 0), new Vector3(1.9f, 0.18f, long1 - 0.1f), "#2A2B2D"); foreach (int s in new[] { -1, 1 }) iron.Box(Sculpt.At(s * 0.8f, 0.62f, 0), new Vector3(0.05f, 0.05f, long1 * 0.45f), "#2A2B2D", 0, 0);
             foreach (int s in new[] { -1, 1 })
             {
@@ -87,7 +91,7 @@ namespace Westward
             foreach (var (t, r) in wheels) t.localRotation = Quaternion.Euler(rolled / r * Mathf.Rad2Deg, 0, 0); float turn = rolled / 0.78f; var crank = new Vector3(0, Mathf.Cos(turn) * 0.3f, Mathf.Sin(turn) * 0.3f); rodL.localPosition = crank; rodR.localPosition = new Vector3(0, -crank.z, crank.y);
             if (!any) { runs = false; return; }
             // Every stroke throws a cloud, a standing engine only breathes.
-            if ((puff -= dt) > 0 || Mathf.Abs(head) > Edge - 4) return; puff = Mathf.Lerp(0.55f, 0.13f, speed / Fast); Bits.Smoke(transform, new Vector3(head - 1.7f, Town.High(head, line) + Rail + 4.15f, line), speed > 1 ? 1.5f : 0.8f);
+            if ((puff -= dt) > 0 || Mathf.Abs(head) > Edge - 4) return; puff = Mathf.Lerp(0.17f, 0.07f, speed / Fast); Bits.Smoke(transform, new Vector3(head - 1.7f, Town.High(head, line) + Rail + 4.15f, line), (speed > 1 ? 2.7f : 1.7f) * Random.Range(0.8f, 1.15f), Kind.Soot, speed > 1 ? 1.25f : 1);
             if (speed < 4 && Random.value < 0.35f) foreach (int s in new[] { -1, 1 }) Bits.Smoke(transform, new Vector3(head - 1.9f, Rail + 0.7f, line + s * 1.2f), 0.5f);
         }
     }

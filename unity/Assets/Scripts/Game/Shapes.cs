@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Westward
 {
     /// <summary>What a thing is made of. Every kind has its own painted material in Resources/Look.</summary>
-    public enum Kind { Plain, Wood, Bark, Stone, Brick, Leaf, Cloth, Metal, Glow, Ground, Water, Mud, Smoke, Skin, Hair, Leather, Soaked, Face, Planks, Rubble, Sprig, Marble, Fur, Feather, Peel, Tips, Burlap, Clay, Printed, Canvas, Hide, Painted, Rotten, Coat, Wool, Denim, Flowered, Checked, Striped, Boots }
+    public enum Kind { Plain, Wood, Bark, Stone, Brick, Leaf, Cloth, Metal, Glow, Ground, Water, Mud, Smoke, Skin, Hair, Leather, Soaked, Face, Planks, Rubble, Sprig, Marble, Fur, Feather, Peel, Tips, Burlap, Clay, Printed, Canvas, Hide, Painted, Rotten, Coat, Wool, Denim, Flowered, Checked, Striped, Boots, Old, OldBrick, Flesh, Soot, Iron, Meat }
 
     /// <summary>Single parts of the yard. Bigger things are put together by Sculpt.</summary>
     public static class Shapes

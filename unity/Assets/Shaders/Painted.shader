@@ -42,7 +42,7 @@ Shader "Westward/Painted"
         #pragma target 3.5
         #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_FACE _SURFACE_HAIR
         #pragma shader_feature_local _ _PHOTO _ROCK _FUR _SPRIG _TIPS
-        #pragma shader_feature_local _ _DEEP _AGED _SIGN _ROT
+        #pragma shader_feature_local _ _DEEP _AGED _SIGN _ROT _WEAR
         #if defined(_TIPS)
             #define _FUR 1
         #endif
@@ -252,7 +252,7 @@ Shader "Westward/Painted"
                         if (i.world.z > 300)
                         {
                             // The street of the town: red clay, cut by many wheels and hoofs. The low places are still wet after the rain.
-                            float middle = abs(i.land.x), wander = (mid - 0.5) * 1.6; half road = 1 - smoothstep(2.9, 5.1, middle + wander + (fine - 0.5)), low = Tex(g / 9.7 + 0.31).r * 0.6 + Tex(g.yx / 4.1).r * 0.4;
+                            float middle = abs(i.land.x), wander = (mid - 0.5) * 1.6; half road = 1 - smoothstep(2.2, 3.9, middle + wander + (fine - 0.5)), low = Tex(g / 9.7 + 0.31).r * 0.6 + Tex(g.yx / 4.1).r * 0.4;
                             half3 clay = lerp(S(140, 94, 66), S(178, 128, 92), big * 0.5 + mid * 0.5) * lerp(0.8, 1.15, fine); clay = lerp(clay, clay * dot(e1 + e2, half3(0.5, 0.5, 0.5)) / dot(_Mean.rgb, half3(1, 1, 1)), 0.7) * lerp(0.75, 1.1, arm.r);
                             float w1 = middle + drift * 1.3, r1 = abs(w1 - 0.66 - drift2), r2 = abs(w1 - 1.72 + drift2 * 1.6);
                             float cut = max(max(1 - smoothstep(0.05, 0.23, r1), 0.4 * (1 - smoothstep(0.04, 0.2, r2)) * smoothstep(0.48, 0.6, big)), 0) * road * smoothstep(0.3, 0.5, worn + 0.06);
@@ -335,10 +335,27 @@ Shader "Westward/Painted"
                         float2 sp = i.uv / float2(0.34, 0.24), c0 = floor(sp), q0 = (frac(sp) - 0.5 - (float2(Hash(c0), Hash(c0 + 5.3)) - 0.5) * 0.4) * float2(0.34, 0.24); float size0 = Hash(c0 + 9.1), rag = Tex(i.uv / 0.31).r - 0.5;
                         q0.x *= q0.x > 0 ? 0.45 : 1; float far0 = length(q0) + rag * 0.045; half white0 = (1 - smoothstep(0.012, 0.022, far0 - 0.022 * size0)) * step(0.62, size0) * up, core = smoothstep(0.02, 0.0, far0) * step(0.8, size0); // a splash that ran down the board
                         white0 = max(white0, smoothstep(0.69, 0.73, Tex(i.uv / 0.47 + 0.3).r) * up * 0.7); paint = lerp(paint, lerp(S(196, 190, 174), S(122, 114, 92), core), white0 * (0.6 + 0.3 * photo.g / _Mean.g * 0.5));
+                    #elif defined(_WEAR)
+                        // A house that nobody has painted for years: bare grey wood where the rain beats, black rot at the foot and under the eaves, moss in the damp, rusty streaks. _Worn: a brick wall with soot, salt and moss.
+                        half4 wet4 = Deep(i.world, n, i.uv, 0); float high0 = i.world.y - (smoothstep(21.5, 26, i.world.z - 600) * 3 + smoothstep(43, 48, i.world.z - 600) * 2.6 + smoothstep(64, 90, i.world.z - 600) * 5.4), side0 = i.world.x * smooth1.z - i.world.z * smooth1.x; float2 at0 = float2(side0, high0) + i.world.zx * 0.021;
+                        half up = smoothstep(0.25, 0.6, smooth1.y), wall0 = 1 - abs(smooth1.y), big0 = Tex(at0 / 5.7 + 0.13).r, mid0 = Tex(at0 / 1.7 + 0.61).r, run0 = Tex(float2(side0 / 0.8, high0 / 6.5)).r, lum = dot(photo, half3(0.3, 0.6, 0.1)) / dot(_Mean.rgb, half3(0.3, 0.6, 0.1));
+                        half low0 = exp(-max(0, high0) * 1.15), grain0 = Tex(float2(i.uv.x / 3.7, i.uv.y / 0.8) + 0.37).r, spot0 = lerp(big0 * 0.5 + grain0 * 0.5, big0 * 0.5 + mid0 * 0.5, _Worn), clean0 = lerp(1, saturate(dot(i.color.rgb, half3(1, 1, 1)) * 3.5 - 0.15), _Worn);
+                        half gone0 = smoothstep(0.5, 0.6, spot0 + (lum - 1) * 0.03 + low0 * 0.07 + (run0 - 0.5) * 0.2) * _Aged * clean0; half3 bare0 = _Worn > 0.5 ? lerp(paint * 1.2, S(206, 190, 168), 0.42) : photo / _Mean.rgb * S(134, 120, 102) * lerp(0.6, 1, arm.r);
+                        paint = lerp(paint, bare0, gone0 * lerp(0.82, 0.6, _Worn)); paint *= 1 - 0.35 * gone0 * (1 - gone0) * 2; // the lip of the paint
+                        half rot0 = smoothstep(0.5, 0.68, mid0 * 0.45 + wet4.b * 0.1 + low0 * 0.55 * (0.4 + big0) + run0 * 0.3) * wall0; paint = lerp(paint, paint * half3(0.34, 0.33, 0.3), rot0 * 0.85);
+                        half drip0 = smoothstep(0.53, 0.68, run0) * smoothstep(0.38, 0.6, big0) * wall0; paint *= lerp(half3(1, 1, 1), half3(0.5, 0.43, 0.36), drip0 * 0.8);
+                        half moss = smoothstep(0.6, 0.72, wet4.a * 0.75 + (arm.r - 0.7) * 0.2 + up * ((big0 - 0.5) * 0.9 + (mid0 - 0.5) * 0.4 + 0.07) + wall0 * (low0 * 0.42 - 0.08 + (mid0 - 0.5) * 0.3)) * max(up, wall0) * clean0;
+                        half3 green1 = lerp(S(58, 62, 30), S(122, 122, 58), saturate(wet4.r * 0.6 + wet4.b * 0.6 - 0.1)) * lerp(0.5, 1, wet4.b); paint = lerp(paint, green1, moss * 0.85); UNITY_BRANCH if (moss > 0.03 && distance(i.world, _WorldSpaceCameraPos) < 45) n = normalize(lerp(n, Turned(i.world, smooth1, i.uv, half3((wet4.rg * 2 - 1) * 1.1, 1)), moss * 0.9));
+                        half black0 = smoothstep(0.4, 0.2, wet4.a) * (0.12 + 0.88 * up); paint *= lerp(1, 0.42, black0 * 0.8); rough = lerp(rough, 1, max(moss, gone0));
                     #endif
                     // dirt: splashes from the ground, water streaks down the walls, pale dust on what lies flat
                     #if !defined(_SIGN)
-                    float side = i.world.x * smooth1.z - i.world.z * smooth1.x; half spots = Tex(float2(side, i.world.y) / 2.7 + i.world.xz * 0.03).r, streak = Tex(float2(side / 1.3, i.world.y / 9)).r, old = Tex(float2(side, i.world.y) / 11 + 0.2).r;
+                    float side = i.world.x * smooth1.z - i.world.z * smooth1.x;
+                    #if defined(_WEAR)
+                    half spots = mid0, streak = run0, old = big0; // the same spots serve twice
+                    #else
+                    half spots = Tex(float2(side, i.world.y) / 2.7 + i.world.xz * 0.03).r, streak = Tex(float2(side / 1.3, i.world.y / 9)).r, old = Tex(float2(side, i.world.y) / 11 + 0.2).r;
+                    #endif
                     half wall = 1 - abs(smooth1.y), mud = 1 - smoothstep(0.05, 0.95, i.world.y + (spots - 0.5) * 1.5);
                     paint *= lerp(1, lerp(1, 0.5, smoothstep(0.5, 0.7, streak)) * lerp(1.15, 0.72, smoothstep(0.38, 0.64, old)), _Grime * wall);
                     paint = lerp(paint, S(122, 94, 68) * (0.6 + spots * 0.8), mud * 0.72 * _Grime * _Foot * wall);

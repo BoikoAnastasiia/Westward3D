@@ -104,6 +104,13 @@ def duck():
     weave('Duck', h, tone, 1.0)
 
 
+def goose():
+    """Кожа ощипанной птицы и мясо вблизи: бугорки от перьев, тонкие волокна."""
+    bumps = np.clip(noise(171, 34, 60) - 0.9, 0, None)
+    grain = noise(172, 60, 260, 3) * 0.12 + noise(173, 8, 30) * 0.2
+    weave('Goose', bumps * 1.1 + grain, bumps * 0.06 + grain * 0.16 - np.clip(noise(174, 40, 80) - 2.4, 0, 1) * 0.3, 1.1)
+
+
 def wool():
     """Сукно: косое плетение почти скрыто ворсом, среди волокон светлые и тёмные."""
     twill = np.sin(2 * np.pi * (X * 96 + Y * 96 + noise(121, 2, 8) * 0.12))
@@ -138,6 +145,16 @@ def prints():
     thread = 0.5 + plain(256, 0.03, 142)[1] * 0.5
     for name, m in (('PrintFlowers', mask * 0.8), ('PrintCheck', (band(X, 16) + band(Y, 16)) * 0.33), ('PrintStripe', np.maximum(thin(Y, 16, 0.1) * 0.62, thin(Y + 0.012, 16, 0.02) * 0.5))):
         write(name, np.stack([thread, m, m * 0, m * 0 + 1], -1))
+
+
+def meat():
+    """Сырое мясо: красные волокна, в зелёном — прожилки жира разной толщины."""
+    wave = warp(noise(181, 3, 9, 2.2), noise(182, 2, 5) * 22, noise(183, 2, 5) * 22)
+    thick = line(wave, 0.1) * np.clip(noise(184, 1, 4) * 0.8 + 0.5, 0, 1)
+    thin = line(warp(noise(185, 9, 26, 2), noise(182, 2, 5) * 14, noise(183, 2, 5) * 14), 0.1) * np.clip(noise(186, 2, 6) * 0.9 + 0.2, 0, 1)
+    fibre = 0.5 + noise(187, 12, 120, 9) * 0.1 + noise(188, 2, 8) * 0.12
+    m = np.clip(np.maximum(thick, thin * 0.75), 0, 1)
+    write('PrintMeat', np.stack([np.clip(fibre, 0.1, 0.95), m * 0.85, m * 0, m * 0 + 1], -1))
 
 
 def hide():
@@ -215,6 +232,6 @@ def kerchief():
     write('Kerchief', np.stack([v, g, v, np.ones_like(g)], -1))
 
 
-for make in (hide, boot, paint, moss, coat, kerchief, cotton, duck, wool, easy, prints):
+for make in (hide, boot, paint, moss, coat, kerchief, cotton, duck, wool, goose, meat, easy, prints):
     if len(sys.argv) < 2 or '--' not in sys.argv or make.__name__ in sys.argv:
         make()

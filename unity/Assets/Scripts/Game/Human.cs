@@ -189,7 +189,7 @@ namespace Westward
             }
             if (dress && outfit.Head == "bonnet") Bonnet(Bones.Head, "#EFE6D4", heaps, Id("Head"), place[Id("Head")]);
             if (round) Bowler(joints[Id("Hat")], felt, place[Id("Hat")], paint["hat"]);
-            Coarse.Add(root, all, 17, 0.017f, 0.032f, 0.011f);
+            Coarse.Add(root, all, 17, 0.017f, 0.042f, 0.011f);
             var touch = new MaterialPropertyBlock();
             Bones.Moved = () => { touch.SetVectorArray("_Press", Bones.Press); foreach (var r in skins) r.SetPropertyBlock(touch); };
         }

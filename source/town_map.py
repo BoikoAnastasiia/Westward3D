@@ -7,22 +7,22 @@ from pathlib import Path
 MAIN, HILL, TOP = 9.5, 35, 54.5   # фасады главной, верхней и дальней улицы
 ROWS = [
     (MAIN, -60.2, [('home2', 'Дом', 7.5, 9, 1, 'porch', 'home'), 2.5, ('home3', 'Дом', 7, 9, 2, 'balcony', 'home'), 3.2,
-                   ('smith', 'Кузница', 8.5, 9, 1, '', 'open'), ('carpenter', 'Плотник', 7.5, 9, 1, '', 'open'), ('mason', 'Каменщик', 7, 9, 1, '', 'open'), 3.2,
+                   ('smith', 'Кузница', 8, 9, 1, '', 'open'), ('carpenter', 'Плотник', 7, 9, 1, '', 'open'), 1.4, ('mason', 'Каменщик', 6.6, 9, 1, '', 'open'), 3.2,
                    ('grocery', 'Гаскиллы, еда', 7.5, 9, 1, 'porch', 'open'), ('hotel', 'Отель и дилижансы', 12, 9, 2, 'balcony', 'later'), ('saloon', 'Салун Джо', 9, 9, 2, 'balcony', 'open'), 3.2,
-                   ('bank', 'Банк', 8, 9, 2, '', 'open'), ('chemist', 'Аптека', 6.5, 9, 1, 'porch', 'open'), ('guns', 'Оружие', 6.5, 9, 1, 'porch', 'open'), 3.2,
+                   ('bank', 'Банк', 8, 9, 2, '', 'open'), 1.2, ('chemist', 'Аптека', 5.9, 9, 1, 'porch', 'open'), ('guns', 'Оружие', 5.9, 9, 1, 'porch', 'open'), 3.2,
                    ('home4', 'Дом', 7.5, 9, 2, 'balcony', 'home'), 2.5, ('home1', 'Дом', 7.5, 9, 1, 'porch', 'home')]),
     (HILL, -68.0, [('home1', 'Дом', 7, 8, 1, 'porch', 'home'), 3, ('home4', 'Дом', 7.5, 8, 2, 'balcony', 'home'), 6, ('ruin', 'Сгоревший дом', 8, 7, 1, '', 'ruin'), 6,
                    ('tanner', 'Кожи Ортеги', 7.5, 7, 1, 'porch', 'open'), ('books', 'Книги', 7, 7, 2, '', 'later'), ('post', 'Почта', 6.5, 7, 1, 'porch', 'later'), 5,
-                   ('church', 'Церковь', 9, 13, 1, '', 'open'), 5, ('sweets', 'Сладости', 6.5, 7, 1, 'porch', 'later'), ('doctor', 'Доктор', 7, 7, 2, 'balcony', 'later'), ('sheriff', 'Шериф', 7, 7, 1, 'porch', 'later'), 3.5,
+                   ('church', 'Церковь', 9, 13, 1, '', 'open'), 5, ('sweets', 'Сладости', 6.1, 7, 1, 'porch', 'later'), ('doctor', 'Доктор', 6.7, 7, 2, 'balcony', 'later'), 1.3, ('sheriff', 'Шериф', 6.4, 7, 1, 'porch', 'later'), 3.5,
                    ('home3', 'Дом', 7.5, 7, 2, 'balcony', 'home'), 3, ('home2', 'Дом', 7, 7, 1, 'porch', 'home'), 3, ('home1', 'Дом', 7.5, 7, 1, 'porch', 'home'), 3, ('home2', 'Дом', 7, 7, 1, 'porch', 'home')]),
     (TOP, -62.0, [('hut1', 'Дом', 6.5, 6, 1, '', 'home'), 5, ('hut2', 'Дом', 6, 6, 1, '', 'home'), 6, ('hut3', 'Дом', 6.5, 6, 1, '', 'home'), 5, ('hut1', 'Дом', 6, 6, 1, '', 'home'), 6, ('hut2', 'Дом', 6.5, 6, 1, '', 'home'), 7,
-                  ('hut3', 'Дом', 6, 6, 1, '', 'home'), 5.5, ('school', 'Школа', 8, 9, 1, '', 'later'), 6, ('hut1', 'Дом', 6.5, 6, 1, '', 'home'), 5, ('hut3', 'Дом', 6, 6, 1, '', 'home'), 5, ('hut2', 'Дом', 6.5, 6, 1, '', 'home'), 5, ('hut1', 'Дом', 6, 6, 1, '', 'home')]),
+                  ('hut3', 'Дом', 6, 6, 1, '', 'home'), 5.5, ('school', 'Школа', 8, 9, 1, '', 'open'), 6, ('hut1', 'Дом', 6.5, 6, 1, '', 'home'), 5, ('hut3', 'Дом', 6, 6, 1, '', 'home'), 5, ('hut2', 'Дом', 6.5, 6, 1, '', 'home'), 5, ('hut1', 'Дом', 6, 6, 1, '', 'home')]),
 ]
 # низкий ближний край: он не закрывает улицу
 NEAR = [('hay', 'Сеновал', -57, -17.5, 8, 8, 'yard'), ('stable', 'Конюшня', -43, -17.5, 13, 9, 'yard'), ('paddock', 'Загон', -29.5, -17, 11, 9, 'yard'), ('market', 'Большой базар', -6.5, -14, 30, 11, 'open'), ('well', 'Колодец', 14.2, -12.5, 3, 3, 'yard'),
         ('station', 'Станция', 30, -17, 15, 6, 'later'), ('tank', 'Водокачка', 44, -18.5, 4, 4, 'yard'), ('depot', 'Склад грузов', 54, -17.5, 10, 7, 'yard')]
 TRACK = -25.5
-STREETS = [(0, 15), (29, 6), (50, 4.6)]  # середина и ширина
+STREETS = [(0, 6.6), (29, 6), (50, 4.6)]  # середина и ширина
 LANES = [(-41.6, 3, 7, 29), (-15.4, 3, 7, 29), (16.3, 3, 7, 29), (40.5, 3, 7, 29), (-7, 3, 29, 50), (31.8, 3, 29, 50)]  # проходы между улицами: x, ширина, от z, до z
 RISE = ((21.5, 0), (26, 3), (43, 3), (48, 5.6), (64, 5.6), (90, 11))  # холм за главной улицей
 COLOUR = {'open': '#D98E5F', 'later': '#8FA6B8', 'home': '#D8C79E', 'yard': '#A9B58A', 'ruin': '#6B5F57'}
@@ -59,7 +59,7 @@ def main():
         out.append(f'<rect x="0" y="{py(z + wide / 2)}" width="{wide1}" height="{wide * k}" fill="#B98A62"/>')
     for x, wide, a, b in LANES:
         out.append(f'<rect x="{px(x - wide / 2)}" y="{py(b)}" width="{wide * k}" height="{(b - a) * k}" fill="#B98A62"/>')
-    for name, z, size in (('Главная улица, 15 м', -0.6, 18), ('Верхняя улица', 28.5, 13), ('Дальняя улица', 49.5, 13)):
+    for name, z, size in (('Главная улица, 6,6 м', -0.6, 18), ('Верхняя улица', 28.5, 13), ('Дальняя улица', 49.5, 13)):
         out.append(f'<text x="{px(-58 if size < 18 else 0)}" y="{py(z)}" fill="#fff" font-size="{size}">{name}</text>')
     out.append(f'<path d="M0 {py(TRACK)} H{wide1}" stroke="#4A4A4A" stroke-width="10" stroke-dasharray="4 8"/><path d="M0 {py(TRACK) - 4} H{wide1} M0 {py(TRACK) + 4} H{wide1}" stroke="#333" stroke-width="1.6"/>')
     def box(name, x, z, wide, deep, kind, two=False):

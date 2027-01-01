@@ -34,12 +34,17 @@ namespace Westward
         }
 
         static float Noise(float x, float z, float size) => Mathf.PerlinNoise(x / size + 61, z / size + 37) - 0.5f;
-        /// <summary>Metres from the middle of the nearest track of wheels: two on the main street, one on each of the others.</summary>
-        static float ToStreet(float x, float z) { float best = 99; foreach (var s in Plan.streets) { float d = Mathf.Abs(z - s.z); best = Mathf.Min(best, s.wide > 10 ? Mathf.Abs(d - 3) : d + Mathf.Max(0, d - 1) * 0.6f); } return best; }
+        /// <summary>Metres from the middle of the nearest track of wheels: one on every street.</summary>
+        static float ToStreet(float x, float z) { float best = 99; foreach (var s in Plan.streets) { float d = Mathf.Abs(z - s.z - (s.z == 0 ? Bend(x) : 0)); best = Mathf.Min(best, s.z == 0 ? d : d + Mathf.Max(0, d - 1) * 0.6f); } return best; }
+        /// <summary>Nobody has drawn the main street with a ruler: it winds a little between the houses.</summary>
+        static float Bend(float x) => 0.85f * Mathf.Sin(x / 15) + 0.4f * Mathf.Sin(x / 6.7f + 1);
         /// <summary>Metres from the trodden earth: the streets, the lanes between them, the market, the station. Below zero on it.</summary>
         static float Bare(float x, float z)
         {
-            float best = 99; foreach (var s in Plan.streets) best = Mathf.Min(best, Mathf.Abs(z - s.z) - s.wide / 2 + 0.3f); best += Noise(x, z, 4.5f) * 1.6f;
+            float best = 99; foreach (var s in Plan.streets) best = Mathf.Min(best, Mathf.Abs(z - s.z - (s.z == 0 ? Bend(x) : 0)) - s.wide / 2 + 0.3f); best += Noise(x, z, 4.5f) * 1.6f;
+            // A path from the road to every door, and the earth under the tied horses.
+            foreach (var h in Plan.houses) { float dx = Mathf.Abs(x - h.x); if (dx < 7 && z < h.z + 1 && z > h.z - 10) best = Mathf.Min(best, Mathf.Min(Mathf.Max(dx - 0.85f, h.z < 20 ? 0 : h.z - 7 - z), Mathf.Max(dx - h.wide / 2 + 0.6f, h.z - 2.9f - z)) + Noise(x, z, 1.9f) * 1.3f); }
+            foreach (var (at, _) in rails) { float dx = x - at.x, dz = z - at.z + (at.z > 0 ? 1.2f : -1.2f); if (dx * dx + dz * dz < 30) best = Mathf.Min(best, Mathf.Sqrt(dx * dx + dz * dz) - 1.9f + Noise(x, z, 1.9f)); }
             foreach (var l in Plan.lanes) best = Mathf.Min(best, Mathf.Max(Mathf.Abs(x - l.x) - l.wide / 2 + 0.2f, Mathf.Max(l.a - z, z - l.b)) + Noise(x, z, 1.7f) * 0.8f);
             foreach (var n in Plan.near) { float more = n.id == "market" ? 1.6f : n.id == "station" ? 2.5f : n.id == "paddock" ? 0.4f : 1.2f; best = Mathf.Min(best, Mathf.Max(Mathf.Abs(x - n.x) - n.wide / 2, Mathf.Abs(z - n.z) - n.deep / 2) - more + Noise(x, z, 3.1f) * 2); }
             return Mathf.Min(best, Mathf.Abs(z - Plan.track) - 2.2f + Noise(x, z, 2.3f));

@@ -141,13 +141,13 @@ namespace Westward
             }
         }
 
-        public static void Smoke(Transform parent, Vector3 at, float size = 1)
+        public static void Smoke(Transform parent, Vector3 at, float size = 1, Kind kind = Kind.Smoke, float up = 0.85f)
         {
             if (!puff) puff = new Mesh { name = "Дым", vertices = new[] { new Vector3(-0.5f, -0.5f), new Vector3(-0.5f, 0.5f), new Vector3(0.5f, 0.5f), new Vector3(0.5f, -0.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 2) };
-            var go = Shapes.Put("Дым", parent, puff, Kind.Smoke);
+            var go = Shapes.Put("Дым", parent, puff, kind);
             go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var b = go.AddComponent<Bits>(); go.transform.localPosition = at; go.transform.localScale = Vector3.zero;
-            b.speed = new Vector3(0.5f + Random.Range(-0.1f, 0.1f), 0.85f, 0.15f); b.life = 5; b.rises = true; b.big = size;
+            b.speed = new Vector3(0.5f + Random.Range(-0.1f, 0.1f), up * Random.Range(0.9f, 1.1f), 0.15f); b.life = 5; b.rises = true; b.big = size;
         }
 
         void Update()

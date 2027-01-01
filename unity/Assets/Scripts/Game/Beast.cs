@@ -81,6 +81,17 @@ namespace Westward
             return far;
         }
 
+        static readonly Dictionary<string, Mesh> still = new Dictionary<string, Mesh>();
+        /// <summary>A dead one that hangs or lies in a shop: one mesh without bones, its sheet is wound around it.</summary>
+        public static Mesh Still(string name, int coat)
+        {
+            string key = name + coat; if (still.TryGetValue(key, out var mesh) && mesh) return mesh; var m = Read(name); coat %= m.Coats.Length;
+            var p = new List<Vector3>(m.P); var n = new List<Vector3>(m.N); var c = new List<Color>(); var u = new List<Vector2>(); var t = new List<int>(m.T); const float round = 0.09f;
+            for (int i = 0; i < p.Count; i++) { var q = ((Color)m.Coats[coat][i]).linear; q.a = 0; c.Add(q); u.Add(new Vector2(Mathf.Atan2(p[i].x, p[i].z) * round, p[i].y)); }
+            // Where the sheet meets itself the points are doubled.
+            var twin = new Dictionary<int, int>(); for (int i = 0; i < t.Count; i += 3) { float most = Mathf.Max(u[t[i]].x, Mathf.Max(u[t[i + 1]].x, u[t[i + 2]].x)); for (int k = 0; k < 3; k++) { int a = t[i + k]; if (most - u[a].x < round * Mathf.PI) continue; if (!twin.TryGetValue(a, out int b)) { b = p.Count; twin[a] = b; p.Add(p[a]); n.Add(n[a]); c.Add(c[a]); u.Add(u[a] + new Vector2(round * 2 * Mathf.PI, 0)); } t[i + k] = b; } }
+            mesh = new Mesh { name = key }; mesh.SetVertices(p); mesh.SetNormals(n); mesh.SetColors(c); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); return still[key] = mesh;
+        }
         static Model Read(string name)
         {
             if (models.TryGetValue(name, out var m)) return m;
