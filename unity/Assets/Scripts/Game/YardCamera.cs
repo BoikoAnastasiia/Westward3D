@@ -27,9 +27,9 @@ namespace Westward
         [System.NonSerialized] public bool Town;
         public void ResetView()
         {
-            Follow = null; Turn = Town ? -14 : -28; Tilt = Town ? 33 : 40; Distance = Town ? 57 : 58; Look = Town ? Westward.Town.At + new Vector3(0, 0, 3) : new Vector3(5.6f, 0, 2.8f);
+            Follow = null; Turn = Town ? -14 : -28; Tilt = Town ? 31 : 40; Distance = Town ? 50 : 58; Look = Town ? Westward.Town.At + new Vector3(0, 0, 5) : new Vector3(5.6f, 0, 2.8f);
         }
-        float Most => High ? 175 : Town ? 66 : 90;
+        float Most => High ? 175 : Town ? 50 : 90;
 
         void Update()
         {
@@ -73,7 +73,7 @@ namespace Westward
                 var man = Follow.GetComponent<Walker>(); var aim = man ? Vector3.Lerp(man.Face1, man.Chest1, Mathf.InverseLerp(2, 6, Distance)) : Follow.position + Vector3.up;
                 Look = aim; chest = Mathf.Max(0.25f, aim.y - Mathf.Max(0, Land.Height(aim.x, aim.z)));
             }
-            Tilt = Mathf.Clamp(Tilt, Follow ? 2 : 12, 75); Distance = Mathf.Clamp(Distance, Follow ? 1.8f : 4, Most);
+            Tilt = Mathf.Clamp(Tilt, Follow ? 2 : Town ? 16 : 12, 75); Distance = Mathf.Clamp(Distance, Follow ? 1.8f : 4, Most);
             Look = Town ? Westward.Town.At + new Vector3(Mathf.Clamp(Look.x, -24, 24), 0, Mathf.Clamp(Look.z - Westward.Town.At.z, -16, 18)) : new Vector3(Mathf.Clamp(Look.x, -62, 46), 0, Mathf.Clamp(Look.z, -66, 44));
             float k = 1 - Mathf.Exp(-10 * dt);
             turn = Mathf.Lerp(turn, Turn, k); tilt = Mathf.Lerp(tilt, Tilt, k);

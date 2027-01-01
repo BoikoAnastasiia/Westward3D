@@ -45,6 +45,14 @@ Shader "Westward/Water"
                 half3 m = lerp(one, two, mix1); return half3(m.xy * 2 - 1, m.z);
             }
 
+            /// The middle runs quicker than the edges. One picture would be pulled into long stripes in a few minutes, so here too two copies take turns.
+            float Silt(float2 p, float speed, float t)
+            {
+                const float turn = 9; float a = frac(t / turn), b = frac(t / turn + 0.5), sum = 0;
+                float2 one = (p - float2((a - 0.5) * turn * speed, 0)) * float2(0.4, 0.75) + fmod(floor(t / turn), 50) * float2(3.7, 1.9), two = (p - float2((b - 0.5) * turn * speed, 0)) * float2(0.4, 0.75) + fmod(floor(t / turn + 0.5), 50) * float2(3.7, 1.9) + 11;
+                return lerp(Clouds(one + Puff(one * 1.7 + 5) * 0.9), Clouds(two + Puff(two * 1.7 + 5) * 0.9), smoothstep(0, 1, abs(a * 2 - 1)));
+            }
+
             half4 Frag(Drawn i) : SV_Target
             {
                 float2 screen = GetNormalizedScreenSpaceUV(i.clip); float3 eye = _WorldSpaceCameraPos - i.world; float far = length(eye); eye /= far;
@@ -65,7 +73,7 @@ Shader "Westward/Water"
                 half net = min(SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, c1 + float2(t * 0.05, t * 0.03)).b, SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, c1 * 0.83 - float2(t * 0.04, t * 0.06) + 0.4).b);
                 under *= 0.8 + pow(net, 5) * lerp(2, 2.6, _Mud) * shade * saturate(deep * 6) * exp(-deep * 1.2) * saturate(sun.color.r);
                 // The miners wash their gold higher up: clouds of ochre silt are carried by the current, grains of gold lie on the bed.
-                float2 drift = (i.uv - float2(t * speed * 0.55, 0)) * float2(0.28, 0.75); half silt = _Mud * smoothstep(0.36, 0.86, Clouds(drift + Puff(drift * 1.7 + 5) * 0.9)) * (0.35 + 0.65 * saturate(deep * 3));
+                half silt = _Mud * smoothstep(0.36, 0.86, Silt(i.uv, speed * 0.55, t)) * (0.35 + 0.65 * saturate(deep * 3));
                 float2 grain = bed2.xz * 9, cell = floor(grain); half fleck = step(0.93, Hash(cell + 0.7)) * smoothstep(0.34, 0.1, length(frac(grain) - 0.5 - (Hash(cell) - 0.5) * 0.5)) * pow(0.5 + 0.5 * sin(t * (1 + 2 * Hash(cell + 3)) + Hash(cell + 9) * 40 + eye.x * 30), 6);
                 under += _Mud * fleck * half3(2.6, 1.7, 0.45) * (0.25 + shade) * saturate(sun.color.r) * saturate(1 - far / 60);
                 half3 left = exp(-through * lerp(half3(1.5, 0.7, 1.0), half3(0.9, 1.7, 3.6) + silt * 4.5, _Mud)), body = lerp(half3(0.045, 0.115, 0.095), lerp(half3(0.15, 0.09, 0.035), half3(0.42, 0.27, 0.13), silt), _Mud) * (sun.color * 0.55 * (0.35 + 0.65 * shade) + SampleSH(half3(0, 1, 0)) * 0.8);

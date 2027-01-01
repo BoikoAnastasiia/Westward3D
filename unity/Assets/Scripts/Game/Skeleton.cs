@@ -63,13 +63,14 @@ namespace Westward
             soft = now ? 1 : 1 - Mathf.Exp(-speed * dt); at = 0;
             Hips.localPosition = Vector3.up * rise + Ease(p.At) * big; Hips.localRotation = Quaternion.Euler(Ease(p.Hips));
             Torso.localRotation = Quaternion.Euler(Ease(p.Torso)); Chest.localRotation = Quaternion.Euler(Ease(p.Chest)); Neck.localRotation = Quaternion.Euler(Ease(p.Neck)); Head.localRotation = Quaternion.Euler(Ease(p.Head)); Hat.localRotation = Quaternion.Euler(Ease(p.Hat));
-            Legs(Easy(p.FootL), Easy(p.FootR));
+            Legs(Easy(p.FootL), Easy(p.FootR), now, dt);
             Hold(p); Reach(sides[0], p.ArmL); Reach(sides[1], p.ArmR); Touch();
         }
 
         Foot Easy(Foot f) => new Foot { At = Ease(f.At), Knee = Ease(f.Knee), Roll = Ease(f.Roll), Yaw = Ease(f.Yaw) };
 
-        void Legs(Foot l, Foot r)
+        float sag;
+        void Legs(Foot l, Foot r, bool now, float dt)
         {
             var feet = new[] { l, r }; var ankles = new Vector3[2]; var turns = new Quaternion[2];
             for (int i = 0; i < 2; i++)
@@ -77,12 +78,14 @@ namespace Westward
                 var s = sides[i]; var f = feet[i]; var yaw = Quaternion.Euler(0, f.Yaw, 0); turns[i] = yaw * Quaternion.Euler(f.Roll, 0, 0);
                 float pivot = f.Roll > 0 ? s.Ball : -s.Heel; ankles[i] = f.At * big + yaw * Vector3.forward * pivot + turns[i] * new Vector3(0, s.Ankle, -pivot);
             }
-            // Hips come down when a foot is too far.
+            // Hips come down when a foot is too far, but softly: at every step they must not fall and jump up again.
+            float need = 0;
             for (int i = 0; i < 2; i++)
             {
                 var s = sides[i]; var hip = Place(s.Leg); var way = ankles[i] - hip; float most = (s.Thigh + s.Calf) * 0.997f, flat = way.x * way.x + way.z * way.z;
-                if (way.sqrMagnitude > most * most && flat < most * most && way.y < 0) Hips.localPosition += Vector3.up * (-Mathf.Sqrt(most * most - flat) - way.y);
+                if (way.sqrMagnitude > most * most && flat < most * most && way.y < 0) need = Mathf.Max(need, -way.y - Mathf.Sqrt(most * most - flat));
             }
+            sag = now ? need : Mathf.Lerp(sag, need, 1 - Mathf.Exp(-(need > sag ? 16 : 5) * dt)); Hips.localPosition += Vector3.down * sag;
             for (int i = 0; i < 2; i++)
             {
                 var s = sides[i]; var hip = Place(s.Leg); var (upper, lower) = Bend(hip, ankles[i], s.Thigh, s.Calf, Quaternion.Euler(0, feet[i].Yaw * 0.6f, 0) * feet[i].Knee, false);

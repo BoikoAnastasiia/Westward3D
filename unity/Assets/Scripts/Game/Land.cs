@@ -12,7 +12,7 @@ namespace Westward
             new Vector3(36.5f, 0, -47), new Vector3(38, 0, -66), new Vector3(34, 0, -94));
         static readonly List<Vector3>[] paths =
         {
-            Shapes.Smooth(new Vector3(-1.4f, 0, -5.2f), new Vector3(4.4f, 0, -2.9f), new Vector3(9.8f, 0, 1), new Vector3(12, 0, 8), new Vector3(12, 0, 22), new Vector3(14.5f, 0, 34), new Vector3(13, 0, 48), new Vector3(15, 0, 74)),
+            Shapes.Smooth(new Vector3(-1.4f, 0, -5.2f), new Vector3(4.4f, 0, -2.9f), new Vector3(9.8f, 0, 1), new Vector3(12, 0, 8), new Vector3(12, 0, 22), new Vector3(14.5f, 0, 34), new Vector3(13, 0, 46), new Vector3(13, 0, 53)),
             Shapes.Smooth(new Vector3(-9, 0, -1.9f), new Vector3(-4.2f, 0, -2.6f), new Vector3(-0.8f, 0, -6.4f), new Vector3(0.2f, 0, -11), new Vector3(0.6f, 0, -16), new Vector3(2.4f, 0, -30), new Vector3(1.6f, 0, -48), new Vector3(3, 0, -66), new Vector3(1, 0, -94)),
             Shapes.Smooth(new Vector3(-8, 0, -1.6f), new Vector3(-19, 0, -2.2f), new Vector3(-40, 0, -4.5f), new Vector3(-66, 0, -3), new Vector3(-102, 0, -5)),
         };

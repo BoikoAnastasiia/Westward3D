@@ -20,6 +20,19 @@ public class RanchDayTests
     [Test] public void CopyOfDataIsFresh() =>
         Assert.AreEqual((Design("ranch.json"), Design("looks.json"), Design("town.json")), (Resources.Load<TextAsset>("ranch").text, Resources.Load<TextAsset>("looks").text, Resources.Load<TextAsset>("town").text));
 
+    /// <summary>The numbers of the weapons come from the rules of the battle: if this fails, run python3 source/arms.py.</summary>
+    [Test] public void WeaponsAreFromTheRulesOfBattle()
+    {
+        var arms = DesignData.Arms(); string rules = System.Text.RegularExpressions.Regex.Replace(Design("combat.json"), "\\s", "");
+        Assert.AreEqual(20, arms.Count); Assert.AreEqual(20, arms.Select(a => a.id).Distinct().Count());
+        foreach (var a in arms)
+        {
+            StringAssert.Contains($"\"{a.name.Replace(" ", "")}\"", rules); Assert.AreEqual(a.aim.Length, a.hurt.Length, a.name);
+            StringAssert.IsMatch($"\"{a.kind}\":\\{{[^}}]*\"{new[] { "crude", "standard", "fine", "master" }[a.level]}\":{a.damage}[,}}]", rules, a.name);
+        }
+        foreach (var w in DesignData.Town().shops.Single(s => s.id == "guns").wares.Where(w => w.item != "powder_bomb")) Assert.AreEqual(w.name, arms.Single(a => a.id == w.item).name);
+    }
+
     [Test] public void EveryOriginHasLooks()
     {
         var t = DesignData.Looks(); string names = Design("names.json");

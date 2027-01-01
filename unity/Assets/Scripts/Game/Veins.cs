@@ -58,32 +58,32 @@ namespace Westward
             }
             void Chunk(float a, float b, float wide, float tall, float thick, float turn, float lean = 0)
             {
-                a *= 1.05f; b *= 1.05f; wide *= 1.36f; tall *= 1.36f; thick *= 1.25f;
+                a *= 1.1f; b *= 1.1f; wide *= 1.45f; tall *= 1.45f; thick *= 1.4f; // big blocks: walls will be built of them
                 Piece(white, white.Pick(tones), a, b, wide, tall, thick, turn, lean);
-                if (rest.R(0, 1) < 0.6f) Piece(rest, rest.Pick(tones), a + rest.R(-0.1f, 0.1f), b + rest.R(-0.1f, 0.1f), wide * 0.3f, tall * 0.3f, 0.05f, rest.R(0, 360));
+                if (rest.R(0, 1) < 0.3f) Piece(rest, rest.Pick(tones), a + rest.R(-0.1f, 0.1f), b + rest.R(-0.1f, 0.1f), wide * 0.3f, tall * 0.3f, 0.05f, rest.R(0, 360));
             }
             float R(float a, float b) => white.R(a, b);
             switch (look % 5)
             {
                 case 0: // a nest: one big piece and smaller ones pressed to it
-                    Chunk(0, 0, 0.8f, 0.72f, 0.3f, 20); for (int i = 0; i < 6; i++) { float a = i * 1.05f + R(-0.2f, 0.2f), far = R(0.5f, 0.68f), s = R(0.26f, 0.44f); Chunk(Mathf.Cos(a) * far, Mathf.Sin(a) * far * 0.8f, s, s * R(0.7f, 1), s * 0.45f, R(0, 360)); }
+                    Chunk(0, 0, 0.9f, 0.78f, 0.34f, 20); for (int i = 0; i < 4; i++) { float a = i * 1.57f + 0.5f + R(-0.2f, 0.2f), far = R(0.62f, 0.74f), s = R(0.42f, 0.56f); Chunk(Mathf.Cos(a) * far, Mathf.Sin(a) * far * 0.8f, s, s * R(0.7f, 1), s * 0.45f, R(0, 360)); }
                     break;
                 case 1: // a layer: long flat blocks one after another, two rows
-                    for (int row = 0; row < 2; row++) { float a = -0.95f + row * 0.25f; while (a < 0.85f) { float w = R(0.34f, 0.62f); Chunk(a + w / 2, row * 0.3f - 0.1f + R(-0.04f, 0.04f) + a * 0.08f, w, R(0.22f, 0.3f), R(0.14f, 0.22f), R(-8, 8)); a += w * 0.95f; } }
+                    for (int row = 0; row < 2; row++) { float a = -0.95f + row * 0.25f; while (a < 0.85f) { float w = R(0.42f, 0.95f); Chunk(a + w / 2, row * 0.4f - 0.15f + R(-0.09f, 0.09f) + a * 0.14f, w, R(0.3f, 0.48f), R(0.2f, 0.4f), R(-16, 16), R(-8, 8)); a += w * 1.02f; } }
                     break;
                 case 2: // a slanting vein that grows thin at both ends
-                    for (int i = 0; i < 9; i++) { float k = i / 8f, s = Mathf.Lerp(0.2f, 0.52f, Mathf.Sin(k * Mathf.PI)); Chunk(Mathf.Lerp(-0.8f, 0.8f, k) + R(-0.05f, 0.05f), Mathf.Lerp(-0.6f, 0.75f, k) + R(-0.05f, 0.05f), s * 1.15f, s * 0.8f, s * 0.42f, 42 + R(-14, 14)); }
+                    for (int i = 0; i < 6; i++) { float k = i / 5f, s = Mathf.Lerp(0.36f, 0.68f, Mathf.Sin(k * Mathf.PI)); Chunk(Mathf.Lerp(-0.8f, 0.8f, k) + R(-0.05f, 0.05f), Mathf.Lerp(-0.6f, 0.75f, k) + R(-0.05f, 0.05f), s * 1.15f, s * 0.8f, s * 0.42f, 42 + R(-14, 14)); }
                     break;
                 case 3: // a scatter of fists in the wall
-                    for (int i = 0; i < 17; i++) { float a = i * 2.4f, far = 0.22f * Mathf.Sqrt(i), s = R(0.16f, 0.34f); Chunk(Mathf.Cos(a) * far, Mathf.Sin(a) * far * 0.8f, s, s * R(0.75f, 1.1f), s * 0.5f, R(0, 360)); }
+                    for (int i = 0; i < 9; i++) { float a = i * 2.4f, far = 0.33f * Mathf.Sqrt(i), s = R(0.34f, 0.52f); Chunk(Mathf.Cos(a) * far, Mathf.Sin(a) * far * 0.8f, s, s * R(0.75f, 1.1f), s * 0.5f, R(0, 360)); }
                     break;
                 default: // sharp teeth that stick out of a crack
-                    for (int i = 0; i < 8; i++) { float a = Mathf.Lerp(-0.7f, 0.7f, i / 7f); Chunk(a, 0.18f * Mathf.Sin(i * 1.9f), R(0.2f, 0.32f), R(0.5f, 0.85f), R(0.24f, 0.4f), R(-22, 22) + a * 26, R(-12, 12)); }
+                    for (int i = 0; i < 5; i++) { float a = Mathf.Lerp(-0.68f, 0.68f, i / 4f); Chunk(a, 0.18f * Mathf.Sin(i * 1.9f), R(0.36f, 0.48f), R(0.65f, 0.9f), R(0.32f, 0.46f), R(-22, 22) + a * 26, R(-12, 12)); }
                     break;
             }
             var own = Resources.Load<Material>("Look/ThingVein"); white.Put("Белый камень", on).GetComponent<Renderer>().sharedMaterial = own;
             // Crumbs on the ground stay even after the work.
-            for (int i = 0; i < 12; i++) { float s = rest.R(0.05f, 0.15f); var at = v.Foot + flat * rest.R(0.15f, 1) + side * rest.R(-0.9f, 0.9f); at.y = Land.Height(at.x, at.z); rest.Rock(Matrix4x4.Translate(at - origin), new Vector3(s, s * 0.6f, s * 0.8f), rest.Pick(tones), 0.2f, 3, 6); }
+            for (int i = 0; i < 12; i++) { float s = rest.R(0.07f, 0.24f); var at = v.Foot + flat * rest.R(0.15f, 1) + side * rest.R(-0.9f, 0.9f); at.y = Land.Height(at.x, at.z); rest.Rock(Matrix4x4.Translate(at - origin), new Vector3(s, s * 0.6f, s * 0.8f), rest.Pick(tones), 0.2f, 3, 6); }
             rest.Put("Осколки", left).GetComponent<Renderer>().sharedMaterial = own;
         }
     }

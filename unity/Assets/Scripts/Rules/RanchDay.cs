@@ -72,6 +72,8 @@ namespace Westward.Rules
         public Outfit Outfit = new Outfit();
         public int HoursLeft;
         public Job Doing;
+        /// <summary>The weapon in the hands, an id from <see cref="RanchDay.Arms"/>. The owner does not go on trips and has none.</summary>
+        public string Arm = "";
     }
 
     /// <summary>Numbers of the ranch. The game fills them from data/design/ranch.json.</summary>
@@ -92,6 +94,8 @@ namespace Westward.Rules
     [Serializable] public class Repair { public string id, name; public int days; public Goods cost = new Goods(); }
 
     /// <summary>A thing on a shelf. The price is the base one, the same as in design/CATALOG.md.</summary>
+    /// <summary>What a weapon can do. Made by source/arms.py from data/design/combat.json: the chance to hit and the damage for every cell of distance, nothing for a knife.</summary>
+    [Serializable] public class Weapon { public string id, kind, name; public int level, damage, shots, strength; public int[] aim, hurt; public int Reach => aim.Length == 0 ? 1 : aim.Length; }
     [Serializable] public class Ware { public string item, name; public int cents; }
     [Serializable] public class Shop { public string id, name, note; public List<Ware> wares = new List<Ware>(); }
     /// <summary>The town: every ware is traded only in its own shop.</summary>
@@ -130,6 +134,8 @@ namespace Westward.Rules
         /// <summary>Money in cents.</summary>
         public int Cents;
         public Market Market = new Market();
+        public List<Weapon> Arms = new List<Weapon>();
+        public Weapon ArmOf(string id) => Arms.Find(a => a.id == id);
         /// <summary>What was bought and has no use in the yard yet: weapons, medicine, vegetables.</summary>
         public readonly Dictionary<string, int> Chest = new Dictionary<string, int>();
         readonly HashSet<int> beingCut = new HashSet<int>();

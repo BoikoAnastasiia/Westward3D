@@ -139,7 +139,7 @@ namespace Westward
 
         public void Refresh(RanchDay r, Person chosen)
         {
-            faces.RemoveAll(f => f.panel == null); foreach (var f in faces) f.MarkDirtyRepaint();
+            faces.RemoveAll(f => f.panel == null); foreach (var f in faces) f.Fresh();
             day.text = "День " + r.Day; money.text = Money(r.Cents);
             foreach (var (icon, n) in Parts(r.Stock))
             {
@@ -225,7 +225,7 @@ namespace Westward
             foreach (var (place, label) in labels)
             {
                 var at = place.Centre + Vector3.up * place.LabelHeight;
-                bool seen = place != anchor && place.Shop != null == inTown && (place.Named && !near || place == hot) && cam.WorldToViewportPoint(at).z > 0;
+                bool seen = place != anchor && place.Shop != null == inTown && (place.Named && !near && !inTown || place == hot) && cam.WorldToViewportPoint(at).z > 0;
                 label.style.display = seen ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!seen) continue;
                 var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, cam);
@@ -271,7 +271,7 @@ namespace Westward
         {
             if (anchor != place) panel.style.visibility = Visibility.Hidden;
             anchor = place;
-            panel.Clear(); panel.RemoveFromClassList("shop");
+            panel.Clear(); panel.RemoveFromClassList("shop"); panel.RemoveFromClassList("armory");
             panel.style.display = DisplayStyle.Flex;
             var row = Row(panel, "head");
             Put(row, new Label(title), "title");
@@ -302,8 +302,42 @@ namespace Westward
             }
         }
 
+        /// <summary>What the chosen weapon can do, next to the weapon of a man or to one that lies on the ranch.</summary>
+        void ShowArm(RanchDay r, Weapon arm, Action again)
+        {
+            var box = Put(panel, new VisualElement(), "arm");
+            if (arm == null) { Put(box, new Label("Нажми на оружие, и здесь будет видно, что оно умеет"), "arm-hint"); return; }
+            Put(box, new Label(arm.name), "title");
+            var all = r.People.Where(p => !p.IsOwner).Select(p => (key: p.Name, who: p, other: r.ArmOf(p.Arm))).Concat(r.Arms.Where(a => r.Owned(a.id) > 0).Select(a => (key: a.id, who: (Person)null, other: a))).ToList();
+            if (!all.Exists(x => x.key == against)) against = all.Count > 0 ? all[0].key : ""; var (_, man, old) = all.Find(x => x.key == against);
+            Put(box, new Label("Сравнить с тем, что есть"), "soft"); var chips = Row(box, "chips");
+            foreach (var x in all)
+            {
+                var chip = Click(chips, "", x.key == against ? "chip chip-on" : "chip", () => { against = x.key; again(); }); chip.name = "chip-" + x.key;
+                if (x.who != null) Put(chip, new Icon("man", x.who), "face"); else chip.Add(Picture(x.other.kind)); Put(chip, new Label(x.who != null ? x.who.Name : "ранчо"), "man-name");
+            }
+            // The chance to hit for every cell: a wide bar is the new weapon, a thin mark is the old one.
+            if (arm.aim.Length > 0)
+            {
+                Put(box, new Label("Меткость на каждой клетке, %"), "soft"); var bars = Row(box, "bars"); const float high = 62;
+                for (int i = 0; i < 10; i++)
+                {
+                    var one = Put(bars, new VisualElement(), "bar-one"); var well = Put(one, new VisualElement(), "bar-well"); int mine = i < arm.aim.Length ? arm.aim[i] : 0, theirs = old != null && i < old.aim.Length ? old.aim[i] : 0;
+                    if (mine > 0) Put(well, new VisualElement(), "bar-new").style.height = mine / 100f * high; if (theirs > 0) Put(well, new VisualElement(), "bar-old").style.bottom = theirs / 100f * high - 1;
+                    Put(one, new Label(mine > 0 ? mine.ToString() : "–"), "bar-number"); Put(one, new Label((i + 1).ToString()), "bar-cell");
+                }
+            }
+            var head = Row(box, "versus"); Put(head, new Label(""), "versus-name"); Put(head, new Label("Это"), "versus-new"); Put(head, new Label(man != null ? "У него" : "Ранчо"), "versus-old");
+            string Hurt(Weapon a) => a.hurt.Length > 0 && a.hurt[0] != a.damage ? string.Join(", ", a.hurt.Take(3)) : a.damage.ToString();
+            void Compare(string name, int mine, int theirs, string text = null, string textOld = null) { var line = Row(box, "versus"); Put(line, new Label(name), "versus-name"); Put(line, new Label(text ?? mine.ToString()), "versus-new" + (old == null || mine == theirs ? "" : mine > theirs ? " better" : " worse")); Put(line, new Label(old == null ? "–" : textOld ?? theirs.ToString()), "versus-old"); }
+            int First(Weapon a) => a == null ? 0 : a.hurt.Length > 0 ? a.hurt[0] : a.damage; int Shots(Weapon a) => a == null ? 0 : a.aim.Length == 0 || a.shots == 0 ? 99 : a.shots; string Load(Weapon a) => a == null ? null : Shots(a) == 99 ? "всегда" : a.shots.ToString();
+            Compare("Урон", First(arm), First(old), Hurt(arm), old == null ? null : Hurt(old)); Compare("Достаёт, клеток", arm.Reach, old?.Reach ?? 0); Compare("До перезарядки", Shots(arm), Shots(old), Load(arm), Load(old));
+            if (arm.hurt.Length > 0 && arm.hurt[0] != arm.damage) Put(box, new Label("Урон на 1, 2 и 3 клетке"), "soft"); if (arm.strength > 0) Put(box, new Label("Нужна сила " + arm.strength), "soft");
+            if (old != null) Put(box, new Label((man != null ? man.Name + ": " : "На ранчо: ") + old.name), "soft arm-old");
+        }
+
         // The window of a shop is drawn anew after every deal, so what was chosen lives here.
-        bool sells; string picked; int many = 1; Place counter;
+        bool sells; string picked, against = ""; int many = 1; Place counter;
 
         /// <summary>One shop: a table of goods with two tabs. A press takes a thing, below are its number and one button. Before a sale it asks once more.</summary>
         public void ShowShop(RanchDay r, Place place, Action<Ware, int> trade)
@@ -323,13 +357,15 @@ namespace Westward
                 cell.RegisterCallback<PointerEnterEvent>(_ =>
                 {
                     tip.Clear(); Put(tip, new Label(w.name), "tip-name"); void Line(string a, string b) { var l = Row(tip, "tip-line"); Put(l, new Label(a), "soft"); Put(l, new Label(b), "tip-number"); }
-                    if (mine) { Line("Купить", Money(r.PriceToBuy(w))); Line("Продать", Money(r.PriceToSell(w))); } else Line("Берёт", r.Market.shops.Find(s => s.wares.Contains(w)).name);
-                    Line("У нас", own.ToString()); tip.style.display = DisplayStyle.Flex; Untouchable(tip);
+                    if (!mine) Line("Берёт", r.Market.shops.Find(s => s.wares.Contains(w)).name);
+                    else if (sells) Line("Дадут за штуку", Money(r.PriceToSell(w)));
+                    Line("На ранчо", own.ToString()); tip.style.display = DisplayStyle.Flex; Untouchable(tip);
                     tip.style.left = Mathf.Clamp(cell.layout.x - 40, 0, 300); if (cell.layout.y > 60) { tip.style.bottom = table.layout.height - cell.layout.y + 4; tip.style.top = StyleKeyword.Auto; } else { tip.style.top = cell.layout.yMax + 4; tip.style.bottom = StyleKeyword.Auto; }
                 });
                 cell.RegisterCallback<PointerLeaveEvent>(_ => tip.style.display = DisplayStyle.None);
             }
             Put(table, tip, "tip"); tip.style.display = DisplayStyle.None;
+            bool armory = here.Any(w => r.ArmOf(w.item) != null); panel.EnableInClassList("armory", armory); if (armory) ShowArm(r, r.ArmOf(picked), Again);
             var deal = Row(panel, "deal"); var take = here.Find(w => w.item == picked); int have = take != null ? r.Owned(take.item) : 0;
             if (take == null || sells && have == 0) { picked = null; Put(deal, new Label(all.Count == 0 ? "На ранчо пока нечего продать" : "Выбери товар"), "soft"); return; }
             int most = sells ? have : Mathf.Max(1, r.Cents / r.PriceToBuy(take)); many = Mathf.Clamp(many, 1, most); bool can = sells || r.CanBuy(take); Button go = null; bool sure = false;

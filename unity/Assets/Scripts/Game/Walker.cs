@@ -19,6 +19,10 @@ namespace Westward
         /// <summary>Metres a second: an idle stroll, a usual step, a hurried one for a long way, a run.</summary>
         const float Stroll = 1.15f, Usual = 1.6f, Hurry = 2.1f, Fast = 4.2f, WorkSeconds = 1.4f;
         public Person Who;
+        /// <summary>Everybody who walks now: the gates open for them.</summary>
+        public static readonly List<Walker> All = new List<Walker>();
+        void OnEnable() => All.Add(this);
+        void OnDisable() => All.Remove(this);
         public Vector3 Home;
         public Paths Paths;
         /// <summary>Asks the yard for a free place to rest.</summary>

@@ -165,28 +165,27 @@ def strewn(points, make):
 
 
 def hide():
-    """Выделанная шкура: гладкая кожа с загнутыми краями, тёмная спина, по краю виден мех."""
-    half = [(0, 1.32), (0.3, 1.3), (0.4, 1.0), (0.66, 0.9), (1.08, 1.2), (1.34, 1.0), (1.06, 0.58), (0.86, 0.25), (0.86, -0.2), (1.0, -0.52), (1.38, -0.95), (1.12, -1.2), (0.64, -0.96), (0.27, -1.05), (0.2, -1.5), (0, -1.6)]
-    ring = [Vector(p) for p in half + [(-x, y) for x, y in reversed(half[1:-1])]]
+    """Оленья шкура мехом вверх: тёмная спина, рыжие бока, светлый край и белые пятна. Каждая шерстинка — отдельная."""
+    half = [(0, 1.5), (0.2, 1.46), (0.27, 1.16), (0.52, 0.98), (1.0, 1.24), (1.22, 1.06), (0.98, 0.62), (0.84, 0.25), (0.84, -0.2), (0.98, -0.52), (1.32, -0.98), (1.1, -1.2), (0.6, -0.98), (0.24, -1.05), (0.13, -1.5), (0, -1.6)]
+    ring = [Vector(p) for p in half + [(-x * 0.97, y + 0.02) for x, y in reversed(half[1:-1])]]
     for _ in range(3):  # скруглить углы
         ring = [q for a, b in zip(ring, ring[1:] + ring[:1]) for q in (a * 0.75 + b * 0.25, a * 0.25 + b * 0.75)]
-    def sheet(k, y, curl, mat, thick):
-        v, f, n, steps = [], [], len(ring), 8
-        for j in range(steps + 1):
-            t = j / steps; v += [(p.x * t * k, y - curl * max(0, t - 0.7) ** 2 * 9 * (0.8 + 0.3 * math.sin(i * 0.1)) - 0.14 * (1 - t * t), p.y * t * k) for i, p in enumerate(ring)]
-        f = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(steps) for i in range(n)]
-        o = strewn([0], lambda _: (v, f)); o.modifiers.new('s', 'SOLIDIFY').thickness = thick; return done(o, mat, 0)
-    sheet(1, 0, 0.2, paint('#B97A42', '#E2AE6E', 0.7, 1.5, bump=0.12), 0.1)
-    back = paint('#7A4522', '#96592C', 0.8, 2, bump=0.1)
-    for i in range(9): z = 0.95 - i * 0.24; ball((0.03 * math.sin(i * 2), -0.2, z), (0.13 - 0.05 * abs(i - 4) / 4, 0.03, 0.17), back)
-    for x, z, r in ((0.45, 0.5, 0.1), (-0.5, 0.42, 0.085), (0.5, -0.1, 0.075), (-0.46, -0.16, 0.1), (0.52, -0.62, 0.085), (-0.55, -0.66, 0.07)): ball((x, -0.1, z), (r, 0.05, r * 1.25), back)
-    r, fur = random.Random(5), {'dark': [], 'light': []}
-    for i in range(1500):
-        k = r.randrange(len(ring)); a, b = ring[k], ring[(k + 1) % len(ring)]; p = a.lerp(b, r.random()); d = Vector(((b - a).y, -(b - a).x)).normalized(); d = d if d.dot(p) > 0 else -d
-        d = (d + Vector((r.uniform(-0.5, 0.5), r.uniform(-0.6, 0.2)))).normalized() * r.uniform(0.1, 0.2); s1 = Vector((-d.y, d.x)).normalized() * 0.035; y = -0.2 + r.uniform(0, 0.2)
-        fur[r.choice(('dark', 'dark', 'light'))].append([(p.x - s1.x - d.x * 0.5, y, p.y - s1.y - d.y * 0.5), (p.x + s1.x - d.x * 0.5, y, p.y + s1.y - d.y * 0.5), (p.x + d.x, y - 0.03, p.y + d.y)])
-    for name, c in (('dark', ('#5E3318', '#7E4A24')), ('light', ('#C08A50', '#E8C088'))): strewn(fur[name], lambda t: (t, [(0, 1, 2)])).data.materials.append(paint(*c, 0.9, bump=0))
-    return -14, 10
+    n, steps = len(ring), 10
+    def lift(x, z, t): return -0.13 * (1 - t * t) - 0.06 * math.sin(x * 5 + z * 3) * t + 0.16 * max(0, t - 0.75) * 4 * (0.5 + 0.5 * math.sin(z * 4 + x * 2))
+    v = [(p.x * s / steps, lift(p.x * s / steps, p.y * s / steps, s / steps), p.y * s / steps) for s in range(steps + 1) for p in ring]
+    o = strewn([0], lambda _: (v, [(s * n + i, s * n + (i + 1) % n, (s + 1) * n + (i + 1) % n, (s + 1) * n + i) for s in range(steps) for i in range(n)]))
+    o.modifiers.new('s', 'SOLIDIFY').thickness = 0.09; done(o, paint('#A0683A', '#C48A54', 0.8, 2, bump=0.1), 0)
+    spots = [(s * x, z, q) for s in (-1, 1) for x, z, q in ((0.3, 0.72, 0.075), (0.44, 0.44, 0.085), (0.28, 0.2, 0.07), (0.52, 0.08, 0.08), (0.33, -0.16, 0.085), (0.56, -0.32, 0.075), (0.32, -0.52, 0.08), (0.5, -0.72, 0.065))]
+    r = random.Random(5); tones = {'spine': ('#6A3A1E', '#85502A'), 'back': ('#A8642F', '#C27C40'), 'side': ('#C4864A', '#DFA566'), 'edge': ('#E8C894', '#FBE8C6'), 'spot': ('#F2E4C8', '#FFF8E8')}; fur = {k: [] for k in tones}
+    for i in range(15000):
+        k = r.randrange(n); t = math.sqrt(r.random()) if i > 3200 else r.uniform(0.95, 1.02); e = ring[k].lerp(ring[(k + 1) % n], r.random()); p = e * t; across = abs(p.x) + r.uniform(-0.05, 0.05)
+        name = 'spot' if any(math.hypot(p.x - x, p.y - z) < q * 1.35 for x, z, q in spots) else 'edge' if t > 0.88 + r.uniform(-0.05, 0.03) else 'spine' if across < 0.1 and abs(p.y) < 1.45 else 'back' if across < 0.34 else 'side'
+        d = (Vector((p.x * 0.9, -0.55)) + Vector((r.uniform(-0.25, 0.25), r.uniform(-0.25, 0.25)))).normalized()
+        if t > 0.94: d = (d + e.normalized() * 1.2).normalized()
+        d *= r.uniform(0.09, 0.16) * (0.75 if name == 'spot' else 1); s1 = Vector((-d.y, d.x)).normalized() * 0.022; y = lift(p.x, p.y, t) - 0.05
+        fur[name].append([(p.x - s1.x, y, p.y - s1.y), (p.x + s1.x, y, p.y + s1.y), (p.x + d.x, y - r.uniform(0.03, 0.08), p.y + d.y)])
+    for name, c in tones.items(): strewn(fur[name], lambda q: (q, [(0, 1, 2)])).data.materials.append(paint(*c, 0.85, 7, bump=0))
+    return -12, 12
 
 
 def meat():
@@ -318,42 +317,98 @@ def brick():
 
 
 STEEL, GRIP = ('#667078', '#A8B2B8'), ('#6A3A1C', '#A8683A')
+RUSTY = ('#6E4630', '#98A0A4')
+
+
+def plate(points, thick, mat, bevel=0.05, y=0):
+    """Плоская фигура по точкам сбоку, с толщиной и скруглённым краем: приклад, рама, курок."""
+    o = strewn([0], lambda _: ([(x, y, z) for x, z in points], [tuple(range(len(points)))])); k = o.modifiers.new('s', 'SOLIDIFY'); k.thickness, k.offset = thick, 0
+    return done(o, mat, bevel)
+
+
+def curve(points, steps=8):
+    """Плавная линия через точки."""
+    p = [Vector(q) for q in points]; p = [p[0] * 2 - p[1]] + p + [p[-1] * 2 - p[-2]]; out = []
+    for a, b, c, d in zip(p, p[1:], p[2:], p[3:]):
+        for i in range(steps): t = i / steps; out.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return out + [p[-2]]
+
+
+def swept(line, size, mat, sides=14, y=0):
+    """Гнутая палка вдоль линии в плоскости картинки: size(k) даёт толщину вдоль и поперёк."""
+    v, f, n = [], [], len(line)
+    for i, p in enumerate(line):
+        d = (line[min(i + 1, n - 1)] - line[max(i - 1, 0)]).normalized(); w, h = size(i / (n - 1))
+        v += [(p.x - d.y * w * math.cos(a), y + h * math.sin(a), p.y + d.x * w * math.cos(a)) for a in (k * 2 * math.pi / sides for k in range(sides))]
+    f = [(i * sides + k, i * sides + (k + 1) % sides, (i + 1) * sides + (k + 1) % sides, (i + 1) * sides + k) for i in range(n - 1) for k in range(sides)] + [tuple(range(sides)), tuple(range((n - 1) * sides, n * sides))]
+    return done(strewn([0], lambda _: (v, f)), mat, 0)
+
+
+def turn_all(degrees, move=(0, 0, 0)):
+    for o in bpy.context.scene.objects: o.matrix_world = Matrix.Rotation(math.radians(degrees), 4, 'Y') @ Matrix.Translation(move) @ o.matrix_world
 
 
 def revolver():
-    steel = paint(*STEEL, 0.3, 3, metal=0.55, bump=0.05); grip = paint(*GRIP, 0.45, 3, (1, 1, 4))
-    rod((0.1, 0, 0.42), (1.75, 0, 0.42), 0.13, steel); rod((0.1, 0, 0.2), (1.35, 0, 0.2), 0.07, steel); box((1.66, 0, 0.6), (0.1, 0.05, 0.12), steel, bevel=0.01)
-    rod((-0.42, 0, 0.3), (0.3, 0, 0.3), 0.33, steel, bevel=0.05); box((-0.62, 0, 0.3), (0.5, 0.24, 0.62), steel); box((-0.1, 0, 0.66), (1.1, 0.16, 0.12), steel); box((-0.86, 0, 0.7), (0.14, 0.1, 0.34), steel, (0, -30, 0))
-    box((-0.98, 0, -0.32), (0.44, 0.28, 1.05), grip, (0, 22, 0), 0.1)
-    bpy.ops.mesh.primitive_torus_add(location=(-0.35, 0, -0.16), rotation=(math.pi / 2, 0, 0), major_radius=0.24, minor_radius=0.045); done(bpy.context.object, steel, 0); rod((-0.35, 0, 0.02), (-0.4, 0, -0.24), 0.04, steel)
-    for o in bpy.context.scene.objects: o.matrix_world = Matrix.Rotation(math.radians(-18), 4, 'Y') @ o.matrix_world
-    return 10, 8
+    """Большой барабан с канавками, гранёный ствол, латунная скоба и гнутая рукоять."""
+    steel = paint(*RUSTY, 0.45, 2.6, metal=0.3, bump=0.25); bright = paint('#7C868C', '#C2CACE', 0.3, 3, metal=0.4, bump=0.05); grip = paint(*GRIP, 0.4, 3, (1, 1, 4)); brass = paint('#A87828', '#EBBB52', 0.32, 3, metal=0.5, bump=0.1); dark = paint('#15110F', '#241C18', 0.9)
+    rod((0.35, 0, 0.5), (1.95, 0, 0.5), 0.17, steel, 0.15, sides=8); rod((1.95, 0, 0.5), (1.965, 0, 0.5), 0.085, dark, bevel=0); rod((0.4, 0, 0.24), (1.45, 0, 0.24), 0.085, steel); plate([(1.72, 0.64), (1.86, 0.64), (1.84, 0.8), (1.79, 0.8)], 0.06, bright, 0.01)
+    rod((-0.42, 0, 0.36), (0.36, 0, 0.36), 0.42, bright, bevel=0.06)
+    for i in range(6):
+        a = math.radians(i * 60 + 30); y, z = 0.43 * math.cos(a), 0.36 + 0.43 * math.sin(a); ball((0.08, y, z), (0.34, 0.085, 0.085), dark)
+    plate([(-0.75, 0.9), (0.42, 0.9), (0.42, 0.78), (-0.42, 0.78), (-0.44, -0.12), (0.42, -0.12), (0.42, -0.24), (-0.5, -0.24), (-0.98, -0.12), (-0.95, 0.5)], 0.26, steel, 0.04)
+    plate([(-0.86, 0.72), (-0.72, 0.9), (-0.86, 1.06), (-1.12, 1.14), (-1.16, 1.06), (-0.98, 0.94), (-0.98, 0.72)], 0.13, bright, 0.03)
+    plate([tuple(p) for p in curve([(-0.52, -0.16), (-0.66, -0.5), (-0.98, -1.05), (-1.1, -1.3)], 5)] + [tuple(p) for p in curve([(-1.55, -1.16), (-1.44, -0.8), (-1.16, -0.35), (-0.98, 0.0)], 5)], 0.34, grip, 0.11)
+    plate([(-1.08, -1.24), (-1.56, -1.1), (-1.6, -1.2), (-1.12, -1.36)], 0.35, brass, 0.04); rod((-1.08, -0.2, -0.56), (-1.08, -0.14, -0.56), 0.08, brass)
+    swept(curve([(0.1, -0.2), (0.12, -0.5), (-0.12, -0.72), (-0.42, -0.66), (-0.62, -0.4)]), lambda k: (0.045, 0.08), brass); swept(curve([(-0.2, -0.2), (-0.16, -0.4), (-0.26, -0.56)]), lambda k: (0.045, 0.05), bright)
+    turn_all(-22); return 12, 10
 
 
-def long_gun(barrels, lever):
-    steel = paint(*STEEL, 0.3, 3, metal=0.55, bump=0.05); grip = paint(*GRIP, 0.45, 3, (4, 1, 1))
-    for y in barrels: rod((-0.2, y, 0.16), (2.3, y, 0.16), 0.1, steel)
-    box((0.55, 0, 0.0), (1.1, 0.26 if len(barrels) == 1 else 0.36, 0.2), grip, bevel=0.06); box((-0.45, 0, 0.1), (0.75, 0.24 if len(barrels) == 1 else 0.36, 0.36), steel)
-    box((-0.98, 0, -0.03), (0.55, 0.2, 0.24), grip, (0, -18, 0), 0.07); box((-1.65, 0, -0.27), (1.1, 0.22, 0.46), grip, (0, -14, 0), 0.08)
-    bpy.ops.mesh.primitive_torus_add(location=(-0.6, 0, -0.2), rotation=(math.pi / 2, 0, 0), major_radius=0.17, minor_radius=0.04); done(bpy.context.object, steel, 0)
-    if lever: box((-0.95, 0, -0.3), (0.5, 0.08, 0.06), steel, (0, -18, 0), 0.01)
-    for o in bpy.context.scene.objects: o.matrix_world = Matrix.Rotation(math.radians(-38), 4, 'Y') @ o.matrix_world
-    return 8, 8
+def rifle():
+    """Длинное однозарядное ружьё: тонкий ствол, ложа почти до конца, латунные кольца и один курок."""
+    steel = paint(*RUSTY, 0.45, 2.6, metal=0.3, bump=0.25); bright = paint('#7C868C', '#C2CACE', 0.3, 3, metal=0.4, bump=0.05); oak = paint('#7A431D', '#BE7A3E', 0.42, 3, (1, 5, 5), bump=0.15); brass = paint('#A87828', '#EBBB52', 0.32, 3, metal=0.5, bump=0.1)
+    rod((-0.5, 0, 0.2), (3.1, 0, 0.2), 0.095, steel, 0.075, sides=8); plate([(2.9, 0.26), (3.0, 0.26), (2.98, 0.4), (2.94, 0.4)], 0.04, bright, 0.005); rod((0.5, 0, 0.0), (2.85, 0, 0.03), 0.032, bright)
+    plate([(-0.55, 0.16), (2.4, 0.17), (2.42, 0.07), (0.7, -0.05), (-0.1, -0.13), (-0.6, -0.14)], 0.24, oak, 0.05)
+    plate([tuple(p) for p in curve([(-0.5, 0.2), (-0.85, 0.16), (-1.2, 0.02), (-1.9, -0.02), (-2.3, -0.06)], 5)] + [tuple(p) for p in curve([(-2.36, -0.64), (-1.7, -0.46), (-1.2, -0.26), (-0.85, -0.18), (-0.5, -0.14)], 5)], 0.27, oak, 0.09)
+    plate([(-2.28, -0.04), (-2.38, -0.05), (-2.45, -0.64), (-2.34, -0.66)], 0.28, brass, 0.03)
+    for x in (0.75, 1.5, 2.3): rod((x, 0, 0.11), (x + 0.1, 0, 0.11), 0.165, brass, bevel=0.02)
+    plate([(-0.66, 0.16), (0.0, 0.16), (-0.02, -0.06), (-0.56, -0.08)], 0.3, bright, 0.04); plate([(-0.4, 0.06), (-0.26, 0.08), (-0.28, 0.34), (-0.16, 0.44), (-0.24, 0.52), (-0.4, 0.44), (-0.56, 0.5), (-0.58, 0.42), (-0.42, 0.3)], 0.08, steel, 0.02, -0.19); rod((-0.33, -0.25, 0.12), (-0.33, -0.16, 0.12), 0.055, brass)
+    swept(curve([(-0.1, -0.12), (-0.16, -0.36), (-0.42, -0.4), (-0.66, -0.3), (-0.78, -0.18)]), lambda k: (0.032, 0.06), brass); swept(curve([(-0.36, -0.12), (-0.34, -0.24), (-0.42, -0.32)]), lambda k: (0.03, 0.035), steel)
+    turn_all(-42); return 12, 8
 
 
-def rifle(): return long_gun((0,), True)
-def shotgun(): return long_gun((-0.1, 0.1), False)
+def shotgun():
+    """Короткая толстая двустволка: два широких дула смотрят на нас, два курка, рядом патроны."""
+    steel = paint(*RUSTY, 0.45, 2.6, metal=0.3, bump=0.25); bright = paint('#7C868C', '#C2CACE', 0.3, 3, metal=0.4, bump=0.05); dark = paint('#0C0A09', '#1A1512', 0.9); nut = paint('#54260F', '#8E4A22', 0.4, 3, (1, 5, 5), bump=0.15); brass = paint('#A87828', '#EBBB52', 0.32, 3, metal=0.5, bump=0.1); red = paint('#8E1E18', '#CC3E30', 0.6, 4, bump=0.1)
+    for y in (-0.19, 0.19):
+        rod((-0.35, y, 0.22), (1.75, y, 0.22), 0.215, steel, 0.19); rod((1.7, y, 0.22), (1.79, y, 0.22), 0.215, bright, bevel=0.03); rod((1.79, y, 0.22), (1.8, y, 0.22), 0.145, dark, bevel=0)
+        plate([(-0.5, 0.2), (-0.34, 0.24), (-0.38, 0.5), (-0.28, 0.6), (-0.36, 0.68), (-0.54, 0.58), (-0.74, 0.66), (-0.76, 0.56), (-0.56, 0.44)], 0.1, bright, 0.02, y)
+    rod((-0.3, 0, 0.4), (1.72, 0, 0.38), 0.045, steel); ball((1.7, 0, 0.44), (0.05, 0.05, 0.05), brass)
+    plate([(-0.25, 0.1), (0.95, 0.12), (0.92, -0.04), (0.7, -0.14), (-0.25, -0.16)], 0.52, nut, 0.1); plate([(-0.9, 0.24), (-0.22, 0.34), (-0.2, -0.2), (-0.8, -0.22)], 0.46, bright, 0.06)
+    plate([tuple(p) for p in curve([(-0.8, 0.24), (-1.15, 0.12), (-1.5, 0.0), (-2.2, -0.02)], 5)] + [tuple(p) for p in curve([(-2.3, -0.82), (-1.7, -0.58), (-1.25, -0.34), (-0.8, -0.22)], 5)], 0.38, nut, 0.12); plate([(-2.18, 0.0), (-2.28, -0.01), (-2.4, -0.82), (-2.28, -0.84)], 0.39, dark, 0.03)
+    swept(curve([(-0.28, -0.18), (-0.34, -0.46), (-0.62, -0.5), (-0.86, -0.38), (-0.98, -0.26)]), lambda k: (0.045, 0.08), brass)
+    for x in (-0.5, -0.66): swept(curve([(x, -0.2), (x + 0.02, -0.32), (x - 0.06, -0.42)]), lambda k: (0.035, 0.04), steel)
+    turn_all(-26)
+    for x, z, a in ((0.55, -1.0, 66), (1.12, -0.82, 84)):
+        d = Vector((math.cos(math.radians(a)), 0, math.sin(math.radians(a)))); o = Vector((x, -0.3, z)); rod(o, o + d * 0.24, 0.17, brass, bevel=0.02); rod(o + d * 0.24, o + d * 0.72, 0.155, red, bevel=0.03)
+    return -34, 16
 
 
 def bow():
-    wood_ = paint('#7A4A24', '#B98048', 0.5, 3, (1, 1, 5)); string = paint('#D9CBAE', '#F4EAD2'); wrap = paint('#5A2A1A', '#8A4A2E'); head = paint('#6E7478', '#A8B0B4', 0.4, metal=0.4); plume = paint('#B43A2A', '#E06A4A', 0.8)
-    pts = [(0.75 * math.cos(a) - 0.3 + 0.25 * max(0, abs(a) - 1.1), 1.45 * math.sin(a)) for a in [(-1.3 + i * 0.13) for i in range(21)]]
-    for i, (a, b) in enumerate(zip(pts, pts[1:])): r = 0.1 - abs(i - 9.5) * 0.0055; rod((a[0], 0, a[1]), (b[0], 0, b[1]), r, wood_, bevel=0)
-    rod((0.44, 0, -0.2), (0.44, 0, 0.2), 0.13, wrap); rod((pts[0][0], 0, pts[0][1]), (pts[-1][0], 0, pts[-1][1]), 0.025, string, bevel=0)
-    rod((-0.75, -0.15, 0), (1.05, -0.15, 0), 0.04, wood_, bevel=0); rod((1.0, -0.15, 0), (1.35, -0.15, 0), 0.13, head, 0.0, bevel=0)
-    for s in (-1, 1): box((-0.62, -0.15, s * 0.09), (0.4, 0.03, 0.16), plume, (0, s * 14, 0), 0.01)
-    for o in bpy.context.scene.objects: o.matrix_world = Matrix.Rotation(math.radians(-30), 4, 'Y') @ o.matrix_world
-    return 10, 6
+    """Охотничий лук: гибкие плечи тоньше к концам, обмотанная рукоять, тугая тетива и стрела с настоящим оперением."""
+    wood_ = paint('#6E3E1A', '#C0834A', 0.42, 3, (1.5, 1.5, 4), bump=0.15); string = paint('#E4D8BC', '#FFF8E6'); wrap = paint('#4E2114', '#8A4428', 0.7, 9, bump=0.3); cord = paint('#C9A76A', '#EBD09A', 0.8, 8); shaft = paint('#B98A52', '#E2BC84', 0.6, 3); flint = paint('#565C62', '#A8B0B6', 0.35, 4, bump=0.35); plume = paint('#E6DAC2', '#FFFAEE', 0.8, 9); band = paint('#9E2C20', '#D2503C', 0.8, 6)
+    line = curve([(-0.98, 1.86), (-0.72, 1.76), (-0.3, 1.38), (0.12, 0.78), (0.24, 0.26), (0.2, 0), (0.24, -0.26), (0.12, -0.78), (-0.3, -1.38), (-0.72, -1.76), (-0.98, -1.86)], 9)
+    swept(line, lambda k: (0.045 + 0.075 * math.sin(k * math.pi) ** 0.8, 0.05 + 0.115 * math.sin(k * math.pi) ** 0.7), wood_)
+    def part(a, b, grow, mat): n = len(line) - 1; seg = line[round(a * n):round(b * n) + 1]; swept(seg, lambda k: (0.05 + 0.075 * grow, 0.05 + 0.115 * grow), mat)
+    part(0.42, 0.58, 1.35, wrap)
+    for k in (0.4, 0.58, 0.22, 0.76, 0.3, 0.68): part(k, k + 0.022, 1.3 if 0.35 < k < 0.6 else 1.12, cord if k in (0.4, 0.58) else band)
+    for s in (-1, 1): rod((-0.84, 0, s * 1.8), (-0.86, 0, 0), 0.022, string, bevel=0, sides=8); ball((-0.86, 0, s * 1.8), (0.07, 0.08, 0.05), cord)
+    y = -0.16; rod((-1.5, y, -0.02), (1.25, y, -0.02), 0.036, shaft, bevel=0)
+    plate([(1.2, 0.02), (1.3, 0.13), (1.72, -0.02), (1.3, -0.17), (1.2, -0.06)], 0.07, flint, 0.02, y); rod((1.06, y, -0.02), (1.24, y, -0.02), 0.052, cord, bevel=0)
+    for s in (-1, 1):
+        plate([(-0.78, s * 0.03 - 0.02), (-0.92, s * 0.16 - 0.02), (-1.42, s * 0.2 - 0.02), (-1.34, s * 0.03 - 0.02)], 0.03, plume, 0.006, y)
+        plate([(-1.02, s * 0.03 - 0.02), (-1.08, s * 0.18 - 0.02), (-1.2, s * 0.19 - 0.02), (-1.14, s * 0.03 - 0.02)], 0.036, band, 0.004, y)
+    plate([(-0.8, -0.02), (-0.94, 0.06), (-1.4, 0.08), (-1.36, -0.03)], 0.03, plume, 0.004, y - 0.06)
+    turn_all(-34); return 14, 6
 
 
 def knife():

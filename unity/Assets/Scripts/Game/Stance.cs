@@ -120,7 +120,7 @@ namespace Westward
         // --- Walking ---------------------------------------------------------------------------
 
         /// <summary>u is the part of the double step, stride its length. A planted foot moves back exactly as fast as he goes. fast 0 is a stroll, 1 is a run.</summary>
-        public static float Stride(float speed) => speed < 1.15f ? 1.3f * Mathf.Lerp(0.6f, 1, speed / 1.15f) : speed < 2.1f ? Mathf.Lerp(1.3f, 1.8f, (speed - 1.15f) / 0.95f) : Mathf.Lerp(1.8f, 2.75f, (speed - 2.1f) / 2.1f);
+        public static float Stride(float speed) => speed < 1.15f ? 1.22f * Mathf.Lerp(0.6f, 1, speed / 1.15f) : speed < 2.1f ? Mathf.Lerp(1.22f, 1.5f, (speed - 1.15f) / 0.95f) : Mathf.Lerp(1.5f, 2.75f, (speed - 2.1f) / 2.1f);
 
         public static Stance Walk(float u, float fast, float stride, bool loaded, Build b)
         {
@@ -131,20 +131,20 @@ namespace Westward
                 if (p < duty)
                 {
                     float k = p / duty; z = half * (1 - 2 * k);
-                    roll = Mathf.Lerp(-20, -6, fast) * (1 - Soft(0, 0.2f, k)) + Mathf.Lerp(36, 46, fast) * Mathf.Pow(Soft(0.5f, 1.04f, k), 1.2f);
+                    roll = Mathf.Lerp(-20, -6, fast) * (1 - Soft(0, 0.2f, k)) + Mathf.Lerp(42, 46, fast) * Mathf.Pow(Soft(0.5f, 1.04f, k), 1.2f);
                 }
                 else
                 {
                     float k = (p - duty) / (1 - duty); z = Mathf.Lerp(-half, half, Mathf.Lerp(k, Mathf.SmoothStep(0, 1, k), 0.75f));
                     y = Mathf.Sin(Mathf.Pow(k, Mathf.Lerp(0.85f, 0.7f, fast)) * Mathf.PI) * Mathf.Lerp(0.045f, 0.3f, fast);
-                    roll = Mathf.Lerp(Mathf.Lerp(36, 46, fast) + Mathf.Lerp(12, 34, fast) * Mathf.Sin(Mathf.Min(1, k * 2.2f) * Mathf.PI), Mathf.Lerp(-20, -6, fast), Soft(0.1f, 0.9f, k));
+                    roll = Mathf.Lerp(Mathf.Lerp(42, 46, fast) + Mathf.Lerp(12, 34, fast) * Mathf.Sin(Mathf.Min(1, k * 2.2f) * Mathf.PI), Mathf.Lerp(-20, -6, fast), Soft(0.1f, 0.9f, k));
                 }
-                return new Foot { At = V(side * wide, y, z + Mathf.Lerp(0.02f, -0.06f, fast)), Roll = roll, Yaw = side * 6, Knee = V(side * 0.08f, 0, 1) };
+                return new Foot { At = V(side * wide, y, z + Mathf.Lerp(-0.05f, -0.06f, fast)), Roll = roll, Yaw = side * 6, Knee = V(side * 0.08f, 0, 1) };
             }
             float swing = Mathf.Cos(wave), bounce = Mathf.Cos(2 * mid);
             var p = Upright(b.Girth); float hang = p.ArmR.Upper.z;
             p.FootL = Step(u, -1); p.FootR = Step(u + 0.5f, 1);
-            p.At = V(-Mathf.Cos(mid) * Mathf.Lerp(0.024f, 0.012f, fast), Mathf.Lerp(-0.034f + bounce * 0.017f, -0.055f - bounce * 0.036f, fast), 0);
+            p.At = V(-Mathf.Cos(mid) * Mathf.Lerp(0.024f, 0.012f, fast), Mathf.Lerp(-0.038f + bounce * 0.01f, -0.055f - bounce * 0.036f, fast), 0);
             p.Hips = V(Mathf.Lerp(1, 6, fast), swing * Mathf.Lerp(4.5f, 8, fast), -Mathf.Cos(mid) * Mathf.Lerp(3.4f, 4, fast));
             p.Torso = V(Mathf.Lerp(1, 4, fast), -swing * Mathf.Lerp(2.2f, 6, fast), Mathf.Cos(mid) * 3); p.Chest = V(Mathf.Lerp(1, 5, fast) + old * 2, -swing * Mathf.Lerp(4.2f, 9, fast), Mathf.Cos(mid) * 1.5f);
             p.Neck = V(-fast * 5, swing * Mathf.Lerp(1.2f, 4, fast), 0); p.Head = V(-fast * 7 + Mathf.Cos(2 * mid - 0.7f) * Mathf.Lerp(1, 2.4f, fast), swing * Mathf.Lerp(2, 5, fast), 0);

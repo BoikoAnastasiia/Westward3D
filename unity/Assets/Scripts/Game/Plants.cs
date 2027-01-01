@@ -166,25 +166,25 @@ namespace Westward
         }
 
         /// <summary>Thin short blades all over the green places. They are cut into squares, so only what is seen is drawn.</summary>
-        public static void Lawn(Transform parent, System.Func<float, float, bool> clear)
+        public static void Lawn(Transform parent, System.Func<float, float, bool> clear) => Lawn(parent, clear, Land.Grass, Land.Height, -72, -76, 10, 10, new Rect(-30, -28, 58, 56), 2300, 900);
+        public static void Lawn(Transform parent, System.Func<float, float, bool> clear, System.Func<float, float, float> grass, System.Func<float, float, float> height, float west, float south, int wide, int deep, Rect close, int many, int few)
         {
-            const float size = 12, west = -72, south = -76; const int wide = 10, deep = 10;
-            var rnd = new System.Random(77); float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
+            const float size = 12; var rnd = new System.Random(77); float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
             Color L(string hex) => Shapes.Hex(hex).linear;
             Color[] foot = { L("#5F6632"), L("#7C6E3C") }, top = { L("#8F9A4A"), L("#A6A552"), L("#7F8F45") }, straw = { L("#CDB36C"), L("#BFA257") };
             for (int q = 0; q < wide * deep; q++)
             {
-                float x0 = west + q % wide * size, z0 = south + q / wide * size; bool near = x0 > -30 && x0 < 28 && z0 > -28 && z0 < 28;
+                float x0 = west + q % wide * size, z0 = south + q / wide * size; bool near = close.Contains(new Vector2(x0, z0));
                 var v = new List<Vector3>(); var n = new List<Vector3>(); var c = new List<Color>(); var u = new List<Vector2>(); var t = new List<int>();
-                for (int i = 0; i < (near ? 2300 : 900); i++)
+                for (int i = 0; i < (near ? many : few); i++)
                 {
-                    float x = R(x0, x0 + size), z = R(z0, z0 + size), thick = Land.Grass(x, z);
+                    float x = R(x0, x0 + size), z = R(z0, z0 + size), thick = grass(x, z);
                     if (thick < R(0.3f, 0.66f) || !clear(x, z)) continue;
                     bool dry = thick < R(0.4f, 0.75f); float tall = Mathf.Lerp(0.13f, 0.34f, Mathf.InverseLerp(0.35f, 0.9f, thick));
                     for (int b = 0; b < 9; b++)
                     {
                         float a = R(0, 6.283f), h = tall * R(0.6f, 1.35f), lean = h * R(0.15f, 0.75f), bx = x + R(-0.13f, 0.13f), bz = z + R(-0.13f, 0.13f), w = R(0.005f, 0.0095f);
-                        var root = new Vector3(bx, Land.Height(x, z) - 0.02f, bz); var way = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var side = new Vector3(-way.z, 0, way.x) * w;
+                        var root = new Vector3(bx, height(x, z) - 0.02f, bz); var way = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var side = new Vector3(-way.z, 0, way.x) * w;
                         var mid = root + Vector3.up * h * 0.55f + way * lean * 0.3f; int k = v.Count; var up = (Vector3.up * 1.6f + way).normalized; float tone = R(0.8f, 1.15f);
                         Color low = foot[dry ? 1 : 0] * tone, high = (dry ? straw[rnd.Next(2)] : top[rnd.Next(3)]) * tone; low.a = 0; var half = Color.Lerp(low, high, 0.6f); half.a = 0.2f; high.a = 0.6f;
                         v.Add(root - side); v.Add(root + side); v.Add(mid - side * 0.8f); v.Add(mid + side * 0.8f); v.Add(root + Vector3.up * h + way * lean);

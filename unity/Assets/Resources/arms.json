@@ -1,0 +1,496 @@
+{
+ "arms": [
+  {
+   "id": "revolver",
+   "kind": "revolver",
+   "name": "Ржавый револьвер",
+   "level": 0,
+   "damage": 21,
+   "aim": [
+    91,
+    86,
+    79,
+    70,
+    59,
+    46,
+    32,
+    19
+   ],
+   "hurt": [
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21,
+    21
+   ],
+   "shots": 6,
+   "strength": 0
+  },
+  {
+   "id": "revolver_standard",
+   "kind": "revolver",
+   "name": "Револьвер «Попутчик»",
+   "level": 1,
+   "damage": 24,
+   "aim": [
+    97,
+    92,
+    85,
+    76,
+    65,
+    52,
+    38,
+    25
+   ],
+   "hurt": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ],
+   "shots": 6,
+   "strength": 0
+  },
+  {
+   "id": "revolver_fine",
+   "kind": "revolver",
+   "name": "Револьвер «Капитан»",
+   "level": 2,
+   "damage": 28,
+   "aim": [
+    99,
+    96,
+    89,
+    80,
+    69,
+    56,
+    42,
+    29
+   ],
+   "hurt": [
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28
+   ],
+   "shots": 6,
+   "strength": 0
+  },
+  {
+   "id": "revolver_master",
+   "kind": "revolver",
+   "name": "Револьвер «Шериф»",
+   "level": 3,
+   "damage": 32,
+   "aim": [
+    99,
+    99,
+    93,
+    84,
+    73,
+    60,
+    46,
+    33
+   ],
+   "hurt": [
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32
+   ],
+   "shots": 6,
+   "strength": 0
+  },
+  {
+   "id": "rifle",
+   "kind": "rifle",
+   "name": "Ржавая винтовка",
+   "level": 0,
+   "damage": 30,
+   "aim": [
+    89,
+    84,
+    82,
+    80,
+    78,
+    76,
+    72,
+    67,
+    59,
+    49
+   ],
+   "hurt": [
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30,
+    30
+   ],
+   "shots": 1,
+   "strength": 0
+  },
+  {
+   "id": "rifle_standard",
+   "kind": "rifle",
+   "name": "Винтовка «Горец»",
+   "level": 1,
+   "damage": 34,
+   "aim": [
+    95,
+    90,
+    88,
+    86,
+    84,
+    82,
+    78,
+    73,
+    65,
+    55
+   ],
+   "hurt": [
+    34,
+    34,
+    34,
+    34,
+    34,
+    34,
+    34,
+    34,
+    34,
+    34
+   ],
+   "shots": 1,
+   "strength": 0
+  },
+  {
+   "id": "rifle_fine",
+   "kind": "rifle",
+   "name": "Винтовка «Пехотинец»",
+   "level": 2,
+   "damage": 39,
+   "aim": [
+    99,
+    94,
+    92,
+    90,
+    88,
+    86,
+    82,
+    77,
+    69,
+    59
+   ],
+   "hurt": [
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39,
+    39
+   ],
+   "shots": 1,
+   "strength": 0
+  },
+  {
+   "id": "rifle_master",
+   "kind": "rifle",
+   "name": "Винтовка «Бизон»",
+   "level": 3,
+   "damage": 45,
+   "aim": [
+    99,
+    98,
+    96,
+    94,
+    92,
+    90,
+    86,
+    81,
+    73,
+    63
+   ],
+   "hurt": [
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45,
+    45
+   ],
+   "shots": 1,
+   "strength": 0
+  },
+  {
+   "id": "shotgun",
+   "kind": "shotgun",
+   "name": "Ржавый дробовик",
+   "level": 0,
+   "damage": 34,
+   "aim": [
+    93,
+    89,
+    76,
+    54,
+    29
+   ],
+   "hurt": [
+    48,
+    17,
+    8,
+    3,
+    2
+   ],
+   "shots": 1,
+   "strength": 0
+  },
+  {
+   "id": "shotgun_standard",
+   "kind": "shotgun",
+   "name": "Дробовик «Фермер»",
+   "level": 1,
+   "damage": 38,
+   "aim": [
+    99,
+    95,
+    82,
+    60,
+    35
+   ],
+   "hurt": [
+    53,
+    19,
+    10,
+    4,
+    2
+   ],
+   "shots": 1,
+   "strength": 0
+  },
+  {
+   "id": "shotgun_fine",
+   "kind": "shotgun",
+   "name": "Дробовик «Кучер»",
+   "level": 2,
+   "damage": 43,
+   "aim": [
+    99,
+    99,
+    86,
+    64,
+    39
+   ],
+   "hurt": [
+    60,
+    22,
+    11,
+    4,
+    2
+   ],
+   "shots": 1,
+   "strength": 0
+  },
+  {
+   "id": "shotgun_master",
+   "kind": "shotgun",
+   "name": "Дробовик «Судья»",
+   "level": 3,
+   "damage": 48,
+   "aim": [
+    99,
+    99,
+    90,
+    68,
+    43
+   ],
+   "hurt": [
+    67,
+    24,
+    12,
+    5,
+    2
+   ],
+   "shots": 1,
+   "strength": 0
+  },
+  {
+   "id": "bow",
+   "kind": "bow",
+   "name": "Самодельный лук",
+   "level": 0,
+   "damage": 24,
+   "aim": [
+    79,
+    73,
+    66,
+    59,
+    51,
+    41,
+    29
+   ],
+   "hurt": [
+    24,
+    24,
+    24,
+    24,
+    24,
+    24,
+    24
+   ],
+   "shots": 0,
+   "strength": 5
+  },
+  {
+   "id": "bow_standard",
+   "kind": "bow",
+   "name": "Ясеневый лук",
+   "level": 1,
+   "damage": 28,
+   "aim": [
+    85,
+    79,
+    72,
+    65,
+    57,
+    47,
+    35
+   ],
+   "hurt": [
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28
+   ],
+   "shots": 0,
+   "strength": 5
+  },
+  {
+   "id": "bow_fine",
+   "kind": "bow",
+   "name": "Лук из гикори",
+   "level": 2,
+   "damage": 32,
+   "aim": [
+    89,
+    83,
+    76,
+    69,
+    61,
+    51,
+    39
+   ],
+   "hurt": [
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32
+   ],
+   "shots": 0,
+   "strength": 5
+  },
+  {
+   "id": "bow_master",
+   "kind": "bow",
+   "name": "Лук из маклюры",
+   "level": 3,
+   "damage": 37,
+   "aim": [
+    93,
+    87,
+    80,
+    73,
+    65,
+    55,
+    43
+   ],
+   "hurt": [
+    37,
+    37,
+    37,
+    37,
+    37,
+    37,
+    37
+   ],
+   "shots": 0,
+   "strength": 5
+  },
+  {
+   "id": "knife",
+   "kind": "knife",
+   "name": "Ржавый нож",
+   "level": 0,
+   "damage": 22,
+   "aim": [],
+   "hurt": [],
+   "shots": 0,
+   "strength": 0
+  },
+  {
+   "id": "knife_standard",
+   "kind": "knife",
+   "name": "Охотничий нож",
+   "level": 1,
+   "damage": 25,
+   "aim": [],
+   "hurt": [],
+   "shots": 0,
+   "strength": 0
+  },
+  {
+   "id": "knife_fine",
+   "kind": "knife",
+   "name": "Нож Боуи",
+   "level": 2,
+   "damage": 29,
+   "aim": [],
+   "hurt": [],
+   "shots": 0,
+   "strength": 0
+  },
+  {
+   "id": "knife_master",
+   "kind": "knife",
+   "name": "Арканзасский кинжал",
+   "level": 3,
+   "damage": 33,
+   "aim": [],
+   "hurt": [],
+   "shots": 0,
+   "strength": 0
+  }
+ ]
+}

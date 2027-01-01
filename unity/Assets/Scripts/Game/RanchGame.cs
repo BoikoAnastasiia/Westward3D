@@ -44,7 +44,7 @@ namespace Westward
             cam = Eye.GetComponent<Camera>();
             yard = new GameObject("Двор").AddComponent<Yard>();
             yard.Build(ranch.Numbers.Trees);
-            ranch.Market = DesignData.Town(); ranch.Cents = DesignData.FirstMoney();
+            ranch.Market = DesignData.Town(); ranch.Arms = DesignData.Arms(); foreach (var p in ranch.People) if (!p.IsOwner) p.Arm = "revolver"; // as the holsters show ranch.Cents = DesignData.FirstMoney();
             looks = DesignData.Looks(); faces = shots < 0 ? new System.Random() : new System.Random(11);
             ranch.Owner.Looks = Looks.Owner();
             foreach (var p in ranch.People) if (!p.IsOwner) NewFace(p);

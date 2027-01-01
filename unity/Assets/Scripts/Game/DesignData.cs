@@ -30,6 +30,9 @@ namespace Westward
         public static LookTables Looks() => JsonUtility.FromJson<LookTables>(Resources.Load<TextAsset>("looks").text);
 
         public static Market Town() => JsonUtility.FromJson<Market>(Resources.Load<TextAsset>("town").text);
+        [Serializable] class Armory { public List<Weapon> arms; }
+        public static List<Weapon> Arms() => JsonUtility.FromJson<Armory>(Resources.Load<TextAsset>("arms").text).arms;
+
         /// <summary>Money on the first morning, in cents.</summary>
         public static int FirstMoney() => JsonUtility.FromJson<File>(Resources.Load<TextAsset>("ranch").text).start.treasury_cents;
 
