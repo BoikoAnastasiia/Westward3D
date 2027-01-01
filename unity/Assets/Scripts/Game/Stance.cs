@@ -13,7 +13,7 @@ namespace Westward
         /// <summary>The palm lies at the point. Fingers and palm say where they look, elbow where it sticks out.</summary>
         public Arm To(Bone on, Vector3 hold, Vector3 elbow, Vector3 fingers, Vector3 palm, float curl) { On = on; Hold = hold; Elbow = elbow; Fingers = fingers; Palm = palm; Grip = Vector3.zero; Reach = 1; Curl = curl; return this; }
         /// <summary>The fist holds a stick that goes along, towards the thumb.</summary>
-        public Arm Fist(Bone on, Vector3 hold, Vector3 along, Vector3 elbow) { On = on; Hold = hold; Grip = along; Elbow = elbow; Reach = 1; Curl = 78; return this; }
+        public Arm Fist(Bone on, Vector3 hold, Vector3 along, Vector3 elbow) { On = on; Hold = hold; Grip = along; Elbow = elbow; Reach = 1; Curl = 60; return this; }
     }
 
     public enum Bone { Root, Hips, Chest, Head }
@@ -59,7 +59,7 @@ namespace Westward
             switch (Doing(t, own))
             {
                 case 0: case 1: p.Belt(b); break;
-                case 2: case 3: p.Folded(b); break;
+                case 2: case 3: if (b.Girth < 1.35f) p.Folded(b); else p.Belt(b); break;
                 case 4: p.FarLook(s); break;
                 case 5: if (b.Bearded) p.Beard(s, b); else p.Belt(b); break;
                 case 6: if (s < 4) p.Stretch(s / 4); break;
@@ -85,8 +85,8 @@ namespace Westward
         void Folded(Build b)
         {
             float z = b.Breast + 0.045f, y = 0.045f - Mathf.Max(0, b.Girth - 1.1f) * 0.06f;
-            ArmR = ArmR.To(Bone.Chest, V(-0.145f, y + 0.045f, z - 0.015f), V(0.75f, -1, 0.3f), V(-1, 0.25f, -0.15f), V(0.05f, -0.3f, -1), 30);
-            ArmL = ArmL.To(Bone.Chest, V(0.13f, y - 0.02f, z + 0.012f), V(-0.75f, -1, 0.3f), V(1, 0.1f, -0.35f), V(0, -0.25f, -1), 22);
+            ArmR = ArmR.To(Bone.Chest, V(-0.16f, y + 0.045f, z + 0.05f), V(0.75f, -1, 0.3f), V(-1, 0.25f, -0.15f), V(0.05f, -0.3f, -1), 30);
+            ArmL = ArmL.To(Bone.Chest, V(0.13f, y - 0.02f, z - 0.01f), V(-0.75f, -1, 0.3f), V(1, 0.1f, -0.35f), V(0, -0.25f, -1), 22);
             Chest.x += 2;
         }
 
@@ -216,8 +216,8 @@ namespace Westward
             float round = Mathf.Repeat(t, 10.5f), cut = Mathf.Repeat(t * 0.85f, 1), push = round > 7.6f ? 0 : cut < 0.5f ? Mathf.SmoothStep(0, 1, cut / 0.5f) : 1 - Mathf.SmoothStep(0, 1, (cut - 0.5f) / 0.5f), look = Soft(7.4f, 8, round) * Soft(10.4f, 9.8f, round), wave = Mathf.Sin(t * 1.5f);
             var p = Sit(seat, b); float y = seat + 0.3f, z = Mathf.Max(0.36f, b.Belly + 0.22f);
             p.Hips = V(4, 0, 0); p.Torso = V(9 - look * 4, 0, 0); p.Chest = V(11 - look * 6 + push * 1.5f, push * 3, 0); p.Neck = V(7 - look * 5, look * 8, 0); p.Head = V(12 - look * 13, look * (18 + wave * 14), 0);
-            p.ArmL = p.ArmL.Fist(Bone.Root, V(-0.075f, y + look * 0.05f, z), V(0.75f, 0.35f, 0.55f), V(-1, -0.55f, 0.1f));
-            p.ArmR = p.ArmR.Fist(Bone.Root, V(0.105f + push * 0.03f, y + 0.035f - look * 0.06f, z - 0.05f + push * 0.13f), V(-0.8f, 0.2f, 0.5f), V(1, -0.5f, -0.1f));
+            p.ArmL = p.ArmL.Fist(Bone.Root, V(-0.075f, y + look * 0.05f, z), V(0.93f, 0.16f, 0.24f), V(-0.55f, -1, -0.35f));
+            p.ArmR = p.ArmR.Fist(Bone.Root, V(0.125f + push * 0.1f + look * 0.05f, y - 0.03f + push * 0.016f - look * 0.06f, z + 0.045f + push * 0.03f), V(-0.72f, 0.62f, 0.12f), V(0.9f, -0.8f, -0.3f));
             return p;
         }
 

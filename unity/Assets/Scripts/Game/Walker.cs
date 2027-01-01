@@ -37,7 +37,7 @@ namespace Westward
         Transform body;
         Human figure;
         /// <summary>For pictures: he freezes in this stance.</summary>
-        public void Freeze(Func<Build, Stance> how) { enabled = false; axe.SetActive(false); var p = how(figure.Build); axe.SetActive(p.ToolAlong != Vector3.zero); figure.Bones.Take(p, 1, 0); }
+        public void Freeze(Func<Build, Stance> how, bool carves = false) { enabled = false; foreach (var t in tools) t.SetActive(carves); axe.SetActive(false); var p = how(figure.Build); axe.SetActive(p.ToolAlong != Vector3.zero); figure.Bones.Take(p, 1, 0); }
         GameObject buckets, sack, axe, hammer, straw, ring;
         BoxCollider touch;
         Stance now;
@@ -70,7 +70,7 @@ namespace Westward
             body.localScale = Vector3.one * Who.Looks.Height * 1.05f;
             Transform Tool(string name, Transform hand, Quaternion turn, Action<Sculpt, Sculpt> shape)
             {
-                var t = Shapes.Group(name, hand, Vector3.zero); t.localRotation = turn;
+                var t = Shapes.Group(name, hand, hand == bones.Tool ? Vector3.zero : Skeleton.Held(hand == bones.HandL ? -1 : 1)); t.localRotation = turn;
                 var wood = new Sculpt(Kind.Wood, 7); var iron = new Sculpt(Kind.Metal, 8); shape(wood, iron); wood.Put("Дерево", t); iron.Put("Железо", t);
                 return t;
             }
@@ -85,8 +85,8 @@ namespace Westward
                 w.Round(Sculpt.At(0, 0, -0.08f, 90), "#A97C4C", 8, V(0.017f, 0), V(0.014f, 0.1f), V(0.013f, 0.36f), V(0, 0.37f));
                 m.Box(Sculpt.At(0, -0.02f, 0.25f), new Vector3(0.04f, 0.13f, 0.042f), "#6F7478", 0.002f); m.Box(Sculpt.At(0, 0.06f, 0.25f), new Vector3(0.036f, 0.05f, 0.012f), "#6F7478", 0.002f);
             }).gameObject;
-            var blade = Tool("Нож", bones.HandR, Quaternion.Euler(10, -30, 0), (w, m) => { w.Box(Sculpt.At(0, 0, -0.01f), new Vector3(0.02f, 0.026f, 0.1f), "#6E4A2E"); m.Box(Sculpt.At(0, 0, 0.1f), new Vector3(0.005f, 0.024f, 0.13f), "#C9CDCF", 0, 0.002f); });
-            var stick = Tool("Палочка", bones.HandL, Quaternion.Euler(16, 26, 0), (w, m) => w.Round(Sculpt.At(0, 0, -0.1f, 90), "#D8B67E", 7, V(0, 0), V(0.013f, 0.01f), V(0.015f, 0.2f), V(0.012f, 0.3f), V(0, 0.36f)));
+            var blade = Tool("Нож", bones.HandR, Quaternion.identity, (w, m) => { w.Box(Sculpt.At(0, 0, -0.01f), new Vector3(0.02f, 0.026f, 0.1f), "#6E4A2E"); m.Box(Sculpt.At(0, 0, 0.1f), new Vector3(0.005f, 0.024f, 0.13f), "#C9CDCF", 0, 0.002f); });
+            var stick = Tool("Палочка", bones.HandL, Quaternion.identity, (w, m) => w.Round(Sculpt.At(0, 0, -0.1f, 90), "#D8B67E", 7, V(0, 0), V(0.013f, 0.01f), V(0.015f, 0.2f), V(0.012f, 0.3f), V(0, 0.36f)));
             tools = new[] { blade.gameObject, stick.gameObject };
             var grass = new Sculpt(Kind.Leaf, 5); // the straw between his teeth
             Vector3 lips = figure.Lips, bend = lips + new Vector3(0.05f, 0.035f, 0.13f), tip = bend + new Vector3(0.04f, -0.01f, 0.09f);

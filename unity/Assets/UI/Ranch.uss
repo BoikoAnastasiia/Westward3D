@@ -62,3 +62,5 @@
 .fitting { position: absolute; right: 12px; bottom: 58px; width: 270px; padding: 8px 10px 10px 10px; border-radius: 9px; border-width: 1px; border-color: #8a6238; background-color: rgba(43, 30, 21, 0.94); }
 .fit-row { margin-top: 5px; background-color: #5c4836; -unity-text-align: middle-left; }
 .fit-on { background-color: #72844a; }
+.ask { font-size: 12px; padding: 0; margin: 4px 0 0 0; -unity-text-align: middle-center; }
+.ask.low { color: #ff8f6b; }

@@ -1223,7 +1223,7 @@ VEST_EDGE = KDTree(len(rim))
 for i, q in enumerate(rim):
     VEST_EDGE.insert(q, i)
 VEST_EDGE.balance()
-BIB = piece('bib', SHIRT, lambda c: c[2] > 1.3 and abs(c[0]) < (.06 if c[2] < 1.42 else .115) and (c[1] < -.03 or c[2] > 1.53))
+BIB = piece('bib', SHIRT, lambda c: c[2] > 1.3 and abs(c[0]) < (.05 if c[2] < 1.46 else .09) and (c[1] < -.03 or c[2] > 1.53))
 hands = {s: (at - d * .035, d) for s, (at, d) in wrist.items()}
 shown = [i for i in bodyfaces for c in [P[list(faces[i])].mean(0)] if c[2] > 1.5 and abs(c[0]) < .13 or any(c[0] * at[0] > 0 and abs(c[0]) > .22 and (c - at) @ d > 0 for at, d in hands.values())]
 for o, t in ((SHIRT, .004), (COAT, .006), (VEST, .006), (BOOTS, .005), (LAPELS, .005), (SCARF, .002), (YOKE, .006), (PLATES, .006)):

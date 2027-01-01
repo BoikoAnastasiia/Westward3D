@@ -1,5 +1,6 @@
 from pathlib import Path
 from random import Random
+import json
 import sys
 import unittest
 
@@ -34,6 +35,14 @@ class NameTests(unittest.TestCase):
         women = sum(names.person(names.DATA, rng, taken)['gender'] == 'f' for _ in range(1000))
         self.assertTrue(60 <= women <= 140, women)
         self.assertTrue(all(names.leader(names.DATA, rng, taken)['gender'] == 'm' for _ in range(200)))
+
+    def test_african_americans_are_a_tenth(self):
+        rng, taken = Random(4), set()
+        some = sum(names.person(names.DATA, rng, taken)['origin'] == 'african_american' for _ in range(1000))
+        self.assertTrue(60 <= some <= 140, some)
+        looks = json.loads((Path(__file__).parent.parent / 'data/design/looks.json').read_text())
+        share = lambda data: {o['id']: o['weight'] for o in data['origins']}
+        self.assertEqual(share(looks), share(names.DATA))
 
     def test_same_seed(self):
         make = lambda: names.leader(names.DATA, Random(3), set())

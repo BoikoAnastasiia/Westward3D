@@ -84,7 +84,9 @@ namespace Westward
             yield return new WaitForSeconds(1);
             var pieces = yard.Places.FindAll(p => p.GetComponent<Fence>());
             yield return Tap(On(pieces[1]));
-            Debug.Log($"SHOTS fence without wood says: {Hud.NewsText}");
+            yield return new WaitForSeconds(0.3f); yield return Shot("fence-no-wood"); int had = ranch.Stock.wood;
+            yield return Tap(Hud.Spot("go-0")); Debug.Log($"SHOTS fence without wood: window {(open ? open.Title : "none")}, says: {Hud.NewsText}, mending: {pieces[1].GetComponent<Fence>().By ?? "nobody"}, wood {had}");
+            Close();
             Look(new MouseState { position = On(tree) });
             yield return new WaitForSeconds(0.3f);
             yield return Shot("tree-label");
@@ -95,7 +97,9 @@ namespace Westward
             yield return Shot("falling");
             yield return new WaitForSeconds(2);
             Debug.Log($"SHOTS one tree gives {ranch.Stock.wood - wood} wood for {free - Owner.HoursLeft} h");
-            yield return Tap(On(pieces[1])); yield return Tap(On(pieces[0])); yield return Tap(On(pieces[1]));
+            yield return Tap(On(pieces[1])); yield return new WaitForSeconds(0.3f); yield return Shot("fence-window"); yield return Tap(Hud.Spot("go-0"));
+            yield return Tap(On(pieces[0])); yield return new WaitForSeconds(0.3f); yield return Tap(Hud.Spot("go-0"));
+            yield return Tap(On(pieces[1])); yield return new WaitForSeconds(0.3f); Close();
             Debug.Log($"SHOTS two pieces ordered, wood={ranch.Stock.wood}, at work: {walkers[0].AtChores}, hours={Owner.HoursLeft}");
             Time.timeScale = 2;
             for (int i = 0; i < 300 && walkers[0].AtChores; i++) { if (i == 25) yield return Shot("mending"); yield return new WaitForSeconds(0.1f); }
@@ -216,7 +220,18 @@ namespace Westward
                 foreach (var way in new[] { Rest.Way.Whittle, Rest.Way.Doze, Rest.Way.Lie }) { var rest = yard.Rests.Find(r => r.Kind == way); var w = One(Looks.Owner(), new Outfit(), rest.At, true); w.StartResting(rest); yield return Shot(way.ToString(), rest.At + Vector3.up * 0.5f, way == Rest.Way.Lie ? rest.Turn + 125 : 28, 22, 3.6f); w.gameObject.SetActive(false); }
                 { var trunk = yard.Firewood[0].transform.localPosition; var w = One(Looks.Owner(), new Outfit(), trunk + new Vector3(1.6f, 0, 0), true); w.Do(trunk, 1.35f, 1.8f, true, 50, () => { }, () => { }); yield return new WaitForSeconds(0.45f); for (int i = 0; i < 2; i++) yield return Shot("chop-tree", w.transform.position + Vector3.up, 205, 10, 4); Clear(); }
             }
-            if (moves) { Application.Quit(); yield break; }
+            if (moves)
+            {
+                // Hands from near: on the clothes, not in them; fists around the things.
+                var thin = new Looks { Height = 1, Girth = 0.82f, Age = "young", Skin = "#E2B08C", HairColour = "#5A3A24", Scarf = "#8C5A78", Face = 5 }; var fat = new Looks { Height = 1, Girth = 1.5f, Age = "middle", Skin = "#D9A27C", HairColour = "#5A3A24", Scarf = "#A33B2A", Face = 77 };
+                foreach (int what in new[] { 2, 0 })
+                {
+                    int i = 0; foreach (var l in new[] { Looks.Owner(), thin, fat }) { var w = One(l, new Outfit(), new Vector3((i++ - 1) * 0.95f, 0, -4), i == 1); w.transform.localRotation = Quaternion.Euler(0, 165, 0); w.Freeze(Gesture(what)); }
+                    yield return Shot(what == 2 ? "near-folded" : "near-belt", new Vector3(0, what == 2 ? 1.25f : 1.05f, -4), 0, 6, 2.6f); Clear();
+                }
+                foreach (var (l, t, turn) in new[] { (thin, 0.1f, 0f), (thin, 0.7f, 0f), (fat, 0.1f, 0f), (thin, 0.7f, 70f) }) { var w = One(l, new Outfit(), new Vector3(0, 0, -4)); w.transform.localRotation = Quaternion.Euler(0, 180, 0); w.Freeze(b => Stance.Whittle(t, 0.5f, b), true); yield return Shot("near-whittle", new Vector3(0, 0.9f, -4.25f), turn, 32, 1.5f); Clear(); }
+                Application.Quit(); yield break;
+            }
             var dice = new System.Random(5); var all = new System.Collections.Generic.List<Looks>();
             string[] from = { "english", "african_american", "mexican", "irish", "chinese", "scandinavian", "german" };
             for (int i = 0; i < 14; i++) all.Add(Looks.Roll(looks, dice, from[i % 7], i == 3 || i == 9, all));

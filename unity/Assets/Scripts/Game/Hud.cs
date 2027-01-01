@@ -196,12 +196,12 @@ namespace Westward
             return root.panel.Pick(p) != null;
         }
 
-        public void PlaceLabels(Camera cam, Place hot)
+        public void PlaceLabels(Camera cam, Place hot, bool near)
         {
             foreach (var (place, label) in labels)
             {
                 var at = place.transform.position + Vector3.up * place.LabelHeight;
-                bool seen = place != anchor && (place.Named || place == hot) && cam.WorldToViewportPoint(at).z > 0;
+                bool seen = place != anchor && (place.Named && !near || place == hot) && cam.WorldToViewportPoint(at).z > 0;
                 label.style.display = seen ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!seen) continue;
                 var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, cam);
@@ -277,6 +277,21 @@ namespace Westward
                 var one = Put(row, new VisualElement(), "drop");
                 one.Add(new Icon(icon));
                 Put(one, new Label($"{Mathf.Min(own, n)} из {n}"), own < n ? "drop-name low" : "drop-name");
+            }
+        }
+
+        /// <summary>What the broken piece needs and who will do it.</summary>
+        public void ShowFence(RanchDay r, Place place, string by, Func<Person, bool> free, Action<Person> mend)
+        {
+            if (by != null) { OpenPanel(place, place.Title, by + " сейчас починит"); return; }
+            OpenPanel(place, place.Title, "часов не тратит");
+            Needs(r.Stock, new Goods { wood = r.Numbers.FenceWood });
+            Put(panel, new Label(r.CanMendFence ? "Кто починит?" : "Сначала сруби дерево у двора"), r.CanMendFence ? "ask" : "ask low");
+            var row = Row(panel, "men");
+            foreach (var who in r.People)
+            {
+                var b = Click(row, "", r.CanMendFence && free(who) ? "man" : "man faded", () => mend(who));
+                b.name = "go-" + r.People.IndexOf(who); Face(b, who); Put(b, new Label(who.Name), "man-name");
             }
         }
 

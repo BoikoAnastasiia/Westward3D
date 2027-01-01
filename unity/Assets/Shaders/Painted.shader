@@ -55,13 +55,48 @@ Shader "Westward/Painted"
             return p + float3(0.09, 0, 0.05) * gust * bend * _Sway;
         }
 
+        // Forearms and hands of this person: two points and a thickness each.
+        float4 _Press[10];
+
+        /// The cloth gives way under a hand and gathers in folds around it. Returns how close the hand is.
+        float Dent(inout float3 p, inout float3 n, float3 belongs)
+        {
+            float near = 0;
+            #if !defined(_SURFACE_GROUND) && !defined(_SURFACE_WATER) && !defined(_SURFACE_FACE)
+            // All layers of the clothes move the same way, straight to the spine: none of them comes through another.
+            float3 spine = _Press[9].xyz - _Press[8].xyz, o = p - _Press[8].xyz; o -= spine * dot(o, spine) / max(1e-4, dot(spine, spine));
+            o = normalize(lerp(n, normalize(o + 1e-5), step(0.5, belongs.x))); float face = dot(n, o) < 0 ? -1 : 1;
+            for (int i = 0; i < 4; i++)
+            {
+                float ball = _Press[i * 2].w, soft = saturate(belongs.x + (i < 2 ? belongs.z : belongs.y));
+                if (ball < 0.001 || soft < 0.05) continue;
+                float3 a = _Press[i * 2].xyz, b = _Press[i * 2 + 1].xyz - a, d = p - a; d -= b * saturate(dot(d, b) / dot(b, b));
+                float far = length(d), out1 = dot(d, o);
+                if (far > ball * 2.6 || out1 < -ball * 1.6 && far > ball) continue;
+                float aside2 = max(0, far * far - out1 * out1), under = aside2 < ball * ball ? out1 + sqrt(ball * ball - aside2) : 0; // down to the lower side of the arm
+                under = clamp(under, 0, ball * 1.1) * 0.75; // the upper cloth stays above the lower one
+                float ring = far / ball, fold = smoothstep(2.6, 1.5, ring) * smoothstep(0.9, 1.5, ring);
+                float3 away = (d - o * out1) / max(1e-4, sqrt(aside2));
+                float wave = 0.6 + 0.4 * sin(dot(p, normalize(b)) * 95 + ring * 3);
+                p += o * (fold * wave * 0.009 - under) * soft;
+                n = normalize(n + away * face * (fold * (ring - 1.7) * 0.9 - step(0.001, under) * 0.5) * soft);
+                near = max(near, smoothstep(2.1, 1, ring) * soft);
+            }
+            #endif
+            return near;
+        }
+
         Drawn Vert(Input v)
         {
             Drawn o;
             o.world = Wind(TransformObjectToWorld(v.position.xyz), v.color.a);
+            float3 n = TransformObjectToWorldNormal(v.normal); float near = Dent(o.world, n, v.land.xyz);
             o.clip = TransformWorldToHClip(o.world);
-            o.normal = TransformObjectToWorldNormal(v.normal);
+            o.normal = n;
             o.uv = v.uv; o.color = v.color; o.land = v.land;
+            #if !defined(_SURFACE_GROUND) && !defined(_SURFACE_WATER)
+                o.land.w = near;
+            #endif
             return o;
         }
 
@@ -144,6 +179,7 @@ Shader "Westward/Painted"
                     paint *= lerp(1, d.r * 2, _Strength);
                     paint *= lerp(half3(0.93, 0.95, 1.02), half3(1.07, 1.03, 0.95), patch);
                     // Things grow out of the ground: a little darker and earthier at the foot.
+                    paint *= 1 - 0.3 * i.land.w; // the shadow under a hand
                     half foot = 1 - smoothstep(0, 0.7, i.world.y);
                     if (_Glow < 0.01) paint *= lerp(half3(1, 1, 1), half3(0.74, 0.66, 0.58), foot * 0.7 * _Foot);
                 #endif

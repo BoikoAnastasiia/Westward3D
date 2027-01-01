@@ -90,7 +90,7 @@ namespace Westward
             if (now != hot) { if (hot) hot.Glow(hot == open); hot = now; if (hot) hot.Glow(true); }
         }
 
-        void LateUpdate() => Hud.PlaceLabels(cam, hot ? hot : open);
+        void LateUpdate() => Hud.PlaceLabels(cam, hot ? hot : open, Eye.Follow);
 
         void SetSun(float hour)
         {
@@ -138,8 +138,7 @@ namespace Westward
         /// <summary>A new body and face, different from everybody around.</summary>
         void NewFace(Person p)
         {
-            var home = new[] { "english", "african_american", "irish" };
-            p.Looks = Looks.Roll(looks, faces, home[faces.Next(home.Length)], false, ranch.People.FindAll(o => o != p).ConvertAll(o => o.Looks));
+            p.Looks = Looks.Roll(looks, faces, p.Name == "Том" && p.Looks == null ? "african_american" : looks.Origin(faces), false, ranch.People.FindAll(o => o != p).ConvertAll(o => o.Looks));
         }
 
         /// <summary>A draft only: try the upgrades on before there is a workbench.</summary>
@@ -167,7 +166,6 @@ namespace Westward
             yard.ShowWood(ranch.Stock.wood);
             foreach (var p in yard.Places)
                 if (p.GetComponent<TreeSpot>() is TreeSpot t && t) p.Title = t.By != null ? t.By + " сейчас срубит" : $"{name} срубит: +{ranch.Numbers.TreeWood} дерева, {ranch.Numbers.TreeHours} ч";
-                else if (p.GetComponent<Fence>() is Fence f && f) p.Title = f.By != null ? f.By + " сейчас починит" : ranch.CanMendFence ? $"{name} починит: {ranch.Numbers.FenceWood} дерева" : $"Чтобы починить, нужно {ranch.Numbers.FenceWood} дерева";
             yard.ShowWell(ranch.WellGrowing ? 1 + ranch.Numbers.WellDays - ranch.WellDaysLeft : 0, ranch.WellBuilt);
             if (open) Show(open);
         }
@@ -176,7 +174,6 @@ namespace Westward
         {
             Close();
             if (p.GetComponent<TreeSpot>()) { Chop(p); return; }
-            if (p.GetComponent<Fence>()) { Mend(p); return; }
             open = p; p.Glow(true); Show(p);
         }
 
@@ -190,6 +187,7 @@ namespace Westward
         void Show(Place p)
         {
             if (p == yard.Well) Hud.ShowWell(ranch, p, Dig);
+            else if (p.GetComponent<Fence>() is Fence f && f) Hud.ShowFence(ranch, p, f.By, who => walkers.Find(w => w.Who == who) is Walker w && who.Doing == null && !w.Gone, who => Mend(who, p));
             else Hud.AskWho(ranch, p, (who, job) => Send(who, job, p));
         }
 
@@ -235,14 +233,16 @@ namespace Westward
             Redraw();
         }
 
-        void Mend(Place p)
+        void Mend(Person who, Place p)
         {
-            var fence = p.GetComponent<Fence>();
-            if (fence.By != null || !ChosenIsHere()) return;
+            var fence = p.GetComponent<Fence>(); var man = walkers.Find(w => w.Who == who);
+            if (fence.By != null || night) return;
+            if (who.Doing != null || man.Gone) { Hud.Say(who.Name + " ещё не вернулся"); return; }
             if (!ranch.CanMendFence) { Hud.Say("Нужно дерево. Сруби любое дерево у двора"); return; }
             ranch.MendFence();
-            var at = p.transform.localPosition; fence.By = chosen.Who.Name;
-            chosen.Do(at, 0.8f, 1.25f, false, 3, () => Bits.Throw(yard.transform, at + Vector3.up * 0.9f, 3, "#B9854F", 0.07f), fence.Mend);
+            var at = p.transform.localPosition; fence.By = who.Name;
+            Close();
+            man.Do(at, 0.8f, 1.25f, false, 3, () => Bits.Throw(yard.transform, at + Vector3.up * 0.9f, 3, "#B9854F", 0.07f), fence.Mend);
             Redraw();
         }
 

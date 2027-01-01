@@ -59,7 +59,7 @@ namespace Westward
             foreach (float y in new[] { 0.35f, 0.7f, 1.02f }) Shapes.Box(f.neat, new Vector3(0.1f, y, 0), new Vector3(0.08f, 0.17f, len), "#B9854F", 0.012f);
             f.neat.gameObject.SetActive(false);
 
-            var p = Place.Add(g, "Старый забор", new Vector3(0, 0.6f, 0), new Vector3(1.7f, 1.4f, len), 0);
+            var p = Place.Add(g, "Сломанный забор", new Vector3(0, 0.6f, 0), new Vector3(1.7f, 1.4f, len), 0);
             p.Named = false; p.LabelHeight = 2.6f;
             return p;
         }

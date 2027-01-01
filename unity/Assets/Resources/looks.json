@@ -38,12 +38,12 @@
   ],
   "scarves": ["#B4533A", "#C99A3E", "#5F8C98", "#8A9A6A", "#8C5A78", "#D8C9A4", "#45618A"],
   "origins": [
-    {"id": "english", "skins": ["#E2B08C", "#D9A27C", "#CE9470"], "hairs": ["#8A5A32", "#5A3A24", "#2E221B", "#C39A5A"]},
-    {"id": "african_american", "kin": "african", "skins": ["#8A5A3E", "#6E4530", "#573524"], "hairs": ["#1E1815", "#2A201B"]},
-    {"id": "irish", "skins": ["#EABB9A", "#E2B08C"], "hairs": ["#A9522A", "#C0652F", "#5A3A24", "#2E221B"]},
-    {"id": "german", "skins": ["#E2B08C", "#D9A27C"], "hairs": ["#C39A5A", "#8A5A32", "#5A3A24"]},
-    {"id": "mexican", "kin": "mixed", "skins": ["#C48A62", "#B17850", "#9C6744"], "hairs": ["#1E1815", "#2E221B", "#43291B"]},
-    {"id": "scandinavian", "skins": ["#EABB9A", "#E6B592"], "hairs": ["#DDBB78", "#C39A5A", "#A97842"]},
-    {"id": "chinese", "kin": "asian", "skins": ["#DDAE80", "#CF9C6E"], "hairs": ["#1A1614", "#241C18"]}
+    {"id": "english", "weight": 50, "skins": ["#E2B08C", "#D9A27C", "#CE9470"], "hairs": ["#8A5A32", "#5A3A24", "#2E221B", "#C39A5A"]},
+    {"id": "african_american", "weight": 11, "kin": "african", "skins": ["#8A5A3E", "#6E4530", "#573524"], "hairs": ["#1E1815", "#2A201B"]},
+    {"id": "irish", "weight": 14, "skins": ["#EABB9A", "#E2B08C"], "hairs": ["#A9522A", "#C0652F", "#5A3A24", "#2E221B"]},
+    {"id": "german", "weight": 12, "skins": ["#E2B08C", "#D9A27C"], "hairs": ["#C39A5A", "#8A5A32", "#5A3A24"]},
+    {"id": "mexican", "weight": 12, "kin": "mixed", "skins": ["#C48A62", "#B17850", "#9C6744"], "hairs": ["#1E1815", "#2E221B", "#43291B"]},
+    {"id": "scandinavian", "weight": 7, "skins": ["#EABB9A", "#E6B592"], "hairs": ["#DDBB78", "#C39A5A", "#A97842"]},
+    {"id": "chinese", "weight": 5, "kin": "asian", "skins": ["#DDAE80", "#CF9C6E"], "hairs": ["#1A1614", "#241C18"]}
   ]
 }

@@ -102,7 +102,7 @@ namespace Westward
             var paint = new Dictionary<string, Color>
             {
                 ["white"] = Shapes.Hex("#D9D2C6"), ["iris"] = Shapes.Hex(Race(looks) == "caucasian" ? eyes[(looks.Face & 0xFFFF) % 4] : eyes[4]), ["pupil"] = Shapes.Hex("#120D0B"), ["hair"] = hair,
-                ["shirt"] = Shapes.Hex(owner ? "#E4D8BE" : Shirt), ["trousers"] = Shapes.Hex(owner ? "#4A4037" : Trousers), ["vest"] = Shapes.Hex(Vest), ["coat"] = Shapes.Hex("#3A4663"), ["lapel"] = Shapes.Hex("#414E6E"),
+                ["shirt"] = Shapes.Hex(owner ? "#9A8768" : Shirt), ["trousers"] = Shapes.Hex(owner ? "#4A4037" : Trousers), ["vest"] = Shapes.Hex(Vest), ["coat"] = Shapes.Hex("#3A4663"), ["lapel"] = Shapes.Hex("#414E6E"),
                 ["boots"] = Shapes.Hex("#5A3B26"), ["soles"] = Shapes.Hex("#2C1E15"), ["belt"] = Shapes.Hex(Strap), ["brass"] = Shapes.Hex(Brass), ["scarf"] = Shapes.Hex(looks.Scarf), ["hat"] = Shapes.Hex(owner ? "#E6D9B8" : Felt), ["band"] = Shapes.Hex(owner ? "#7A5A3E" : "#3E2A1C"),
                 ["armour"] = Shapes.Hex("#4A2F1E"), ["pouch"] = Shapes.Hex("#7C5431"), ["glass"] = Shapes.Hex("#6F9A7A"),
             };
@@ -127,7 +127,7 @@ namespace Westward
                 if (!wear) continue;
                 string made = soaked && (part.material == "Cloth" || part.material == "Leather") && part.name != "scarf" && part.name != "boots" && part.name != "soles" ? "Soaked" : part.material;
                 if (!heaps.TryGetValue(made, out var heap)) heaps[made] = heap = new Heap();
-                Add(part, heap, slide, (r1, r2, mix, open) =>
+                Add(part, heap, slide, part.name, owner, (r1, r2, mix, open) =>
                 {
                     var c = colours[r1];
                     if (part.name == "body" && mix > 0) // under the hair and the beard the skin is dark
@@ -140,14 +140,38 @@ namespace Westward
                 });
             }
             Build = Measure(looks, heaps, place[Id("Hips")], place[Id("Chest")]);
+            Bones.Body = Cloth(heaps, new[] { place[Id("Hips")], place[Id("Torso")], place[Id("Chest")] });
+            bool Left(int bone) => head.joints[bone].EndsWith("L") && !Leg(bone); bool Leg(int bone) => head.joints[bone].StartsWith("Leg") || head.joints[bone].StartsWith("Shin") || head.joints[bone].StartsWith("Foot") || head.joints[bone].StartsWith("Toes");
+            var skins = new List<Renderer>();
             foreach (var (material, h) in heaps)
             {
                 var mesh = new Mesh { name = material, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                mesh.SetVertices(h.P); mesh.SetNormals(h.N); mesh.SetUVs(0, h.U); mesh.SetColors(h.C); mesh.boneWeights = h.W.ToArray(); mesh.bindposes = bind; mesh.SetTriangles(h.T, 0);
+                mesh.SetVertices(h.P); mesh.SetNormals(h.N); mesh.SetUVs(0, h.U); mesh.SetColors(h.C); mesh.SetUVs(1, h.W.ConvertAll(w => Soft(w, b => Leg(b) ? 0 : b < 3 ? 1 : Left(b) ? 2 : head.joints[b].EndsWith("R") ? 3 : 0))); mesh.boneWeights = h.W.ToArray(); mesh.bindposes = bind; mesh.SetTriangles(h.T, 0);
                 var r = new GameObject(material).AddComponent<SkinnedMeshRenderer>(); r.transform.SetParent(root, false);
                 r.sharedMesh = mesh; r.bones = joints; r.rootBone = Bones.Hips; r.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.6f);
                 r.sharedMaterial = material == "Face" ? Face(face) : Shapes.Look((Kind)Enum.Parse(typeof(Kind), material));
+                if (material != "Face" && material != "Hair") skins.Add(r);
             }
+            var touch = new MaterialPropertyBlock();
+            Bones.Moved = () => { touch.SetVectorArray("_Press", Bones.Press); foreach (var r in skins) r.SetPropertyBlock(touch); };
+        }
+
+        /// <summary>How much the cloth here belongs to the body, to the left and to the right arm: an arm does not press its own sleeve.</summary>
+        static Vector4 Soft(BoneWeight w, Func<int, int> part)
+        {
+            var v = Vector4.zero; void One(int bone, float k) { int p = part(bone); if (p > 0) v[p - 1] += k; }
+            One(w.boneIndex0, w.weight0); One(w.boneIndex1, w.weight1); One(w.boneIndex2, w.weight2); One(w.boneIndex3, w.weight3); return v;
+        }
+
+        static Shell Cloth(Dictionary<string, Heap> heaps, Vector3[] spine)
+        {
+            var shell = new Shell();
+            foreach (var (material, h) in heaps)
+            {
+                if (material == "Hair" || material == "Face") continue;
+                for (int i = 0; i < h.P.Count; i++) if (h.W[i].boneIndex0 < 3 && h.W[i].weight0 > 0.45f) for (int b = 0; b < 3; b++) shell.Add(b, h.P[i] - spine[b]);
+            }
+            shell.Close(); return shell;
         }
 
         /// <summary>How wide and thick he is in his clothes: the hands must lie on them, not in them.</summary>
@@ -177,7 +201,16 @@ namespace Westward
             return faces[name] = m;
         }
 
-        static void Add(Part part, Heap to, float[] slide, Func<int, int, float, float, Color> colour)
+        /// <summary>What is worn below lies a little deeper, or it comes through when he bends.</summary>
+        static Vector3 Under(string name, bool owner, Vector3 p, Vector3 n, bool body) => name switch
+        {
+            "belt" when !owner && Mathf.Abs(p.x) > 0.08f => new Vector3(p.x, 0, p.z).normalized * 0.009f,
+            "trousers" when owner => n * (0.016f * Mathf.InverseLerp(0.5f, 0.62f, p.y)),
+            "shirt" when !owner && body => n * 0.004f,
+            _ => Vector3.zero
+        };
+
+        static void Add(Part part, Heap to, float[] slide, string name, bool owner, Func<int, int, float, float, Color> colour)
         {
             int n = part.points;
             var p = Read<float>(part.position, n * 3, 4); var delta = Read<short>(part.delta, n * 3 * part.sliders.Length, 2);
@@ -199,7 +232,8 @@ namespace Westward
             for (int i = 0; i < part.count; i++)
             {
                 int s = source[i], q = s * 4; float length = normal[s].magnitude;
-                to.P.Add(point[s]); to.N.Add(length > 1e-9f ? normal[s] / length : Vector3.up); to.U.Add(new Vector2(uv[i * 2], uv[i * 2 + 1]));
+                to.P.Add(point[s] - Under(name, owner, point[s], length > 1e-9f ? normal[s] / length : Vector3.up, bone[q] < 3));
+                to.N.Add(length > 1e-9f ? normal[s] / length : Vector3.up); to.U.Add(new Vector2(uv[i * 2], uv[i * 2 + 1]));
                 to.C.Add(colour(look[q], look[q + 1], look[q + 2] / 255f, look[q + 3] / 255f));
                 to.W.Add(new BoneWeight { boneIndex0 = bone[q], boneIndex1 = bone[q + 1], boneIndex2 = bone[q + 2], boneIndex3 = bone[q + 3], weight0 = weight[q], weight1 = weight[q + 1], weight2 = weight[q + 2], weight3 = weight[q + 3] });
             }

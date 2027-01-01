@@ -16,6 +16,10 @@ namespace Westward
         public readonly Transform Root, Hips, Torso, Chest, Neck, Head, Hat, Tool;
         public Transform HandL => sides[0].Hand; public Transform HandR => sides[1].Hand;
         readonly Side[] sides; readonly float rise, big;
+        /// <summary>The clothes the hands must not go into.</summary>
+        public Shell Body;
+        /// <summary>Forearm and hand of the left and of the right arm, two points and a thickness each: the cloth gives way under them.</summary>
+        public readonly Vector4[] Press = new Vector4[10]; public Action Moved;
         const float Grip = Human.Grip;
 
         public Skeleton(Transform root, Func<string, Transform> bone, float rise)
@@ -60,7 +64,7 @@ namespace Westward
             Hips.localPosition = Vector3.up * rise + Ease(p.At) * big; Hips.localRotation = Quaternion.Euler(Ease(p.Hips));
             Torso.localRotation = Quaternion.Euler(Ease(p.Torso)); Chest.localRotation = Quaternion.Euler(Ease(p.Chest)); Neck.localRotation = Quaternion.Euler(Ease(p.Neck)); Head.localRotation = Quaternion.Euler(Ease(p.Head)); Hat.localRotation = Quaternion.Euler(Ease(p.Hat));
             Legs(Easy(p.FootL), Easy(p.FootR));
-            Hold(p); Reach(sides[0], p.ArmL); Reach(sides[1], p.ArmR);
+            Hold(p); Reach(sides[0], p.ArmL); Reach(sides[1], p.ArmR); Touch();
         }
 
         Foot Easy(Foot f) => new Foot { At = Ease(f.At), Knee = Ease(f.Knee), Roll = Ease(f.Roll), Yaw = Ease(f.Yaw) };
@@ -105,6 +109,47 @@ namespace Westward
             var on = Turned(On(p.ToolOn)); Tool.localPosition = Point(p.ToolOn, p.Tool); Tool.localRotation = on * Quaternion.LookRotation(p.ToolAlong, -p.ToolBlade);
         }
 
+        /// <summary>The way out of the clothes for a ball with this centre, zero when it is outside.</summary>
+        Vector3 Out(Vector3 at, float ball)
+        {
+            if (Body == null) return Vector3.zero;
+            var world = Root.TransformPoint(at); var best = Vector3.zero; float most = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                var bone = i == 0 ? Hips : i == 1 ? Torso : Chest; var p = bone.InverseTransformPoint(world); float deep = Body.Depth(i, p) + ball;
+                if (deep > most && deep < 0.3f) { most = deep; best = Turned(bone) * new Vector3(p.x, 0, p.z).normalized * deep; }
+            }
+            return best;
+        }
+
+        /// <summary>The way in front of the other forearm, when two arms are crossed on the chest.</summary>
+        Vector3 Over(Side other, Vector3 elbow, Vector3 wrist)
+        {
+            Vector3 a = Place(other.Fore), b = Place(other.Hand), front = Turned(Chest) * Vector3.forward, best = Vector3.zero; float most = 0;
+            for (int i = 0; i <= 6; i++)
+                for (int k = 0; k <= 6; k++)
+                {
+                    var gap = Vector3.Lerp(elbow, wrist, i / 6f) - Vector3.Lerp(a, b, k / 6f); float need = Mathf.Lerp(0.046f, 0.032f, i / 6f) + Mathf.Lerp(0.046f, 0.032f, k / 6f), ahead = Vector3.Dot(gap, front), aside = (gap - front * ahead).magnitude;
+                    if (aside < need && Mathf.Sqrt(need * need - aside * aside) - ahead is float deep && deep > most) { most = deep; best = front * deep; }
+                }
+            return best;
+        }
+
+        /// <summary>Where a stick lies in the fist, from the middle of the hand towards the palm.</summary>
+        public static Vector3 Held(float side) => new Vector3(-side * 0.03f, 0, 0);
+
+        void Touch()
+        {
+            float size = Root.lossyScale.x;
+            for (int i = 0; i < 2; i++)
+            {
+                var s = sides[i]; Vector3 elbow = s.Fore.position, palm = s.Hand.position, wrist = s.Hand.TransformPoint(Vector3.up * Grip), tip = s.Hand.TransformPoint(Vector3.down * 0.05f);
+                void Set(int n, Vector3 a, Vector3 b, float ball) { Press[n] = new Vector4(a.x, a.y, a.z, ball * size); Press[n + 1] = b; }
+                Set(i * 4, Vector3.Lerp(elbow, wrist, 0.15f), wrist, 0.046f); Set(i * 4 + 2, wrist, tip, 0.036f);
+            }
+            Press[8] = Hips.position; Press[9] = Neck.position; Moved?.Invoke();
+        }
+
         void Reach(Side s, Arm a)
         {
             bool fresh = a.Reach > 0 && second[at] < 0.02f; float usual = soft;
@@ -121,17 +166,26 @@ namespace Westward
                 upper = chest * up; fore = upper * low; wrist = fore * Quaternion.Euler(4, 0, 0);
                 if (w > 0.001f)
                 {
-                    var shoulder = Place(s.Arm); var target = hold; Quaternion u, f, h = Quaternion.identity;
-                    (u, f) = Bend(shoulder, target, s.Upper, s.Lower + Grip, pole, true);
+                    var shoulder = Place(s.Arm); Vector3 target = hold, side = pole; Quaternion u, f, h = Quaternion.identity;
+                    for (int turn = 0; ; turn++)
+                    {
+                    (u, f) = Bend(shoulder, target, s.Upper, s.Lower + Grip, side, true);
                     if (hand.sqrMagnitude > 0.01f)
                         for (int k = 0; k < 2; k++)
                         {
                             var away = f * Vector3.down; Quaternion flat = fore, round = fore;
                             if (grip > 0.001f) round = Quaternion.LookRotation(hand, -away);
                             if (grip < 0.999f && palm.sqrMagnitude > 0.01f) { var x = -s.S * Vector3.ProjectOnPlane(palm, hand).normalized; flat = Quaternion.LookRotation(Vector3.Cross(x, -hand.normalized), -hand); }
-                            h = Quaternion.Slerp(flat, round, grip); (u, f) = Bend(shoulder, target - h * Vector3.down * Grip, s.Upper, s.Lower, pole, true);
+                            h = Quaternion.Slerp(flat, round, grip); (u, f) = Bend(shoulder, target - h * (Vector3.down * Grip + Held(s.S) * grip), s.Upper, s.Lower, side, true);
                         }
                     else h = f;
+                    if (turn == 4 || a.Reach <= 0) break;
+                    // The hand lies on the clothes, a centimetre of the cloth gives way. The elbow goes round the body.
+                    Vector3 joint = shoulder + u * Vector3.down * s.Upper, end = joint + f * Vector3.down * s.Lower, tip = target + h * Vector3.down * 0.05f, push = Vector3.zero;
+                    foreach (var way in new[] { Out(target, 0.016f), Out(tip, 0.01f), Out(end, 0.026f), a.On == Bone.Chest && s.S > 0 ? Over(sides[0], joint, end) : Vector3.zero }) if (way.sqrMagnitude > push.sqrMagnitude) push = way;
+                    var bent = Out(Vector3.Lerp(joint, end, 0.5f), 0.034f); target += push + bent * 0.5f; side = side.normalized + (bent + Out(joint, 0.04f)) * 8;
+                    if (push == Vector3.zero && bent == Vector3.zero) break;
+                    }
                     upper = Quaternion.Slerp(upper, u, w); fore = Quaternion.Slerp(fore, f, w); wrist = Quaternion.Slerp(wrist, h, w);
                 }
                 if (pass == 1) break;
@@ -141,8 +195,8 @@ namespace Westward
             Turn(s.Arm, upper); Turn(s.Fore, fore); Turn(s.Hand, wrist);
             s.ArmMid.localRotation = Half(s.Arm); s.ForeMid.localRotation = Half(s.Fore);
             var q = s.Hand.localRotation; float n = Mathf.Sqrt(q.y * q.y + q.w * q.w); s.Twist.localRotation = n > 1e-4f ? new Quaternion(0, q.y / n, 0, q.w / n) : Quaternion.identity;
-            s.Fingers.localRotation = Quaternion.Euler(0, 0, -s.S * curl); s.Tips.localRotation = Quaternion.Euler(0, 0, -s.S * curl * 1.15f);
-            s.Thumb.localRotation = Quaternion.Euler(-curl * 0.3f, -s.S * curl * 0.75f, 0); // over the fingers
+            s.Fingers.localRotation = Quaternion.Euler(0, 0, -s.S * curl); s.Tips.localRotation = Quaternion.Euler(0, 0, -s.S * curl * 1.1f);
+            s.Thumb.localRotation = Quaternion.Euler(-curl * 0.3f, -s.S * curl * 1.6f, 0); // over the fingers
         }
 
         /// <summary>Keeps the last values: an arm that comes down remembers where it was.</summary>

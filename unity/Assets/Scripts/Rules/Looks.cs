@@ -5,7 +5,7 @@ namespace Westward.Rules
 {
     [Serializable] public class Span { public float from, to; }
     [Serializable] public class Kin { public string id, name; public int weight; public float grey; public Span girth, shoulders; }
-    [Serializable] public class OriginLooks { public string id, kin; public string[] skins, hairs; }
+    [Serializable] public class OriginLooks { public string id, kin; public int weight; public string[] skins, hairs; }
 
     /// <summary>What a person can look like. Filled from data/design/looks.json.</summary>
     [Serializable]
@@ -15,6 +15,14 @@ namespace Westward.Rules
         public Kin[] builds, ages, hair_men, hair_women, beards;
         public string[] scarves;
         public OriginLooks[] origins;
+
+        /// <summary>Where a new man comes from. The shares are the same as for the names.</summary>
+        public string Origin(Random dice)
+        {
+            int all = 0; foreach (var o in origins) all += o.weight;
+            int n = dice.Next(all); foreach (var o in origins) if ((n -= o.weight) < 0) return o.id;
+            return origins[0].id;
+        }
     }
 
     /// <summary>The body and the face. They never change what a person can do.</summary>
