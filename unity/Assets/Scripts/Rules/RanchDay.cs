@@ -6,6 +6,9 @@ namespace Westward.Rules
 {
     /// <summary>What a trip brings or a building costs.</summary>
     [Serializable]
+    public class HomeCost { public int wood, board, clay, nails; }
+
+    [System.Serializable]
     public class Goods
     {
         public int food, water, wood, clay, stone, hide;
@@ -69,6 +72,8 @@ namespace Westward.Rules
     {
         public int HoursInDay = 12, WellPerDay = 16, WellDays = 2, FenceWood = 2, Trees, TreeWood, TreeHours, TreeDays;
         public Goods WellCost = new Goods();
+        public int HomeDays;
+        public HomeCost HomeCost = new HomeCost();
         public List<Job> Jobs = new List<Job>();
     }
 

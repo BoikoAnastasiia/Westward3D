@@ -87,6 +87,9 @@ namespace Westward
             yield return new WaitForSeconds(0.3f); yield return Shot("fence-no-wood"); int had = ranch.Stock.wood;
             yield return Tap(Hud.Spot("go-0")); Debug.Log($"SHOTS fence without wood: window {(open ? open.Title : "none")}, says: {Hud.NewsText}, mending: {pieces[1].GetComponent<Fence>().By ?? "nobody"}, wood {had}");
             Close();
+            Eye.Look = yard.Home.transform.position; yield return new WaitForSeconds(1); yield return Tap(On(yard.Home)); yield return new WaitForSeconds(0.3f);
+            Debug.Log($"SHOTS the ruined house: window {(open ? open.Title : "none")}"); yield return Shot("house-window"); Close();
+            Eye.Look = tree.transform.position; yield return new WaitForSeconds(1);
             Look(new MouseState { position = On(tree) });
             yield return new WaitForSeconds(0.3f);
             yield return Shot("tree-label");
@@ -213,6 +216,7 @@ namespace Westward
             {
                 // The trial corner of the yard: as the player sees it, nearer, and beside the barrels.
                 yield return Shot("corner-far", new Vector3(-2, 1, 5), -28, 34, 26); yield return Shot("corner", new Vector3(-3.4f, 1.2f, 5), -24, 20, 11); yield return Shot("corner-barrels", new Vector3(-5.2f, 0.8f, 5), -32, 20, 4.6f); yield return Shot("corner-porch", new Vector3(-0.6f, 1.3f, 5), 28, 14, 6.5f);
+                yield return Shot("yard", new Vector3(5.6f, 1, 2.8f), -28, 40, 58); yield return Shot("ruin", new Vector3(5.5f, 2, 7), -32, 30, 17); yield return Shot("breach", new Vector3(7.6f, 1.4f, 6.5f), -30, 16, 8.5f); yield return Shot("back", new Vector3(0, 2, 12), 150, 32, 30); yield return Shot("cliffs", new Vector3(30, 2, 15), 60, 30, 34);
                 Application.Quit(); yield break;
             }
             if (moves || !people)

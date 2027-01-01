@@ -139,6 +139,10 @@ class DesignTests(unittest.TestCase):
             self.assertGreaterEqual(cash,2*u['hire_cents'])
             self.assertEqual(food-14*u['food_per_person_day'],remaining)
 
+    def test_ruined_house_asks_for_the_first_building(self):
+        home, first = design.read('ranch')['home'], design.read('chapters')['buildings']['home']['levels'][0]
+        self.assertEqual((home['days'], home['cost']), (first['build']['days'], first['cost']))
+
     def test_water(self):
         from ranch_trial import carry_water, water_need
         r, levels = design.read('ranch'), design.read('chapters')['buildings']

@@ -14,15 +14,16 @@ FROM = Path(sys.argv[-1])
 PHOTO = ROOT / 'unity/Assets/Photo'
 THINGS = ROOT / 'unity/Assets/Resources/Things'
 SIZE = 1024
-# Имя в игре, имя на сайте, доски ли это.
-SURFACES = [('Brick', 'broken_brick_wall', False), ('Rubble', 'rock_face_03', False),
-            ('Planks', 'weathered_planks', True), ('Ground', 'brown_mud_dry', False)]
+# Имя в игре, имя на сайте. boards — убрать щели и положить волокна вдоль x, turn — только положить.
+SURFACES = [('Brick', 'broken_brick_wall', ''), ('Rubble', 'rock_face_03', ''),
+            ('Planks', 'weathered_planks', 'boards'), ('Ground', 'brown_mud_dry', ''), ('Bark', 'pine_bark', 'turn')]
 # Имя в игре, папка, начало имён частей, имя картинок, сколько треугольников оставить.
 MODELS = [('Barrel1', 'wooden_barrels_01', 'wooden_barrels_01_barrel01', 'wooden_barrels_01_barrel01', 4000),
           ('Barrel2', 'wooden_barrels_01', 'wooden_barrels_01_barrel02', 'wooden_barrels_01_barrel02', 4000),
           ('Bucket', 'wooden_bucket_02', 'wooden_bucket_02', 'wooden_bucket_02', 2500),
           ('Crate', 'wooden_crate_01', 'wooden_crate_01', 'wooden_crate_01', 3000),
           ('Boulder', 'namaqualand_boulder_03', 'boulder', 'namaqualand_boulder_03', 2500),
+          ('Cliff', 'namaqualand_cliff_02', 'drone_rock', 'namaqualand_cliff_02', 7000),
           ('Axe', 'wooden_axe', 'wooden_axe', 'wooden_axe', 1400)]
 
 
@@ -49,7 +50,7 @@ def write(px, path):
 
 
 def solid_boards(maps):
-    """Убирает щели между досками: в игре каждая доска отдельная. Потом кладёт волокна вдоль x."""
+    """Убирает щели между досками: в игре каждая доска отдельная. """
     light = maps[0][..., :3].mean((0, 2))
     near = np.convolve(np.pad(light, 60, mode='wrap'), np.ones(121) / 121, 'valid')
     gap = light < near * 0.86
@@ -66,7 +67,13 @@ def solid_boards(maps):
             k = np.linspace(0, 1, blend)[None, :, None]
             sheet = np.concatenate([sheet[:, :-blend], sheet[:, -blend:] * (1 - k) + part[:, :blend] * k, part[:, blend:]], 1)
         sheet = np.concatenate([sheet[:, -blend:], sheet[:, blend:-blend]], 1)
-        result.append(sheet.transpose(1, 0, 2)[::-1].copy())
+        result.append(sheet)
+    return result
+
+
+def along(maps):
+    """Кладёт волокна вдоль x, рельеф поворачивает вместе с картинкой."""
+    result = [px.transpose(1, 0, 2)[::-1].copy() for px in maps]
     bump = result[1]
     x = bump[..., 0].copy()
     bump[..., 0] = bump[..., 1]
@@ -76,10 +83,10 @@ def solid_boards(maps):
 
 def surfaces():
     means = []
-    for name, folder, boards in SURFACES:
+    for name, folder, way in SURFACES:
         maps = [read(FROM / folder / (kind + '.jpg')) for kind in ('Diffuse', 'nor_gl', 'arm')]
-        if boards:
-            maps = solid_boards(maps)
+        if way:
+            maps = along(solid_boards(maps) if way == 'boards' else maps)
         mean = (maps[0][..., :3] ** 2.2).mean((0, 1))
         means.append(name + ' ' + ' '.join(f'{v:.4f}' for v in mean))
         for px, tail in zip(maps, ('', '_bumps', '_gloss')):
@@ -101,11 +108,25 @@ def models():
         if len(parts) > 1:
             bpy.ops.object.join()
         o = bpy.context.view_layer.objects.active
+        if name == 'Cliff':  # скан разрезан по швам картинки, без сшивки упрощение рвёт его щелями
+            bpy.ops.object.mode_set(mode='EDIT')
+            bpy.ops.mesh.select_all(action='SELECT')
+            bpy.ops.mesh.remove_doubles(threshold=0.002)
+            bpy.ops.object.mode_set(mode='OBJECT')
         o.data.calc_loop_triangles()
         total = len(o.data.loop_triangles)
         mod = o.modifiers.new('less', 'DECIMATE')
         mod.ratio = min(1, keep / total)
         bpy.ops.object.modifier_apply(modifier='less')
+        if name == 'Cliff':  # у скана есть только лицевая сторона, ставим два спина к спине
+            deep = max(v.co.y for v in o.data.vertices)
+            back = o.copy()
+            back.data = o.data.copy()
+            bpy.context.collection.objects.link(back)
+            for v in back.data.vertices:
+                v.co = (-v.co.x, 2 * deep - 1.4 - v.co.y, v.co.z)
+            back.select_set(True)
+            bpy.ops.object.join()
         # Стоит на земле серединой в нуле.
         co = np.array([v.co for v in o.data.vertices])
         low, high = co.min(0), co.max(0)

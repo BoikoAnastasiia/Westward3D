@@ -295,6 +295,15 @@ namespace Westward
             }
         }
 
+        /// <summary>What the house needs. Boards and nails are not in the game yet, so this only shows the aim.</summary>
+        public void ShowHome(RanchDay r, Place place)
+        {
+            var need = r.Numbers.HomeCost; OpenPanel(place, place.Title, $"починка {r.Numbers.HomeDays} дня");
+            Needs(r.Stock, new Goods { wood = need.wood, clay = need.clay });
+            Put(panel, new Label($"Ещё доски {need.board} и гвозди {need.nails}"), "ask");
+            Put(panel, new Label("Досок и гвоздей в игре пока нет"), "ask low");
+        }
+
         public void ShowWell(RanchDay r, Place place, Action dig)
         {
             if (r.WellBuilt) { OpenPanel(place, "Колодец", $"вода +{r.Numbers.WellPerDay} утром"); return; }

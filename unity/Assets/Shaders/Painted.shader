@@ -177,7 +177,7 @@ Shader "Westward/Painted"
                         half real = (1 - smoothstep(_Corner.z - _Corner.w, _Corner.z, distance(i.world.xz, _Corner.xy) + edge)) * (1 - wet);
                         float2 p = i.world.xz / _Tile.xy, aslant = float2(p.y, -p.x) * 0.37 + 0.3; half3 m = Normals(p, 1.1), m2 = Normals(aslant, 0.7); half3 arm = SAMPLE_TEXTURE2D(_Gloss, sampler_Gloss, p).rgb;
                         half3 earth = lerp(SAMPLE_TEXTURE2D(_Photo, sampler_Photo, p).rgb, SAMPLE_TEXTURE2D(_Photo, sampler_Photo, aslant).rgb, smoothstep(0.4, 0.62, mid) * 0.7);
-                        half3 under = lerp(S(184, 148, 108), S(208, 172, 130), big * 0.6 + mid * 0.4); under = lerp(under, S(136, 126, 74), green * 0.8);
+                        half3 under = lerp(S(184, 148, 108), S(208, 172, 130), big * 0.6 + mid * 0.4); under = lerp(under, S(118, 122, 62), green * 0.95); under *= lerp(1, 1.3, path);
                         earth = lerp(earth, earth / _Mean.rgb * under, _Tint) * lerp(0.78, 1.14, smoothstep(0.35, 0.65, mid)) * lerp(0.7, 1.1, arm.r);
                         paint = lerp(paint, earth, real); rough = lerp(rough, max(0.6, arm.g), real);
                         half3 flat2 = SafeNormalize(i.normal), dented = normalize(flat2 + half3(m.x + m2.y * 0.5, 0, m.y - m2.x * 0.5) * 1.1); n = normalize(lerp(n, dented, real));

@@ -13,6 +13,8 @@ namespace Westward
         readonly List<int> t = new List<int>();
         readonly Kind kind;
         readonly System.Random rnd;
+        /// <summary>Where the next brick box lies in its wall, so the pattern goes on from box to box.</summary>
+        public Vector3 Origin;
 
         public Sculpt(Kind kind, int seed = 1) { this.kind = kind; rnd = new System.Random(seed); }
         public float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
@@ -53,7 +55,7 @@ namespace Westward
             if (m.determinant < 0) Array.Reverse(p);
             var wn = m.inverse.transpose.MultiplyVector(normal).normalized;
             int k = v.Count;
-            foreach (var q in p) { v.Add(m.MultiplyPoint3x4(q)); n.Add(wn); c.Add(col); uv.Add(new Vector2(Vector3.Dot(q, along), Vector3.Dot(q, across)) + shift); }
+            foreach (var q in p) { v.Add(m.MultiplyPoint3x4(q)); n.Add(wn); c.Add(col); uv.Add(new Vector2(Vector3.Dot(q + Origin, along), Vector3.Dot(q + Origin, across)) + shift); }
             for (int i = 1; i < p.Length - 1; i++) { t.Add(k); t.Add(k + i); t.Add(k + i + 1); }
         }
 
@@ -62,7 +64,7 @@ namespace Westward
         {
             var h = size / 2; float small = Mathf.Min(size.x, Mathf.Min(size.y, size.z));
             float b = bevel < 0 ? Mathf.Min(0.035f, small * 0.16f) : bevel;
-            var col = Tone(Paint(hex), kind == Kind.Plain ? 1 : R(0.9f, 1.1f)); var worn = Tone(col, 1.22f);
+            var col = Tone(Paint(hex), kind == Kind.Plain || kind == Kind.Brick ? 1 : R(0.9f, 1.1f)); var worn = Tone(col, 1.22f);
             if (grain == default) grain = size.y >= size.x && size.y >= size.z ? Vector3.up : size.x >= size.z ? Vector3.right : Vector3.forward;
             var shift = kind == Kind.Brick ? Vector2.zero : new Vector2(R(0, 9), R(0, 9));
             var move = new Vector3[8];

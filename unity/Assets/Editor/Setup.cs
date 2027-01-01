@@ -73,10 +73,12 @@ namespace Westward
             Material Made(Kind kind) => AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/" + kind + ".mat");
             foreach (var kind in new[] { Kind.Planks, Kind.Rubble }) Look(kind, "Brush", 1, 1, 1, 0.08f);
             Photo(Made(Kind.Brick), "Brick", 3, 3, 0.45f, 1.5f, 1, 1); Photo(Made(Kind.Planks), "Planks", 1.9f, 1.5f, 0.75f, 1.5f, 1, 0.8f); Photo(Made(Kind.Rubble), "Rubble", 1.6f, 1.6f, 0.8f, 1.3f, 1, 0.8f);
-            Photo(Made(Kind.Ground), "Ground", 2.6f, 2.6f, 0.7f, 1, 1, 0); Made(Kind.Ground).SetVector("_Corner", new Vector4(-3, 4, 12, 4));
-            foreach (var thing in new[] { "Barrel1", "Barrel2", "Bucket", "Crate", "Boulder", "Axe" })
+            Photo(Made(Kind.Wood), "Planks", 1.9f, 1.5f, 0.85f, 1.3f, 1, 0.5f); Photo(Made(Kind.Stone), "Rubble", 2.8f, 2.8f, 0.85f, 1.5f, 1, 0.5f); Photo(Made(Kind.Bark), "Bark", 1.4f, 1.4f, 0.8f, 1.5f, 1, 0.3f);
+            Photo(Made(Kind.Ground), "Ground", 2.6f, 2.6f, 0.7f, 1, 1, 0); Made(Kind.Ground).SetVector("_Corner", new Vector4(0, 0, 400, 4));
+            foreach (var thing in new[] { "Barrel1", "Barrel2", "Bucket", "Crate", "Boulder", "Axe", "Cliff" })
             {
-                var m = new Material(Made(Kind.Planks)); Photo(m, thing, 1, 1, 0, 1, 1, 0.5f); Save(m, "Assets/Resources/Look/Thing" + thing + ".mat");
+                var m = new Material(Made(Kind.Planks)); Photo(m, thing, 1, 1, 0, 1, 1, 0.5f);
+                if (thing == "Cliff") { m.SetFloat("_Tint", 1); m.SetVector("_Mean", new Vector4(1 / 1.5f, 1 / 0.82f, 1 / 0.6f, 1)); m.SetFloat("_Grime", 0); } Save(m, "Assets/Resources/Look/Thing" + thing + ".mat");
             }
             Save(new Material(Shader.Find("Westward/Sky")), "Assets/Resources/Look/Sky.mat");
             var panel = ScriptableObject.CreateInstance<PanelSettings>();

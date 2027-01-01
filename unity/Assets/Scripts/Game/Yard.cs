@@ -8,6 +8,8 @@ namespace Westward
     {
         public readonly List<Place> Places = new List<Place>();
         public Place Well { get; private set; }
+        /// <summary>The ruined house: the fallen corner and the holes in the roof can be pressed.</summary>
+        public Place Home { get; private set; }
         public Vector3 BarrelSpot => new Vector3(-5.5f, 0, 3.4f);
 
         public readonly Paths Paths = new Paths();
@@ -19,12 +21,15 @@ namespace Westward
         {
             var t = transform;
             Land.Build(t);
-            House.Build(t); Porch(); Barrels(); Spring(); WellSite(); Outside(); OldFence(); Trees(); Greenery(); Woodpile(); Ways(); RestPlaces();
+            House.Build(t); Porch();
+            Home = Place.Add(Shapes.Group("Починка дома", t, new Vector3(7.9f, 0, 6)), "Разрушенный дом", new Vector3(0, 1.6f, 0.9f), new Vector3(4.4f, 3.2f, 3.4f), 2.6f);
+            Home.Named = false; Home.LabelHeight = 3.6f; Home.Also(new Vector3(-12.7f, 5.2f, 3.3f), new Vector3(5, 2.6f, 3)); Places.Add(Home); Barrels(); Spring(); WellSite(); Outside(); OldFence(); Trees(); Greenery(); Woodpile(); Ways(); RestPlaces();
         }
 
         /// <summary>What cannot be walked through.</summary>
         void Ways()
         {
+            Paths.ShutRound(new Vector3(8.4f, 0, 6), 2);
             Paths.ShutBox(new Vector3(0, 0, 12.5f), 9, 6.5f); Paths.ShutBox(new Vector3(0, 0, 4.8f), 2.5f, 1.2f);
             Paths.ShutBox(new Vector3(-5.5f, 0, 4.9f), 1.2f, 0.5f); Paths.ShutBox(new Vector3(-7.6f, 0, 5), 1.4f, 0.65f); Paths.ShutRound(new Vector3(-10.2f, 0, 4.8f), 0.7f); Paths.ShutRound(new Vector3(-4.05f, 0, 4.7f), 0.3f); Paths.ShutBox(new Vector3(3.4f, 0, 4.9f), 0.8f, 0.45f); Paths.ShutBox(new Vector3(-11.3f, 0, 8.4f), 0.8f, 1.3f);
             Paths.ShutBox(wellSite.localPosition, 1.4f, 1.4f); Paths.ShutBox(new Vector3(26, 0, 16), 2.4f, 9);
@@ -222,25 +227,9 @@ namespace Westward
 
             // Hills: red layered rocks with rubble at the foot.
             var cliffs = new Sculpt(Kind.Stone, 35);
-            void Cliff(float x, float z, float wide, float high, int seed)
-            {
-                // Tall blocks stand shoulder to shoulder, small ones lie at their feet.
-                int n = 5 + seed % 3;
-                for (int i = 0; i < n; i++)
-                {
-                    float a = i * 2 * Mathf.PI / n + seed, far = i == 0 ? 0 : wide * 0.62f, tall = high * (i == 0 ? 1 : cliffs.R(0.42f, 0.85f)), w = wide * cliffs.R(0.75f, 1.05f);
-                    float px = x + Mathf.Cos(a) * far, pz = z + Mathf.Sin(a) * far, y = Land.Height(px, pz) - 0.4f;
-                    string hex = cliffs.Pick("#B0603F", "#BC6C48", "#A5573A", "#C47C55");
-                    for (int step = 0; step < 3 && tall > 0.5f; step++)
-                    {
-                        float h = tall * cliffs.R(0.42f, 0.6f);
-                        cliffs.Box(Sculpt.At(px, y + h / 2, pz, 0, cliffs.R(-18, 18) + seed * 20, 0), new Vector3(w, h, w * cliffs.R(0.8f, 1)), hex, w * 0.07f, w * 0.055f);
-                        y += h * 0.96f; tall -= h; w *= cliffs.R(0.74f, 0.88f); px += cliffs.R(-0.1f, 0.1f) * w; pz += cliffs.R(-0.1f, 0.1f) * w;
-                    }
-                }
-            }
-            Cliff(29, 14.5f, 3.6f, 6, 1); Cliff(36, 22, 5.5f, 10, 2); Cliff(36, 10.5f, 4, 7.5f, 3); Cliff(30.5f, 28, 3.6f, 5, 4);
-            Cliff(60, 30, 13, 17, 5); Cliff(58, 12, 9, 12, 6); Cliff(44, 52, 13, 14, 7); Cliff(12, 64, 14, 13, 8); Cliff(-42, 62, 14, 14, 9);
+            // Scanned rocks, tinted to our red canyon.
+            foreach (var (x, z, big, turn) in new[] { (33.5f, 18, 0.9f, 96f), (45, 28, 1.4f, 70), (47, 12, 1, 250), (61, 30, 2.5f, 80), (60, 8, 2, 250), (45, 54, 2.4f, 25), (12, 66, 2.6f, 4), (-42, 64, 2.6f, 190) })
+                Shapes.Thing("Cliff", transform, new Vector3(x, Land.Height(x, z) - 1.7f * big, z), turn, big);
             for (int i = 0; i < 26; i++)
             {
                 float k = R(0.25f, 0.95f); var at = new Vector3(R(22.8f, 25.5f), 0, R(8, 24));
@@ -289,7 +278,7 @@ namespace Westward
             Shapes.Ball(t, new Vector3(0, 0.32f, 0), new Vector3(0.62f, 0.55f, 0.62f), "#3D3A38"); Shapes.Ball(t, new Vector3(0, 0.62f, 0), Vector3.one * 0.13f, "#8A6238");
             Shapes.Post(t, new Vector3(0.36f, 0.42f, 0), 0.12f, 0.4f, "#3D3A38").transform.localRotation = Quaternion.Euler(0, 0, -48);
             Shapes.Box(t, new Vector3(0, 0.82f, 0), new Vector3(0.5f, 0.05f, 0.06f), "#55504C");
-            t = Thing("antlers", 5.6f, 2.35f, 5.9f);
+            t = Thing("antlers", 1.75f, 2.05f, 5.9f);
             Shapes.Box(t, Vector3.zero, new Vector3(0.5f, 0.35f, 0.1f), "#6B4A33");
             foreach (int s in new[] { -1, 1 })
             {

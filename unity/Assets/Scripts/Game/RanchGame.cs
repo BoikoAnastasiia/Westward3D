@@ -187,6 +187,7 @@ namespace Westward
         void Show(Place p)
         {
             if (p == yard.Well) Hud.ShowWell(ranch, p, Dig);
+            else if (p == yard.Home) Hud.ShowHome(ranch, p);
             else if (p.GetComponent<Fence>() is Fence f && f) Hud.ShowFence(ranch, p, f.By, who => walkers.Find(w => w.Who == who) is Walker w && who.Doing == null && !w.Gone, who => Mend(who, p));
             else Hud.AskWho(ranch, p, (who, job) => Send(who, job, p));
         }
