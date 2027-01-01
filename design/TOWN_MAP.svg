@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 682 530" font-family="sans-serif" font-size="12" text-anchor="middle"><title>Черновая карта Кампо</title>
+<rect width="682" height="530" fill="#E4E0C6"/>
+<path d="M149 518 L234 433 L241 312 L263 241 L341 213 L419 241 L440 312 L447 433 L532 518" fill="none" stroke="#B98A62" stroke-width="26" stroke-linejoin="round"/>
+<path d="M0 32 H682" stroke="#5E5E5E" stroke-width="7" stroke-dasharray="3 7"/><path d="M0 28 H682 M0 36 H682" stroke="#444" stroke-width="1.5"/>
+<rect x="79" y="131" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="114" y="149" fill="#712B13">Книги</text>
+<rect x="157" y="175" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="192" y="193" fill="#712B13">Каменщик</text>
+<rect x="233" y="161" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="268" y="179" fill="#712B13">Кузница</text>
+<rect x="306" y="138" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="341" y="156" fill="#712B13">Церковь</text>
+<rect x="379" y="157" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="414" y="175" fill="#712B13">Банк</text>
+<rect x="463" y="173" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="498" y="191" fill="#712B13">Салун</text>
+<rect x="140" y="249" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="175" y="267" fill="#712B13">Плотник</text>
+<rect x="157" y="335" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="192" y="353" fill="#712B13">Кожи</text>
+<rect x="482" y="246" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="517" y="264" fill="#712B13">Еда</text>
+<rect x="469" y="318" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="504" y="336" fill="#712B13">Аптека</text>
+<rect x="466" y="388" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="501" y="406" fill="#712B13">Оружие</text>
+<rect x="306" y="263" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="341" y="281" fill="#712B13">Рынок</text>
+<rect x="282" y="331" width="70" height="28" rx="4" fill="#F5C4B3" stroke="#712B13"/><text x="317" y="349" fill="#712B13">Колодец</text>
+<rect x="150" y="416" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="185" y="434" fill="#085041">Почта</text>
+<rect x="469" y="458" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="504" y="476" fill="#085041">Сладости</text>
+<rect x="558" y="320" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="593" y="338" fill="#085041">Доктор</text>
+<rect x="561" y="57" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="596" y="75" fill="#085041">Станция</text>
+<rect x="558" y="249" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="593" y="267" fill="#085041">Шериф</text>
+<rect x="221" y="61" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="256" y="79" fill="#085041">Школа</text>
+<rect x="54" y="249" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="89" y="267" fill="#085041">Дом 1</text>
+<rect x="57" y="327" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="92" y="345" fill="#085041">Дом 2</text>
+<rect x="57" y="405" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="92" y="423" fill="#085041">Дом 3</text>
+<rect x="551" y="178" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="586" y="196" fill="#085041">Дом 4</text>
+<rect x="391" y="64" width="70" height="28" rx="4" fill="#E1F5EE" stroke="#085041" stroke-dasharray="4 3"/><text x="426" y="82" fill="#085041">Дом 5</text>
+<text x="341" y="515" fill="#444">Отсюда смотрит камера</text></svg>

@@ -56,7 +56,7 @@ namespace Westward
             walkers[1].StartResting(yard.Rests.Find(r => r.Kind == Rest.Way.Lie)); walkers[2].StartResting(yard.Rests[0]);
             foreach (var (id, part) in yard.Broken) part.Place.Title = ranch.RepairOf(id).name;
             town = Town.Build(ranch.Market, looks, ranch.Owner, new System.Random(4)); var all = new List<Place>(yard.Places); all.AddRange(town.Places);
-            Hud.Build(ranch, all, () => Visit(false), EndDay, by => Eye.Turn += by, Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan, () => { if (Hud.Cooking) Close(); else Larder(); });
+            Hud.Build(ranch, all, () => Visit(false), EndDay, by => Eye.Spin(by), Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan, () => { if (Hud.Cooking) Close(); else Larder(); });
             flag = Shapes.Ring(yard.transform, Vector3.zero, 0.3f, "#FFD66B"); flag.SetActive(false);
             Hud.Say("Drag the ground to look around. Hold Option: everything you can use lights up");
             Choose(ranch.Owner);
@@ -155,10 +155,10 @@ namespace Westward
 
         void Near()
         {
-            Eye.Follow = chosen.transform; Eye.Distance = 4.2f; Eye.Tilt = 8;
+            Eye.Follow = chosen.transform; Eye.Distance = 4.2f; Eye.Tilt = 8; Eye.Front1 = Eye.Turn;
             if (!chosen.Lies) return;
             // A lying man is looked at from above and from the side of his feet, so that the face is seen and the grass does not hide him.
-            Eye.Distance = 3.6f; Eye.Tilt = 40; float side = Mathf.DeltaAngle(chosen.transform.eulerAngles.y, Eye.Turn) < 0 ? -1 : 1; Eye.Turn = Eye.Turn + Mathf.DeltaAngle(Eye.Turn, chosen.transform.eulerAngles.y + 180 - side * 35);
+            Eye.Distance = 3.6f; Eye.Tilt = 40; float side = Mathf.DeltaAngle(chosen.transform.eulerAngles.y, Eye.Turn) < 0 ? -1 : 1; Eye.Turn = Eye.Turn + Mathf.DeltaAngle(Eye.Turn, chosen.transform.eulerAngles.y + 180 - side * 35); Eye.Front1 = Eye.Turn;
         }
 
         void Choose(Person who)
@@ -201,7 +201,7 @@ namespace Westward
             Hud.ShowFitting(chosen.Who);
             if (chosen.Gone || chosen.AtChores) return;
             if (chosen.Rest != null) chosen.Come(chosen.Home);
-            Eye.Follow = chosen.transform; Eye.Distance = 6.5f; Eye.Tilt = 18;
+            Eye.Follow = chosen.transform; Eye.Distance = 6.5f; Eye.Tilt = 18; Eye.Front1 = Eye.Turn;
         }
 
         PlanView plan;

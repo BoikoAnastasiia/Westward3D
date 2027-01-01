@@ -8,7 +8,7 @@ namespace Westward
     /// <summary>A person with real proportions. The shape comes from people.bytes (source/people.py), the sliders are mixed here, so every face is its own.</summary>
     public class Human
     {
-        public const string Shirt = "#C9B48C", Trousers = "#5A5345", Vest = "#6E4B32", Felt = "#7A5A3E", Strap = "#5B3823", Brass = "#A9843F";
+        public const string Shirt = "#C9B48C", Trousers = "#443B2E", Vest = "#6E4B32", Felt = "#7A5A3E", Strap = "#5B3823", Brass = "#A9843F";
         static readonly Color Dust = Shapes.Hex("#A9835F").linear;
         public static readonly Color Green = Shapes.Hex("#5E7440");
         public readonly Skeleton Bones; public readonly Build Build;
@@ -108,7 +108,7 @@ namespace Westward
             Color Over(Color c) => new Color(c.r / usual.r, c.g / usual.g, c.b / usual.b);
             Color ownHair = Shapes.Hex(looks.HairColour), silver = Shapes.Hex("#C9C5BD"), hair = Color.Lerp(ownHair, silver, looks.Grey), skin = Over(Color.Lerp(Shapes.Hex(looks.Skin).linear, usual, 0.45f));
             string[] eyes = { "#5B3A22", "#6B4A2A", "#5E7086", "#6E7F62", "#3E2A1C" };
-            string[] vests = { Vest, "#5B3E2B", "#7E5A38", "#4C3C31", "#74482A" }, legs = { Trousers, "#4B4A4C", "#6A5A42", "#4D5360" }; // the same clothes, but every man bought his own
+            string[] vests = { Vest, "#5B3E2B", "#7E5A38", "#4C3C31", "#74482A" }, legs = { Trousers, "#333236", "#4E3F2C", "#383B40" }; // the same clothes, but every man bought his own
             var paint = new Dictionary<string, Color>
             {
                 ["white"] = Shapes.Hex("#D9D2C6"), ["iris"] = Shapes.Hex(Race(looks) == "caucasian" ? eyes[(looks.Face & 0xFFFF) % 4] : eyes[4]), ["pupil"] = Shapes.Hex("#120D0B"), ["hair"] = hair,
@@ -141,7 +141,7 @@ namespace Westward
                 };
                 if (dress && (part.name is "vest_pockets" or "buckle" || !ownHat && part.name is "hat" or "band")) wear = false;
                 if (!wear) continue;
-                string made = soaked && (part.material == "Cloth" || part.material == "Leather") && part.name != "scarf" && part.name != "boots" && part.name != "soles" && part.name != "holster" && part.name != "gun_grip" ? "Soaked" : part.material;
+                string made = part.name == "scarf" ? "Printed" : soaked && (part.material == "Cloth" || part.material == "Leather") && part.name != "scarf" && part.name != "boots" && part.name != "soles" && part.name != "holster" && part.name != "gun_grip" ? "Soaked" : part.material;
                 if (!heaps.TryGetValue(made, out var heap)) heaps[made] = heap = new Heap();
                 Add(part, heap, slide, part.name, owner, (r1, r2, mix, open, at1) =>
                 {
@@ -156,8 +156,8 @@ namespace Westward
                     if (part.material == "Cloth" || part.material == "Leather")
                     {
                         // Dust of the road on the boots and on the trousers, more below. The alpha is how much this place is rubbed.
-                        float spot = Mathf.PerlinNoise(at1.x * 23 + 7 + at1.z * 9, at1.y * 19 + 3) * 0.6f + Mathf.PerlinNoise(at1.x * 71 + 40, at1.y * 63 + at1.z * 30 + 9) * 0.4f, low = part.name == "boots" ? Mathf.InverseLerp(0.3f, 0.02f, at1.y) : Mathf.InverseLerp(0.75f, 0.35f, at1.y) * 0.6f;
-                        if (at1.y < 0.8f && part.name != "holster") c = Color.Lerp(c, Dust, Mathf.Clamp01(low * 0.75f + (spot - 0.5f) * 1.5f * Mathf.Min(1, low * 3)) * 0.8f);
+                        float spot = Mathf.PerlinNoise(at1.x * 23 + 7 + at1.z * 9, at1.y * 19 + 3) * 0.6f + Mathf.PerlinNoise(at1.x * 71 + 40, at1.y * 63 + at1.z * 30 + 9) * 0.4f, low = part.name == "boots" ? Mathf.InverseLerp(0.3f, 0.02f, at1.y) : Mathf.InverseLerp(0.62f, 0.3f, at1.y) * 0.5f;
+                        if (at1.y < 0.8f && part.name != "holster") c = Color.Lerp(c, Dust, Mathf.Clamp01(low * 0.75f + (spot - 0.5f) * 1.5f * Mathf.Min(1, low * 3)) * (part.name == "trousers" ? 0.5f : 0.8f));
                         c.a = mix;
                     }
                     return c;
@@ -165,7 +165,7 @@ namespace Westward
             }
             if (dress) Gown(heaps, place, Id, paint["shirt"].linear, Shapes.Hex("#E4DAC4").linear, outfit.Head == "apron" || outfit.Dress % 3 == 0);
             Build = Measure(looks, heaps, place[Id("Hips")], place[Id("Chest")]);
-            Bones.Body = Cloth(heaps, new[] { place[Id("Hips")], place[Id("Torso")], place[Id("Chest")] });
+            Bones.Body = Cloth(heaps, new[] { place[Id("Hips")], place[Id("Torso")], place[Id("Chest")] }, bind, new[] { Id("LegL"), Id("LegR") }, b => head.joints[b] is "LegL" or "LegMidL" ? 3 : head.joints[b] is "LegR" or "LegMidR" ? 4 : -1);
             bool Left(int bone) => head.joints[bone].EndsWith("L") && !Leg(bone); bool Leg(int bone) => head.joints[bone].StartsWith("Leg") || head.joints[bone].StartsWith("Shin") || head.joints[bone].StartsWith("Foot") || head.joints[bone].StartsWith("Toes");
             var skins = new List<Renderer>(); var all = new List<SkinnedMeshRenderer>();
             foreach (var (material, h) in heaps)
@@ -274,13 +274,14 @@ namespace Westward
             One(w.boneIndex0, w.weight0); One(w.boneIndex1, w.weight1); One(w.boneIndex2, w.weight2); One(w.boneIndex3, w.weight3); return v;
         }
 
-        static Shell Cloth(Dictionary<string, Heap> heaps, Vector3[] spine)
+        static Shell Cloth(Dictionary<string, Heap> heaps, Vector3[] spine, Matrix4x4[] bind, int[] legs, Func<int, int> leg)
         {
             var shell = new Shell();
             foreach (var (material, h) in heaps)
             {
                 if (material == "Hair" || material == "Face") continue;
                 for (int i = 0; i < h.P.Count; i++) if (h.W[i].boneIndex0 < 3 && h.W[i].weight0 > 0.45f) for (int b = 0; b < 3; b++) shell.Add(b, h.P[i] - spine[b]);
+                for (int i = 0; i < h.P.Count; i++) { int b = leg(h.W[i].boneIndex0); if (b > 0) shell.Add(b, bind[legs[b - 3]].MultiplyPoint3x4(h.P[i])); }
             }
             shell.Close(); return shell;
         }

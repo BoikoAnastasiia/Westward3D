@@ -61,8 +61,6 @@ namespace Westward
             Look(Kind.Ground, "Brush", 2, 2, 1, 0.08f);
             var water = new Material(Shader.Find("Westward/Water")); water.SetTexture("_Ripples", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Ripples_bumps.png")); Save(water, "Assets/Resources/Look/Water.mat"); // clear water waits here for a pond with ducks
             var mud = new Material(water); mud.SetFloat("_Mud", 1); Save(mud, "Assets/Resources/Look/Mud.mat");
-            // The pictures on the signs of the town.
-            var sign = new Material(Shader.Find("Universal Render Pipeline/Lit")); sign.SetFloat("_AlphaClip", 1); sign.SetFloat("_Cutoff", 0.5f); sign.EnableKeyword("_ALPHATEST_ON"); sign.SetFloat("_Smoothness", 0.1f); sign.renderQueue = 2450; Save(sign, "Assets/Resources/Look/Sign.mat");
             // Animals: the hair and the feathers are laid by the place on the body at rest, so they move with the skin.
             foreach (var (kind, sheet, tile, much, deep) in new[] { (Kind.Fur, "Fur", 0.3f, 0.75f, 0.0035f), (Kind.Feather, "Feathers", 0.16f, 0.9f, 0.003f) }) { Look(kind, sheet, tile, tile, much, 0.24f, deep, 0.66f, foot: 0); var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/" + kind + ".mat"); m.EnableKeyword("_FUR"); EditorUtility.SetDirty(m); }
             // The tips of the fur: thin layers that only the eye sees, no shadow and no depth of their own.
@@ -98,6 +96,18 @@ namespace Westward
             var rock = new Material(Made(Kind.Planks)); Photo(rock, "Rubble", 5.5f, 5.5f, 0.9f, 1.6f, 1, 0); rock.DisableKeyword("_PHOTO"); rock.EnableKeyword("_ROCK"); Save(rock, "Assets/Resources/Look/ThingCliff.mat");
             var vein = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/ThingCliff.mat")); vein.SetFloat("_Grime", 1); vein.SetFloat("_Tint", 1); vein.SetVector("_Tile", new Vector4(1.7f, 1.7f, 0, 0)); vein.SetFloat("_Glow", 0.05f); Save(vein, "Assets/Resources/Look/ThingVein.mat");
             foreach (var (kind, much) in new[] { (Kind.Leather, 1f), (Kind.Cloth, 0.45f), (Kind.Soaked, 0.35f) }) { var m = Made(kind); m.SetFloat("_Worn", much); EditorUtility.SetDirty(m); }
+            // The deep layer: folds, cracks, moss. The sheets are drawn by source/deep_sheets.py. With it cloth and painted boards look used, like the barrels.
+            Texture2D Sheet(string name) => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/" + name + ".png");
+            void Deep(Material m, string key, string sheet, float along, float across, float deep, float aged) { m.SetTexture("_Deep", Sheet(sheet)); m.SetVector("_DeepTile", new Vector4(along, across, 0, 0)); m.SetFloat("_Deepness", deep); m.SetFloat("_Aged", aged); m.EnableKeyword(key); EditorUtility.SetDirty(m); }
+            void Threads(Material m, string photo, float tile) { m.SetTexture("_Photo", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/" + photo + ".jpg")); m.SetTexture("_Bumps", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/" + photo + "_bumps.jpg")); m.SetVector("_Mean", means[photo]); m.SetVector("_Corner", new Vector4(tile, 0, 0, 0)); EditorUtility.SetDirty(m); }
+            Look(Kind.Printed, "Cloth", 0.17f, 0.17f, 0.6f, 0.18f, 0.0008f, 0.84f, bothSides: true, foot: 0, mortar: "#E9DFC8"); Made(Kind.Printed).SetTexture("_Detail", Sheet("Kerchief"));
+            Look(Kind.Canvas, "Cloth", 0.5f, 0.5f, 0.6f, 0.2f, 0.002f, 0.9f, bothSides: true, foot: 0.5f); Look(Kind.Hide, "Leather", 0.5f, 0.5f, 0.35f, 0.14f, 0.0015f, 0.66f, bothSides: true, foot: 0);
+            foreach (var (kind, tile, deep, aged, threads) in new[] { (Kind.Cloth, 0.62f, 0.8f, 0.35f, "Denim"), (Kind.Soaked, 0.62f, 0.8f, 0.3f, "Denim"), (Kind.Printed, 0.4f, 0.7f, 0.3f, "Denim"), (Kind.Canvas, 1.5f, 0.75f, 0.75f, "Denim"), (Kind.Hide, 0.85f, 0.9f, 0.5f, "Leather") }) { Deep(Made(kind), "_DEEP", kind == Kind.Hide ? "DeepHide" : "DeepFolds", tile, tile, deep, aged); Threads(Made(kind), threads, kind == Kind.Hide ? 0.7f : 0.32f); }
+            foreach (var kind in new[] { Kind.Painted, Kind.Rotten }) { Look(kind, "Brush", 1, 1, 1, 0.1f); Photo(Made(kind), "Planks", 1.9f, 1.5f, 0.85f, 1.4f, 1, kind == Kind.Rotten ? 0.5f : 0); }
+            Deep(Made(Kind.Painted), "_AGED", "DeepPaint", 1.3f, 1.3f, 0.9f, 0.2f); Deep(Made(Kind.Rotten), "_ROT", "DeepMoss", 1.1f, 1.1f, 1, 0);
+            // Every painted sign, here and in any village: the picture lies on old boards, Town.Painted gives each one its own wear.
+            var sign = new Material(Made(Kind.Painted)); sign.DisableKeyword("_AGED"); Deep(sign, "_SIGN", "DeepPaint", 1, 1, 0.8f, 0.2f); sign.SetFloat("_Foot", 0); sign.renderQueue = 2450; Save(sign, "Assets/Resources/Look/Sign.mat");
+            Look(Kind.Coat, "Fur", 0.38f, 0.38f, 0.55f, 0.2f, 0.0014f, 0.6f, foot: 0); { var m = Made(Kind.Coat); m.SetTexture("_Detail", Sheet("Coat")); m.SetFloat("_Worn", 1); m.EnableKeyword("_FUR"); EditorUtility.SetDirty(m); }
             Made(Kind.Hair).SetColor("_Mortar", Color.white); Made(Kind.Hair).SetFloat("_Glow", 0);
             Save(new Material(Shader.Find("Westward/Outline")), "Assets/Resources/Look/Outline.mat");
             Save(new Material(Shader.Find("Westward/Sky")), "Assets/Resources/Look/Sky.mat");

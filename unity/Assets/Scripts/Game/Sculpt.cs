@@ -150,6 +150,38 @@ namespace Westward
             return Round(m, cut ?? hex, 12, 1, true, null, 0, 360, new Vector2(0, -h), new Vector2(radius, -h));
         }
 
+        /// <summary>A log as it grew: a little bent, thicker at one end, with knots and bare places without bark. The cut ends show the rings and a crack.</summary>
+        public Sculpt Log(Matrix4x4 m, float radius, float length, string hex, Sculpt ends, string cut, int rows = 12, int sides = 16)
+        {
+            float h = length / 2, thin = R(0.84f, 0.96f), bend = R(0.01f, 0.035f) * length, way = R(0, 6.3f), own = R(0, 90), slant = R(-0.05f, 0.05f); var knots = new Vector3[rows > 6 ? 4 : 1]; for (int i = 0; i < knots.Length; i++) knots[i] = new Vector3(R(-0.85f, 0.85f) * h, R(0, 6.3f), R(0.1f, 0.26f) * radius);
+            // Where the skin is: a goes around, y along.
+            Vector3 At1(float y, float a, float k = 1)
+            {
+                float u = y / h, r = radius * Mathf.Lerp(1, thin, u * 0.5f + 0.5f) * (1 + 0.05f * Mathf.Sin(a * 2 + own + u) + 0.035f * Mathf.Sin(a * 3 - own * 2 + u * 2.3f) + 0.025f * Mathf.Sin(a * 7 + u * 5 + own)); foreach (var q in knots) { float da = Mathf.DeltaAngle(a * Mathf.Rad2Deg, q.y * Mathf.Rad2Deg) * Mathf.Deg2Rad * radius, dy = y - q.x; r += q.z * Mathf.Exp(-(da * da + dy * dy) / (radius * radius * 0.07f)); }
+                float off = bend * (1 - u * u); return new Vector3(Mathf.Sin(a) * r * k + Mathf.Sin(way) * off, y + Mathf.Sin(a) * r * k * slant * Mathf.Sign(y), Mathf.Cos(a) * r * k + Mathf.Cos(way) * off);
+            }
+            Color bare = Paint(cut) * 0.8f, grey = Paint("#857B6D");
+            Net(m, hex, rows, sides, true, (r, i) => At1((r / (float)rows * 2 - 1) * h, i % sides * 2 * Mathf.PI / sides), (p, c) => { float a = Mathf.Atan2(p.x, p.z), gone = Mathf.PerlinNoise(p.y * 1.7f + own, Mathf.Sin(a) * 0.9f + 5 + own) * 0.75f + Mathf.PerlinNoise(p.y * 7 + own, a * 1.3f + 30) * 0.25f; var t = Color.Lerp(c, grey, Mathf.PerlinNoise(p.y * 3 + own, a + 60) * 0.5f); t = Color.Lerp(t, bare, Mathf.Clamp01((gone - 0.58f) * 14)); t.a = 0; return t; });
+            int rings = rows > 6 ? 14 : 7; float crack = R(0, 6.3f);
+            foreach (int s in new[] { -1, 1 })
+                ends.Net(m, cut, rings, sides, true, (r, i) => { float k = s < 0 ? r / (float)rings : 1 - r / (float)rings; return At1(s * h, i % sides * 2 * Mathf.PI / sides, k) + Vector3.up * (s * 0.012f * (1 - k)); },
+                    (p, c) => { var flat = new Vector2(p.x, p.z); float k = flat.magnitude / radius, a = Mathf.Atan2(p.x, p.z), wave = Mathf.Sin(k * rings * 1.55f + own); var t = Tone(c, 0.86f + 0.16f * wave - 0.2f * Mathf.Clamp01(1 - k * 6) + 0.08f * Mathf.Sin(a * 5 + own)); t = Color.Lerp(t, grey, 0.3f * Mathf.PerlinNoise(p.x * 9 + own, p.z * 9)); if (k > 0.86f) t = Tone(t, 0.5f); float off = Mathf.Abs(Mathf.DeltaAngle(a * Mathf.Rad2Deg, (crack + s) * Mathf.Rad2Deg)); if (off < 200f / sides && k > 0.1f) t = Tone(t, 0.3f); t.a = 0; return t; });
+            return this;
+        }
+
+        /// <summary>A whole sheet of long hair: the hairs run from row to row, side by side without gaps, and end one by one at the lower edge. Several sheets lie over one another.</summary>
+        public Sculpt Veil(string hex, int rows, int cols, Func<int, int, Vector3> at, Func<int, int, Vector3> normal, float tone = 1)
+        {
+            var col = Tone(Paint(hex), tone); int first = v.Count; float shift = 500 + R(0, 9), gone = 0;
+            for (int i = 0; i <= cols; i++)
+            {
+                if (i > 0) gone += Mathf.Max((at(rows / 2, i) - at(rows / 2, i - 1)).magnitude, 0.002f);
+                for (int r = 0; r <= rows; r++) { v.Add(at(r, i)); n.Add(One(normal(r, i))); c.Add(col); uv.Add(new Vector2(gone + shift, 0.3f * r / rows)); }
+            }
+            for (int i = 0; i < cols; i++) for (int r = 0; r < rows; r++) { int a = first + i * (rows + 1) + r, b = a + rows + 1; t.Add(a); t.Add(b); t.Add(b + 1); t.Add(a); t.Add(b + 1); t.Add(a + 1); }
+            return this;
+        }
+
         /// <summary>A boulder with flat chips, lighter on top.</summary>
         public Sculpt Rock(Matrix4x4 m, Vector3 size, string hex, float rough = 0.2f, int rows = 4, int sides = 8)
         {
@@ -227,6 +259,7 @@ namespace Westward
             var p = new Vector3[rows + 1, sides + 1];
             for (int r = 0; r <= rows; r++) for (int i = 0; i <= sides; i++) p[r, i] = at(r, i);
             float wide = 0; for (int i = 0; i < sides; i++) wide = Mathf.Max(wide, (p[rows / 2, i + 1] - p[rows / 2, i]).magnitude);
+            var arc = new float[rows + 1]; for (int r = 1; r <= rows; r++) arc[r] = arc[r - 1] + (p[r, sides / 2] - p[r - 1, sides / 2]).magnitude; // a sail goes over the top, so it is measured along itself
             var turn = m.inverse.transpose;
             // Where a row shrinks into a point, the surface looks along the axis.
             Vector3 Lid(int r) { var sum = Vector3.zero; for (int i = 0; i < sides; i++) sum += Vector3.Cross(p[r, i] - p[r, 0], p[r, i + 1] - p[r, 0]); return sum; }
@@ -238,7 +271,7 @@ namespace Westward
                     if (normal.sqrMagnitude < 1e-20f) normal = r == 0 ? -Lid(1) : r == rows ? Lid(rows - 1) : Vector3.up;
                     v.Add(m.MultiplyPoint3x4(p[r, i])); n.Add(One(turn.MultiplyVector(One(normal))));
                     var shade = paint != null ? paint(p[r, i], col) : col; if (paint == null) shade.a = 0; c.Add(shade);
-                    uv.Add(new Vector2(p[r, i].y + lap, i * wide + side));
+                    uv.Add(new Vector2(kind == Kind.Canvas ? arc[r] + lap : p[r, i].y + lap, i * wide + side));
                 }
             for (int r = 0; r < rows; r++)
                 for (int i = 0; i < sides; i++)

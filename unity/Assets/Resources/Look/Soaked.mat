@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: cbd7bb25acb294769a728f4beeb5a45e, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _DEEP
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
@@ -24,11 +25,15 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _Bumps:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 2b3573f691f7b4c2ab18ecedee66ae35, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Cobbles:
         m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Deep:
+        m_Texture: {fileID: 2800000, guid: 6c494155da8a140859fd0bbff39f5a39, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Detail:
@@ -40,7 +45,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Photo:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 65970aa90ac73465b8c9a3b37286db29, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Sand:
@@ -53,7 +58,9 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Aged: 0.3
     - _Cull: 0
+    - _Deepness: 0.8
     - _Foot: 0
     - _Glow: 0
     - _Grime: 0
@@ -69,8 +76,9 @@ Material:
     - _Worn: 0.35
     - _Wrap: 0.16
     m_Colors:
-    - _Corner: {r: 0, g: 0, b: 0, a: 1}
-    - _Mean: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+    - _Corner: {r: 0.32, g: 0, b: 0, a: 0}
+    - _DeepTile: {r: 0.62, g: 0.62, b: 0, a: 0}
+    - _Mean: {r: 0.0688, g: 0.1442, b: 0.2489, a: 1}
     - _Mortar: {r: 0.18431373, g: 0.2901961, b: 0.16470589, a: 1}
     - _Tile: {r: 0.8, g: 0.8, b: 0, a: 0}
   m_BuildTextureStacks: []

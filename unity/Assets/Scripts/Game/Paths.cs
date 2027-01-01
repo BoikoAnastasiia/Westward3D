@@ -30,6 +30,35 @@ namespace Westward
         public void ShutRound(Vector3 at, float radius) => Shut(p => Flat(p, at), radius);
         public void ShutBox(Vector3 at, float x, float z) => Shut(p => new Vector2(Mathf.Max(0, Mathf.Abs(p.x - at.x) - x), Mathf.Max(0, Mathf.Abs(p.z - at.z) - z)).magnitude, 0.35f);
 
+        /// <summary>Everything that stands on the ground closes its cells by itself: stones, boxes, logs, posts. Nobody has to list them, so it will work in any village. Call it when all is built and nobody walks yet.</summary>
+        public int Solid(Transform root, Func<float, float, float> ground)
+        {
+            const float low = 0.16f, high = 1.15f; int many = 0; var points = new List<Vector3>(); var tris = new List<int>();
+            void Mark(Vector3 p)
+            {
+                if (!Knows(p)) return; int k = Cell(p); if (shut[k]) return; float y = p.y - ground(p.x, p.z); if (y < low || y > high) return; shut[k] = true; many++;
+                for (int dz = -1; dz <= 1; dz++) for (int dx = -1; dx <= 1; dx++) { int x = k % W + dx, z = k / W + dz; if (x >= 0 && x < W && z >= 0 && z < H) tight[z * W + x] = true; }
+            }
+            foreach (var f in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var r = f.GetComponent<Renderer>(); var mesh = f.sharedMesh; if (!r || !mesh || !r.sharedMaterial || f.GetComponentInParent<Hen>(true)) continue; string look = r.sharedMaterial.name;
+                if (look.StartsWith("Ground") || look.StartsWith("Leaf") || look.StartsWith("Sprig") || look.StartsWith("Water") || look.StartsWith("Mud") || look.StartsWith("Smoke")) continue;
+                var m = root.worldToLocalMatrix * f.transform.localToWorldMatrix;
+                if (!mesh.isReadable) { var b = mesh.bounds; for (float x = 0; x <= 1; x += 0.25f) for (float z = 0; z <= 1; z += 0.25f) Mark(m.MultiplyPoint3x4(new Vector3(Mathf.Lerp(b.min.x, b.max.x, x), b.center.y, Mathf.Lerp(b.min.z, b.max.z, z)))); continue; }
+                mesh.GetVertices(points); for (int i = 0; i < points.Count; i++) points[i] = m.MultiplyPoint3x4(points[i]);
+                for (int s = 0; s < mesh.subMeshCount; s++)
+                {
+                    mesh.GetTriangles(tris, s);
+                    for (int i = 0; i < tris.Count; i += 3)
+                    {
+                        Vector3 a = points[tris[i]], b = points[tris[i + 1]], c = points[tris[i + 2]]; float long1 = Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude)); if (long1 < 0.06f) { Mark(a); continue; }
+                        if (Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > ground(a.x, a.z) + high + 1) continue; int n = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max((a - b).magnitude, Mathf.Max((b - c).magnitude, (c - a).magnitude)) / 0.3f), 1, 40); for (int u = 0; u <= n; u++) for (int v = 0; v <= n - u; v++) Mark(a + (b - a) * (u / (float)n) + (c - a) * (v / (float)n));
+                    }
+                }
+            }
+            return many;
+        }
+
         /// <summary>The shortest way to any point whose distance to the goal is between the two numbers. It looks towards the goal first, so a long way costs no more than a short one.</summary>
         public List<Vector3> Find(Vector3 from, Vector3 to, float atLeast, float atMost, Func<Vector3, bool> busy = null)
         {

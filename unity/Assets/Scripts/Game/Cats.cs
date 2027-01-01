@@ -20,6 +20,8 @@ namespace Westward
         /// <summary>For the checks: how many fights there were and how many cats are on the roofs.</summary>
         public int Fights { get; private set; }
         public int OnRoofs { get { int n = 0; foreach (var c in cats) if (c.Roof != null) n++; return n; } }
+        /// <summary>For the checks: a cat on the ground stands inside a stone, a box or a wall.</summary>
+        public bool Inside(out Vector3 at) { foreach (var c in cats) if (c.Roof == null && c.Mood != Mood.Leap && !paths.Free(c.At)) { at = c.At; return true; } at = default; return false; }
         public Vector3 Spot(int i) => cats[i % cats.Count].At;
         public bool Arched(out Vector3 at) { foreach (var c in cats) if (c.Arch > 0.9f) { at = (c.At + c.Foe.At) / 2; return true; } at = default; return false; }
         /// <summary>Brings two cats together, for the checks.</summary>
@@ -96,7 +98,8 @@ namespace Westward
                     case Mood.Walk: case Mood.Run:
                         if (c.Way.Count == 0) { if (c.Roof == null && c.Goal != null && c.Mood == Mood.Walk) Leap(c, c.To, c.Goal); else { c.Mood = Mood.Sit; c.Goal = null; c.Wait = Mathf.Max(c.Wait, 2); } break; }
                         var to = c.Way.Peek() - c.At; to.y = 0; float pace = c.Mood == Mood.Run ? 4.6f : c.Roof != null ? 0.75f : 0.95f, left = to.magnitude; if (left < pace * dt + 0.03f) { c.Way.Dequeue(); break; }
-                        c.At += to / left * pace * dt; if (c.Roof != null) { if (c.Roof.High(c.At.x, c.At.z, out float y)) c.At.y = Mathf.MoveTowards(c.At.y, y, 1.6f * dt); } else c.At.y = 0;
+                        var step1 = to / left * pace * dt; if (c.Roof == null && paths.Free(c.At) && !paths.Free(c.At + step1)) { var ax = new Vector3(step1.x, 0, 0); var az = new Vector3(0, 0, step1.z); if (Mathf.Abs(step1.x) > 0.002f && paths.Free(c.At + ax)) step1 = ax; else if (Mathf.Abs(step1.z) > 0.002f && paths.Free(c.At + az)) step1 = az; else { c.Way.Clear(); break; } } // along a stone, not through it
+                        c.At += step1; if (c.Roof != null) { if (c.Roof.High(c.At.x, c.At.z, out float y)) c.At.y = Mathf.MoveTowards(c.At.y, y, 1.6f * dt); } else c.At.y = 0;
                         want = Quaternion.LookRotation(to).eulerAngles.y; c.Step += dt * pace * (c.Mood == Mood.Run ? 5 : 9); if (c.Mood == Mood.Run) hop = Mathf.Abs(Mathf.Sin(c.Step)) * 0.05f;
                         if (c.Roof != null) birds.Scare(c.At, 1.7f); break;
                     case Mood.Leap:
@@ -104,7 +107,7 @@ namespace Westward
                         c.At = Vector3.Lerp(c.From, c.To, k) + Vector3.up * (Mathf.Sin(k * Mathf.PI) * (c.To.y > c.From.y ? 0.9f : 0.5f)); c.Step = 0.9f; if (k >= 1) { c.At = c.To; c.Roof = c.Goal; c.Goal = null; c.Mood = Mood.Sit; c.Wait = R(1, 5); birds.Scare(c.At, 2); } break;
                     case Mood.Hiss: case Mood.Fight:
                         var foe = c.Foe.At - c.At; foe.y = 0; if (foe.sqrMagnitude > 0.001f) want = Quaternion.LookRotation(foe).eulerAngles.y + (c.Mood == Mood.Hiss ? (c.Loses ? 32 : -32) : 0);
-                        arch = c.Mood == Mood.Hiss ? 1 : 0.35f; float gap = c.Mood == Mood.Hiss ? 0.95f : 0.62f; if (foe.magnitude > gap) c.At += foe.normalized * 0.5f * dt; else if (foe.magnitude < gap - 0.08f) c.At -= foe.normalized * 0.4f * dt;
+                        arch = c.Mood == Mood.Hiss ? 1 : 0.35f; float gap = c.Mood == Mood.Hiss ? 0.95f : 0.62f; var hop1 = foe.normalized * (foe.magnitude > gap ? 0.5f * dt : foe.magnitude < gap - 0.08f ? -0.4f * dt : 0); if (paths.Free(c.At + hop1)) c.At += hop1;
                         if (c.Mood == Mood.Fight) { swat = Mathf.Max(0, Mathf.Sin(now * 15 + (c.Loses ? 2.2f : 0))); hop = Mathf.Max(0, Mathf.Sin(now * 9 + (c.Loses ? 1.5f : 0))) * 0.11f; want += Mathf.Sin(now * 11 + c.Seed) * 16; }
                         if (c.Loses && (c.Time -= dt) < 0) Turn(c); break;
                 }

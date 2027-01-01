@@ -112,15 +112,19 @@ namespace Westward
             var on = Turned(On(p.ToolOn)); Tool.localPosition = Point(p.ToolOn, p.Tool); Tool.localRotation = on * Quaternion.LookRotation(p.ToolAlong, -p.ToolBlade);
         }
 
+        /// <summary>For the checks: how deep a hand that holds nothing is in the clothes, in metres.</summary>
+        public float Sunk() { float most = 0; foreach (var s in sides) { var end = Place(s.Hand); var down = Turned(s.Hand) * Vector3.down; most = Mathf.Max(most, Mathf.Max(Out(end, 0.02f, 5).magnitude, Out(end + down * Grip, 0.02f, 5).magnitude)); } return most; }
+
+
         /// <summary>The way out of the clothes for a ball with this centre, zero when it is outside.</summary>
-        Vector3 Out(Vector3 at, float ball)
+        Vector3 Out(Vector3 at, float ball, int parts = 3)
         {
             if (Body == null) return Vector3.zero;
             var world = Root.TransformPoint(at); var best = Vector3.zero; float most = 0;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < parts; i++)
             {
-                var bone = i == 0 ? Hips : i == 1 ? Torso : Chest; var p = bone.InverseTransformPoint(world); float deep = Body.Depth(i, p) + ball;
-                if (deep > most && deep < 0.3f) { most = deep; best = Turned(bone) * new Vector3(p.x, 0, p.z).normalized * deep; }
+                var bone = i == 0 ? Hips : i == 1 ? Torso : i == 2 ? Chest : sides[i - 3].Leg; var p = bone.InverseTransformPoint(world); float deep = Body.Depth(i, p) + ball;
+                if (deep > most && deep < 0.3f) { most = deep; best = Turned(bone) * (parts > 3 ? new Vector3(p.x + (at.x > 0 ? 1 : -1) * 0.12f, 0, p.z * 0.5f) : new Vector3(p.x, 0, p.z)).normalized * deep; }
             }
             return best;
         }
@@ -194,6 +198,13 @@ namespace Westward
                 if (pass == 1) break;
                 var go = Quaternion.Inverse(chest) * (upper * Vector3.down); float lift = Mathf.Max(0, Vector3.Angle(Vector3.down, go) - 22) * 0.27f + shrug;
                 s.Collar.localRotation = Quaternion.Euler(0, -s.S * go.z * 15, s.S * lift);
+            }
+            // An arm that hangs or swings goes round the hips and the thighs: the whole arm moves a little outwards from the shoulder.
+            for (int turn = 0; turn < 7 && w < 0.99f; turn++)
+            {
+                Vector3 shoulder = Place(s.Arm), joint = shoulder + upper * Vector3.down * s.Upper, end = joint + fore * Vector3.down * s.Lower, down = wrist * Vector3.down, push = Vector3.zero;
+                foreach (var way in new[] { Out(Vector3.Lerp(joint, end, 0.6f), 0.04f, 5), Out(end, 0.032f, 5), Out(end + down * Grip, 0.036f, 5), Out(end + down * (Grip + 0.08f), 0.02f, 5) }) if (way.sqrMagnitude > push.sqrMagnitude) push = way;
+                if (push.sqrMagnitude < 1e-6f) break; var q1 = Quaternion.FromToRotation(end - shoulder, end + push * Mathf.Min(1, (1 - w) * 8) - shoulder); upper = q1 * upper; fore = q1 * fore; wrist = q1 * wrist;
             }
             Turn(s.Arm, upper); Turn(s.Fore, fore); Turn(s.Hand, wrist);
             s.ArmMid.localRotation = Half(s.Arm); s.ForeMid.localRotation = Half(s.Fore);

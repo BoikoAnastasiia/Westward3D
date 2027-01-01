@@ -11,7 +11,7 @@ namespace Westward
             var im = (TextureImporter)assetImporter;
             if (assetPath.StartsWith("Assets/Resources/Icons/")) { im.mipmapEnabled = true; im.alphaIsTransparency = true; im.wrapMode = TextureWrapMode.Clamp; im.filterMode = FilterMode.Trilinear; im.textureCompression = TextureImporterCompression.Uncompressed; }
             if (!assetPath.StartsWith("Assets/Photo/")) return;
-            im.sRGBTexture = !assetPath.Contains("_bumps") && !assetPath.Contains("_gloss");
+            im.sRGBTexture = !assetPath.Contains("_bumps") && !assetPath.Contains("_gloss") && !assetPath.Contains("/Deep") && !assetPath.Contains("/Coat") && !assetPath.Contains("/Kerchief");
             im.wrapMode = TextureWrapMode.Repeat; im.anisoLevel = 8; im.mipmapEnabled = true; im.maxTextureSize = 1024;
             if (assetPath.Contains("Sprigs")) { im.maxTextureSize = 2048; im.wrapMode = TextureWrapMode.Clamp; im.mipMapsPreserveCoverage = true; im.alphaTestReferenceValue = 0.5f; }
             im.textureCompression = TextureImporterCompression.CompressedHQ;

@@ -32,6 +32,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Deep:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Detail:
         m_Texture: {fileID: 2800000, guid: c0007871f740b4b44a465956ba73d29f, type: 3}
         m_Scale: {x: 1, y: 1}
@@ -54,7 +58,9 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Aged: 0.3
     - _Cull: 2
+    - _Deepness: 1
     - _Foot: 1
     - _Glow: 0
     - _Grime: 0.8
@@ -71,6 +77,7 @@ Material:
     - _Wrap: 0.08
     m_Colors:
     - _Corner: {r: 0, g: 0, b: 0, a: 1}
+    - _DeepTile: {r: 1, g: 1, b: 0, a: 0}
     - _Mean: {r: 0.0821, g: 0.0566, b: 0.0416, a: 1}
     - _Mortar: {r: 0.7607843, g: 0.65882355, b: 0.54901963, a: 1}
     - _Tile: {r: 1.9, g: 1.5, b: 0, a: 0}

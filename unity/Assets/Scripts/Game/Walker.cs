@@ -168,6 +168,8 @@ namespace Westward
         public void StartResting(Rest r) { GetUp(); Rest = r; r.By = this; wait = UnityEngine.Random.Range(40f, 70f); Lay(); transform.localPosition = Grounded(r.At); transform.localRotation = Quaternion.Euler(0, r.Turn, 0); figure.Bones.Take(RestPose(), 1, 0); }
 
         /// <summary>Where his face and his chest are now: he may stand, sit or lie.</summary>
+        /// <summary>For the checks: how deep his hands are in his clothes, in metres.</summary>
+        public float Sunk => figure.Bones.Sunk();
         public Vector3 Face1 => figure.Bones.Head.position + figure.Bones.Head.up * 0.1f;
         public Vector3 Chest1 => figure.Bones.Chest.position;
         public bool Lies => Rest != null && Rest.Kind == Rest.Way.Lie && !Walks;

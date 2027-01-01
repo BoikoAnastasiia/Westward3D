@@ -29,6 +29,15 @@ namespace Westward
         {
             Follow = null; Turn = Town ? 0 : -28; Tilt = 40; Distance = Town ? 77 : 58; Look = Town ? Westward.Town.At + new Vector3(1.4f, 0, 0) : new Vector3(5.6f, 0, 2.8f);
         }
+        /// <summary>In the yard and in the town the player turns the eye only a little to both sides of its usual place. The checks may set any turn. A battle will have no such limit.</summary>
+        public const float Swing = 30;
+        [System.NonSerialized] public float Front1 = float.NaN;
+        float Home => Follow && !float.IsNaN(Front1) ? Front1 : High || Town ? 0 : -28;
+        public void Spin(float by) { float off = Mathf.DeltaAngle(Home, Turn); Turn = Home + Mathf.Clamp(off + by, Mathf.Min(-Swing, off), Mathf.Max(Swing, off)); Inside(); }
+        /// <summary>Leaves a man: back to the usual side.</summary>
+        void Free() { if (!Follow) return; Follow = null; Turn = Home + Mathf.Clamp(Mathf.DeltaAngle(Home, Turn), -Swing, Swing); Inside(); }
+        /// <summary>The short way round, without full circles.</summary>
+        void Inside() { turn = Turn + Mathf.DeltaAngle(Turn, turn); }
         float Most => High ? 175 : Town ? 82 : 90;
 
         void Update()
@@ -37,11 +46,11 @@ namespace Westward
             float dt = Time.unscaledDeltaTime;
             if (keys != null)
             {
-                if (keys.qKey.isPressed) Turn += 90 * dt;
-                if (keys.eKey.isPressed) Turn -= 90 * dt;
+                if (keys.qKey.isPressed) Spin(90 * dt);
+                if (keys.eKey.isPressed) Spin(-90 * dt);
                 float x = (keys.dKey.isPressed || keys.rightArrowKey.isPressed ? 1 : 0) - (keys.aKey.isPressed || keys.leftArrowKey.isPressed ? 1 : 0);
                 float z = (keys.wKey.isPressed || keys.upArrowKey.isPressed ? 1 : 0) - (keys.sKey.isPressed || keys.downArrowKey.isPressed ? 1 : 0);
-                if (x != 0 || z != 0) Follow = null;
+                if (x != 0 || z != 0) Free();
                 Look += Quaternion.Euler(0, Turn, 0) * new Vector3(x, 0, z) * (Distance * 1.15f * dt);
                 if (keys.equalsKey.isPressed || keys.numpadPlusKey.isPressed) Distance -= 30 * dt;
                 if (keys.minusKey.isPressed || keys.numpadMinusKey.isPressed) Distance += 30 * dt;
@@ -50,11 +59,11 @@ namespace Westward
             if (mouse != null)
             {
                 var d = mouse.delta.ReadValue();
-                if (mouse.rightButton.isPressed) { Turn += d.x * 0.25f; Tilt -= d.y * 0.18f; }
+                if (mouse.rightButton.isPressed) { Spin(d.x * 0.25f); Tilt -= d.y * 0.18f; }
                 else if (Dragging && d != Vector2.zero)
                 {
                     // The ground goes almost twice as far as the hand, so the yard is crossed with one movement.
-                    Follow = null; float metres = 3.8f * distance * Mathf.Tan(GetComponent<Camera>().fieldOfView * Mathf.Deg2Rad / 2) / Screen.height;
+                    Free(); float metres = 3.8f * distance * Mathf.Tan(GetComponent<Camera>().fieldOfView * Mathf.Deg2Rad / 2) / Screen.height;
                     Look -= Quaternion.Euler(0, turn, 0) * new Vector3(d.x, 0, d.y / Mathf.Max(0.35f, Mathf.Sin(tilt * Mathf.Deg2Rad))) * metres; look = Look;
                 }
                 float wheel = mouse.scroll.ReadValue().y;

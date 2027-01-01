@@ -119,7 +119,7 @@ namespace Westward
             for (int i = 0; i < go.Length; i++) go[i] = 4 + i * 9;
             Add(Sort.Vulture, 1, (o, i) => { o.Flies = true; o.Fold = 0; o.Size = 1.5f; o.Tint = Color.white; }, Bird(true));
             bool any = flowers.Count > 0;
-            Add(Sort.Butterfly, any ? Mathf.RoundToInt(22 * insects) : 0, (o, i) => { o.Size = R(1.3f, 1.8f); o.Tint = T(petals[i % petals.Length]); o.At = o.D = flowers[rnd.Next(flowers.Count)] + Vector3.up * 0.3f; o.Wait = R(0, 4); o.Turn = Quaternion.Euler(0, R(0, 360), 0); }, Butterfly());
+            Add(Sort.Butterfly, any ? Mathf.RoundToInt(22 * insects) : 0, (o, i) => { o.Size = R(0.7f, 1); o.Tint = T(petals[i % petals.Length]); o.At = o.D = flowers[rnd.Next(flowers.Count)] + Vector3.up * 0.3f; o.Wait = R(0, 4); o.Turn = Quaternion.Euler(0, R(0, 360), 0); }, Butterfly());
             Add(Sort.Bee, any ? Mathf.RoundToInt(10 * insects) : 0, (o, i) => { o.At = o.D = flowers[rnd.Next(flowers.Count)] + Vector3.up * 0.4f; o.Wait = R(0, 3); }, Bee());
             Add(Sort.Beetle, any ? Mathf.RoundToInt(14 * insects) : 0, (o, i) => { o.Tint = T(i % 3 == 0 ? "#C43A26" : i % 3 == 1 ? "#3E5A3A" : "#4A2E20"); o.At = o.D = Foot(flowers[rnd.Next(flowers.Count)] + new Vector3(R(-0.5f, 0.5f), 0, R(-0.5f, 0.5f))); o.Wait = R(0, 5); o.Turn = Quaternion.Euler(0, R(0, 360), 0); }, Beetle());
         }

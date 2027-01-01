@@ -211,7 +211,7 @@ namespace Westward
             p.At = V(0, -0.05f, 0); p.Hips = V(5, 0, 0); p.Torso = V(9 - lift * 5, lift * 7, 0); p.Chest = V(11 - lift * 8, lift * 11, 0); p.Neck = V(8, -lift * 8, 0); p.Head = V(11, -lift * 9, 0);
             p.FootL = new Foot { At = V(-0.16f, 0, 0.17f), Yaw = -10, Knee = V(-0.15f, 0, 1) }; p.FootR = new Foot { At = V(0.17f, 0, -0.14f), Yaw = 18, Knee = V(0.2f, 0, 1) };
             p.ArmL = p.ArmL.Fist(Bone.Root, V(-0.16f, 1.1f, 0.42f), V(0.4f, 0.05f, 1), V(-0.9f, -0.8f, -0.2f));
-            p.ArmR = p.ArmR.Fist(Bone.Root, Vector3.Lerp(V(0.1f, 1.14f, 0.4f), V(0.27f, 1.55f, 0.16f), lift), Vector3.Slerp(V(-0.1f, 0.2f, 1), V(0.05f, 1, -0.25f), lift), V(0.9f, -0.7f, -0.4f));
+            p.ArmR = p.ArmR.Fist(Bone.Root, Vector3.Lerp(V(0.1f, 1.14f, 0.4f), V(0.37f, 1.56f, 0.27f), lift), Vector3.Slerp(V(-0.1f, 0.2f, 1), V(0.05f, 1, -0.25f), lift), V(0.9f, -0.7f, -0.4f));
             return p;
         }
 

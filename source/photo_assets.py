@@ -1,8 +1,10 @@
 """Ужимает снимки материалов и предметы Poly Haven (CC0) для Unity.
 
 blender -b --python source/photo_assets.py -- <папка со скачанным>
+ONLY=Denim,Leather перед командой пересчитывает только названные поверхности.
 Картинки кладёт в unity/Assets/Photo, предметы в unity/Assets/Resources/Things.
 """
+import os
 import sys
 from pathlib import Path
 
@@ -18,7 +20,8 @@ THINGS = ROOT / 'unity/Assets/Resources/Things'
 SIZE = 1024
 # Имя в игре, имя на сайте. boards — убрать щели и положить волокна вдоль x, turn — только положить.
 SURFACES = [('Brick', 'broken_brick_wall', ''), ('Rubble', 'rock_face_03', ''),
-            ('Planks', 'weathered_planks', 'boards'), ('Ground', 'brown_mud_dry', ''), ('Bark', 'pine_bark', 'turn'), ('Sand', 'sand_03', '')]
+            ('Planks', 'weathered_planks', 'boards'), ('Ground', 'brown_mud_dry', ''), ('Bark', 'pine_bark', 'turn'), ('Sand', 'sand_03', ''),
+            ('Denim', 'denim_fabric_04', ''), ('Leather', 'brown_leather', '')]
 # Имя в игре, папка, начало имён частей, имя картинок, сколько треугольников оставить.
 MODELS = [('Barrel1', 'wooden_barrels_01', 'wooden_barrels_01_barrel01', 'wooden_barrels_01_barrel01', 4000),
           ('Barrel2', 'wooden_barrels_01', 'wooden_barrels_01_barrel02', 'wooden_barrels_01_barrel02', 4000),
@@ -83,9 +86,11 @@ def along(maps):
     return result
 
 
-def surfaces():
-    means = []
+def surfaces(only=()):
+    means = [line for line in (PHOTO / 'means.txt').read_text().splitlines() if line.split()[0] not in only] if only else []
     for name, folder, way in SURFACES:
+        if only and name not in only:
+            continue
         maps = [read(FROM / folder / (kind + '.jpg')) for kind in ('Diffuse', 'nor_gl', 'arm')]
         if way:
             maps = along(solid_boards(maps) if way == 'boards' else maps)
@@ -172,5 +177,7 @@ def models():
 
 PHOTO.mkdir(parents=True, exist_ok=True)
 THINGS.mkdir(parents=True, exist_ok=True)
-surfaces()
-models()
+ONLY = [name for name in os.environ.get('ONLY', '').split(',') if name]
+surfaces(ONLY)
+if not ONLY:
+    models()

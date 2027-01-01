@@ -10,6 +10,10 @@ Shader "Westward/Painted"
         [NoScaleOffset] _Sand ("Dust over the ground", 2D) = "gray" {}
         [NoScaleOffset] _SandBumps ("Its normals", 2D) = "bump" {}
         [NoScaleOffset] _Cobbles ("Cobbles of the market", 2D) = "gray" {}
+        [NoScaleOffset] _Deep ("Folds, cracks or moss: slope, shade, mask", 2D) = "gray" {}
+        _DeepTile ("Metres in one tile of them, shift", Vector) = (1, 1, 0, 0)
+        _Deepness ("How deep they are", Range(0, 2)) = 1
+        _Aged ("How much paint is gone, how stained is the cloth", Range(0, 1)) = 0.3
         _Mean ("Mean colour of the photo, linear", Vector) = (0.2, 0.2, 0.2, 1)
         _Tint ("Keep our colour", Range(0, 1)) = 0
         _Grime ("Dirt and streaks", Range(0, 1)) = 0
@@ -39,6 +43,7 @@ Shader "Westward/Painted"
         #pragma target 3.5
         #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_FACE _SURFACE_HAIR
         #pragma shader_feature_local _ _PHOTO _ROCK _FUR _SPRIG _TIPS
+        #pragma shader_feature_local _ _DEEP _AGED _SIGN _ROT
         #if defined(_TIPS)
             #define _FUR 1
         #endif
@@ -49,9 +54,9 @@ Shader "Westward/Painted"
         #include "Air.hlsl"
 
         TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
-        TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss); TEXTURE2D(_Sand); TEXTURE2D(_SandBumps); TEXTURE2D(_Cobbles);
+        TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss); TEXTURE2D(_Sand); TEXTURE2D(_SandBumps); TEXTURE2D(_Cobbles); TEXTURE2D(_Deep);
         CBUFFER_START(UnityPerMaterial)
-            float4 _Tile, _Mean, _Corner; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface, _Mask, _Worn;
+            float4 _Tile, _Mean, _Corner, _DeepTile; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface, _Mask, _Worn, _Deepness, _Aged;
         CBUFFER_END
 
         struct Input
@@ -142,9 +147,12 @@ Shader "Westward/Painted"
         {
             #if defined(_SPRIG)
                 clip(SAMPLE_TEXTURE2D(_Photo, sampler_Photo, uv).a - 0.45);
+            #elif defined(_SIGN)
+                clip(Tex(uv).a - 0.5);
             #elif defined(_SURFACE_HAIR)
                 // A lock: uv.x is its number and the place across it, uv.y goes from the root to the tip. It ends in single hairs.
-                if (uv.y > -1) { float across = abs(frac(uv.x / 0.037) * 0.037 / 0.012 - 1), along = uv.y / 0.3; clip(SAMPLE_TEXTURE2D(_Detail, sampler_Detail, uv / _Tile.xy).g + 0.16 - smoothstep(0.35, 1.05, along) * 0.85 - smoothstep(0.55, 1, across) * (0.25 + 0.3 * along)); }
+                if (uv.x > 400) { float fine = SAMPLE_TEXTURE2D(_Detail, sampler_Detail, float2(uv.x / 0.03, uv.y * 0.9)).g; clip(fine + 0.04 - smoothstep(0.72, 1.03, uv.y / 0.3)); }
+                else if (uv.y > -1) { float across = abs(frac(uv.x / 0.037) * 0.037 / 0.012 - 1), along = uv.y / 0.3; clip(SAMPLE_TEXTURE2D(_Detail, sampler_Detail, uv / _Tile.xy).g + 0.16 - smoothstep(0.35, 1.05, along) * 0.85 - smoothstep(0.55, 1, across) * (0.25 + 0.3 * along)); }
             #endif
         }
         ENDHLSL
@@ -176,6 +184,11 @@ Shader "Westward/Painted"
                 return big < 1e-20 ? n : normalize((t * map.x + s * map.y) * rsqrt(big) + n * map.z);
             }
             half3 Normals(float2 uv, half k) { half3 m = SAMPLE_TEXTURE2D(_Bumps, sampler_Bumps, uv).xyz * 2 - 1; m.xy *= k; return m; }
+            /// The deep layer of the surface: folds of the cloth, cracks of the paint, moss. It lies along uv, so it moves with the thing.
+            half4 Deep(float3 world, inout half3 n, float2 uv, half much)
+            {
+                half4 d = SAMPLE_TEXTURE2D(_Deep, sampler_Photo, uv / _DeepTile.xy + _DeepTile.zw); n = Turned(world, n, uv, half3((d.rg * 2 - 1) * _Deepness * much, 1)); return d;
+            }
             half Height(half4 d) { return d.r - d.g * 0.9; }
             half Soil(float2 p) { return Tex(p / 3.1).r * 0.55 + Tex(p.yx / 1.07).r * 0.45; }
 
@@ -297,6 +310,12 @@ Shader "Westward/Painted"
                     // Finer hairs between the long ones, and big soft patches: no coat is of one tone.
                     half thin1 = Tex(f1 * 2.7).r * w.x + Tex(f2 * 2.7).r * w.y + Tex(f3 * 2.7).r * w.z, patch2 = Tex(f1 / 4.3 + 0.2).r * w.x + Tex(f2 / 4.3 + 0.6).r * w.y + Tex(f3 / 4.3).r * w.z; hair = hair * 0.62 + thin1 * 0.38;
                     paint = i.color.rgb * lerp(1, 0.25 + hair * 1.5, _Strength * keep) * lerp(1, lerp(0.76, 1.2, smoothstep(0.36, 0.64, patch2)), keep); rough = lerp(_Rough, 0.1, gl);
+                    if (_Worn > 0)
+                    {
+                        // The coat of a horse: dapples on the body, sweat and dust on the legs.
+                        half dapple = Tex(f1).g * w.x + Tex(f2).g * w.y + Tex(f3).g * w.z; paint *= lerp(1, lerp(0.7, 1.32, smoothstep(0.1, 0.9, dapple)), _Worn * keep);
+                        half dusty = smoothstep(0.75, 0.05, i.land.y + (patch2 - 0.5) * 0.9 + (hair - 0.5) * 0.3) * keep; paint = lerp(paint, S(150, 116, 84) * (0.55 + hair * 0.8), dusty * 0.5); rough = lerp(rough, 0.95, dusty);
+                    }
                     #if defined(_TIPS)
                         paint *= lerp(0.62, 1.32, layer) * (0.82 + 0.36 * seed);
                     #endif
@@ -306,12 +325,36 @@ Shader "Westward/Painted"
                     // the photo gives the detail, our colour stays as much as asked
                     paint = photo * lerp(half3(1, 1, 1), i.color.rgb / _Mean.rgb, _Tint) * lerp(0.55, 1, arm.r);
                     rough = clamp(arm.g * _Rough, 0.2, 1); hollow = arm.r * saturate(dot(photo, half3(3, 6, 3)) + 0.15);
+                    #if defined(_AGED) || defined(_SIGN)
+                        // Old paint on boards: cracks along the grain, chips down to the grey wood, pale where the sun and the hands were.
+                        #if defined(_SIGN)
+                            half4 sheet = Tex(i.uv); clip(sheet.a - 0.5); half3 colour = sheet.rgb;
+                        #else
+                            half3 colour = i.color.rgb;
+                        #endif
+                        half3 before = n; half4 old4 = Deep(i.world, n, i.uv, 1); half lum = dot(photo, half3(0.3, 0.6, 0.1)) / dot(_Mean.rgb, half3(0.3, 0.6, 0.1)), left = old4.a + (lum - 1) * 0.16;
+                        half chip = 1 - smoothstep(_Aged - 0.025, _Aged + 0.025, left), thinp = 1 - smoothstep(_Aged, _Aged + 0.4, left); half3 bare = photo / _Mean.rgb * S(142, 122, 100) * lerp(0.7, 1, arm.r);
+                        half3 dry = lerp(colour, dot(colour, half3(0.3, 0.6, 0.1)) * half3(1.16, 1.06, 0.92), 0.16 + 0.3 * thinp) * lerp(1, lum, 0.35 + 0.4 * thinp) * lerp(1, old4.b, 0.9); dry = lerp(dry, bare, thinp * 0.28);
+                        paint = lerp(dry, bare, chip); paint *= 1 - 0.35 * chip * smoothstep(_Aged - 0.06, _Aged, left); // the shadow under the lip of the paint
+                        n = normalize(lerp(normalize(lerp(smooth1, n, 0.6)), before, chip)); n = Bump(i.world, n, -chip, -chip - ddx(chip), -chip - ddy(chip), 0.0012); rough = lerp(0.62, 0.95, max(chip, thinp * 0.6));
+                        paint = lerp(paint, S(132, 102, 74) * (0.6 + 0.5 * lum), smoothstep(0.95, 0.15, i.world.y + (old4.a - 0.5) * 1.1) * 0.55 * _Foot);
+                    #elif defined(_ROT)
+                        // A roof nobody mended: black rot, moss in the damp places, droppings of the birds.
+                        half4 wet4 = Deep(i.world, n, i.uv, 0); half up = smoothstep(0.1, 0.55, smooth1.y), moss = smoothstep(0.62, 0.72, wet4.a + (arm.r - 0.7) * 0.2) * up, rot = smoothstep(0.42, 0.16, wet4.a);
+                        paint *= lerp(1, 0.34, rot) * lerp(0.8, 1.15, wet4.b); half3 green1 = lerp(S(62, 66, 30), S(128, 128, 58), saturate(wet4.r * 0.6 + wet4.b * 0.6 - 0.1)) * lerp(0.5, 1, wet4.b);
+                        paint = lerp(paint, green1, moss * 0.92); n = normalize(lerp(n, Turned(i.world, smooth1, i.uv, half3((wet4.rg * 2 - 1) * 1.1, 1)), moss)); rough = lerp(rough, 1, moss);
+                        float2 sp = i.uv / float2(0.34, 0.24), c0 = floor(sp), q0 = (frac(sp) - 0.5 - (float2(Hash(c0), Hash(c0 + 5.3)) - 0.5) * 0.4) * float2(0.34, 0.24); float size0 = Hash(c0 + 9.1), rag = Tex(i.uv / 0.31).r - 0.5;
+                        q0.x *= q0.x > 0 ? 0.45 : 1; float far0 = length(q0) + rag * 0.045; half white0 = (1 - smoothstep(0.012, 0.022, far0 - 0.022 * size0)) * step(0.62, size0) * up, core = smoothstep(0.02, 0.0, far0) * step(0.8, size0); // a splash that ran down the board
+                        white0 = max(white0, smoothstep(0.69, 0.73, Tex(i.uv / 0.47 + 0.3).r) * up * 0.7); paint = lerp(paint, lerp(S(196, 190, 174), S(122, 114, 92), core), white0 * (0.6 + 0.3 * photo.g / _Mean.g * 0.5));
+                    #endif
                     // dirt: splashes from the ground, water streaks down the walls, pale dust on what lies flat
+                    #if !defined(_SIGN)
                     float side = i.world.x * smooth1.z - i.world.z * smooth1.x; half spots = Tex(float2(side, i.world.y) / 2.7 + i.world.xz * 0.03).r, streak = Tex(float2(side / 1.3, i.world.y / 9)).r, old = Tex(float2(side, i.world.y) / 11 + 0.2).r;
                     half wall = 1 - abs(smooth1.y), mud = 1 - smoothstep(0.05, 0.95, i.world.y + (spots - 0.5) * 1.5);
                     paint *= lerp(1, lerp(1, 0.5, smoothstep(0.5, 0.7, streak)) * lerp(1.15, 0.72, smoothstep(0.38, 0.64, old)), _Grime * wall);
                     paint = lerp(paint, S(122, 94, 68) * (0.6 + spots * 0.8), mud * 0.72 * _Grime * _Foot * wall);
                     paint = lerp(paint, S(168, 140, 106) * (0.7 + spots * 0.6), saturate(smooth1.y) * smoothstep(0.42, 0.7, spots) * 0.4 * _Grime);
+                    #endif
                 #else
                     float2 uv = i.uv / _Tile.xy; half4 d = Tex(uv);
                     #if defined(_SURFACE_HAIR)
@@ -322,13 +365,22 @@ Shader "Westward/Painted"
                     #endif
                     rough = saturate(_Rough + (0.5 - d.r) * 0.35);
                     half patch = Tex(i.world.xz / 7 + i.world.y / 9).r;
+                    #if defined(_DEEP)
+                        // Real threads or grain from a photo, and over them folds, stains and worn places, as on things that were used for years.
+                        float2 near2 = i.uv / _Corner.x; half thread = dot(SAMPLE_TEXTURE2D(_Photo, sampler_Photo, near2).rgb, half3(0.3, 0.6, 0.1)) / dot(_Mean.rgb, half3(0.3, 0.6, 0.1)); n = Turned(i.world, n, near2, Normals(near2, 1));
+                        half4 fold4 = Deep(i.world, n, i.uv, 1); patch = lerp(0.25, 0.75, fold4.a); hollow = lerp(1, fold4.b, 0.8);
+                    #endif
                     paint = lerp(i.color.rgb, _Mortar.rgb, d.g);
                     paint *= lerp(1, d.r * 2, _Strength);
                     paint *= lerp(half3(0.93, 0.95, 1.02), half3(1.07, 1.03, 0.95), patch);
+                    #if defined(_DEEP)
+                        paint *= lerp(1, thread, 0.55) * lerp(1, fold4.b, 0.75) * lerp(0.84, 1.13, fold4.a);
+                        half stain = smoothstep(0.72, 0.86, fold4.a + (d.r - 0.5) * 0.25) * (1 - smoothstep(0.9, 1.06, fold4.a) * 0.55); paint *= lerp(half3(1, 1, 1), half3(0.66, 0.53, 0.38), stain * _Aged);
+                    #endif
                     #if defined(_SURFACE_HAIR)
                         // Which way the hairs run here, for their gloss. Every lock has its own tone.
                         float2 ux = ddx(i.uv), uy = ddy(i.uv); float3 run = (ux.x * py - uy.x * px) * sign(ux.x * uy.y - ux.y * uy.x); strand = dot(run, run) > 1e-16 ? normalize(run) : strand;
-                        if (i.uv.y > -1) { float lock1 = floor(i.uv.x / 0.037); paint *= 0.8 + 0.4 * frac(sin(lock1 * 12.9898) * 43758.5); paint *= lerp(0.62, 1.12, saturate(i.uv.y / 0.17)); }
+                        if (i.uv.y > -1) { float lock1 = floor(i.uv.x / 0.037); paint *= i.uv.x > 400 ? 0.55 + 0.5 * Tex(float2(i.uv.x * 2.1, i.uv.y * 0.3)).r + 0.4 * Tex(float2(i.uv.x * 0.5 + 0.3, i.uv.y * 0.15)).r : 0.8 + 0.4 * frac(sin(lock1 * 12.9898) * 43758.5); paint *= lerp(0.62, 1.12, saturate(i.uv.y / 0.17)); }
                     #else
                         if (_Worn > 0)
                         {
