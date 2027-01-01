@@ -201,14 +201,15 @@ public class RanchDayTests
         Assert.AreEqual((2, 9), (d.Stock.stone, d.Owner.HoursLeft));
     }
 
-    [Test] public void FoodIsCookedOnlyByHand()
+    [Test] public void SupperComesFromTheStoresByItself()
     {
-        var d = New(); d.Market = DesignData.Town(); d.Stock.food = 0; d.Chest["corn"] = 2; d.Chest["eggs"] = 1;
-        Ware Of(string item) => d.Market.shops.SelectMany(s => s.wares).Single(w => w.item == item);
-        Assert.IsTrue(d.ForgotToCook); d.Cook(Of("corn")); Assert.AreEqual((3, 1, 1), (d.Stock.food, d.Owned("corn"), d.Owned("eggs")));
-        Assert.IsFalse(d.ForgotToCook); Assert.AreEqual(2, d.ToCook.Count);
-        Assert.Throws<InvalidOperationException>(() => d.Cook(Of("corn"), 2)); Assert.Throws<InvalidOperationException>(() => d.Cook(Of("nails")));
-        d.EndDay(); Assert.AreEqual((1, 1), (d.Owned("corn"), d.Owned("eggs")));
+        var d = New(); d.Market = DesignData.Town(); int people = d.People.Count; d.Stock.food = 0; d.Chest["corn"] = people; d.Chest["eggs"] = 1; int meals = d.Meals; Assert.AreEqual(people * 3 + 1, meals);
+        var night = d.EndDay(); Assert.IsFalse(night.HungryNight); Assert.AreEqual(new[] { "eggs", "corn" }, night.Cooked.Select(c => c.ware.item).ToArray()); // the cheapest meal first, then only what is lacking
+        Assert.AreEqual(0, d.Owned("eggs")); Assert.AreEqual(people - (people - 1 + 2) / 3, d.Owned("corn")); Assert.AreEqual(meals - people, d.Meals);
+        // Enough cooked food: nothing is taken.
+        d.Stock.food = people; int corn = d.Owned("corn"); Assert.AreEqual(0, d.EndDay().Cooked.Count); Assert.AreEqual(corn, d.Owned("corn"));
+        // Nothing at all: only then the night is hungry.
+        d.Stock.food = 0; d.Chest.Clear(); Assert.IsTrue(d.EndDay().HungryNight);
     }
 
     [Test] public void TheBankOnlyTakesGold()

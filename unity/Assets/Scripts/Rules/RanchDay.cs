@@ -120,6 +120,8 @@ namespace Westward.Rules
     {
         public int Food, Water;
         public bool HungryNight, ThirstyNight, WellDone;
+        /// <summary>What was taken from the stores for supper, because there was not enough food.</summary>
+        public List<(Ware ware, int n)> Cooked = new List<(Ware, int)>();
         public List<Haul> Late = new List<Haul>();
         /// <summary>Parts of the house that are ready this morning.</summary>
         public List<string> Mended = new List<string>();
@@ -223,11 +225,22 @@ namespace Westward.Rules
         public void Buy(Ware w) { if (!CanBuy(w)) throw new InvalidOperationException("Not enough money"); Cents -= PriceToBuy(w); Put(w.item, 1); }
         public void Sell(Ware w, int n = 1) { if (n < 1 || Owned(w.item) < n) throw new InvalidOperationException("We have none of it"); Put(w.item, -n); Cents += PriceToSell(w) * n; }
 
-        /// <summary>What lies on the ranch and can be cooked. Nothing is cooked by itself: the player decides what to eat and what to sell.</summary>
+        /// <summary>What lies on the ranch and can be cooked.</summary>
         public List<Ware> ToCook => Market.shops.SelectMany(s => s.wares).Where(w => w.portions > 0 && Owned(w.item) > 0).ToList();
         public void Cook(Ware w, int n = 1) { if (w.portions < 1 || n < 1 || Owned(w.item) < n) throw new InvalidOperationException("Nothing to cook"); Put(w.item, -n); Stock.food += w.portions * n; }
-        /// <summary>The evening will be hungry though there is something to cook.</summary>
-        public bool ForgotToCook => Stock.food < People.Count && ToCook.Count > 0;
+        /// <summary>All the meals we have: the cooked ones and everything that can still be cooked.</summary>
+        public int Meals => Stock.food + ToCook.Sum(w => w.portions * Owned(w.item));
+        /// <summary>Nobody is hungry on the ranch while there is something to eat. What costs least for a meal goes into the pot first.</summary>
+        List<(Ware ware, int n)> CookForTonight()
+        {
+            var pot = new List<(Ware, int)>(); if (Market == null) return pot;
+            foreach (var w in ToCook.OrderBy(w => w.cents / (float)w.portions).ThenBy(w => w.item, StringComparer.Ordinal))
+            {
+                int lack = People.Count - Stock.food; if (lack <= 0) break;
+                int n = Math.Min(Owned(w.item), (lack + w.portions - 1) / w.portions); Cook(w, n); pot.Add((w, n));
+            }
+            return pot;
+        }
 
         public bool CanMendFence => Stock.wood >= Numbers.FenceWood;
         public void MendFence() => Stock.Take(new Goods { wood = Numbers.FenceWood });
@@ -263,6 +276,7 @@ namespace Westward.Rules
             foreach (var who in People) if (who.Doing != null) night.Late.Add(Finish(who));
             foreach (int tree in beingCut.ToList()) Fell(tree);
             for (int i = 0; i < Growing.Length; i++) if (Growing[i] > 0) Growing[i]--;
+            night.Cooked = CookForTonight();
             night.HungryNight = Stock.food < People.Count;
             night.ThirstyNight = Stock.water < People.Count;
             night.Food = Math.Min(Stock.food, People.Count);

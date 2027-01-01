@@ -159,7 +159,7 @@ namespace Westward
             Build = Measure(looks, heaps, place[Id("Hips")], place[Id("Chest")]);
             Bones.Body = Cloth(heaps, new[] { place[Id("Hips")], place[Id("Torso")], place[Id("Chest")] });
             bool Left(int bone) => head.joints[bone].EndsWith("L") && !Leg(bone); bool Leg(int bone) => head.joints[bone].StartsWith("Leg") || head.joints[bone].StartsWith("Shin") || head.joints[bone].StartsWith("Foot") || head.joints[bone].StartsWith("Toes");
-            var skins = new List<Renderer>();
+            var skins = new List<Renderer>(); var all = new List<SkinnedMeshRenderer>();
             foreach (var (material, h) in heaps)
             {
                 var mesh = new Mesh { name = material, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
@@ -167,9 +167,10 @@ namespace Westward
                 var r = new GameObject(material).AddComponent<SkinnedMeshRenderer>(); r.transform.SetParent(root, false);
                 r.sharedMesh = mesh; r.bones = joints; r.rootBone = Bones.Hips; r.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.6f);
                 r.sharedMaterial = material == "Face" ? Face(face) : Shapes.Look((Kind)Enum.Parse(typeof(Kind), material));
-                if (material != "Face" && material != "Hair") skins.Add(r);
+                all.Add(r); if (material != "Face" && material != "Hair") skins.Add(r);
             }
-            if (dress && outfit.Head == "bonnet") Bonnet(Bones.Head, "#EFE6D4");
+            if (dress && outfit.Head == "bonnet") Bonnet(Bones.Head, "#EFE6D4", heaps, Id("Head"), place[Id("Head")]);
+            Coarse.Add(root, all, 17, 0.017f, 0.032f, 0.011f);
             var touch = new MaterialPropertyBlock();
             Bones.Moved = () => { touch.SetVectorArray("_Press", Bones.Press); foreach (var r in skins) r.SetPropertyBlock(touch); };
         }
@@ -217,12 +218,45 @@ namespace Westward
             for (int r = 0; r < rows; r++) for (int i = 0; i < sides; i++) { int p = first + r * (sides + 1) + i, d = p + sides + 1; heap.T.Add(p); heap.T.Add(p + 1); heap.T.Add(d); heap.T.Add(p + 1); heap.T.Add(d + 1); heap.T.Add(d); }
         }
 
-        /// <summary>A white cap with a stiff brim around the face, tied under the chin.</summary>
-        static void Bonnet(Transform on, string hex)
+        /// <summary>A white cap sewn to the head and the hair of this very woman: gathered at the back, a frill around the face, ribbons under the chin.</summary>
+        static void Bonnet(Transform on, string hex, Dictionary<string, Heap> heaps, int bone, Vector3 joint)
         {
-            var s = new Sculpt(Kind.Cloth, 41); float[][] q = { new[] { 0.165f, 0.155f, 0.02f }, new[] { 0.1f, 0.128f, 0.04f }, new[] { 0.03f, 0.118f, 0.05f }, new[] { -0.05f, 0.118f, 0.05f }, new[] { -0.11f, 0.095f, 0.04f }, new[] { -0.145f, 0.05f, 0.03f }, new[] { -0.15f, 0.004f, 0.03f } };
-            for (int side = 0; side < 2; side++) { int d = side; s.Net(Matrix4x4.identity, d == 0 ? hex : "#CFC4AE", q.Length - 1, 20, false, (r, k) => { float a = Mathf.Lerp(-2.35f, 2.35f, (d == 0 ? k : 20 - k) / 20f), w = q[r][1] - d * 0.004f; return new Vector3(Mathf.Sin(a) * w, 0.075f + q[r][2] + Mathf.Cos(a) * w * 1.02f, q[r][0] - 0.02f); }); }
-            foreach (int e in new[] { -1, 1 }) s.Box(Sculpt.At(e * 0.055f, -0.055f, 0.06f, 0, 0, e * 52), new Vector3(0.016f, 0.13f, 0.01f), hex, 0, 0); s.Put("Чепец", on);
+            var skull = new List<Vector3>(); foreach (var (material, h) in heaps) for (int i = 0; i < h.P.Count; i++) if (h.W[i].boneIndex0 == bone) skull.Add(h.P[i] - joint);
+            float top = -1, low = 1, front = -1; foreach (var p in skull) top = Mathf.Max(top, p.y); foreach (var p in skull) { if (Mathf.Abs(p.y - top + 0.1f) < 0.03f) front = Mathf.Max(front, p.z); } foreach (var p in skull) if (p.z > front - 0.06f) low = Mathf.Min(low, p.y);
+            var mid = new Vector3(0, top - 0.105f, front - 0.1f); Vector3 pole = new Vector3(0, 0.3f, -1).normalized, up = Vector3.Cross(pole, Vector3.right).normalized; if (up.y < 0) up = -up;
+            // How far the head goes in every direction: rows from the back of the head to the face, sides around.
+            const int rows = 30, sides = 48; var far = new float[rows + 1, sides];
+            Vector3 Way(float row, float side) { float a = row * Mathf.PI / rows, b = side * 2 * Mathf.PI / sides; return pole * Mathf.Cos(a) + (up * Mathf.Cos(b) + Vector3.right * Mathf.Sin(b)) * Mathf.Sin(a); }
+            foreach (var p in skull)
+            {
+                var d = p - mid; float long1 = d.magnitude; if (long1 > 0.2f || long1 < 0.02f) continue; int r = Mathf.RoundToInt(Mathf.Acos(Mathf.Clamp(Vector3.Dot(d, pole) / long1, -1, 1)) / Mathf.PI * rows), k = Mathf.RoundToInt(Mathf.Atan2(d.x, Vector3.Dot(d, up)) / (2 * Mathf.PI) * sides);
+                for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { int q = Mathf.Clamp(r + y, 0, rows), e = ((k + x) % sides + sides) % sides; far[q, e] = Mathf.Max(far[q, e], long1); }
+            }
+            for (int r = 0; r <= rows; r++) for (int k = 0; k < sides; k++) if (far[r, k] < 0.06f) far[r, k] = 0.095f;
+            for (int n = 0; n < 14; n++)
+            {
+                var was = (float[,])far.Clone(); for (int r = 0; r <= rows; r++) for (int k = 0; k < sides; k++) { float near = (was[Mathf.Max(0, r - 1), k] + was[Mathf.Min(rows, r + 1), k] + was[r, (k + 1) % sides] + was[r, (k + sides - 1) % sides]) / 4; far[r, k] = n < 9 ? Mathf.Max(was[r, k], near) : (was[r, k] + near) / 2; }
+                float one = 0; for (int k = 0; k < sides; k++) one += far[0, k] / sides; for (int k = 0; k < sides; k++) far[0, k] = one;
+            }
+            float Reach(float row, int k) { int r = Mathf.Clamp(Mathf.FloorToInt(row), 0, rows - 1); k = (k % sides + sides) % sides; return Mathf.Lerp(far[r, k], far[r + 1, k], row - r); }
+            // The edge runs over the hairline and the ears and goes back to the nape.
+            float Edge(int k) { float a = Mathf.Abs(k <= sides / 2 ? k : k - sides) / (sides / 2f); return Mathf.Lerp(16.6f, 9.5f, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.58f, 0.95f, a))); }
+            const int cap = 16, frill = 4; var s = new Sculpt(Kind.Cloth, 41);
+            Vector3 At(int r, int k, float in1)
+            {
+                k = (k % sides + sides) % sides; float edge = Edge(k), a = Mathf.Abs(k <= sides / 2 ? k : k - sides) / (sides / 2f), open = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.55f, 0.8f, a));
+                if (r <= cap) { float u = r / (float)cap, row = u * edge, puff = 0.006f + 0.02f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(u * 1.25f)) * (1 - u * 0.5f) + 0.0032f * Mathf.Sin(k * Mathf.PI * 2 / 3) * Mathf.Sin(Mathf.PI * u); return mid + Way(row, k) * (Reach(row, k) + puff - in1); }
+                float f = (r - cap) / (float)frill; var foot = mid + Way(edge, k) * (Reach(edge, k) + 0.006f - in1); var on1 = (Way(edge + 1, k) - Way(edge - 1, k)).normalized; return foot + (on1 * 0.03f * f + Way(edge, k) * (0.02f * f * f + 0.005f * f * Mathf.Sin(k * Mathf.PI * 2 / 3 + 1))) * Mathf.Lerp(0.3f, 1, open);
+            }
+            s.Net(Matrix4x4.identity, hex, cap + frill, sides, true, (r, k) => At(r, sides - k, 0)); s.Net(Matrix4x4.identity, "#CFC4AE", cap + frill, sides, true, (r, k) => At(r, k, 0.0035f));
+            // A ribbon around the seam and two ends under the chin.
+            s.Net(Matrix4x4.identity, "#8E7FA8", 2, sides, true, (r, k) => { k = (sides - k % sides) % sides; float row = Edge(k) - 0.9f + r * 0.45f; return mid + Way(row, k) * (Reach(row, k) + 0.012f); });
+            var chin = new Vector3(0, low - 0.006f, front - 0.045f); foreach (int e in new[] { -1, 1 })
+            {
+                int k = e > 0 ? 15 : sides - 15; var from = At(cap, k, 0); var old = from; for (int i = 1; i <= 8; i++) { float u = i / 8f; var p = Vector3.Lerp(from, chin, u) + new Vector3(e * 0.022f * Mathf.Sin(Mathf.PI * u), -0.012f * Mathf.Sin(Mathf.PI * u), 0); s.Box(Matrix4x4.TRS((p + old) / 2, Quaternion.LookRotation(p - old, new Vector3(e, -0.6f, 0)), Vector3.one), new Vector3(0.016f, 0.003f, (p - old).magnitude + 0.004f), "#8E7FA8", 0, 0); old = p; }
+                s.Box(Matrix4x4.Translate(chin + new Vector3(e * 0.02f, -0.006f, 0.008f)) * Sculpt.At(0, 0, 0, 0, 0, e * 20), new Vector3(0.034f, 0.02f, 0.007f), "#8E7FA8", 0.002f, 0); s.Box(Matrix4x4.Translate(chin + new Vector3(e * 0.013f, -0.05f, 0.014f)) * Sculpt.At(0, 0, 0, 0, 0, e * 12), new Vector3(0.014f, 0.08f, 0.003f), "#8E7FA8", 0, 0);
+            }
+            s.Put("Чепец", on);
         }
 
         /// <summary>How much the cloth here belongs to the body, to the left and to the right arm: an arm does not press its own sleeve.</summary>

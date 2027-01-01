@@ -214,9 +214,9 @@ namespace Westward
                 Eye.ResetView(); yield return new WaitForSeconds(0.5f); ranch.Stock.dust = 3; ranch.Stock.nugget = 1; int purse = ranch.Cents; Redraw(); yield return Visit("bank"); yield return TapOn("ware-nugget"); yield return new WaitForSeconds(0.2f); yield return Shot("bank"); yield return TapOn("deal"); yield return null; yield return TapOn("deal"); yield return new WaitForSeconds(0.2f); Debug.Log($"SHOTS bank paid {ranch.Cents - purse} for a nugget, left {ranch.Stock.nugget}"); Close();
                 yield return Visit("church"); yield return TapOn("ware-quilt"); yield return new WaitForSeconds(0.2f); yield return Shot("church"); Close();
                 yield return TapOn("back"); yield return new WaitForSeconds(1); Debug.Log($"SHOTS back on the ranch: {!InTown}");
-                // The kitchen: a hungry evening opens it once, food is made by hand.
-                ranch.Stock.food = 1; ranch.Chest["corn"] = 2; ranch.Chest["potato"] = 1; ranch.Chest["eggs"] = 3; ranch.Chest["pumpkin"] = 1; Redraw(); EndDay(); yield return new WaitForSeconds(0.5f); yield return Shot("kitchen-evening"); Debug.Log($"SHOTS kitchen: opens before a hungry evening {Hud.Cooking}, day goes on {!night}");
-                yield return TapOn("cook-corn"); yield return new WaitForSeconds(0.2f); Debug.Log($"SHOTS kitchen: food {ranch.Stock.food} of 4, corn {ranch.Owned("corn")}"); yield return Shot("kitchen"); yield return TapOn("cook-every"); yield return new WaitForSeconds(0.2f); Debug.Log($"SHOTS kitchen: all cooked, food {ranch.Stock.food} of 20");
+                // The food: a press shows how long it lasts, supper is taken from the stores by itself.
+                ranch.Stock.food = 1; ranch.Chest["corn"] = 2; ranch.Chest["potato"] = 1; ranch.Chest["eggs"] = 3; ranch.Chest["pumpkin"] = 1; Redraw(); Larder(); yield return new WaitForSeconds(0.5f); yield return Shot("food"); int meals = ranch.Meals; Close();
+                EndDay(); while (night) yield return null; yield return new WaitForSeconds(0.3f); yield return Shot("food-morning"); Debug.Log($"SHOTS food: meals {meals} -> {ranch.Meals}, people {ranch.People.Count}, {Hud.NewsText}");
             }
             // Parts that run side by side, -shops is the town: the yard, -woods is trees, plants and the fence, -near is the eye and the plan, -later starts from the clothes.
             bool Part(string key) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), key) >= 0;
@@ -233,7 +233,7 @@ namespace Westward
                     Debug.Log($"SHOTS wings {where}: places to sit {w.Perches}"); yield return See(where + "-far", zero + new Vector3(0, 2, 4), 0, 34, 52);
                     var seat = w.Spot(0, false); float heading = w.Heading + 130; foreach (var (bird, name) in new[] { (seat, "bird-sits"), (w.Spot(2, false), "butterfly"), (w.Spot(3, false), "bee"), (w.Spot(4, false), "beetle") }) yield return See(where + "-" + name, zero + bird, name == "bird-sits" ? heading : 20, name == "bird-sits" ? 12 : 30, name == "bird-sits" ? 3.2f : name == "beetle" ? 1 : 1.6f);
                     bool shot = false; while (Time.time - since < 17) { least = Mathf.Min(least, w.Sitting); most = Mathf.Max(most, w.Sitting); if (!shot && w.Sitting < 9 && Time.time - since > 5) { var p = w.Spot(0, true); if (p.y > 4) { shot = true; yield return See(where + "-bird-flies", zero + p, 20, 25, 7); } } yield return null; }
-                    Debug.Log($"SHOTS wings {where}: sitting from {least} to {most} of 11"); yield return See(where + "-later", zero + new Vector3(0, 2, 4), 0, 34, 52);
+                    Debug.Log($"SHOTS wings {where}: sitting from {least} to {most}"); yield return See(where + "-later", zero + new Vector3(0, 2, 4), 0, 34, 52);
                 }
                 Application.Quit(); yield break;
             }
@@ -246,6 +246,61 @@ namespace Westward
                 for (int i = 0; i < 5; i++) yield return See("cat-" + i, w.Spot(i) + Vector3.up * 0.3f, 25 + i * 40, 22, 3);
                 w.Meet(); float since = Time.time; while (!w.Arched(out _) && Time.time - since < 3) yield return null; if (w.Arched(out var spot)) yield return See("cats-arch", spot + Vector3.up * 0.3f, 10, 16, 3.2f); yield return new WaitForSeconds(2.2f); yield return See("cats-fight", spot + Vector3.up * 0.3f, 10, 16, 3.2f);
                 int least = 9, most = 0; since = Time.time; Time.timeScale = 4; while (Time.time - since < 100) { least = Mathf.Min(least, w.OnRoofs); most = Mathf.Max(most, w.OnRoofs); yield return null; } Time.timeScale = 1; Debug.Log($"SHOTS cats: on the roofs from {least} to {most}, fights {w.Fights} in a hundred seconds"); for (int i = 0; i < 5; i++) yield return See("cat-later-" + i, w.Spot(i) + Vector3.up * 0.3f, 205, 30, 5);
+                Application.Quit(); yield break;
+            }
+            if (Part("-ride"))
+            {
+                // As the player sees it: the eye flies around the town, near and far, for half a minute. Every late frame is written down.
+                var pipe = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline; Visit(true); yield return new WaitForSecondsRealtime(3); Eye.Follow = null;
+                var way = new (Vector3 at, float turn, float tilt, float far)[] { (new Vector3(-15, 0, -5), 20, 24, 6), (new Vector3(-3, 0, -9), 60, 20, 9), (new Vector3(12, 0, -12), -60, 16, 6), (new Vector3(8, 0, 5), 20, 18, 12), (new Vector3(0, 0, -8), 0, 30, 24), (new Vector3(1.4f, 0, 0), 0, 40, 77) };
+                float begin = Time.realtimeSinceStartup, scale = pipe.renderScale; int frames = 0, late = 0, gc = System.GC.CollectionCount(0), step = -1, part = 0; float partBegin = begin;
+                while (Time.realtimeSinceStartup - begin < 30)
+                {
+                    float t = Time.realtimeSinceStartup - begin; int k = Mathf.Min((int)(t / 5), way.Length - 1);
+                    if (k != step) { if (step >= 0) Debug.Log($"SHOTS ride {step}: {part / (Time.realtimeSinceStartup - partBegin):0} frames a second, picture {pipe.renderScale:0.00}"); part = 0; partBegin = Time.realtimeSinceStartup; step = k; Eye.Look = Town.At + way[k].at; Eye.Tilt = way[k].tilt; Eye.Distance = way[k].far; }
+                    Eye.Turn = way[k].turn + (t - k * 5) * 30; yield return null; frames++; part++; float d = Time.unscaledDeltaTime * 1000; bool scaled = Mathf.Abs(pipe.renderScale - scale) > 0.001f; scale = pipe.renderScale; int now = System.GC.CollectionCount(0);
+                    if (d > 24) { late++; if (late < 25) Debug.Log($"SHOTS ride late {t:0.0} s: {d:0} ms{(now != gc ? ", rubbish collected" : "")}{(scaled ? ", picture changed" : "")}"); } gc = now;
+                }
+                Debug.Log($"SHOTS ride {step}: {part / (Time.realtimeSinceStartup - partBegin):0} frames a second, picture {pipe.renderScale:0.00}"); Debug.Log($"SHOTS ride: {frames / 30f:0} frames a second, late {late}"); Application.Quit(); yield break;
+            }
+            if (Part("-zoo"))
+            {
+                // The animals, the vegetables, the cobbles and the well from near.
+                Hud.Hide(); n = 170; Visit(true); yield return new WaitForSeconds(2); Eye.enabled = false; var zero = town.transform.position;
+                IEnumerator See(string name, Vector3 at, float turn, float tilt, float far) { Eye.transform.rotation = Quaternion.Euler(tilt, turn, 0); Eye.transform.position = zero + at - Eye.transform.forward * far; yield return null; yield return null; yield return Shot("zoo-" + name); }
+                Vector3 Place1(Component c) => c.transform.position - zero;
+                var hens = town.GetComponentsInChildren<Hen>(); for (int i = 0; i < hens.Length; i += 2) yield return See("hen-" + i, Place1(hens[i]) + Vector3.up * 0.25f, hens[i].transform.eulerAngles.y + 215 + i * 20, 18, 1.5f);
+                for (int i = 0; i < 5; i++) yield return See("cat-" + i, town.Cats.Spot(i) + Vector3.up * 0.25f, 20 + i * 70, 18, 2);
+                town.Cats.Meet(); float since = Time.time; while (!town.Cats.Arched(out _) && Time.time - since < 3) yield return null; if (town.Cats.Arched(out var spot)) yield return See("cats-arch", spot + Vector3.up * 0.3f, 10, 16, 2.6f); yield return new WaitForSeconds(2.2f); yield return See("cats-fight", spot + Vector3.up * 0.3f, 10, 16, 2.6f);
+                foreach (var m in town.GetComponentsInChildren<Transform>().Where(t => t.name == "Лошадь" && !t.GetComponentInParent<Cart>()).Take(2)) { yield return See("horse", Place1(m) + Vector3.up * 1.15f, m.eulerAngles.y + 250, 12, 4.6f); yield return See("horse-head", m.Find("Body/Neck/Head").position - zero + new Vector3(0, -0.15f, 0), m.eulerAngles.y + 215, 8, 1.9f); }
+                foreach (var c in town.GetComponentsInChildren<Cart>().Take(4)) { c.enabled = false; var m = c.Team.GetChild(0); yield return See("cart", Place1(m) + Vector3.up * 1.1f, m.eulerAngles.y + 245, 14, 5); c.enabled = true; }
+                yield return See("market", new Vector3(0, 0.9f, -6), 0, 28, 5.5f); for (int i = -1; i <= 1; i++) yield return See("food" + i, new Vector3(i * 4.2f, 0.95f, -6.2f), 0, 42, 2.6f); yield return See("well", new Vector3(-3.4f, 0.3f, -14.6f), 20, 50, 4); yield return See("square", new Vector3(0, 0, -7), 0, 40, 26); yield return See("whole", new Vector3(1.4f, 0, 0), 0, 40, 77);
+                foreach (var b in new[] { town.Wings }) { int near = 0; var all = b.Places(); for (int i = 0; i < all.Count; i++) for (int k = 0; k < i; k++) if ((all[i] - all[k]).magnitude < 0.8f) near++; Debug.Log($"SHOTS zoo birds: {all.Count}, pairs too near {near}"); }
+                Application.Quit(); yield break;
+            }
+            if (Part("-close"))
+            {
+                // Speed of the town near the ground, where the player looks at the animals and the people. A tiny picture shows what the processor alone needs.
+                Smooth.Free = true; var pipe = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline; float scale = pipe.renderScale; Visit(true); yield return new WaitForSecondsRealtime(3);
+                var counts = new[] { "Draw Calls Count", "SetPass Calls Count", "Vertices Count", "Shadow Casters Count" }.Select(c => (c, rec: Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, c))).ToArray();
+                IEnumerator Time1(string name)
+                {
+                    yield return new WaitForSecondsRealtime(0.3f); QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; int f = 0; float all = 0, worst = 0; double main = 0, draw = 0, gpu = 0; var t = new FrameTiming[1];
+                    while (all < 0.8f) { FrameTimingManager.CaptureFrameTimings(); yield return null; float d = Time.unscaledDeltaTime; f++; all += d; worst = Mathf.Max(worst, d); if (FrameTimingManager.GetLatestTimings(1, t) > 0) { main += t[0].cpuMainThreadFrameTime; draw += t[0].cpuRenderThreadFrameTime; gpu += t[0].gpuFrameTime; } }
+                    Debug.Log($"SHOTS close {name}: {all / f * 1000:0.0} ms, worst {worst * 1000:0} ms, main {main / f:0.0}, drawing {draw / f:0.0}, card {gpu / f:0.0}; " + string.Join(", ", counts.Select(c => c.c.Split(' ')[0] + " " + c.rec.LastValue)));
+                }
+                var spots = new (string name, Vector3 at, float turn, float tilt, float far)[] { ("whole", new Vector3(1.4f, 0, 0), 0, 40, 77), ("square", new Vector3(0, 0, -9), 0, 30, 24), ("market", new Vector3(-3, 0, -9), 10, 22, 8), ("bank", new Vector3(8, 0, 5), 20, 18, 12), ("street", new Vector3(12, 0, -12), -60, 16, 6) };
+                Eye.Follow = null;
+                foreach (var (name, at, turn, tilt, far) in spots) { Eye.Look = Town.At + at; Eye.Turn = turn; Eye.Tilt = tilt; Eye.Distance = far; Eye.Snap(); yield return Time1(name); pipe.renderScale = 0.2f; yield return Time1(name + ", tiny picture"); pipe.renderScale = scale; }
+                Eye.Look = Town.At + spots[2].at; Eye.Turn = 10; Eye.Tilt = 22; Eye.Distance = 8; Eye.Snap();
+                foreach (var g in town.GetComponentsInChildren<SkinnedMeshRenderer>(true).GroupBy(r => r.name.Contains("вдали") ? "far" : r.name == "Тень" ? "shadow" : "near")) Debug.Log($"SHOTS close skins {g.Key}: {g.Count()}, points {g.Sum(r => r.sharedMesh.vertexCount) / 1000}k");
+                IEnumerator Without(string name, System.Action<bool> put) { put(false); yield return Time1("market without " + name); put(true); }
+                var all1 = town.GetComponentsInChildren<Renderer>(); System.Action<bool> Named(System.Func<Renderer, bool> what) { var some = all1.Where(r => r && r.enabled && what(r)).ToArray(); return on => { foreach (var r in some) if (r) r.enabled = on; }; }
+                foreach (var g in all1.Where(r => r).GroupBy(r => { var t = r.transform; while (t.parent && t.parent != town.transform) t = t.parent; return t.name; }).OrderByDescending(g => g.Count()).Take(14)) Debug.Log($"SHOTS close parts {g.Key}: {g.Count()}, points {g.Sum(r => r is SkinnedMeshRenderer b ? b.sharedMesh.vertexCount : r.TryGetComponent<MeshFilter>(out var f) && f.sharedMesh ? f.sharedMesh.vertexCount : 0) / 1000}k");
+                yield return Without("grass", Named(r => r.name.Contains("рава"))); yield return Without("people", Named(r => r is SkinnedMeshRenderer)); yield return Without("small animals", Named(r => r.GetComponentInParent<Wings>() || r.GetComponentInParent<Cats>())); yield return Without("ground", Named(r => r.sharedMaterial && r.sharedMaterial.name == "Ground")); yield return Without("trees and flowers", Named(r => r.sharedMaterial && r.sharedMaterial.name == "Sprig"));
+                yield return Without("shadows", on => Sun.shadows = on ? LightShadows.Soft : LightShadows.None); var post = UnityEngine.Rendering.Universal.CameraExtensions.GetUniversalAdditionalCameraData(Camera.main); yield return Without("colour and glow", on => post.renderPostProcessing = on); yield return Without("smooth edges", on => post.antialiasing = on ? UnityEngine.Rendering.Universal.AntialiasingMode.SubpixelMorphologicalAntiAliasing : UnityEngine.Rendering.Universal.AntialiasingMode.None);
+                foreach (var data in Resources.FindObjectsOfTypeAll<UnityEngine.Rendering.Universal.ScriptableRendererFeature>()) yield return Without(data.name, on => data.SetActive(on));
+                foreach (var w in town.GetComponentsInChildren<MonoBehaviour>().Select(m => m.GetType()).Distinct()) yield return Without("the work of " + w.Name, on => { foreach (var m in town.GetComponentsInChildren(w, true)) ((MonoBehaviour)m).enabled = on; });
                 Application.Quit(); yield break;
             }
             if (Part("-speed"))
@@ -366,6 +421,7 @@ namespace Westward
                 var sizes = new[] { 0.8f, 1f, 1.2f, 1.35f, 1.5f, 1.58f }; string[] heads = { "bonnet", "straw", "apron", "straw", "bare", "bonnet" }, ages = { "young", "middle", "old", "middle", "young", "old" };
                 var men = new System.Collections.Generic.List<(Looks, Outfit)>(); var women = new System.Collections.Generic.List<(Looks, Outfit)>(); var hired = new System.Collections.Generic.List<(Looks, Outfit)>();
                 for (int i = 0; i < 6; i++) { men.Add((Body(sizes[i], ages[i], false, i), new Outfit())); women.Add((Body(sizes[i], ages[i], true, i), new Outfit { Unarmed = true, Dress = i + 1, Head = heads[i] })); hired.Add((Body(sizes[i], ages[i], true, i), new Outfit())); }
+                yield return new WaitForSecondsRealtime(3); // the light of the yard is not ready in the first moment
                 yield return Turned("men", men); yield return Turned("women", women); yield return Turned("hired-women", hired);
                 // The people of the town just as they are.
                 town.gameObject.SetActive(true); yield return null; var folk = new System.Collections.Generic.List<(Looks, Outfit)>(); foreach (var w in town.GetComponentsInChildren<Walker>()) if (!w.Who.IsOwner) folk.Add((w.Who.Looks, w.Who.Outfit)); town.gameObject.SetActive(false);

@@ -63,6 +63,9 @@ namespace Westward
             var mud = new Material(water); mud.SetFloat("_Mud", 1); Save(mud, "Assets/Resources/Look/Mud.mat");
             // The pictures on the signs of the town.
             var sign = new Material(Shader.Find("Universal Render Pipeline/Lit")); sign.SetFloat("_AlphaClip", 1); sign.SetFloat("_Cutoff", 0.5f); sign.EnableKeyword("_ALPHATEST_ON"); sign.SetFloat("_Smoothness", 0.1f); sign.renderQueue = 2450; Save(sign, "Assets/Resources/Look/Sign.mat");
+            // Animals: the hair and the feathers are laid by the place on the body at rest, so they move with the skin.
+            foreach (var (kind, sheet, tile, much, deep) in new[] { (Kind.Fur, "Fur", 0.3f, 0.75f, 0.0035f), (Kind.Feather, "Feathers", 0.16f, 0.9f, 0.003f) }) { Look(kind, sheet, tile, tile, much, 0.24f, deep, 0.66f, foot: 0); var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/" + kind + ".mat"); m.EnableKeyword("_FUR"); EditorUtility.SetDirty(m); }
+            Look(Kind.Peel, "Peel", 0.34f, 0.34f, 0.7f, 0.22f, 0.0016f, 0.42f, foot: 0);
             Look(Kind.Marble, "Stone", 1.5f, 1.5f, 0.8f, 0.15f, 0.03f, 0.5f, foot: 0.3f, mortar: "#CFC8BA");
             Look(Kind.Sprig, "Brush", 1, 1, 1, 0.34f, 0, 0.72f, sway: 1, bothSides: true); var sprig = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Sprig.mat");
             sprig.SetTexture("_Photo", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sprigs.png")); sprig.SetFloat("_Through", 0.5f); sprig.SetFloat("_Mask", 1); sprig.EnableKeyword("_SPRIG"); EditorUtility.SetDirty(sprig);
@@ -86,7 +89,7 @@ namespace Westward
                 var m = new Material(Made(Kind.Planks)); Photo(m, thing, 1, 1, 0, 1, 1, 0.5f);
                 Save(m, "Assets/Resources/Look/Thing" + thing + ".mat");
             }
-            var ground = Made(Kind.Ground); ground.SetTexture("_Sand", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand.jpg")); ground.SetTexture("_SandBumps", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand_bumps.jpg"));
+            var ground = Made(Kind.Ground); ground.SetTexture("_Cobbles", AssetDatabase.LoadAssetAtPath<Texture2D>(Textures.Folder + "Cobbles.png")); ground.SetTexture("_Sand", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand.jpg")); ground.SetTexture("_SandBumps", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand_bumps.jpg"));
             var rock = new Material(Made(Kind.Planks)); Photo(rock, "Rubble", 5.5f, 5.5f, 0.9f, 1.6f, 1, 0); rock.DisableKeyword("_PHOTO"); rock.EnableKeyword("_ROCK"); Save(rock, "Assets/Resources/Look/ThingCliff.mat");
             var vein = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/ThingCliff.mat")); vein.SetFloat("_Grime", 1); vein.SetFloat("_Tint", 1); vein.SetVector("_Tile", new Vector4(1.7f, 1.7f, 0, 0)); vein.SetFloat("_Glow", 0.05f); Save(vein, "Assets/Resources/Look/ThingVein.mat");
             foreach (var (kind, much) in new[] { (Kind.Leather, 1f), (Kind.Cloth, 0.45f), (Kind.Soaked, 0.35f) }) { var m = Made(kind); m.SetFloat("_Worn", much); EditorUtility.SetDirty(m); }
@@ -145,7 +148,7 @@ namespace Westward
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
             var pipe = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
-            pipe.shadowDistance = 95; pipe.msaaSampleCount = 2;
+            pipe.shadowDistance = 95; pipe.msaaSampleCount = 2; // the grass and the leaves need two, four cost too much
             var raw = new SerializedObject(pipe); raw.FindProperty("m_MainLightShadowmapResolution").intValue = 4096; raw.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(pipe);
             foreach (var part in AssetDatabase.LoadAllAssetsAtPath("Assets/Settings/PC_Renderer.asset"))
@@ -154,7 +157,7 @@ namespace Westward
                 var shade = new SerializedObject(part); shade.FindProperty("m_Settings.Intensity").floatValue = 1.1f; shade.FindProperty("m_Settings.Radius").floatValue = 0.5f;
                 shade.FindProperty("m_Settings.DirectLightingStrength").floatValue = 0.3f; shade.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(part);
             }
-            PlayerSettings.companyName = "Westward"; PlayerSettings.productName = "Westward";
+            PlayerSettings.enableFrameTimingStats = true; PlayerSettings.companyName = "Westward"; PlayerSettings.productName = "Westward";
             PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Standalone, "com.westward.ranch");
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
             PlayerSettings.defaultScreenWidth = 1440; PlayerSettings.defaultScreenHeight = 900;

@@ -28,6 +28,15 @@ namespace Westward
 
         void Fit() { width = Screen.width; height = Screen.height; scale = Most; pipe.renderScale = scale; }
 
+        /// <summary>Close to the ground the eye sees a small place: shadows are drawn only there and come out finer.</summary>
+        public static float Shade(float eye) => Mathf.Clamp(28 + eye * 1.5f, 34, 95);
+        Transform eye; float shade = 95;
+        void LateUpdate()
+        {
+            if (!eye) { if (!Camera.main) return; eye = Camera.main.transform; }
+            float want = Shade(eye.position.y / Mathf.Max(0.35f, -eye.forward.y)); if (Mathf.Abs(want - shade) > 1.5f) { pipe.shadowDistance = shade = want; int parts = want < 62 ? 2 : 4; if (pipe.shadowCascadeCount != parts) pipe.shadowCascadeCount = parts; }
+        }
+
         void Update()
         {
             if (Free) { sum = frames = 0; return; }

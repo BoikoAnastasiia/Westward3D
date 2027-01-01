@@ -141,13 +141,11 @@
 .go-hire { width: 210px; }
 .stock-press { background-color: #5c4836; border-radius: 6px; padding: 0 6px; }
 .stock-press:hover { background-color: #72844a; }
-.kitchen { width: 480px; padding: 10px 14px 12px 14px; }
+.kitchen { width: 400px; padding: 10px 14px 12px 14px; }
 .cook-sum { font-size: 14px; margin: 2px 0 4px 0; }
-.cook-note { white-space: normal; margin: 0 0 4px 0; }
-.cook-row { margin-top: 5px; padding: 4px 6px; border-radius: 7px; background-color: #3b2a1e; }
-.cook-row > .icon { width: 42px; height: 42px; }
-.cook-text { flex-grow: 1; margin-left: 8px; }
+.larder { flex-direction: row; flex-wrap: wrap; margin-top: 4px; }
+.larder-one { width: 116px; margin: 4px 2px; padding: 5px 2px; align-items: center; border-radius: 7px; background-color: #3b2a1e; }
+.larder-one > .icon { width: 42px; height: 42px; }
+.larder-one > .cook-name { font-size: 12px; white-space: normal; -unity-text-align: middle-center; }
+.larder-one > .soft { font-size: 11px; }
 .cook-name { font-size: 14px; color: #f3e4c6; }
-.cook-one, .cook-all { width: 96px; margin: 0 0 0 5px; padding: 6px 2px; background-color: #5c4836; }
-.cook-one:hover, .cook-all:hover, .cook-every:hover { background-color: #72844a; }
-.cook-every { margin: 9px 0 0 0; padding: 7px; background-color: #5c6b3c; }

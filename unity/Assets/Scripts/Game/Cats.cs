@@ -11,11 +11,11 @@ namespace Westward
         class Cat
         {
             public Vector3 At, From, To; public float Yaw, Step, Wait, Arch, Seat, Swat, Hop, Pace, Time, Calm, Look, Seed; public Mood Mood; public Roof Roof; public Roof Goal; public Cat Foe; public bool Loses;
-            public readonly Queue<Vector3> Way = new Queue<Vector3>(); public Vector3[] P; public Mesh Mesh; public Transform T;
+            public readonly Queue<Vector3> Way = new Queue<Vector3>(); public Transform T; public Transform[] Bones;
         }
 
-        const float Size = 1.45f, Root = 0.18f;
-        readonly List<Cat> cats = new List<Cat>(); List<Roof> roofs; Paths paths; Wings birds; System.Random rnd; Vector3[] p0, n0;
+        const float Size = 1.45f;
+        readonly List<Cat> cats = new List<Cat>(); List<Roof> roofs; Paths paths; Wings birds; System.Random rnd;
         float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
         /// <summary>For the checks: how many fights there were and how many cats are on the roofs.</summary>
         public int Fights { get; private set; }
@@ -32,36 +32,17 @@ namespace Westward
 
         void Fill()
         {
-            var body = new Sculpt(Kind.Leaf, 3);
-            body.Round(Sculpt.At(0, 0.235f, -0.19f, 90), "#FFFFFF", 12, 1.1f, false, null, 0, 360, new Vector2(0, 0), new Vector2(0.042f, 0.012f), new Vector2(0.062f, 0.06f), new Vector2(0.058f, 0.12f), new Vector2(0.055f, 0.19f), new Vector2(0.06f, 0.26f), new Vector2(0.05f, 0.32f), new Vector2(0.036f, 0.37f), new Vector2(0, 0.385f));
-            body.Round(Sculpt.At(0, 0.255f, 0.13f, 48), "#FFFFFF", 10, new Vector2(0.046f, 0), new Vector2(0.036f, 0.06f), new Vector2(0.034f, 0.09f));
-            body.Round(Sculpt.At(0, 0.315f, 0.165f, 90), "#FFFFFF", 12, new Vector2(0, 0), new Vector2(0.036f, 0.012f), new Vector2(0.054f, 0.045f), new Vector2(0.048f, 0.078f), new Vector2(0.028f, 0.1f), new Vector2(0.02f, 0.115f), new Vector2(0, 0.12f));
-            foreach (int s in new[] { -1, 1 })
+            for (int i = 0; i < 5; i++)
             {
-                body.Round(Sculpt.At(s * 0.032f, 0.352f, 0.205f, -8, 0, s * -16), "#FFFFFF", 6, 0.5f, false, null, 0, 360, new Vector2(0.021f, 0), new Vector2(0.012f, 0.026f), new Vector2(0, 0.046f));
-                body.Round(Sculpt.At(s * 0.021f, 0.327f, 0.246f, 90), "#9FCB4A", 7, new Vector2(0.0095f, 0), new Vector2(0.006f, 0.007f), new Vector2(0, 0.0085f)); body.Box(Sculpt.At(s * 0.021f, 0.327f, 0.2545f), new Vector3(0.0032f, 0.013f, 0.002f), "#0A0908", 0, 0);
-                foreach (float z in new[] { 0.115f, -0.125f }) { body.Round(Sculpt.At(s * 0.034f, 0.008f, z), "#FFFFFF", 7, new Vector2(0.017f, 0), new Vector2(0.0165f, 0.06f), new Vector2(z < 0 ? 0.03f : 0.022f, 0.14f), new Vector2(0.03f, 0.21f)); body.Round(Sculpt.At(s * 0.034f, 0, z + 0.012f), "#FFFFFF", 7, 1.35f, false, null, 0, 360, new Vector2(0.019f, 0), new Vector2(0.018f, 0.014f), new Vector2(0, 0.024f)); }
-            }
-            body.Box(Sculpt.At(0, 0.312f, 0.284f), new Vector3(0.011f, 0.008f, 0.006f), "#D98A86", 0, 0);
-            var tail = new Vector2[13]; for (int i = 0; i < 13; i++) tail[i] = new Vector2(i == 12 ? 0 : Mathf.Lerp(0.017f, 0.012f, i / 12f), i * 0.026f); body.Round(Sculpt.At(0, 0.255f, -Root, -90), "#FFFFFF", 7, tail);
-            var model = body.ToMesh("Кошка"); p0 = model.vertices; n0 = model.normals; var c0 = model.colors;
-            Color L(string hex) => Shapes.Hex(hex).linear; var coats = new[] { (L("#D98A42"), L("#A8561E"), 1), (L("#34302F"), L("#34302F"), 0), (L("#9A968E"), L("#57534E"), 1), (L("#F2EADB"), L("#C2733A"), 2), (L("#EFE9DF"), L("#3A3533"), 2) };
-            for (int i = 0; i < coats.Length; i++)
-            {
-                var (main, dark, way) = coats[i]; var col = new Color[p0.Length];
-                for (int k = 0; k < p0.Length; k++)
-                {
-                    var v = p0[k]; var c = c0[k]; float mark = way == 1 ? Mathf.SmoothStep(0, 1, Mathf.Sin(v.z * 95 + Mathf.Abs(v.x) * 20) * 1.4f) * (v.y > 0.2f ? 0.9f : 0.5f) : way == 2 ? Mathf.PerlinNoise(v.z * 11 + i * 7, v.y * 9 + v.x * 8 + i * 3) > 0.52f ? 1 : 0 : 0;
-                    if (c.r > 0.9f && c.g > 0.9f) { c = Color.Lerp(main, dark, mark); if (way == 1 && (v.y < 0.05f || v.z > 0.25f)) c = Color.Lerp(c, Color.white, 0.55f); }
-                    c.a = 0; col[k] = c;
-                }
-                var mesh = new Mesh { name = "Кошка" }; mesh.MarkDynamic(); mesh.vertices = p0; mesh.normals = n0; mesh.colors = col; mesh.uv = model.uv; mesh.triangles = model.triangles; mesh.bounds = new Bounds(new Vector3(0, 0.3f, 0), Vector3.one * 1.6f);
-                var go = Shapes.Put("Кошка " + i, transform, mesh, Kind.Leaf); go.transform.localScale = Vector3.one * Size;
-                var cat = new Cat { Mesh = mesh, T = go.transform, P = new Vector3[p0.Length], Wait = R(1, 7), Yaw = R(0, 360), Seed = R(0, 50), Seat = 1, Calm = R(8, 20) }; cats.Add(cat);
+                var g = Shapes.Group("Кошка " + i, transform, Vector3.zero); g.localScale = Vector3.one * Size; var beast = new Beast(g, "cat", Kind.Fur, i);
+                if (rest == null) { rest = new Vector3[Names.Length]; for (int k = 0; k < rest.Length; k++) rest[k] = beast.Rest(Names[k]); }
+                var cat = new Cat { T = g, Bones = System.Array.ConvertAll(Names, beast.Bone), Wait = R(1, 7), Yaw = R(0, 360), Seed = R(0, 50), Seat = 1, Calm = R(8, 20) }; cats.Add(cat);
                 if (i % 2 == 1 && roofs.Count > 0) { cat.Roof = roofs[rnd.Next(roofs.Count)]; cat.At = Gentle(cat.Roof, null); } else cat.At = Free(new Vector3(R(-15, 15), 0, R(-18, 4)), 4);
             }
-            Destroy(model);
         }
+
+        static readonly string[] Names = { "Hips", "Mid", "Chest", "Neck", "Head", "Tail0", "Tail1", "Tail2", "Tail3", "Tail4", "Tail5", "ArmL", "ForeL", "PawL", "ArmR", "ForeR", "PawR", "LegL", "ShinL", "FootL", "LegR", "ShinR", "FootR" };
+        static Vector3[] rest;
 
         Vector3 Free(Vector3 near, float wide) { for (int i = 0; i < 40; i++) { var p = near + new Vector3(R(-wide, wide), 0, R(-wide, wide)) * (i / 20f); p.y = 0; if (paths.Free(p)) return p; } return near; }
         /// <summary>A spot on the roof where one can sit; with a start, one that can be reached on foot.</summary>
@@ -143,30 +124,38 @@ namespace Westward
             var away = c.At - won.At; away.y = 0; Go(c, Free(c.At + away.normalized * 11, 4), true);
         }
 
-        /// <summary>Bends the one mesh: the legs step, the tail curls, the back goes up in an arch or the hind part sits down.</summary>
+        /// <summary>Sets the bones: the legs step, the tail curls, the back goes up in an arch or the hind part sits down.</summary>
         void Pose(Cat c, float now)
         {
-            bool moves = c.Mood == Mood.Walk || c.Mood == Mood.Run || c.Mood == Mood.Leap; float stride = moves ? c.Mood == Mood.Run || c.Mood == Mood.Leap ? 0.13f : 0.07f : 0, lift = Mathf.Lerp(Mathf.Lerp(1.1f, 0.5f, c.Seat), 1.75f, c.Arch), look = c.Look * Mathf.Deg2Rad, lc = Mathf.Cos(look), ls = Mathf.Sin(look); var p = c.P;
-            for (int i = 0; i < p.Length; i++)
+            bool runs = c.Mood == Mood.Run || c.Mood == Mood.Leap, moves = runs || c.Mood == Mood.Walk; float seat = Mathf.SmoothStep(0, 1, c.Seat), arch = Mathf.SmoothStep(0, 1, c.Arch), tall = 1 + 0.14f * arch;
+            // The line of the back: every bone of it goes to its place, then turns along the line.
+            Vector3 Back(Vector3 v)
             {
-                var v = p0[i]; float z0 = v.z, y0 = v.y, x0 = v.x;
-                if (z0 < -Root - 0.001f)
-                {
-                    // The tail is a bow of one bend, the end of it swings.
-                    float t = (-Root - z0), a0 = Mathf.Lerp(0.15f, 0.9f, c.Arch) - c.Seat * 0.5f, bend = lift * 4.2f / 1.3f, a = a0 + bend * t, thick = 1 + c.Arch * 1.5f * Mathf.Sin(Mathf.Clamp01(t / 0.3f) * 3); float off = (y0 - 0.255f) * thick;
-                    v.z = -Root - (Mathf.Sin(a) - Mathf.Sin(a0)) / bend - off * Mathf.Sin(a) * -1; v.y = 0.255f + (Mathf.Cos(a0) - Mathf.Cos(a)) / bend + off * Mathf.Cos(a); v.x = x0 * thick + Mathf.Sin(now * (c.Arch > 0.5f ? 9 : 2.1f) + c.Seed + t * 9) * t * 0.22f;
-                }
-                else if (y0 < 0.172f)
-                {
-                    float free = 1 - y0 / 0.2f, phase = c.Step + (x0 > 0 == z0 > 0 ? 0 : Mathf.PI); v.z += Mathf.Sin(phase) * stride * free; if (moves) v.y += Mathf.Max(0, Mathf.Cos(phase)) * 0.035f * free;
-                    if (c.Swat > 0.01f && z0 > 0 && x0 > 0) { v.z += c.Swat * (0.2f - y0) * 1.15f; v.y += c.Swat * (0.2f - y0) * 1.1f; }
-                }
-                if (z0 > 0.16f && y0 > 0.245f) { float hx = v.x, hz = v.z - 0.165f; v.x = hx * lc + hz * ls; v.z = 0.165f + hz * lc - hx * ls; v.y -= c.Arch * 0.055f; }
-                if (c.Arch > 0) { float s = Mathf.Clamp(z0, -Root, 0.2f) / 0.2f, hump = 1 - s * s; v.y = v.y * (1 + 0.14f * c.Arch) + (y0 > 0.172f || z0 < -Root ? c.Arch * 0.1f * hump : 0); v.z *= 1 - 0.16f * c.Arch; v.x *= 1 + 0.2f * c.Arch; }
-                if (c.Seat > 0) { float back = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.13f, -0.12f, Mathf.Max(z0, -Root))); v.y = Mathf.Max(0.004f, v.y - c.Seat * 0.135f * back * (z0 < -Root ? 1 : Mathf.Clamp01(y0 / 0.16f))); v.z += c.Seat * back * 0.05f; if (z0 > 0.08f && y0 > 0.172f) v.y += c.Seat * 0.022f; }
-                p[i] = v;
+                float u = Mathf.Clamp(v.z, -0.18f, 0.2f) / 0.2f, hind = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.13f, -0.12f, v.z)); v.y = v.y * tall + arch * 0.1f * (1 - u * u); v.z *= 1 - 0.16f * arch;
+                v.y += seat * (0.022f - 0.187f * hind); v.z += seat * 0.055f * hind; if (runs) v.y += Mathf.Sin(c.Step + v.z * 6) * 0.012f; return v;
             }
-            c.Mesh.SetVertices(p);
+            float Slope(Vector3 v) { Vector3 a = Back(new Vector3(0, 0.24f, v.z - 0.05f)), b = Back(new Vector3(0, 0.24f, v.z + 0.05f)); return -Mathf.Atan2(b.y - a.y, b.z - a.z) * Mathf.Rad2Deg; }
+            void Set(int i, Vector3 at, Quaternion turn, float wide = 1, float high = 1) { var t = c.Bones[i]; t.localPosition = at; t.localRotation = turn; t.localScale = new Vector3(wide, high, 1); }
+            float fat = 1 + 0.22f * arch; for (int i = 0; i < 3; i++) Set(i, Back(rest[i]), Quaternion.Euler(Slope(rest[i]), 0, 0), fat, 1 + 0.08f * arch);
+            var chest = c.Bones[2].localRotation; var neck = c.Bones[2].localPosition + chest * (rest[3] - rest[2]); var bow = Quaternion.Euler(arch * 24 - seat * 12, c.Look * 0.45f, 0); Set(3, neck, bow, fat); Set(4, neck + bow * (rest[4] - rest[3]), Quaternion.Euler(arch * 12 + (moves ? Mathf.Sin(c.Step * 2) * 2 : 0), c.Look, 0));
+            // The tail is a bow of one bend, the end of it swings.
+            var end = c.Bones[0].localPosition + c.Bones[0].localRotation * (rest[5] - rest[0]); float lift = Mathf.Lerp(Mathf.Lerp(1.1f, 0.35f, seat), 1.75f, arch), rise = Mathf.Lerp(0.15f, 0.9f, arch) - seat * 0.5f;
+            for (int k = 0; k < 6; k++)
+            {
+                float t = (k + 0.5f) * 0.052f, up = rise + lift * 3.2f * t, aside = Mathf.Sin(now * (arch > 0.5f ? 9 : 2.1f) + c.Seed + t * 9) * (0.1f + t * 1.5f) * (1 - 0.3f * seat); var turn = Quaternion.Euler(up * Mathf.Rad2Deg, aside * Mathf.Rad2Deg, 0); float thick = 1 + arch * 1.5f * Mathf.Sin(Mathf.Clamp01((t + 0.05f) / 0.36f) * 3);
+                end.y = Mathf.Max(end.y, 0.016f); Set(5 + k, end, turn, thick, thick); end += turn * new Vector3(0, 0, -0.052f);
+            }
+            float wide1 = runs ? 38 : moves ? 20 : 0, fold1 = moves ? 1 : 0;
+            for (int q = 0; q < 4; q++)
+            {
+                bool hind = q > 1, right = q % 2 == 1; int a = 11 + q * 3; float phase = c.Step + (right == !hind ? 0 : Mathf.PI), swing = -Mathf.Sin(phase) * wide1, raise = Mathf.Max(0, Mathf.Cos(phase)) * fold1; if (c.Mood == Mood.Run) { phase = c.Step + (hind ? 2.2f : 0) + (right ? 0.5f : 0); swing = -Mathf.Sin(phase) * wide1; raise = Mathf.Max(0, Mathf.Cos(phase)); }
+                int spine = hind ? 0 : 2; var hip = c.Bones[spine].localPosition + c.Bones[spine].localRotation * (rest[a] - rest[spine]); float up = swing, low = swing, foot = swing;
+                if (hind) { up -= raise * 14; low += raise * 26; foot += raise * 34; up = Mathf.Lerp(up, -64, seat); low = Mathf.Lerp(low, 17, seat); foot = Mathf.Lerp(foot, -60, seat); }
+                else { up -= raise * 12; low += raise * 38; foot += raise * 62; if (right && c.Swat > 0.01f) { up -= c.Swat * 78; low -= c.Swat * 96; foot -= c.Swat * 70; } }
+                // Standing legs grow with the back, so the paws stay on the ground.
+                float reach = Mathf.Lerp(hip.y / rest[a].y, 1, hind ? seat : 0); var t1 = Quaternion.Euler(up, 0, 0); var t2 = Quaternion.Euler(low, 0, 0); var knee = hip + t1 * Vector3.Scale(rest[a + 1] - rest[a], new Vector3(1, reach, 1)); var heel = knee + t2 * Vector3.Scale(rest[a + 2] - rest[a + 1], new Vector3(1, reach, 1));
+                if (hind && seat > 0) heel.y = Mathf.Max(heel.y, 0.014f); Set(a, hip, t1, 1, reach); Set(a + 1, knee, t2, 1, reach); Set(a + 2, heel, Quaternion.Euler(foot, 0, 0));
+            }
         }
     }
 }

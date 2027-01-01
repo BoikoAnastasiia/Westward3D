@@ -28,6 +28,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 94c5ddcfec08646599e86a710faa2aa3, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Cobbles:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Detail:
         m_Texture: {fileID: 2800000, guid: 91ff169188c3e475e911f04275736e06, type: 3}
         m_Scale: {x: 1, y: 1}

@@ -307,25 +307,25 @@ namespace Westward
     /// <summary>A hen that walks about and pecks. It only makes the street alive.</summary>
     public class Hen : MonoBehaviour
     {
-        Vector3 home, goal; float wait, step; Transform head, body; System.Func<Vector3, bool> free;
+        Vector3 home, goal; float wait, step, own; Transform neck, head, body; readonly Transform[] hips = new Transform[2], feet = new Transform[2]; System.Func<Vector3, bool> free;
 
-        public static void Make(Transform parent, Vector3 at, string coat, int seed, System.Func<Vector3, bool> free)
+        public static void Make(Transform parent, Vector3 at, int coat, int seed, System.Func<Vector3, bool> free)
         {
-            var g = Shapes.Group("Курица", parent, at, seed * 71); var h = g.gameObject.AddComponent<Hen>(); h.home = h.goal = at; h.free = free; h.wait = seed * 0.7f; h.body = Shapes.Group("Тело", g, new Vector3(0, 0.2f, 0)); h.head = Shapes.Group("Голова", h.body, new Vector3(0, 0.1f, 0.11f));
-            var s = new Sculpt(Kind.Plain, seed); s.Round(Sculpt.At(0, 0, -0.17f, 74), coat, 10, 0.85f, false, null, 0, 360, new Vector2(0, 0), new Vector2(0.07f, 0.03f), new Vector2(0.125f, 0.13f), new Vector2(0.115f, 0.23f), new Vector2(0.05f, 0.33f), new Vector2(0, 0.35f));
-            var tail = new Sculpt(Kind.Leaf, seed); for (int i = -2; i <= 2; i++) tail.Leaf(new Vector3(0, 0.03f, -0.14f), new Vector3(i * 0.035f, 0.21f - Mathf.Abs(i) * 0.02f, -0.27f), 0.07f, 0.01f, Vector3.up, "#3A2A20", coat); foreach (int q in new[] { -1, 1 }) tail.Leaf(new Vector3(q * 0.1f, 0.05f, 0.08f), new Vector3(q * 0.1f, 0, -0.17f), 0.13f, 0.02f, new Vector3(q, 0.3f, 0), coat, "#8A6238");
-            var legs = new Sculpt(Kind.Plain, seed); foreach (int q in new[] { -1, 1 }) { legs.Box(Sculpt.At(q * 0.045f, -0.13f, 0), new Vector3(0.014f, 0.16f, 0.014f), "#C78A2E", 0, 0); legs.Box(Sculpt.At(q * 0.045f, -0.195f, 0.025f), new Vector3(0.05f, 0.01f, 0.075f), "#C78A2E", 0, 0); }
-            var face = new Sculpt(Kind.Plain, seed); face.Round(Sculpt.At(0, -0.05f, -0.03f, 18), coat, 8, new Vector2(0.065f, 0), new Vector2(0.045f, 0.1f), new Vector2(0.045f, 0.15f), new Vector2(0, 0.19f)); face.Round(Sculpt.At(0, 0.09f, 0.045f, 95), "#D08A26", 6, new Vector2(0.018f, 0), new Vector2(0, 0.055f)); face.Box(Sculpt.At(0, 0.15f, 0.01f), new Vector3(0.012f, 0.05f, 0.075f), "#C23B2A", 0.01f, 0); face.Box(Sculpt.At(0, 0.055f, 0.055f), new Vector3(0.014f, 0.04f, 0.02f), "#C23B2A", 0, 0);
-            s.Put("Тушка", h.body); tail.Put("Хвост", h.body); legs.Put("Лапы", h.body); face.Put("Голова", h.head);
+            var g = Shapes.Group("Курица", parent, at, seed * 71); g.localScale = Vector3.one * (0.95f + seed % 3 * 0.06f); var h = g.gameObject.AddComponent<Hen>(); h.home = h.goal = at; h.free = free; h.wait = seed * 0.7f; h.own = seed * 1.9f;
+            var b = new Beast(g, "hen", Kind.Feather, coat, ("Neck", "Body"), ("Head", "Neck"), ("FootL", "HipL"), ("FootR", "HipR")); h.body = b.Bone("Body"); h.neck = b.Bone("Neck"); h.head = b.Bone("Head"); for (int i = 0; i < 2; i++) { h.hips[i] = b.Bone("Hip" + "LR"[i]); h.feet[i] = b.Bone("Foot" + "LR"[i]); } h.rest = h.neck.localPosition;
         }
+        Vector3 rest;
 
         void Update()
         {
             var to = goal - transform.localPosition; to.y = 0; bool walks = to.magnitude > 0.05f;
             if (walks) { step += Time.deltaTime * 9; transform.localPosition += to.normalized * (0.55f * Time.deltaTime); transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(to), 6 * Time.deltaTime); }
             else if ((wait -= Time.deltaTime) < 0) { wait = Random.Range(1.5f, 6); var a = Random.insideUnitCircle * 2.4f; var next = home + new Vector3(a.x, 0, a.y); if (free(next)) goal = next; }
-            float peck = walks ? 0 : Mathf.Max(0, Mathf.Sin(Time.time * 1.3f + home.x * 9)) > 0.45f ? Mathf.Abs(Mathf.Sin(Time.time * 7)) : 0;
-            body.localRotation = Quaternion.Slerp(body.localRotation, Quaternion.Euler(peck * 38, 0, walks ? Mathf.Sin(step) * 5 : 0), 14 * Time.deltaTime); head.localPosition = new Vector3(0, 0.1f, 0.11f + (walks ? Mathf.Sin(step) * 0.02f : 0));
+            // Pecks a few times, then looks around in short jerks. A walking hen keeps the head still and the body catches up.
+            float t = Time.time + own, peck = walks ? 0 : Mathf.Sin(t * 1.3f) > 0.35f ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(t * 6)) : 0, look = walks || peck > 0 ? 0 : (Mathf.PerlinNoise(Mathf.Floor(t * 1.1f) * 3.7f, own) - 0.5f) * 150, soft = 12 * Time.deltaTime, nod = walks ? Mathf.Repeat(step / Mathf.PI, 1) : 0.5f;
+            body.localRotation = Quaternion.Slerp(body.localRotation, Quaternion.Euler(peck * 34, 0, walks ? Mathf.Sin(step) * 4 : 0), soft); neck.localRotation = Quaternion.Slerp(neck.localRotation, Quaternion.Euler(peck * 62, 0, 0), soft); head.localRotation = Quaternion.Slerp(head.localRotation, Quaternion.Euler(-peck * 30, look, look * 0.1f), soft * 1.6f);
+            neck.localPosition = rest + new Vector3(0, 0, (nod < 0.3f ? nod / 0.3f : 1 - (nod - 0.3f) / 0.7f) * 0.026f - 0.013f);
+            for (int i = 0; i < 2; i++) { float p = step + i * Mathf.PI, up = walks ? Mathf.Max(0, Mathf.Cos(p)) : 0; hips[i].localRotation = Quaternion.Slerp(hips[i].localRotation, Quaternion.Euler(walks ? -Mathf.Sin(p) * 28 - up * 14 : 0, 0, 0), soft * 1.5f); feet[i].localRotation = Quaternion.Slerp(feet[i].localRotation, Quaternion.Euler(walks ? Mathf.Sin(p) * 28 + up * 40 : 0, 0, 0), soft * 1.5f); }
         }
     }
 }

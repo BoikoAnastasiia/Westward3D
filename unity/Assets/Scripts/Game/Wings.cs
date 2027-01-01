@@ -59,17 +59,19 @@ namespace Westward
         }
 
         readonly List<Swarm> swarms = new List<Swarm>(); readonly List<Transform> houses = new List<Transform>(); List<Vector3> roofs = new List<Vector3>(), flowers; readonly float[] go = new float[3];
-        Vector3 middle; System.Random rnd; System.Func<float, float, float> ground; System.Func<Vector3, bool> dry;
+        Vector3 middle; float insects; System.Random rnd; System.Func<float, float, float> ground; System.Func<Vector3, bool> dry;
         float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
         /// <summary>How many birds sit now, for the checks.</summary>
         public int Sitting { get { int n = 0; foreach (var o in swarms[0].All) if (!o.Flies) n++; return n; } }
+        /// <summary>Where the birds sit or are going to sit.</summary>
+        public List<Vector3> Places() => swarms[0].All.ConvertAll(o => o.D);
         public int Perches => roofs.Count;
         public Vector3 Spot(int sort, bool flying) { foreach (var o in swarms[sort].All) if (o.Flies == flying) { Heading = o.Turn.eulerAngles.y; return o.At; } return swarms[sort].All[0].At; }
         public float Heading { get; private set; }
 
-        public static Wings Make(Transform on, IEnumerable<Transform> houses, List<Vector3> flowers, Vector3 middle, System.Func<float, float, float> ground, System.Func<Vector3, bool> dry, int seed, int nests = 0)
+        public static Wings Make(Transform on, IEnumerable<Transform> houses, List<Vector3> flowers, Vector3 middle, System.Func<float, float, float> ground, System.Func<Vector3, bool> dry, int seed, int nests = 0, float insects = 1)
         {
-            var w = Shapes.Group("Птицы и бабочки", on, Vector3.zero).gameObject.AddComponent<Wings>(); w.houses.AddRange(houses); w.flowers = flowers; w.middle = middle; w.ground = ground; w.dry = dry; w.rnd = new System.Random(seed); w.Look(); if (nests > 0) w.Nest(nests); w.Fill(); return w;
+            var w = Shapes.Group("Птицы и бабочки", on, Vector3.zero).gameObject.AddComponent<Wings>(); w.houses.AddRange(houses); w.flowers = flowers; w.middle = middle; w.ground = ground; w.dry = dry; w.rnd = new System.Random(seed); w.insects = insects; w.Look(); if (nests > 0) w.Nest(nests); w.Fill(); return w;
         }
 
         /// <summary>Finds where a bird can sit: the ridges and the upper edges that stand now. Is asked again when something was mended.</summary>
@@ -79,9 +81,11 @@ namespace Westward
             foreach (var h in houses)
             {
                 var roof = new Roof(transform, h); Roofs.Add(roof); var good = roof.Spots.FindAll(roof.Edge);
-                for (int i = 0; i < 20 && good.Count > 0; i++) { int k = rnd.Next(good.Count); roofs.Add(good[k]); good.RemoveAt(k); }
+                // Every place is a good step away from the others, so two birds never sit in one another.
+                for (int n = 0; n < 30 && good.Count > 0;) { int k = rnd.Next(good.Count); var p = good[k]; good.RemoveAt(k); if (roofs.TrueForAll(q => (q - p).sqrMagnitude > Apart * Apart)) { roofs.Add(p); n++; } }
             }
         }
+        const float Apart = 0.95f;
         public readonly List<Roof> Roofs = new List<Roof>();
 
         /// <summary>A cat came: everybody near flies up.</summary>
@@ -107,16 +111,17 @@ namespace Westward
 
         void Fill()
         {
+            int start = 0; Vector3 First() => roofs.Count == 0 ? Perch(null, null) : roofs[start++ * Mathf.Max(1, roofs.Count / 11) % roofs.Count];
             Color T(string hex) => Shapes.Hex(hex).linear;
             Swarm Add(Sort sort, int n, System.Action<One, int> set, Sculpt body) { var s = new Swarm { Sort = sort }; for (int i = 0; i < n; i++) { var o = new One { Seed = R(0, 60) }; set(o, i); s.All.Add(o); } s.Put(transform, body); swarms.Add(s); return s; }
             string[] coats = { "#F2EEE6", "#2E2A2C", "#8C8F9A", "#F2EEE6", "#3A3436", "#B08A62" }, petals = { "#E8862E", "#F2D25A", "#F4EFE2", "#7FA6D8", "#E8862E", "#F2D25A" };
-            Add(Sort.Bird, 11 + Nests.Count, (o, i) => { o.Flock = i < 5 ? 0 : i < 9 ? 1 : i < 11 ? 2 : 9; o.Size = R(1.5f, 1.75f); o.Tint = T(coats[i % 6]); o.Wait = -1; Sit(o, i < 11 ? Perch(o, null) : Nests[i - 11] + Vector3.up * 0.1f); if (i >= 11) o.Tint = T("#8C7A66"); }, Bird(false));
+            Add(Sort.Bird, 11 + Nests.Count, (o, i) => { o.Flock = i < 5 ? 0 : i < 9 ? 1 : i < 11 ? 2 : 9; o.Size = R(1.5f, 1.75f); o.Tint = T(coats[i % 6]); o.Wait = -1; Sit(o, i < 11 ? First() : Nests[i - 11] + Vector3.up * 0.1f); if (i >= 11) o.Tint = T("#8C7A66"); }, Bird(false));
             for (int i = 0; i < go.Length; i++) go[i] = 4 + i * 9;
             Add(Sort.Vulture, 1, (o, i) => { o.Flies = true; o.Fold = 0; o.Size = 1.5f; o.Tint = Color.white; }, Bird(true));
             bool any = flowers.Count > 0;
-            Add(Sort.Butterfly, any ? 22 : 0, (o, i) => { o.Size = R(1.3f, 1.8f); o.Tint = T(petals[i % petals.Length]); o.At = o.D = flowers[rnd.Next(flowers.Count)] + Vector3.up * 0.3f; o.Wait = R(0, 4); o.Turn = Quaternion.Euler(0, R(0, 360), 0); }, Butterfly());
-            Add(Sort.Bee, any ? 10 : 0, (o, i) => { o.At = o.D = flowers[rnd.Next(flowers.Count)] + Vector3.up * 0.4f; o.Wait = R(0, 3); }, Bee());
-            Add(Sort.Beetle, any ? 14 : 0, (o, i) => { o.Tint = T(i % 3 == 0 ? "#C43A26" : i % 3 == 1 ? "#3E5A3A" : "#4A2E20"); o.At = o.D = Foot(flowers[rnd.Next(flowers.Count)] + new Vector3(R(-0.5f, 0.5f), 0, R(-0.5f, 0.5f))); o.Wait = R(0, 5); o.Turn = Quaternion.Euler(0, R(0, 360), 0); }, Beetle());
+            Add(Sort.Butterfly, any ? Mathf.RoundToInt(22 * insects) : 0, (o, i) => { o.Size = R(1.3f, 1.8f); o.Tint = T(petals[i % petals.Length]); o.At = o.D = flowers[rnd.Next(flowers.Count)] + Vector3.up * 0.3f; o.Wait = R(0, 4); o.Turn = Quaternion.Euler(0, R(0, 360), 0); }, Butterfly());
+            Add(Sort.Bee, any ? Mathf.RoundToInt(10 * insects) : 0, (o, i) => { o.At = o.D = flowers[rnd.Next(flowers.Count)] + Vector3.up * 0.4f; o.Wait = R(0, 3); }, Bee());
+            Add(Sort.Beetle, any ? Mathf.RoundToInt(14 * insects) : 0, (o, i) => { o.Tint = T(i % 3 == 0 ? "#C43A26" : i % 3 == 1 ? "#3E5A3A" : "#4A2E20"); o.At = o.D = Foot(flowers[rnd.Next(flowers.Count)] + new Vector3(R(-0.5f, 0.5f), 0, R(-0.5f, 0.5f))); o.Wait = R(0, 5); o.Turn = Quaternion.Euler(0, R(0, 360), 0); }, Beetle());
         }
 
         static Sculpt Bird(bool big)
@@ -167,15 +172,16 @@ namespace Westward
         {
             if (roofs.Count == 0) return middle + new Vector3(R(-9, 9), 14, R(-9, 9)); // nowhere to sit: circles over the yard
             Vector3 best = roofs[0]; float least = 1e9f;
-            for (int i = 0; i < 24; i++)
+            foreach (var p in roofs)
             {
-                var p = roofs[rnd.Next(roofs.Count)]; float bad = near == null ? R(0, 9) : (p - near.Value).magnitude; if (swarms.Count > 0) foreach (var other in swarms[0].All) if (other != o && ((other.Flies ? other.D : other.At) - p).sqrMagnitude < 0.2f) bad += 500;
+                // Not all in one heap: the next one sits down a few steps from the first.
+                float bad = near == null ? R(0, 9) : Mathf.Abs((p - near.Value).magnitude - 2.6f) + R(0, 2.5f); if (swarms.Count > 0) foreach (var other in swarms[0].All) if (other != o && (other.D - p).sqrMagnitude < Apart * Apart * 0.9f) bad += 500;
                 if (bad < least) { least = bad; best = p; }
             }
             return best;
         }
 
-        void Sit(One o, Vector3 at) { o.At = at; o.Flies = false; o.Fold = 1; o.Flap = 0; o.Turn = Quaternion.Euler(0, R(0, 360), 0); }
+        void Sit(One o, Vector3 at) { o.At = o.D = at; o.Flies = false; o.Fold = 1; o.Flap = 0; o.Turn = Quaternion.Euler(0, R(0, 360), 0); }
 
         void Fly(One o, Vector3 to, bool around)
         {

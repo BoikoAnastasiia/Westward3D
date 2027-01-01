@@ -132,6 +132,34 @@ namespace Westward
             c = new Canvas(10); float half1 = Mathf.PI / 2; c.Dabs(260, 300, 16, half1, 0.01f, 0.34f, 0.66f, 0.5f); c.Dabs(1500, 210, 3.2f, half1, 0.012f, 0.16f, 0.86f, 0.6f); c.Dabs(1700, 150, 1.5f, half1, 0.016f, 0.1f, 0.95f, 0.65f);
             for (int i = 0; i < c.V.Length; i++) c.G[i] = Mathf.Clamp01(0.5f + (c.V[i] - 0.5f) * 1.3f);
             c.Save("Hair");
+            // Short hair of animals, it lies along x.
+            c = new Canvas(11); c.Dabs(260, 46, 20, 0, 0.5f, 0.4f, 0.6f, 0.5f); c.Dabs(5200, 24, 2.1f, 0, 0.2f, 0.2f, 0.78f, 0.6f); c.Dabs(5200, 14, 1.3f, 0, 0.28f, 0.14f, 0.88f, 0.6f); c.Save("Fur");
+            // Feathers: rows of round tips, one row lies over the next, the tips look to smaller x.
+            c = new Canvas(12); int fw = N / 8, fh = N / 8;
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    // The nearest row whose feather covers this point is the one on top.
+                    for (int step = 0; step < 3; step++)
+                    {
+                        int row = Mathf.FloorToInt(x / (float)fw) - step + 16; float along = (x - (row - 16) * fw) / (float)fw, sy = y + (row % 2) * fh / 2f, across = Mathf.Repeat(sy, fh) / fh * 2 - 1, tip = 0.05f + 0.75f * across * across; if (along < tip) continue;
+                        float own = new System.Random((row % 8) * 53 + Mathf.FloorToInt(Mathf.Repeat(sy, N) / fh) * 11).Next(-100, 101) / 100f, edge = along - tip, barb = Mathf.Sin((along * 1.3f + Mathf.Abs(across) * 1.5f) * 46) * 0.05f; c.V[y * N + x] = 0.58f + own * 0.07f + barb - 0.3f * Mathf.Clamp01(edge / 1.6f) + (edge < 0.12f ? -0.2f : 0) + (Mathf.Abs(across) < 0.07f ? 0.09f : 0); break;
+                    }
+                }
+            c.Dabs(900, 9, 1.3f, 0, 0.3f, 0.35f, 0.65f, 0.25f); c.Save("Feathers");
+            // The skin of vegetables: small spots, thin scars, soft stripes.
+            c = new Canvas(13); c.Dabs(420, 70, 14, 0, 0.25f, 0.38f, 0.62f, 0.5f); c.Dabs(1300, 20, 3, 0, 0.4f, 0.34f, 0.68f, 0.4f); c.Dabs(1500, 2.6f, 2.2f, 0, 3, 0.16f, 0.9f, 0.65f); for (int i = 0; i < 26; i++) c.Crack(c.R(0, N), c.R(0, N), c.R(-0.4f, 0.4f), (int)c.R(3, 9), 0.3f, 1.1f); c.Save("Peel");
+            // Cobbles: uneven stones, earth between them in the second colour.
+            c = new Canvas(14); const int cells = 11; var dots = new Vector2[cells * cells]; var tones = new float[cells * cells]; for (int i = 0; i < dots.Length; i++) { dots[i] = new Vector2(c.R(0.2f, 0.8f) + (i / cells % 2) * 0.5f, c.R(0.25f, 0.75f)); tones[i] = c.R(-1, 1); }
+            var grit = new Canvas(15); grit.Dabs(2600, 9, 5, 0, 3, 0.2f, 0.8f, 0.5f); grit.Dabs(5000, 3, 2, 0, 3, 0.2f, 0.85f, 0.5f);
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float px = x * cells / (float)N, py = y * cells / (float)N, d1 = 9, d2 = 9, tone = 0; int cx = Mathf.FloorToInt(px), cy = Mathf.FloorToInt(py);
+                    for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { int id = ((cy + j + cells) % cells) * cells + (cx + i + cells) % cells; float dx = cx + i + dots[id].x - px, dy = cy + j + dots[id].y - py, d = Mathf.Sqrt(dx * dx + dy * dy); if (d < d1) { d2 = d1; d1 = d; tone = tones[id]; } else if (d < d2) d2 = d; }
+                    float g = grit.V[y * N + x] - 0.5f, gap = d2 - d1 + g * 0.14f, dome = Mathf.Clamp01(gap / 0.42f); c.G[y * N + x] = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.05f, 0.17f, gap)); c.V[y * N + x] = 0.26f + 0.3f * Mathf.Sqrt(dome) + tone * 0.11f + g * 0.24f;
+                }
+            c.Save("Cobbles");
             // Brick: 4 by 8, every brick its own tone, crumbled corners.
             c = new Canvas(5); int bw = N / 4, bh = N / 8;
             c.Dabs(900, 18, 8, 0, 3, 0.36f, 0.62f, 0.5f);

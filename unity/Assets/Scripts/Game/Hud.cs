@@ -205,6 +205,7 @@ namespace Westward
             line.Add(new Icon("water")); Put(line, new Label("−" + n.Water), "news-number");
             string lack = n.HungryNight && n.ThirstyNight ? "not enough food and water" : n.HungryNight ? "not enough food" : n.ThirstyNight ? "not enough water" : "";
             if (lack != "") Put(line, new Label(lack), "low");
+            foreach (var (ware, many) in n.Cooked) { line.Add(Picture(ware.item)); Put(line, new Label("−" + many), "news-number"); }
             if (n.WellDone) Put(line, new Label("The well is ready!"), "news-find");
             Untouchable(line);
         }
@@ -296,20 +297,14 @@ namespace Westward
 
         bool cooking; public bool Cooking => cooking;
 
-        /// <summary>The kitchen: what lies on the ranch turns into food only by hand, one press for one thing, for all of a kind or for everything.</summary>
-        public void ShowCook(RanchDay r, bool evening, Action<Ware, int> cook)
+        /// <summary>How long the food lasts and what it is made of. There is nothing to press: supper is taken from here by itself.</summary>
+        public void ShowFood(RanchDay r)
         {
-            bool was = cooking; OpenPanel(null, "Kitchen", ""); cooking = true; panel.AddToClassList("kitchen"); if (was) panel.style.visibility = Visibility.Visible;
-            int people = r.People.Count, days = r.Stock.food / people; var all = r.ToCook;
-            Put(panel, new Label(r.Stock.food < people ? $"Food for {r.Stock.food} of {people} people tonight" : $"Food for {Days(days)}, {people} people"), r.Stock.food < people ? "cook-sum low" : "cook-sum");
-            if (evening && all.Count > 0) Put(panel, new Label("Cook something or press End day again"), "soft cook-note");
-            if (all.Count == 0) { Put(panel, new Label("Nothing to cook. Meat becomes food at once, vegetables are on the market"), "soft cook-note"); return; }
-            foreach (var w in all)
-            {
-                var ware = w; int own = r.Owned(w.item); var row = Row(panel, "cook-row"); row.Add(Picture(w.item)); var text = Put(row, new VisualElement(), "cook-text"); Put(text, new Label(w.name + " × " + own), "cook-name"); Put(text, new Label($"one sells for {Money(r.PriceToSell(w))}"), "soft");
-                Click(row, "Cook 1   +" + w.portions, "cook-one", () => cook(ware, 1)).name = "cook-" + w.item; if (own > 1) Click(row, "All   +" + w.portions * own, "cook-all", () => cook(ware, own)).name = "cook-all-" + w.item;
-            }
-            if (all.Count > 1) Click(panel, "Cook everything   +" + all.Sum(w => w.portions * r.Owned(w.item)), "cook-every", () => cook(null, 0)).name = "cook-every";
+            bool was = cooking; OpenPanel(null, "Food", ""); cooking = true; panel.AddToClassList("kitchen"); if (was) panel.style.visibility = Visibility.Visible;
+            int people = r.People.Count, days = r.Meals / people; Put(panel, new Label(days == 0 ? "Not enough for tonight" : "Enough for " + Days(days)), days == 0 ? "cook-sum low" : "cook-sum");
+            var all = Put(panel, new VisualElement(), "larder");
+            void One(string item, int own, string name, int meals) { var one = Put(all, new VisualElement(), "larder-one"); one.Add(item == "food" ? new Icon("food") : Picture(item)); Put(one, new Label(name.Split(',')[0] + (own > 1 ? " × " + own : "")), "cook-name"); Put(one, new Label(meals == 1 ? "1 meal" : meals + " meals"), "soft"); }
+            if (r.Stock.food > 0) One("food", 0, "Ready food", r.Stock.food); foreach (var w in r.ToCook) One(w.item, r.Owned(w.item), w.name, w.portions * r.Owned(w.item));
         }
 
         public void AskWho(RanchDay r, Place place, Action<Person, Job> send)

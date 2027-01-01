@@ -7,56 +7,42 @@ namespace Westward
     /// <summary>A horse in one size with a coat of its own. It walks with four legs one after another, nods and waves its tail.</summary>
     public class Horse
     {
-        readonly Transform body, neck, head, tail; readonly Transform[] hips = new Transform[4], knees = new Transform[4]; readonly float own;
+        readonly Transform body, neck, head, tail; readonly Transform[] hips = new Transform[4], knees = new Transform[4], feet = new Transform[4]; readonly float own;
         public const float Back = 1.5f;
-        static readonly (string coat, string mane, string sock)[] coats = { ("#7A4526", "#1E1612", "#1E1612"), ("#B98A54", "#E6D3A8", "#E6D9C0"), ("#4A3226", "#1A1310", "#4A3226"), ("#B9B2A6", "#6E6A64", "#7A746C"), ("#8E5230", "#8E5230", "#E6DCCB") };
+        /// <summary>The skin is measured once for every strap, all horses are of one shape.</summary>
+        static readonly Dictionary<string, float[]> rings = new Dictionary<string, float[]>();
 
         public Horse(Transform parent, Vector3 at, float turn, int look, bool saddle, bool harness)
         {
-            var (coat, mane, sock) = coats[look % coats.Length]; own = look * 1.37f; var g = Shapes.Group("Лошадь", parent, at, turn); body = Shapes.Group("Тело", g, Vector3.zero);
-            Color Shade(Vector3 p, Color c) { c = Sculpt.Tone(c, Mathf.Lerp(0.78f, 1.08f, Mathf.InverseLerp(0.85f, 1.45f, p.y)) * (0.94f + 0.12f * Mathf.PerlinNoise(p.x * 5 + 9, p.z * 5 + p.y * 4 + 3))); c.a = 0; return c; }
-            // Rings from the rump to the chest: place along the body, middle height, half width, half height.
-            void Skin(Transform on, string hex, float[][] rings, int sides, System.Func<float[], float, Vector3> point, System.Func<Vector3, Color, Color> paint, string name) { var s = new Sculpt(Kind.Plain, 7); s.Net(Matrix4x4.identity, hex, rings.Length - 1, sides, true, (r, k) => point(rings[r], k * 2 * Mathf.PI / sides), paint); s.Put(name, on); }
-            Skin(body, coat, new[] { new[] { -0.86f, 1.2f, 0.01f, 0.01f }, new[] { -0.84f, 1.2f, 0.13f, 0.17f }, new[] { -0.74f, 1.19f, 0.235f, 0.27f }, new[] { -0.55f, 1.18f, 0.285f, 0.325f }, new[] { -0.3f, 1.14f, 0.28f, 0.31f }, new[] { 0, 1.11f, 0.285f, 0.31f }, new[] { 0.25f, 1.11f, 0.275f, 0.335f }, new[] { 0.45f, 1.14f, 0.25f, 0.35f }, new[] { 0.62f, 1.16f, 0.2f, 0.28f }, new[] { 0.73f, 1.16f, 0.1f, 0.16f }, new[] { 0.76f, 1.16f, 0.01f, 0.01f } },
-                18, (q, a) => new Vector3(Mathf.Cos(a) * q[2], q[1] + Mathf.Sin(a) * q[3], q[0]), Shade, "Корпус");
-            neck = Shapes.Group("Шея", body, new Vector3(0, 1.26f, 0.5f));
-            Skin(neck, coat, new[] { new[] { -0.1f, 0.17f, 0.3f }, new[] { 0.08f, 0.155f, 0.26f }, new[] { 0.3f, 0.12f, 0.2f }, new[] { 0.52f, 0.1f, 0.155f }, new[] { 0.72f, 0.085f, 0.13f }, new[] { 0.78f, 0.03f, 0.05f } },
-                14, (q, a) => new Vector3(-Mathf.Cos(a) * q[1], q[0] * 0.86f + Mathf.Sin(a) * q[2] * 0.5f, q[0] * 0.56f - Mathf.Sin(a) * q[2] * 0.86f), (p, c) => Shade(p + Vector3.up, c), "Шея");
-            head = Shapes.Group("Голова", neck, new Vector3(0, 0.64f, 0.4f));
-            Skin(head, coat, new[] { new[] { -0.1f, 0.03f, 0.03f }, new[] { -0.06f, 0.085f, 0.1f }, new[] { 0.06f, 0.1f, 0.135f }, new[] { 0.2f, 0.088f, 0.115f }, new[] { 0.34f, 0.066f, 0.082f }, new[] { 0.46f, 0.066f, 0.075f }, new[] { 0.53f, 0.05f, 0.055f }, new[] { 0.55f, 0.01f, 0.01f } },
-                12, (q, a) => new Vector3(Mathf.Cos(a) * q[1], -q[0] * 0.72f + Mathf.Sin(a) * q[2] * 0.7f, q[0] * 0.7f + Mathf.Sin(a) * q[2] * 0.7f), (p, c) => { c = Color.Lerp(Shade(p + Vector3.up * 1.4f, c), Shapes.Hex("#2A1E1A").linear, Mathf.InverseLerp(0.3f, 0.42f, p.z) * 0.8f); c.a = 0; return c; }, "Голова");
-            var hair = new Sculpt(Kind.Leaf, 11); var dark = new Sculpt(Kind.Plain, 12); var strap = new Sculpt(Kind.Leather, 13);
+            own = look * 1.37f; var g = Shapes.Group("Лошадь", parent, at, turn);
+            var skin = new Beast(g, "horse", Kind.Fur, look, ("Neck", "Body"), ("Head", "Neck"), ("Tail", "Body"), ("HipFL", "Body"), ("KneeFL", "HipFL"), ("FootFL", "KneeFL"), ("HipFR", "Body"), ("KneeFR", "HipFR"), ("FootFR", "KneeFR"), ("HipBL", "Body"), ("KneeBL", "HipBL"), ("FootBL", "KneeBL"), ("HipBR", "Body"), ("KneeBR", "HipBR"), ("FootBR", "KneeBR"));
+            body = skin.Bone("Body"); neck = skin.Bone("Neck"); head = skin.Bone("Head"); tail = skin.Bone("Tail"); for (int i = 0; i < 4; i++) { string n = (i < 2 ? "F" : "B") + (i % 2 == 0 ? "L" : "R"); hips[i] = skin.Bone("Hip" + n); knees[i] = skin.Bone("Knee" + n); feet[i] = skin.Bone("Foot" + n); }
+            float[] Ring(string name, Vector3 mid, Vector3 axis, int sides, float half, float most = 0.5f) { if (!rings.TryGetValue(name, out var q)) rings[name] = q = skin.Ring(mid, axis, Vector3.right, sides, half, most); return q; }
+            // A strap around the skin. The place is given on the standing horse, off is the bone that carries it.
+            void Around(Sculpt s, string name, Vector3 mid, Vector3 axis, float half, string hex, Vector3 off, float most = 0.5f) { axis.Normalize(); const int n = 28; var far = Ring(name, mid, axis, n, 0.03f, most); var up = Vector3.Cross(axis, Vector3.right); s.Net(Matrix4x4.Translate(mid - off), hex, 2, n, true, (r1, k) => { float a = k * 2 * Mathf.PI / n; return (Vector3.right * Mathf.Cos(a) + up * Mathf.Sin(a)) * (far[k % n] + (r1 == 1 ? 0.011f : 0.006f)) + axis * ((r1 - 1) * half); }); }
+            var bridle = new Sculpt(Kind.Leather, 13); var long1 = new Vector3(0, -0.754f, 0.656f); var from = skin.Rest("Head"); Vector3 nose = new Vector3(0, 1.665f, 1.125f), poll = new Vector3(0, 1.845f, 0.955f);
+            Around(bridle, "nose", nose, long1, 0.013f, "#3A2418", from, 0.15f); Around(bridle, "poll", poll, new Vector3(0, -0.5f, 0.86f), 0.012f, "#3A2418", from, 0.19f);
             foreach (int s in new[] { -1, 1 })
             {
-                dark.Round(Sculpt.At(s * 0.055f, 0.06f, -0.03f, -10, 0, -s * 12), coat, 7, 0.5f, false, null, 0, 360, new Vector2(0.03f, 0), new Vector2(0.036f, 0.06f), new Vector2(0, 0.17f)); dark.Rock(Sculpt.At(s * 0.094f, 0, 0.1f), Vector3.one * 0.022f, "#120D0B", 0);
-                strap.Box(Sculpt.At(s * 0.094f, -0.13f, 0.17f, 45), new Vector3(0.012f, 0.02f, 0.42f), "#3A2418", 0, 0);
+                var old = Vector3.zero; for (int i = 0; i <= 6; i++) { var mid = Vector3.Lerp(nose, poll, i / 6f); var far = Ring("cheek" + i, mid, long1, 28, 0.03f, 0.19f); var p = mid + Vector3.right * s * ((s > 0 ? far[0] : far[14]) + 0.006f) - from; if (i > 0) bridle.Box(Matrix4x4.TRS((p + old) / 2, Quaternion.LookRotation(p - old), Vector3.one), new Vector3(0.008f, 0.02f, (p - old).magnitude + 0.006f), "#3A2418", 0, 0); old = p; }
             }
-            strap.Net(Sculpt.At(0, -0.25f, 0.245f, 44), "#3A2418", 1, 12, true, (r, k) => { float a = k * Mathf.PI / 6; return new Vector3(Mathf.Cos(a) * 0.085f, Mathf.Sin(a) * 0.105f, r * 0.025f); });
-            for (int i = 0; i < 16; i++) { float k = i / 15f; var root = new Vector3(0, 0.02f + k * 0.64f, -0.17f + k * 0.44f) + new Vector3(0, 0.03f, 0); hair.Leaf(root, root + new Vector3(0.13f, -0.2f - 0.05f * (i % 3), -0.02f), 0.1f, 0.01f, new Vector3(1, 0.4f, 0), mane, mane, 0, 0.12f); hair.Leaf(root, root + new Vector3(-0.07f, -0.1f, -0.03f), 0.1f, 0.01f, new Vector3(-1, 0.6f, 0), mane, mane, 0, 0.06f); }
-            hair.Put("Грива", neck); dark.Put("Уши", head); strap.Put("Уздечка", head); var fore = new Sculpt(Kind.Leaf, 14); for (int i = -1; i <= 1; i++) fore.Leaf(new Vector3(i * 0.02f, 0.09f, 0), new Vector3(i * 0.04f, -0.06f, 0.15f), 0.05f, 0.01f, Vector3.forward, mane, mane); fore.Put("Чёлка", head);
-            tail = Shapes.Group("Хвост", body, new Vector3(0, 1.36f, -0.82f)); var brush = new Sculpt(Kind.Leaf, 15); for (int i = 0; i < 9; i++) { float a = i * 0.7f; var mid = new Vector3(Mathf.Cos(a) * 0.03f, -0.28f, -0.13f + Mathf.Sin(a) * 0.03f); brush.Leaf(Vector3.zero, mid, 0.08f, 0.02f, new Vector3(Mathf.Cos(a), 0.3f, -1), mane, mane, 0, 0.05f, 0.6f); brush.Leaf(mid + Vector3.up * 0.06f, mid + new Vector3(Mathf.Cos(a) * 0.05f, -0.5f, -0.03f), 0.11f, 0.02f, new Vector3(Mathf.Cos(a), 0.3f, -1), mane, mane, 0.05f, 0.2f); } brush.Put("Хвост", tail);
-            for (int i = 0; i < 4; i++)
-            {
-                bool front = i < 2; float x = (i % 2 * 2 - 1) * (front ? 0.14f : 0.16f); hips[i] = Shapes.Group("Нога", body, new Vector3(x, front ? 1.02f : 1.05f, front ? 0.46f : -0.58f)); float knee = front ? -0.47f : -0.5f; knees[i] = Shapes.Group("Колено", hips[i], new Vector3(0, knee, front ? 0 : -0.06f)); float down = -hips[i].localPosition.y - knee;
-                float back = front ? 0 : -0.06f; Skin(hips[i], coat, new[] { new[] { knee - 0.02f, 0.05f, 0.058f, back }, new[] { knee + 0.07f, 0.056f, 0.066f, back }, new[] { knee + 0.2f, front ? 0.066f : 0.085f, front ? 0.08f : 0.11f, back * 0.7f }, new[] { -0.08f, front ? 0.095f : 0.12f, front ? 0.13f : 0.21f, 0 }, new[] { 0.1f, front ? 0.1f : 0.12f, front ? 0.16f : 0.24f, 0 }, new[] { 0.22f, 0.02f, 0.05f, 0 } }, 10, Leg, (p, c) => Shade(p + Vector3.up, c), "Бедро");
-                Skin(knees[i], coat, new[] { new[] { down + 0.085f, 0.046f, 0.05f, 0.02f }, new[] { down + 0.16f, 0.034f, 0.04f, 0 }, new[] { -0.16f, 0.033f, 0.042f, 0 }, new[] { -0.03f, 0.05f, 0.06f, 0 }, new[] { 0.04f, 0.048f, 0.055f, 0 } }, 9, Leg, (p, c) => { c = Color.Lerp(c, Shapes.Hex(sock).linear, 0.85f * Mathf.InverseLerp(-0.05f, -0.2f, p.y)); c.a = 0; return c; }, "Голень");
-                var hoof = new Sculpt(Kind.Plain, 16); hoof.Round(Sculpt.At(0, down, 0.03f), "#3A2E26", 10, new Vector2(0.078f, 0), new Vector2(0.056f, 0.09f), new Vector2(0, 0.09f)); hoof.Put("Копыто", knees[i]);
-            }
+            bridle.Put("Уздечка", head);
             var tack = new Sculpt(Kind.Leather, 17); var cloth = new Sculpt(Kind.Cloth, 18);
-            void Belt(float z, float half, float wide, float tall, float y, string hex) => tack.Net(Matrix4x4.identity, hex, 2, 20, true, (r, k) => { float a = k * Mathf.PI / 10; return new Vector3(Mathf.Cos(a) * (wide + 0.015f), y + Mathf.Sin(a) * (tall + 0.015f), z + (r - 1) * half); });
+            void Belt(float z, float half, string hex) => Around(tack, "belt" + z, new Vector3(0, 1.11f, z), Vector3.forward, half, hex, Vector3.zero);
+            // The blanket and the saddle lie on the back as it is, from side to side.
+            Vector3 Over(string name, float z, float a, float above) { const int n = 36; var far = Ring(name + z.ToString("0.00"), new Vector3(0, 1.11f, z), Vector3.forward, n, 0.04f); float k = a / (2 * Mathf.PI) * n; int i = Mathf.FloorToInt(k); float reach = Mathf.Lerp(far[((i % n) + n) % n], far[(((i + 1) % n) + n) % n], k - i) + above; return new Vector3(Mathf.Cos(a) * reach, 1.11f + Mathf.Sin(a) * reach, z); }
             if (saddle)
             {
-                cloth.Net(Matrix4x4.identity, new[] { "#9A3B32", "#4E6E8C", "#8C6A3A" }[look % 3], 6, 10, false, (r, k) => { float a = Mathf.Lerp(-0.15f, Mathf.PI + 0.15f, k / 10f); return new Vector3(-Mathf.Cos(a) * 0.305f, 1.11f + Mathf.Sin(a) * 0.335f, -0.32f + r * 0.11f); }); Belt(0.08f, 0.035f, 0.285f, 0.325f, 1.11f, "#4A2F1E");
-                tack.Net(Matrix4x4.identity, "#6B4023", 6, 10, false, (r, k) => { float a = Mathf.Lerp(0.5f, Mathf.PI - 0.5f, k / 10f), u = r / 6f; return new Vector3(-Mathf.Cos(a) * 0.32f, 1.12f + Mathf.Sin(a) * 0.37f + 0.13f * Mathf.Pow(Mathf.Abs(u - 0.45f) * 1.9f, 3), -0.24f + u * 0.5f); }); tack.Post(Sculpt.At(0, 1.6f, 0.2f), 0.025f, 0.13f, "#4A2F1E"); foreach (int s in new[] { -1, 1 }) tack.Box(Sculpt.At(s * 0.33f, 0.98f, 0.02f), new Vector3(0.02f, 0.5f, 0.06f), "#4A2F1E");
+                cloth.Net(Matrix4x4.identity, new[] { "#9A3B32", "#4E6E8C", "#8C6A3A" }[look % 3], 8, 18, false, (r, k) => Over("back", -0.34f + r * 0.08f, Mathf.Lerp(-0.15f, Mathf.PI + 0.15f, k / 18f), 0.014f)); Belt(0.08f, 0.035f, "#4A2F1E");
+                tack.Net(Matrix4x4.identity, "#6B4023", 8, 14, false, (r, k) => { float a = Mathf.Lerp(0.45f, Mathf.PI - 0.45f, k / 14f), u = r / 8f; return Over("back", -0.26f + u * 0.48f, a, 0.03f + 0.09f * Mathf.Pow(Mathf.Abs(u - 0.45f) * 1.9f, 3) * Mathf.Sin(a)); }); tack.Post(Sculpt.At(0, 1.525f, 0.17f), 0.025f, 0.12f, "#4A2F1E"); foreach (int s in new[] { -1, 1 }) tack.Box(Sculpt.At(s * 0.33f, 0.98f, 0.02f), new Vector3(0.02f, 0.5f, 0.06f), "#4A2F1E");
             }
             if (harness)
             {
-                Belt(0.1f, 0.03f, 0.28f, 0.325f, 1.11f, "#3A2418"); Belt(-0.5f, 0.025f, 0.285f, 0.325f, 1.18f, "#3A2418"); foreach (int s in new[] { -1, 1 }) tack.Box(Sculpt.At(s * 0.3f, 1.12f, -0.1f), new Vector3(0.018f, 0.04f, 1.2f), "#3A2418", 0, 0);
+                Belt(0.1f, 0.03f, "#3A2418"); Belt(-0.5f, 0.025f, "#3A2418"); foreach (int s in new[] { -1, 1 }) tack.Box(Sculpt.At(s * 0.3f, 1.12f, -0.1f), new Vector3(0.018f, 0.04f, 1.2f), "#3A2418", 0, 0);
                 tack.Net(Matrix4x4.Translate(new Vector3(0, 1.2f, 0.58f)) * Matrix4x4.Rotate(Quaternion.Euler(-28, 0, 0)), "#5B3823", 14, 7, true, (r, k) => { float a = r / 14f * 2 * Mathf.PI, q = k / 7f * 2 * Mathf.PI, w = 1 + 0.15f * Mathf.Cos(q); return new Vector3(Mathf.Sin(a) * 0.22f * w, Mathf.Cos(a) * 0.35f * w, 0.055f * Mathf.Sin(q)); });
             }
             if (!tack.Empty) tack.Put("Упряжь", body); if (!cloth.Empty) cloth.Put("Попона", body);
         }
-        static Vector3 Leg(float[] q, float a) => new Vector3(-Mathf.Cos(a) * q[1], q[0], Mathf.Sin(a) * q[2] + q[3]);
 
         /// <summary>gone is the way in metres, going from 0 standing to 1 walking.</summary>
         public void Move(float gone, float going)
@@ -65,7 +51,7 @@ namespace Westward
             for (int i = 0; i < 4; i++)
             {
                 float p = Mathf.Repeat(u + late[i], 1), swing = p < 0.62f ? Mathf.Lerp(-21, 21, p / 0.62f) : Mathf.Lerp(21, -21, Mathf.SmoothStep(0, 1, (p - 0.62f) / 0.38f)), fold = p < 0.62f ? 0 : Mathf.Sin((p - 0.62f) / 0.38f * Mathf.PI) * 48;
-                hips[i].localRotation = Quaternion.Euler((swing - (i < 2 ? fold * 0.25f : -fold * 0.1f)) * going, 0, 0); knees[i].localRotation = Quaternion.Euler(fold * going, 0, 0);
+                hips[i].localRotation = Quaternion.Euler((swing - (i < 2 ? fold * 0.25f : -fold * 0.1f)) * going, 0, 0); knees[i].localRotation = Quaternion.Euler(fold * going, 0, 0); feet[i].localRotation = Quaternion.Euler((fold * 0.7f - Mathf.Max(0, -swing) * 0.5f) * going, 0, 0);
             }
             body.localPosition = Vector3.up * (Mathf.Abs(Mathf.Sin(u * 2 * Mathf.PI)) * 0.025f - 0.02f) * going;
             float graze = Mathf.SmoothStep(0, 1, Mathf.Sin(t * 0.23f) * 2 - 0.6f) * (1 - going); neck.localRotation = Quaternion.Euler(6 + Mathf.Sin(u * 4 * Mathf.PI) * 3.5f * going + graze * 40 + Mathf.Sin(t * 0.7f) * 2, Mathf.Sin(t * 0.31f) * 9 * (1 - going), 0);

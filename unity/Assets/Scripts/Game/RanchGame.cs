@@ -56,7 +56,7 @@ namespace Westward
             walkers[1].StartResting(yard.Rests.Find(r => r.Kind == Rest.Way.Lie)); walkers[2].StartResting(yard.Rests[0]);
             foreach (var (id, part) in yard.Broken) part.Place.Title = ranch.RepairOf(id).name;
             town = Town.Build(ranch.Market, looks, ranch.Owner, new System.Random(4)); var all = new List<Place>(yard.Places); all.AddRange(town.Places);
-            Hud.Build(ranch, all, () => Visit(false), EndDay, by => Eye.Turn += by, Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan, () => { if (Hud.Cooking) Close(); else Kitchen(false); });
+            Hud.Build(ranch, all, () => Visit(false), EndDay, by => Eye.Turn += by, Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan, () => { if (Hud.Cooking) Close(); else Larder(); });
             flag = Shapes.Ring(yard.transform, Vector3.zero, 0.3f, "#FFD66B"); flag.SetActive(false);
             Hud.Say("Drag the ground to look around. Hold Option: everything you can use lights up");
             Choose(ranch.Owner);
@@ -220,16 +220,11 @@ namespace Westward
             foreach (var p in yard.Places)
                 if (p.GetComponent<TreeSpot>() is TreeSpot t && t) { var w = ranch.Numbers.Plants[t.Number]; p.Title = t.IsStone ? t.By != null ? t.By + " is on it" : $"{name} will quarry it: +{w.give} stone, {w.hours} h" : t.IsHerb ? t.By != null ? t.By + " is on it" : $"{name} will pick it: +{w.give} {w.name.ToLower()}" : t.By != null ? t.By + " is on it" : $"{name} will cut it: +{w.give} wood{(w.hours > 0 ? $", {w.hours} h" : "")}"; }
             yard.ShowWell(ranch.WellGrowing ? 1 + ranch.Numbers.WellDays - ranch.WellDaysLeft : 0, ranch.WellBuilt);
-            if (open) Show(open); else if (Hud.Cooking) Kitchen(false);
+            if (open) Show(open); else if (Hud.Cooking) Larder();
         }
 
-        /// <summary>The window of the kitchen, opened by a press on the food. Before a hungry evening it opens by itself once, but never cooks by itself.</summary>
-        void Kitchen(bool evening)
-        {
-            if (night) return; if (open) Close();
-            Hud.ShowCook(ranch, evening, (ware, n) => { if (ware == null) foreach (var w in ranch.ToCook) ranch.Cook(w, ranch.Owned(w.item)); else ranch.Cook(ware, n); Redraw(); });
-        }
-        int reminded;
+        /// <summary>A press on the food only shows how long it lasts. Supper is cooked from the stores by itself.</summary>
+        void Larder() { if (night) return; if (open) Close(); Hud.ShowFood(ranch); }
 
         void Open(Place p)
         {
@@ -368,7 +363,7 @@ namespace Westward
             if (haul.Find != null) yard.ShowFind(haul.Find.id);
         }
 
-        void EndDay() { if (night) return; if (ranch.ForgotToCook && reminded != ranch.Day) { reminded = ranch.Day; Kitchen(true); return; } StartCoroutine(NightFalls()); }
+        void EndDay() { if (night) return; StartCoroutine(NightFalls()); }
 
         /// <summary>The sun sets, the lamp burns under the stars, the sun comes up: about five seconds, a press of the mouse makes it quick.</summary>
         IEnumerator NightFalls()

@@ -52,7 +52,7 @@ namespace Westward
                 {
                     foreach (var r in things)
                     {
-                        if (!r || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                        if (!r || !r.enabled || !r.gameObject.activeInHierarchy || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) continue;
                         var m = r.sharedMaterial; int k = MaskOf(m); if (k >= 0) cmd.DrawRenderer(r, m, 0, k);
                     }
                     foreach (var g in ghosts) if (g) cmd.DrawMesh(g.Shape, g.transform.localToWorldMatrix, line, 0, 0);

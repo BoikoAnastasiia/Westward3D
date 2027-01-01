@@ -169,6 +169,7 @@ namespace Westward
         public static void Lawn(Transform parent, System.Func<float, float, bool> clear) => Lawn(parent, clear, Land.Grass, Land.Height, -72, -76, 10, 10, new Rect(-30, -28, 58, 56), 2300, 900);
         public static void Lawn(Transform parent, System.Func<float, float, bool> clear, System.Func<float, float, float> grass, System.Func<float, float, float> height, float west, float south, int wide, int deep, Rect close, int many, int few)
         {
+            var meadow = parent.gameObject.AddComponent<Meadow>();
             const float size = 12; var rnd = new System.Random(77); float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
             Color L(string hex) => Shapes.Hex(hex).linear;
             Color[] foot = { L("#5F6632"), L("#7C6E3C") }, top = { L("#8F9A4A"), L("#A6A552"), L("#7F8F45") }, straw = { L("#CDB36C"), L("#BFA257") };
@@ -193,9 +194,12 @@ namespace Westward
                     }
                 }
                 if (v.Count == 0) continue;
-                var mesh = new Mesh { name = "Трава", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
-                mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetColors(c); mesh.SetUVs(0, u); mesh.SetTriangles(t, 0); mesh.RecalculateBounds(); mesh.UploadMeshData(true);
-                Shapes.Put("Трава", parent, mesh, Kind.Leaf).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                Mesh Done(string name, List<Vector3> v1, List<Vector3> n1, List<Color> c1, List<Vector2> u1, List<int> t1) { var mesh = new Mesh { name = name, indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; mesh.SetVertices(v1); mesh.SetNormals(n1); mesh.SetColors(c1); mesh.SetUVs(0, u1); mesh.SetTriangles(t1, 0); mesh.RecalculateBounds(); mesh.UploadMeshData(true); return mesh; }
+                // The same meadow for a far eye: half of the blades, each a single wider triangle, so it covers the ground as before.
+                var v2 = new List<Vector3>(); var n2 = new List<Vector3>(); var c2 = new List<Color>(); var u2 = new List<Vector2>(); var t2 = new List<int>();
+                for (int b = 0; b + 4 < v.Count; b += 5) { if (b / 5 % 9 % 2 == 1) continue; var middle = (v[b] + v[b + 1]) / 2; int k = v2.Count; for (int e = 0; e < 2; e++) { v2.Add(middle + (v[b + e] - middle) * 2.7f); n2.Add(n[b]); c2.Add(Color.Lerp(c[b], c[b + 2], 0.35f)); u2.Add(u[b]); } v2.Add(v[b + 4]); n2.Add(n[b]); c2.Add(c[b + 4]); u2.Add(u[b]); t2.Add(k); t2.Add(k + 2); t2.Add(k + 1); }
+                var close1 = Shapes.Put("Трава", parent, Done("Трава", v, n, c, u, t), Kind.Leaf).GetComponent<Renderer>(); var far1 = Shapes.Put("Трава вдали", parent, Done("Трава вдали", v2, n2, c2, u2, t2), Kind.Leaf).GetComponent<Renderer>(); close1.shadowCastingMode = far1.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                meadow.Add(close1, far1);
             }
         }
 
@@ -208,6 +212,18 @@ namespace Westward
                 s.Leaf(root, root + new Vector3(Mathf.Cos(a) * lean * size, h, Mathf.Sin(a) * lean * size), 0.034f * size, 0.008f, Vector3.up + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.3f,
                     dry ? "#8A7A40" : "#6B7336", dry ? s.Pick("#D0B66C", "#C2A75A") : s.Pick("#A3A14E", "#8E9446", "#B5AB58"), 0, 0.9f, 0.3f);
             }
+        }
+    }
+
+    /// <summary>Near the eye the grass is drawn blade by blade, far away in its simple shape.</summary>
+    public class Meadow : MonoBehaviour
+    {
+        readonly List<(Renderer near, Renderer far)> squares = new List<(Renderer, Renderer)>(); Transform eye; const float Near = 21;
+        public void Add(Renderer near, Renderer far) { far.enabled = false; squares.Add((near, far)); }
+        void Update()
+        {
+            if (!eye) { if (!Camera.main) return; eye = Camera.main.transform; }
+            foreach (var (near, far) in squares) { float away = near.bounds.SqrDistance(eye.position); bool close = away < (near.enabled ? Near * Near * 1.1f : Near * Near); if (near.enabled != close) { near.enabled = close; far.enabled = !close; } }
         }
     }
 }
