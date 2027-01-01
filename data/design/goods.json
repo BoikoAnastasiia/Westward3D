@@ -12,6 +12,11 @@
   "uneven_prices"
  ],
  "priced": {
+  "dust": 80,
+  "nugget": 1955,
+  "candles": 24,
+  "wreath": 45,
+  "quilt": 391,
   "food": 50,
   "water": 0,
   "berries": 34,

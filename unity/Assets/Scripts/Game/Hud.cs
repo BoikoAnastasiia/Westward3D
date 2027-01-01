@@ -24,15 +24,18 @@ namespace Westward
         readonly Dictionary<Place, Label> labels = new Dictionary<Place, Label>();
 
         static readonly Dictionary<string, string> Names = new Dictionary<string, string>
-            { ["food"] = "Food", ["meat"] = "Meat", ["water"] = "Water", ["wood"] = "Wood", ["board"] = "Boards", ["nails"] = "Nails", ["clay"] = "Clay", ["stone"] = "Stone", ["hide"] = "Hides", ["find"] = "Decoration", ["yarrow"] = "Yarrow", ["herbs"] = "Mint", ["jimsonweed"] = "Jimsonweed" };
+            { ["food"] = "Food", ["meat"] = "Meat", ["water"] = "Water", ["wood"] = "Wood", ["board"] = "Planks", ["nails"] = "Nails", ["clay"] = "Clay", ["stone"] = "Stone", ["hide"] = "Hides", ["find"] = "Decoration", ["yarrow"] = "Yarrow", ["herbs"] = "Mint", ["jimsonweed"] = "Jimsonweed", ["dust"] = "Gold dust", ["nugget"] = "Gold nugget" };
 
         static IEnumerable<(string icon, int n)> Parts(Goods g) =>
-            new[] { ("food", g.food), ("water", g.water), ("wood", g.wood), ("board", g.board), ("nails", g.nails), ("clay", g.clay), ("stone", g.stone), ("hide", g.hide), ("yarrow", g.yarrow), ("herbs", g.herbs), ("jimsonweed", g.jimsonweed) };
+            new[] { ("food", g.food), ("water", g.water), ("wood", g.wood), ("board", g.board), ("nails", g.nails), ("clay", g.clay), ("stone", g.stone), ("hide", g.hide), ("yarrow", g.yarrow), ("herbs", g.herbs), ("jimsonweed", g.jimsonweed), ("dust", g.dust), ("nugget", g.nugget) };
 
         static Icon Picture(string item) => new Icon(item);
 
+        static FontAsset poster; static readonly HashSet<string> Posters = new HashSet<string> { "title", "day", "name", "end", "tab", "go", "label", "stock-number", "deal-name", "guest-name", "cook-name", "cook-sum", "cook-every" };
+
         static T Put<T>(VisualElement parent, T e, string classes) where T : VisualElement
         {
+            if (poster) foreach (var c in classes.Split(' ')) if (Posters.Contains(c)) { e.style.unityFontDefinition = FontDefinition.FromSDFFont(poster); break; }
             foreach (var c in classes.Split(' ')) if (c != "") e.AddToClassList(c);
             parent.Add(e);
             return e;
@@ -53,7 +56,7 @@ namespace Westward
             foreach (var c in e.Children()) Untouchable(c);
         }
 
-        public void Build(RanchDay ranch, List<Place> places, Action home, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit, Action showAll, Action plan)
+        public void Build(RanchDay ranch, List<Place> places, Action home, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit, Action showAll, Action plan, Action kitchen)
         {
             this.fit = fit;
             root = GetComponent<UIDocument>().rootVisualElement;
@@ -64,6 +67,9 @@ namespace Westward
             // All letters at once. Broken letters came from the advanced text generator, see .root in Ranch.uss.
             if (font) font.TryAddCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;!?+−-–—%“”‘’'\"()/·×$&");
             if (font) root.style.unityFontDefinition = FontDefinition.FromSDFFont(font);
+            // The names of windows, the buttons and the day are in a heavy Clarendon, the letters of old posters.
+            poster = FontAsset.CreateFontAsset("Superclarendon", "Bold") ?? FontAsset.CreateFontAsset("Rockwell", "Bold");
+            if (poster) poster.TryAddCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;!?+−-–—%“”‘’'\"()/·×$&");
             foreach (var p in places) labels[p] = Put(root, new Label(p.Title), "label");
             dusk = Put(root, new VisualElement(), "dusk");
 
@@ -71,10 +77,11 @@ namespace Westward
             day = Put(strip, new Label(), "day");
             foreach (var (icon, _) in Parts(new Goods()))
             {
+                if (icon == "dust" || icon == "nugget") continue; // gold is counted in the bank
                 var one = Row(strip, "stock");
                 one.Add(new Icon(icon));
                 Put(one, new Label(Names[icon]), "stock-name");
-                stock[icon] = Put(one, new Label(), "stock-number"); one.name = "stock-" + icon;
+                stock[icon] = Put(one, new Label(), "stock-number"); one.name = "stock-" + icon; if (icon == "food") { one.AddToClassList("stock-press"); one.RegisterCallback<ClickEvent>(_ => kitchen()); }
             }
             var purse = Row(strip, "purse"); purse.Add(new Icon("money")); money = Put(purse, new Label(), "stock-number"); purse.name = "stock-money";
             news = Put(root, new VisualElement(), "news");
@@ -148,6 +155,7 @@ namespace Westward
             day.text = "Day " + r.Day; money.text = Money(r.Cents);
             foreach (var (icon, n) in Parts(r.Stock))
             {
+                if (!stock.ContainsKey(icon)) continue;
                 stock[icon].text = n.ToString();
                 // Herbs take their place in the strip when the first bunch is picked.
                 if (icon == "yarrow" || icon == "herbs" || icon == "jimsonweed") stock[icon].parent.style.display = n > 0 ? DisplayStyle.Flex : DisplayStyle.None;
@@ -239,6 +247,7 @@ namespace Westward
                 label.EnableInClassList("label-hot", place == hot);
             }
             if (anchor) PlacePanel(cam);
+            else if (cooking && panel.layout.width > 0) { panel.style.visibility = Visibility.Visible; panel.style.left = Mathf.Max(10, (root.layout.width - panel.layout.width) / 2); panel.style.top = 54; }
         }
 
         /// <summary>The window hangs over its place and never leaves the screen.</summary>
@@ -269,20 +278,38 @@ namespace Westward
             if (e is Button) { using var go = NavigationSubmitEvent.GetPooled(); go.target = e; e.SendEvent(go); } else { using var click = ClickEvent.GetPooled(); click.target = e; e.SendEvent(click); }
         }
 
-        public void ClosePanel() { panel.style.display = DisplayStyle.None; anchor = null; }
+        public void ClosePanel() { panel.style.display = DisplayStyle.None; anchor = null; cooking = false; }
 
         /// <summary>Time is shown by an hourglass: days of a building or hours of a man.</summary>
         void OpenPanel(Place place, string title, string note, int days = 0, int hours = 0)
         {
             if (anchor != place) panel.style.visibility = Visibility.Hidden;
-            anchor = place;
-            panel.Clear(); panel.RemoveFromClassList("shop"); panel.RemoveFromClassList("armory");
+            anchor = place; cooking = false;
+            panel.Clear(); panel.RemoveFromClassList("kitchen"); panel.RemoveFromClassList("shop"); panel.RemoveFromClassList("armory");
             panel.style.display = DisplayStyle.Flex;
             var row = Row(panel, "head");
             Put(row, new Label(title), "title");
             if (note != "") Put(row, new Label(note), "soft");
             if (days + hours == 0) return;
             var time = Row(row, "time"); time.Add(new Icon("hourglass")); Put(time, new Label(days > 0 ? Days(days) : hours + " h"), "soft");
+        }
+
+        bool cooking; public bool Cooking => cooking;
+
+        /// <summary>The kitchen: what lies on the ranch turns into food only by hand, one press for one thing, for all of a kind or for everything.</summary>
+        public void ShowCook(RanchDay r, bool evening, Action<Ware, int> cook)
+        {
+            bool was = cooking; OpenPanel(null, "Kitchen", ""); cooking = true; panel.AddToClassList("kitchen"); if (was) panel.style.visibility = Visibility.Visible;
+            int people = r.People.Count, days = r.Stock.food / people; var all = r.ToCook;
+            Put(panel, new Label(r.Stock.food < people ? $"Food for {r.Stock.food} of {people} people tonight" : $"Food for {Days(days)}, {people} people"), r.Stock.food < people ? "cook-sum low" : "cook-sum");
+            if (evening && all.Count > 0) Put(panel, new Label("Cook something or press End day again"), "soft cook-note");
+            if (all.Count == 0) { Put(panel, new Label("Nothing to cook. Meat becomes food at once, vegetables are on the market"), "soft cook-note"); return; }
+            foreach (var w in all)
+            {
+                var ware = w; int own = r.Owned(w.item); var row = Row(panel, "cook-row"); row.Add(Picture(w.item)); var text = Put(row, new VisualElement(), "cook-text"); Put(text, new Label(w.name + " × " + own), "cook-name"); Put(text, new Label($"one sells for {Money(r.PriceToSell(w))}"), "soft");
+                Click(row, "Cook 1   +" + w.portions, "cook-one", () => cook(ware, 1)).name = "cook-" + w.item; if (own > 1) Click(row, "All   +" + w.portions * own, "cook-all", () => cook(ware, own)).name = "cook-all-" + w.item;
+            }
+            if (all.Count > 1) Click(panel, "Cook everything   +" + all.Sum(w => w.portions * r.Owned(w.item)), "cook-every", () => cook(null, 0)).name = "cook-every";
         }
 
         public void AskWho(RanchDay r, Place place, Action<Person, Job> send)
@@ -347,10 +374,10 @@ namespace Westward
         /// <summary>One shop: a table of goods with two tabs. A press takes a thing, below are its number and one button. Before a sale it asks once more.</summary>
         public void ShowShop(RanchDay r, Place place, Action<Ware, int> trade, Action<Person, Person> hire = null)
         {
-            if (counter != place || anchor != place) { sells = hires = false; guest = null; picked = null; many = 1; counter = place; }
+            if (counter != place || anchor != place) { sells = place.Shop.buys_only; hires = false; guest = null; picked = null; many = 1; counter = place; }
             OpenPanel(place, place.Shop.name, place.Shop.note); panel.AddToClassList("shop");
             void Again() => ShowShop(r, place, trade, hire);
-            var tabs = Row(panel, "tabs"); foreach (var (text, name, on) in new[] { ("Buy", "tab-buy", false), ("Sell", "tab-sell", true) }) Click(tabs, text, !hires && sells == on ? "tab tab-on" : "tab", () => { hires = false; sells = on; picked = null; many = 1; Again(); }).name = name;
+            var tabs = Row(panel, "tabs"); foreach (var (text, name, on) in new[] { ("Buy", "tab-buy", false), ("Sell", "tab-sell", true) }) if (on || !place.Shop.buys_only) Click(tabs, text, !hires && sells == on ? "tab tab-on" : "tab", () => { hires = false; sells = on; picked = null; many = 1; Again(); }).name = name;
             if (hire != null) Click(tabs, "Hire", hires ? "tab tab-on" : "tab", () => { hires = true; picked = null; Again(); }).name = "tab-hire";
             if (hires) { ShowHire(r, hire, Again); return; }
             // To buy: all that is on the shelves here. To sell: all that lies on the ranch, what this shop does not take is pale.

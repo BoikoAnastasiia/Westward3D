@@ -17,6 +17,9 @@ namespace Westward
         readonly List<float> waits = new List<float>();
         readonly List<Light> lamps = new List<Light>();
         System.Random rnd;
+        readonly List<Vector3> blooms = new List<Vector3>();
+        public Wings Wings { get; private set; }
+        public Cats Cats { get; private set; }
         readonly List<Transform> swings = new List<Transform>();
         Transform bell; float puff; int smoke;
         /// <summary>Only those who cook, forge or burn bricks have a smoking chimney.</summary>
@@ -32,8 +35,8 @@ namespace Westward
         /// <summary>The church in the middle, the houses around the square, all of them look at the market. Not a ruler line: some are turned a little more.</summary>
         static readonly (string id, Vector3 at, float turn)[] sites =
         {
-            ("mason", new Vector3(-17.2f, 0, 7.6f), -12), ("smith", new Vector3(-8.6f, 0, 9.2f), -5), ("bank", new Vector3(8.6f, 0, 9.8f), 4), ("saloon", new Vector3(18.3f, 0, 7.8f), 12),
-            ("carpenter", new Vector3(-18.6f, 0, -0.8f), -50), ("tanner", new Vector3(-17.6f, 0, -10.6f), -62), ("grocery", new Vector3(20.2f, 0, -1.6f), 46), ("chemist", new Vector3(18.4f, 0, -9.8f), 48), ("guns", new Vector3(19.2f, 0, -17.8f), 62)
+            ("mason", new Vector3(-20.9f, 0, 7.4f), -14), ("smith", new Vector3(-10.3f, 0, 9.4f), -5), ("bank", new Vector3(10.3f, 0, 9.9f), 4), ("saloon", new Vector3(22.2f, 0, 7.6f), 13),
+            ("carpenter", new Vector3(-23.4f, 0, -3), -50), ("tanner", new Vector3(-21, 0, -15.2f), -62), ("grocery", new Vector3(24.8f, 0, -2.6f), 46), ("chemist", new Vector3(23, 0, -12.8f), 50), ("guns", new Vector3(22.6f, 0, -22.6f), 62)
         };
         /// <summary>A trodden path from every door to the road.</summary>
         static readonly (Vector3 a, Vector3 b)[] walks = Walks();
@@ -65,7 +68,8 @@ namespace Westward
         {
             var g = new GameObject("Campo"); g.transform.position = At; var t = g.AddComponent<Town>(); t.rnd = rnd;
             Land.Ground("Земля города", g.transform, -120, 120, -90, 130, 1, (x, z) => (High(x, z), new Vector4(ToStreet(x, z), 60, Bare(x, z), Green(x, z))));
-            t.Houses(market); t.Behind(); t.Backyards(); t.Around(); t.Alive(); t.Folk(looks, owner); t.Traffic(looks);
+            t.Houses(market); t.Behind(market.shops.Find(s => s.id == "church")); t.Backyards(); t.Around(); t.Alive(); t.Folk(looks, owner); t.Traffic(looks);
+            t.Wings = Wings.Make(g.transform, t.Places.ConvertAll(p => p.transform), t.blooms, new Vector3(0, 0, -4), High, p => t.paths.Free(p), 47, 4); t.Cats = Cats.Make(g.transform, t.Wings.Roofs, t.paths, t.Wings, 12);
             g.SetActive(false);
             return t;
         }
@@ -73,7 +77,7 @@ namespace Westward
         void Houses(Market goods)
         {
             foreach (var shop in goods.shops)
-                if (shop.id == "market") Stalls(shop, Town.market); else { var (_, at, turn) = System.Array.Find(sites, s => s.id == shop.id); House(shop, at, turn); }
+                if (shop.id == "market") Stalls(shop, Town.market); else if (shop.id != "church") { var (_, at, turn) = System.Array.Find(sites, s => s.id == shop.id); House(shop, at, turn); }
         }
 
         /// <summary>A painted board, see source/signs.swift.</summary>
@@ -150,7 +154,7 @@ namespace Westward
                     for (int i = 0; i < 3; i++)
                     {
                         float x = -e + 1.1f + i * 2.2f; foreach (int s in new[] { -1, 1 }) { wood.Post(Sculpt.At(x + s * 0.75f, 0.95f, f - 0.3f), 0.05f, 1.9f, "#7A5A3C"); wood.Post(Sculpt.At(x, 1 + s * 0.8f, f - 0.3f, 0, 0, 90), 0.045f, 1.7f, "#8A6238"); }
-                        string c = new[] { "#9C6B40", "#C79A66", "#6E4A30" }[i]; cloth.Net(Sculpt.At(x, 1, f - 0.3f), c, 8, 8, false, (r, k) => { float y = r / 4f - 1, q = k / 4f - 1, wide = 0.42f + 0.2f * Mathf.Abs(Mathf.Sin(y * 3.1f)); return new Vector3(-q * wide, y * 0.68f + q * q * y * 0.12f, 0.03f * Mathf.Sin(q * 5 + y * 3)); });
+                        Hide(cloth, wood, Sculpt.At(x, 1, f - 0.3f, 0, i * 3 - 3), i);
                     }
                     break;
                 case "chemist":
@@ -174,6 +178,23 @@ namespace Westward
             foreach (var (s, name) in new[] { (wood, "Товар"), (metal, "Железо"), (stone, "Камни"), (cloth, "Ткань"), (leaf, "Травы"), (white, "Мрамор"), (brick, "Кирпичи"), (glow, "Огонь") }) if (!s.Empty) s.Put(name, g);
         }
 
+        /// <summary>A whole hide on its frame: a neck above, four legs at the corners. It is thick, bulges in the middle, its edges are pulled by cords.</summary>
+        static void Hide(Sculpt skin, Sculpt cord, Matrix4x4 m, int look)
+        {
+            var (back, edge) = new[] { ("#7A4A2A", "#C79A6E"), ("#B98A58", "#E6CFA4"), ("#4E3324", "#A67C58") }[look % 3]; Color dark = Shapes.Hex(back).linear, light = Shapes.Hex(edge).linear; float own = look * 2.7f;
+            // Half of the width from the tail (-1) to the neck (1).
+            (float y, float w)[] line = { (-1, 0.03f), (-0.97f, 0.1f), (-0.9f, 0.2f), (-0.86f, 0.5f), (-0.76f, 0.56f), (-0.66f, 0.47f), (-0.5f, 0.4f), (-0.2f, 0.39f), (0.15f, 0.38f), (0.4f, 0.41f), (0.54f, 0.5f), (0.66f, 0.56f), (0.76f, 0.46f), (0.81f, 0.24f), (0.92f, 0.17f), (1, 0.11f), (1.03f, 0.02f) };
+            float Front(float q, float y) => -0.1f * (1 - q * q) * (1 - y * y) - 0.018f * Mathf.Sin(q * 9 + own) * Mathf.Abs(q) + 0.03f * q * q * Mathf.Sin(y * 8 + own);
+            skin.Net(m, back, line.Length - 1, 22, true, (r, k) =>
+            {
+                var (y, w) = line[r]; float a = k / 22f * Mathf.PI * 2, c = Mathf.Cos(a), q = Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 0.75f); w *= 1 + 0.05f * Mathf.Sin(y * 17 + q * 2 + own);
+                return new Vector3(q * w, y * 0.69f, Front(q * w / 0.56f, y) - Mathf.Sin(a) * 0.022f);
+            }, (p, c) => { float q = Mathf.Abs(p.x) / 0.5f, n = Mathf.PerlinNoise(p.x * 9 + own, p.y * 7 + 5); var t = Color.Lerp(dark, light, Mathf.Clamp01(q * q * 1.1f + n * 0.35f - 0.1f)); t.a = c.a; return t; });
+            // Cords to the frame.
+            foreach (var (x, y, tx, ty) in new[] { (0.5f, 0.45f, 0.74f, 0.52f), (0.52f, 0.52f, 0.6f, 0.79f), (0.38f, 0.1f, 0.74f, 0.12f), (0.38f, -0.16f, 0.74f, -0.16f), (0.44f, -0.44f, 0.74f, -0.42f), (0.5f, -0.57f, 0.74f, -0.62f), (0.46f, -0.58f, 0.52f, -0.8f), (0.08f, 0.69f, 0.16f, 0.8f), (0.06f, -0.67f, 0.14f, -0.8f) })
+                foreach (int s in new[] { -1, 1 }) { Vector3 a = new Vector3(s * x, y, -0.01f), b = new Vector3(s * tx, ty, 0); cord.Box(m * Matrix4x4.TRS((a + b) / 2, Quaternion.LookRotation(b - a), Vector3.one), new Vector3(0.014f, 0.014f, (b - a).magnitude), "#D8C9A4", 0, 0); }
+        }
+
         const float Stall = 4.9f;
         /// <summary>The market: three stalls under striped awnings, every box with its own vegetables.</summary>
         void Stalls(Shop shop, Vector3 at)
@@ -190,13 +211,19 @@ namespace Westward
                 for (int k = 0; k < 3; k++)
                 {
                     var box = m * Sculpt.At((k - 1) * 1.04f, 0.9f, -0.2f, -14); foreach (int s in new[] { -1, 1 }) { wood.Box(box * Sculpt.At(s * 0.48f, 0, 0), new Vector3(0.04f, 0.22f, 1.2f), "#B58A56"); wood.Box(box * Sculpt.At(0, 0, s * 0.6f), new Vector3(0.98f, 0.22f, 0.04f), "#B58A56"); }
-                    var (c, r) = heaps[n * 3 + k]; int many = r > 0.15f ? 9 : r > 0.09f ? 34 : 52;
-                    for (int i = 0; i < many; i++)
-                    {
-                        float px = food.R(-0.4f, 0.4f), pz = food.R(-0.5f, 0.5f), py = 0.04f + r * 0.6f + food.R(0, 0.12f) * (1 - Mathf.Abs(px)); var b = box * Sculpt.At(px, py, pz, food.R(0, 360), food.R(0, 360)); bool longer = c == "#DB6E22" || c == "#E2A63A";
-                        food.Round(b, c, 7, 1, false, null, 0, 360, new Vector2(0, -r * (longer ? 1.9f : 0.85f)), new Vector2(r * (longer ? 0.55f : 0.8f), -r * 0.5f), new Vector2(r * (longer ? 0.75f : 1), 0), new Vector2(r * 0.75f, r * 0.55f), new Vector2(0, r * (longer ? 1.4f : 0.85f)));
-                        if (c == "#DB6E22" || c == "#C23B2A" && i % 2 == 0) leaf.Leaf(b.MultiplyPoint3x4(new Vector3(0, r, 0)), b.MultiplyPoint3x4(new Vector3(0.05f, r + 0.12f, 0.03f)), 0.04f, 0.01f, Vector3.up, "#4F7A3A", "#7FA24E");
-                    }
+                    // A full box: a closed heap below and the vegetables lie on it side by side, none hangs in the air.
+                    var (c, r) = heaps[n * 3 + k]; bool longer = c == "#DB6E22" || c == "#E2A63A"; const float hw = 0.455f, hl = 0.575f; float Heap(float x1, float z1) => 0.02f + 0.13f * (1 - x1 * x1 / (hw * hw)) * (1 - z1 * z1 / (hl * hl));
+                    var under = "#" + ColorUtility.ToHtmlStringRGB(Shapes.Hex(c) * 0.55f); food.Net(box, under, 8, 8, false, (a, b) => { float x1 = (b / 4f - 1) * hw, z1 = (a / 4f - 1) * hl; return new Vector3(x1, Heap(x1, z1), z1); });
+                    float stepX = longer ? r * 1.7f : r * 1.85f, stepZ = longer ? r * 3 : r * 1.65f; int row = 0;
+                    for (float pz = -hl + (longer ? r * 1.5f : r); pz < hl - r * 0.8f; pz += stepZ, row++)
+                        for (float px = -hw + r + (row % 2) * stepX / 2; px < hw - r * 0.7f; px += stepX)
+                        {
+                            float x1 = px + food.R(-0.15f, 0.15f) * r, z1 = pz + food.R(-0.15f, 0.15f) * r, s1 = r * food.R(0.9f, 1.08f); string tone = food.R(0, 1) < 0.3f ? "#" + ColorUtility.ToHtmlStringRGB(Shapes.Hex(c) * 0.86f) : c;
+                            var b = box * Sculpt.At(x1, Heap(x1, z1) + r * 0.35f, z1, longer ? 90 : food.R(-25, 25), 0, longer ? food.R(-14, 14) : food.R(-25, 25));
+                            food.Round(b, tone, 9, 1, false, null, 0, 360, new Vector2(0, -s1 * (longer ? 1.9f : 0.85f)), new Vector2(s1 * (longer ? 0.5f : 0.75f), -s1 * 0.6f), new Vector2(s1 * (longer ? 0.72f : 1), 0), new Vector2(s1 * 0.75f, s1 * 0.6f), new Vector2(0, s1 * (longer ? 1.35f : 0.8f)));
+                            if (c == "#DB6E22" || c == "#C23B2A" && row % 2 == 0) leaf.Leaf(b.MultiplyPoint3x4(new Vector3(0, r, 0)), b.MultiplyPoint3x4(new Vector3(0.04f, r + 0.1f, -0.03f)), 0.04f, 0.01f, Vector3.up, "#4F7A3A", "#7FA24E");
+                            if (r > 0.15f) leaf.Box(b * Sculpt.At(0, s1 * 0.85f, 0, 12), new Vector3(0.035f, 0.09f, 0.035f), "#5E6B34", 0, 0);
+                        }
                 }
             }
             wood.Box(Sculpt.At(0, 3.3f, 0.62f), new Vector3(3.5f, 0.98f, 0.07f), "#8B6A48"); foreach (int s in new[] { -1, 1 }) wood.Box(Sculpt.At(s * 1.55f, 1.9f, 0.7f), new Vector3(0.1f, 3.9f, 0.1f), "#7A5A3C"); Painted("market", g, new Vector3(0, 3.3f, 0.575f), 3.4f);
@@ -219,12 +246,12 @@ namespace Westward
                 float x = R(-66, 66), z = R(-46, 54); if (Mathf.Abs(x) < 29 && z < 19 && z > -34 || ToStreet(x, z) < 4 || Bare(x, z) < 1 || Inside(x, z, 2.2f)) continue;
                 n++; int k = rnd.Next(10); var at = On(x, z); if (k < 4) Plants.Cottonwood(t, at, R(0.85f, 1.2f), n); else if (k < 6) Plants.Juniper(t, at, R(0.9f, 1.3f), n); else if (k < 8) Plants.Pine(t, at, R(0.8f, 1.05f), n); else Plants.Aspen(t, at, R(0.9f, 1.1f), n);
             }
-Plants.Cottonwood(t, On(-26.5f, -19), 1, 3); Plants.Cottonwood(t, On(27.5f, -24), 0.95f, 5); Plants.Juniper(t, On(-25.5f, 6.5f), 1, 2); Plants.Aspen(t, On(-3.9f, 23.5f), 0.95f, 7); Plants.Cottonwood(t, On(4.4f, 24), 0.95f, 8); Plants.Juniper(t, On(27.6f, 8.5f), 1.1f, 9); Plants.Aspen(t, On(-25.6f, -2.5f), 0.8f, 11);
+Plants.Cottonwood(t, On(-30, -22), 1, 3); Plants.Cottonwood(t, On(31.5f, -28), 0.95f, 5); Plants.Juniper(t, On(-28, 4.6f), 1, 2); Plants.Aspen(t, On(-3.9f, 23.5f), 0.95f, 7); Plants.Cottonwood(t, On(4.4f, 24), 0.95f, 8); Plants.Juniper(t, On(31.5f, 9.5f), 1.1f, 9); Plants.Aspen(t, On(-31.5f, -7.5f), 0.8f, 11);
             for (int i = 0, n = 0; i < 700 && n < 150; i++) { float x = R(-46, 46), z = R(-34, 36); if (Bare(x, z) < 0.6f || ToStreet(x, z) < 3 || Inside(x, z, 0.5f)) continue; n++; Plants.Bush(t, On(x, z), R(0.5f, 1.1f), i); }
             // The same grass as at home.
-            Plants.Lawn(t, (x, z) => ToStreet(x, z) > 2.5f && !Inside(x, z, 0.1f), (x, z) => Green(x, z) * Mathf.Clamp01(0.35f + Bare(x, z) * 0.4f) + 0.1f, High, -60, -48, 10, 9, new Rect(-37, -37, 62, 62), 2800, 1500);
+            Plants.Lawn(t, (x, z) => ToStreet(x, z) > 2.5f && !Inside(x, z, 0.1f), (x, z) => Green(x, z) * Mathf.Clamp01(0.35f + Bare(x, z) * 0.4f) + 0.1f, High, -60, -48, 10, 9, new Rect(-37, -37, 62, 62), 1900, 900);
             var tuft = new Sculpt(Kind.Leaf, 95); for (int i = 0; i < 5200; i++) { float x = R(-48, 48), z = R(-38, 42); if (Bare(x, z) < R(0, 1.6f) || ToStreet(x, z) < 2.6f || Inside(x, z, 0.1f)) continue; Plants.Grass(tuft, On(x, z), R(0.6f, 1.15f), 5, i % 3 == 0); } tuft.Put("Трава", t);
-            var bloom = new Sculpt(Kind.Sprig, 98); for (int i = 0; i < 46; i++) { float x = R(-36, 36), z = R(-26, 30); if (Bare(x, z) < 0.5f || Inside(x, z, 0.8f)) continue; var what = (Sprig)(8 + rnd.Next(5)); for (int k = 0; k < 5; k++) { float a = x + R(-0.7f, 0.7f), b = z + R(-0.7f, 0.7f); Plants.Flower(bloom, what, On(a, b), R(0.35f, 0.55f)); } } bloom.Put("Цветы", t);
+            var bloom = new Sculpt(Kind.Sprig, 98); for (int i = 0; i < 46; i++) { float x = R(-36, 36), z = R(-26, 30); if (Bare(x, z) < 0.5f || Inside(x, z, 0.8f)) continue; var what = (Sprig)(8 + rnd.Next(5)); for (int k = 0; k < 5; k++) { float a = x + R(-0.7f, 0.7f), b = z + R(-0.7f, 0.7f); Plants.Flower(bloom, what, On(a, b), R(0.35f, 0.55f)); blooms.Add(On(a, b)); } } bloom.Put("Цветы", t);
             // The well in the middle and rails for the horses.
             var stone = new Sculpt(Kind.Rubble, 96); var wood = new Sculpt(Kind.Wood, 97);
             for (int y = 0; y < 3; y++) for (int i = 0; i < 12; i++) stone.Box(Matrix4x4.Translate(well) * Matrix4x4.Rotate(Quaternion.Euler(0, i * 30 + y * 15, 0)) * Sculpt.At(0, 0.16f + y * 0.3f, 0.95f), new Vector3(0.52f, 0.29f, 0.34f), stone.Pick("#9A8F82", "#8F857A", "#A79C8E"), 0.03f);
@@ -268,9 +295,9 @@ Plants.Cottonwood(t, On(-26.5f, -19), 1, 3); Plants.Cottonwood(t, On(27.5f, -24)
             }
             // Cloth hangs from its upper edge, the wind takes the lower one.
             void Cloth(Vector3 at, Vector3 along, float wide, float tall, string hex, float point) => flags.Net(Matrix4x4.identity, hex, 5, 4, false, (r, k) => at + along * ((k / 4f - 0.5f) * wide * Mathf.Lerp(1, 1 - point, r / 5f)) + Vector3.down * (tall * r / 5f), (p, c) => { c.a = Mathf.Clamp01((at.y - p.y) / tall) * 0.55f; return c; });
-            Line(new Vector3(13.6f, 7.4f, 8.4f), new Vector3(1.6f, 3.9f, -5.3f), 1, 26, (p, along, i) => Cloth(p, along, 0.34f, 0.42f, paints[i % 3], 1));
-            foreach (float x in new[] { -28.2f, -22.4f }) rope.Box(Sculpt.At(x, 1.1f, -15.4f), new Vector3(0.1f, 2.2f, 0.1f), "#7A5A3C");
-            Line(new Vector3(-28.2f, 2.1f, -15.4f), new Vector3(-22.4f, 2.1f, -15.4f), 0.16f, 6, (p, along, i) => Cloth(p, along, i % 2 == 0 ? 0.8f : 0.55f, i % 3 == 0 ? 1.1f : 0.75f, new[] { "#E9E2D2", "#8C4A3A", "#DCD3C0", "#5E7486", "#E4DCC8", "#B99F6E" }[i], 0.05f));
+            Line(new Vector3(17.5f, 7.4f, 8.2f), new Vector3(1.6f, 3.9f, -5.3f), 1, 26, (p, along, i) => Cloth(p, along, 0.34f, 0.42f, paints[i % 3], 1));
+            foreach (var (x, z) in new[] { (14.7f, 17.2f), (19.2f, 18.6f) }) rope.Box(Sculpt.At(x, 1.1f, z), new Vector3(0.1f, 2.2f, 0.1f), "#7A5A3C");
+            Line(new Vector3(14.7f, 2.1f, 17.2f), new Vector3(19.2f, 2.1f, 18.6f), 0.14f, 5, (p, along, i) => Cloth(p, along, i % 2 == 0 ? 0.8f : 0.55f, i % 3 == 0 ? 1.1f : 0.75f, new[] { "#E9E2D2", "#8C4A3A", "#DCD3C0", "#5E7486", "#E4DCC8", "#B99F6E" }[i], 0.05f));
             flags.Put("Флажки и бельё", transform).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; rope.Put("Верёвки", transform);
             // A bench by the well.
             var seat = new Sculpt(Kind.Wood, 213); var turned = Matrix4x4.TRS(bench, Quaternion.Euler(0, -14, 0), Vector3.one); seat.Box(turned * Sculpt.At(0, 0.47f, 0), new Vector3(1.9f, 0.07f, 0.4f), "#8B6A48"); foreach (int s in new[] { -1, 1 }) seat.Box(turned * Sculpt.At(s * 0.7f, 0.22f, 0), new Vector3(0.09f, 0.44f, 0.34f), "#6E5139"); seat.Put("Лавочка", transform); paths.ShutBox(bench, 1, 0.3f);

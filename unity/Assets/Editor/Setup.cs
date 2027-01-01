@@ -145,7 +145,7 @@ namespace Westward
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
 
             var pipe = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
-            pipe.shadowDistance = 95; pipe.msaaSampleCount = 4;
+            pipe.shadowDistance = 95; pipe.msaaSampleCount = 2;
             var raw = new SerializedObject(pipe); raw.FindProperty("m_MainLightShadowmapResolution").intValue = 4096; raw.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(pipe);
             foreach (var part in AssetDatabase.LoadAllAssetsAtPath("Assets/Settings/PC_Renderer.asset"))

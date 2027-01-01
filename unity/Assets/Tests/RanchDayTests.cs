@@ -201,6 +201,22 @@ public class RanchDayTests
         Assert.AreEqual((2, 9), (d.Stock.stone, d.Owner.HoursLeft));
     }
 
+    [Test] public void FoodIsCookedOnlyByHand()
+    {
+        var d = New(); d.Market = DesignData.Town(); d.Stock.food = 0; d.Chest["corn"] = 2; d.Chest["eggs"] = 1;
+        Ware Of(string item) => d.Market.shops.SelectMany(s => s.wares).Single(w => w.item == item);
+        Assert.IsTrue(d.ForgotToCook); d.Cook(Of("corn")); Assert.AreEqual((3, 1, 1), (d.Stock.food, d.Owned("corn"), d.Owned("eggs")));
+        Assert.IsFalse(d.ForgotToCook); Assert.AreEqual(2, d.ToCook.Count);
+        Assert.Throws<InvalidOperationException>(() => d.Cook(Of("corn"), 2)); Assert.Throws<InvalidOperationException>(() => d.Cook(Of("nails")));
+        d.EndDay(); Assert.AreEqual((1, 1), (d.Owned("corn"), d.Owned("eggs")));
+    }
+
+    [Test] public void TheBankOnlyTakesGold()
+    {
+        var d = New(); d.Market = DesignData.Town(); d.Cents = 100000; d.Stock.nugget = 1; var gold = d.Market.shops.Single(s => s.id == "bank").wares.Single(w => w.item == "nugget");
+        Assert.IsFalse(d.CanBuy(gold)); d.Sell(gold); Assert.AreEqual((0, 101759), (d.Stock.nugget, d.Cents));
+    }
+
     [Test] public void TownBuysCheaperThanItSells()
     {
         var d = New(); d.Market = DesignData.Town(); d.Cents = 200; d.Stock.wood = 3;

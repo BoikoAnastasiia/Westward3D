@@ -17,6 +17,8 @@ namespace Westward
         static int Cell(Vector3 p) => Mathf.Clamp(Mathf.RoundToInt((p.z - South) / Step), 0, H - 1) * W + Mathf.Clamp(Mathf.RoundToInt((p.x - West) / Step), 0, W - 1);
         static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
+        static readonly int[] cost = new int[W * H], prev = new int[W * H]; static readonly List<List<int>> waves = new List<List<int>>();
+
         public bool Free(Vector3 p) => !shut[Cell(p)];
         public bool Knows(Vector3 p) => p.x >= West && p.x <= West + (W - 1) * Step && p.z >= South && p.z <= South + (H - 1) * Step;
 
@@ -31,19 +33,19 @@ namespace Westward
         /// <summary>The shortest way to any point whose distance to the goal is between the two numbers.</summary>
         public List<Vector3> Find(Vector3 from, Vector3 to, float atLeast, float atMost, Func<Vector3, bool> busy = null)
         {
-            var cost = new int[W * H]; var prev = new int[W * H]; var waves = new List<List<int>>();
+            foreach (var old in waves) old?.Clear(); int used = 0; // the same lists every time: new ones made the picture stumble
             for (int k = 0; k < cost.Length; k++) cost[k] = int.MaxValue;
             void Reach(int k, int c, int by)
             {
                 if (c >= cost[k]) return;
                 cost[k] = c; prev[k] = by;
                 while (waves.Count <= c) waves.Add(null);
-                (waves[c] ??= new List<int>()).Add(k);
+                (waves[c] ??= new List<int>()).Add(k); used = Mathf.Max(used, c + 1);
             }
             // A man may stand in a closed cell, for example on the log: step out first.
             int start = Cell(from), end = -1, nearest = start; float gap = float.MaxValue;
             Reach(start, 0, -1);
-            for (int c = 0; c < waves.Count && end < 0; c++)
+            for (int c = 0; c < used && end < 0; c++)
                 for (int i = 0; waves[c] != null && i < waves[c].Count; i++)
                 {
                     int k = waves[c][i]; if (cost[k] != c) continue;

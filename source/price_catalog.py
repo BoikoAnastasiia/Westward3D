@@ -4,7 +4,7 @@ import json
 
 ROOT = Path(__file__).resolve().parents[1]
 # These resource entries are priced below as animals, crops, weapons or horses.
-ELSEWHERE = {'money', 'hide', 'feathers', 'antler', 'meat', 'eggs', 'horse', 'bow', 'ram_horn'}
+ELSEWHERE = {'nugget', 'money', 'hide', 'feathers', 'antler', 'meat', 'eggs', 'horse', 'bow', 'ram_horn'}
 
 
 def read(n):

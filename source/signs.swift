@@ -9,7 +9,7 @@ let all = [
     Sign(id: "guns", top: "", main: "HOLT & SON", low: "GUNS  AND  POWDER", board: 0xE4D8BE, paint: 0x23303C, shade: 0xA8503A),
     Sign(id: "smith", top: "", main: "BLACKSMITH", low: "PATRICK DOYLE", board: 0x3A2A20, paint: 0xE0D2B2, shade: 0x6E3A28, wide: 880),
     Sign(id: "mason", top: "", main: "STONE & BRICK", low: "L. MORETTI, MASON", board: 0xC9B48E, paint: 0x5A2A1E, shade: 0xEADCBC),
-    Sign(id: "carpenter", top: "", main: "BROOKS, CARPENTER", low: "BOARDS  ·  BEAMS  ·  LOGS", board: 0xD8B67E, paint: 0x4A2E1C, shade: 0xF0DDB0),
+    Sign(id: "carpenter", top: "", main: "BROOKS, CARPENTER", low: "PLANKS  ·  BEAMS  ·  LOGS", board: 0xD8B67E, paint: 0x4A2E1C, shade: 0xF0DDB0),
     Sign(id: "tanner", top: "", main: "ORTEGA LEATHER", low: "HIDES  ·  BELTS  ·  SADDLES", board: 0x6E4A30, paint: 0xF0DDB0, shade: 0x3A2418),
     Sign(id: "chemist", top: "", main: "DRUGSTORE", low: "DR. LINDQVIST", board: 0x35574B, paint: 0xEFE2C2, shade: 0x1E332C, wide: 820),
     Sign(id: "bank", top: "", main: "BANK", low: "OF CAMPO", board: 0x2B2A28, paint: 0xD9B45C, shade: 0x6B5320, wide: 820, ends: "$"),

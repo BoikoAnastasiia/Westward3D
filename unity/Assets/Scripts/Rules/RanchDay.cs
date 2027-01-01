@@ -8,13 +8,13 @@ namespace Westward.Rules
     [Serializable]
     public class Goods
     {
-        public int food, water, wood, board, nails, clay, stone, hide, yarrow, herbs, jimsonweed;
+        public int food, water, wood, board, nails, clay, stone, hide, yarrow, herbs, jimsonweed, dust, nugget;
 
         public void Add(Goods other)
         {
             food += other.food; water += other.water; wood += other.wood; board += other.board; nails += other.nails;
             clay += other.clay; stone += other.stone; hide += other.hide;
-            yarrow += other.yarrow; herbs += other.herbs; jimsonweed += other.jimsonweed;
+            yarrow += other.yarrow; herbs += other.herbs; jimsonweed += other.jimsonweed; dust += other.dust; nugget += other.nugget;
         }
 
         public void Add(string item, int n)
@@ -32,11 +32,13 @@ namespace Westward.Rules
                 case "yarrow": yarrow += n; break;
                 case "herbs": herbs += n; break;
                 case "jimsonweed": jimsonweed += n; break;
+                case "dust": dust += n; break;
+                case "nugget": nugget += n; break;
                 default: throw new ArgumentException(item);
             }
         }
 
-        public int Count(string item) => item switch { "food" => food, "water" => water, "wood" => wood, "board" => board, "nails" => nails, "clay" => clay, "stone" => stone, "hide" => hide, "yarrow" => yarrow, "herbs" => herbs, "jimsonweed" => jimsonweed, _ => -1 };
+        public int Count(string item) => item switch { "food" => food, "water" => water, "wood" => wood, "board" => board, "nails" => nails, "clay" => clay, "stone" => stone, "hide" => hide, "yarrow" => yarrow, "herbs" => herbs, "jimsonweed" => jimsonweed, "dust" => dust, "nugget" => nugget, _ => -1 };
 
         public bool Covers(Goods need) => food >= need.food && water >= need.water && wood >= need.wood && board >= need.board && nails >= need.nails
             && clay >= need.clay && stone >= need.stone && hide >= need.hide
@@ -100,8 +102,8 @@ namespace Westward.Rules
     /// <summary>A thing on a shelf. The price is the base one, the same as in design/CATALOG.md.</summary>
     /// <summary>What a weapon can do. Made by source/arms.py from data/design/combat.json: the chance to hit and the damage for every cell of distance, nothing for a knife.</summary>
     [Serializable] public class Weapon { public string id, kind, name; public int level, damage, shots, strength; public int[] aim, hurt; public int Reach => aim.Length == 0 ? 1 : aim.Length; }
-    [Serializable] public class Ware { public string item, name, en; public int cents; }
-    [Serializable] public class Shop { public string id, name, en, note; public List<Ware> wares = new List<Ware>(); }
+    [Serializable] public class Ware { public string item, name, en; public int cents; /* portions of food cooked from one, 0 is not for cooking */ public int portions; }
+    [Serializable] public class Shop { public string id, name, en, note; /* the bank only takes, it sells nothing */ public bool buys_only; public List<Ware> wares = new List<Ware>(); }
     /// <summary>The town: every ware is traded only in its own shop.</summary>
     [Serializable] public class Market { public int sell_percent = 90, buy_percent = 110; public List<Shop> shops = new List<Shop>(); }
 
@@ -217,9 +219,15 @@ namespace Westward.Rules
         /// <summary>We always pay a little more than we get: no money from buying and selling the same thing.</summary>
         public int PriceToBuy(Ware w) => (w.cents * Market.buy_percent + 99) / 100;
         public int PriceToSell(Ware w) => w.cents * Market.sell_percent / 100;
-        public bool CanBuy(Ware w) => Cents >= PriceToBuy(w);
+        public bool CanBuy(Ware w) => !Market.shops.Exists(s => s.buys_only && s.wares.Contains(w)) && Cents >= PriceToBuy(w);
         public void Buy(Ware w) { if (!CanBuy(w)) throw new InvalidOperationException("Not enough money"); Cents -= PriceToBuy(w); Put(w.item, 1); }
         public void Sell(Ware w, int n = 1) { if (n < 1 || Owned(w.item) < n) throw new InvalidOperationException("We have none of it"); Put(w.item, -n); Cents += PriceToSell(w) * n; }
+
+        /// <summary>What lies on the ranch and can be cooked. Nothing is cooked by itself: the player decides what to eat and what to sell.</summary>
+        public List<Ware> ToCook => Market.shops.SelectMany(s => s.wares).Where(w => w.portions > 0 && Owned(w.item) > 0).ToList();
+        public void Cook(Ware w, int n = 1) { if (w.portions < 1 || n < 1 || Owned(w.item) < n) throw new InvalidOperationException("Nothing to cook"); Put(w.item, -n); Stock.food += w.portions * n; }
+        /// <summary>The evening will be hungry though there is something to cook.</summary>
+        public bool ForgotToCook => Stock.food < People.Count && ToCook.Count > 0;
 
         public bool CanMendFence => Stock.wood >= Numbers.FenceWood;
         public void MendFence() => Stock.Take(new Goods { wood = Numbers.FenceWood });

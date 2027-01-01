@@ -196,7 +196,7 @@
       "finds": [{"id": "kettle", "name": "Закопчённый чайник", "en": "Sooty kettle"}, {"id": "antlers", "name": "Вешалка из оленьих рогов", "en": "Antler coat rack"}, {"id": "lantern", "name": "Фонарь", "en": "Lantern"}]},
     "creek": {"name": "Ручей", "en": "Creek", "loot": [
       {"item": "clay", "count": 6, "percent": 100}, {"item": "meat", "count": 2, "percent": 50},
-      {"item": "hide", "count": 1, "percent": 10}, {"item": "find", "count": 1, "percent": 20}],
+      {"item": "hide", "count": 1, "percent": 10}, {"item": "dust", "count": 1, "percent": 30}, {"item": "nugget", "count": 1, "percent": 2}, {"item": "find", "count": 1, "percent": 20}],
       "finds": [{"id": "bottle", "name": "Бутылка с полевыми цветами", "en": "Bottle of wildflowers"}, {"id": "barrel", "name": "Бочка для дождевой воды", "en": "Rain barrel"}, {"id": "mat", "name": "Камышовый коврик", "en": "Reed mat"}]},
     "hills": {"name": "Холмы", "en": "Hills", "loot": [
       {"item": "stone", "count": 3, "percent": 100}, {"item": "meat", "count": 2, "percent": 40},

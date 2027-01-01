@@ -42,7 +42,7 @@ namespace Westward
         {
             var w = new float[head.sliders.Length];
             void Set(string name, float k) { int i = Array.IndexOf(head.sliders, name); if (i < 0) throw new ArgumentException("Нет ползунка " + name); w[i] = k; }
-            Set("thin", Mathf.InverseLerp(0.98f, 0.78f, l.Girth) * 1.35f); Set("fat", Mathf.InverseLerp(1.08f, 1.58f, l.Girth) * 2.1f);
+            Set("thin", Mathf.InverseLerp(0.98f, 0.78f, l.Girth) * 1.35f); float full = Mathf.InverseLerp(1.08f, 1.58f, l.Girth); Set("fat", l.Woman ? 0 : full * 1.5f); Set("fat_woman", l.Woman ? full * 1.35f : 0);
             Set("strong", Mathf.Clamp01((l.Shoulders - 1) / 0.18f) * (l.Girth < 1.3f ? 1 : 0.4f));
             Set("old", l.Age == "old" ? 1 : 0); Set("young", l.Age == "young" ? 1 : 0); Set("woman", l.Woman ? 1 : 0);
             Set("african", l.Kin == "african" ? 0.9f : 0); Set("asian", l.Kin == "asian" ? 0.85f : l.Kin == "mixed" ? 0.25f : 0);
@@ -117,7 +117,7 @@ namespace Westward
             bool dress = outfit.Dress > 0, ownHat = !dress || outfit.Head == "straw";
             if (dress)
             {
-                string[] gowns = { "#6E4650", "#4F6B7C", "#8A6A3E", "#7C8A62", "#9A5A44", "#5A4E6E" }; var gown = Shapes.Hex(gowns[(outfit.Dress - 1) % gowns.Length]); paint["shirt"] = gown; paint["vest"] = Color.Lerp(gown, Color.black, 0.12f); paint["trousers"] = Shapes.Hex("#D9CDB8"); paint["hat"] = Shapes.Hex("#D2B277"); paint["band"] = gown; paint["belt"] = Shapes.Hex("#E4DAC4"); colours = System.Array.ConvertAll(head.roles, r => r == "skin" ? skin : paint[r].linear);
+                string[] gowns = { "#6E4650", "#4F6B7C", "#8A6A3E", "#7C8A62", "#9A5A44", "#5A4E6E" }; var gown = Shapes.Hex(gowns[(outfit.Dress - 1) % gowns.Length]); paint["shirt"] = gown; paint["vest"] = Color.Lerp(gown, Color.black, 0.12f); paint["trousers"] = Shapes.Hex("#D9CDB8"); paint["hat"] = Shapes.Hex("#D2B277"); paint["band"] = gown; paint["belt"] = Shapes.Hex("#E4DAC4"); paint["brass"] = Shapes.Hex("#D8CDB6"); colours = System.Array.ConvertAll(head.roles, r => r == "skin" ? skin : paint[r].linear);
             }
             bool beard = looks.Beard == "full" || looks.Beard == "long", bald = looks.Hair == "bald";
 
@@ -181,21 +181,34 @@ namespace Westward
             foreach (var (material, h) in heaps) if (material == "Cloth" || material == "Leather") for (int i = 0; i < h.P.Count; i++) { int b = h.W[i].boneIndex0; if (b < 3 || head.joints[b].StartsWith("Leg")) near.Add(h.P[i]); }
             // How far the body goes to this side at this height.
             float Reach(float y, float s, float c) { float best = 0.1f; foreach (var p in near) if (Mathf.Abs(p.y - y) < 0.025f) best = Mathf.Max(best, p.x * s + (p.z - mid.y) * c); return best; }
-            const int rows = 14, sides = 40; var heap = heaps["Cloth"]; int first = heap.P.Count; var at = new Vector3[rows + 1, sides + 1];
+            // A band sits on the waist, under it the cloth is gathered into deep pleats and falls as a bell.
+            const int rows = 24, sides = 126, pleats = 18, belt = 3; var heap = heaps["Cloth"]; int first = heap.P.Count; var at = new Vector3[rows + 1, sides + 1]; var wide = new float[rows + 1, sides];
+            float Down(int r) => r <= belt ? 0.05f * r / belt : Mathf.Lerp(0.05f, top - low, (r - belt) / (float)(rows - belt)); // metres below the upper edge
+            for (int r = 0; r <= rows; r++)
+            {
+                // The body is uneven, so what the cloth lies on is made smooth all around.
+                var ring = new float[sides]; if (Down(r) < 0.5f) for (int i = 0; i < sides; i += 3) { float a = i * 2 * Mathf.PI / sides; ring[i] = ring[i + 1] = ring[i + 2] = Reach(top - Down(r), Mathf.Sin(a), Mathf.Cos(a)); }
+                for (int n = 0; n < 10; n++) { var was = (float[])ring.Clone(); for (int i = 0; i < sides; i++) ring[i] = Mathf.Max(was[i], (was[(i + 2) % sides] + was[(i + sides - 2) % sides]) / 2); }
+                for (int n = 0; n < 6; n++) { var was = (float[])ring.Clone(); for (int i = 0; i < sides; i++) ring[i] = (was[(i + 3) % sides] + was[(i + sides - 3) % sides] + was[i]) / 3; }
+                for (int i = 0; i < sides; i++) wide[r, i] = ring[i];
+            }
+            float Pleat(int i, float k) { float a = i * 2 * Mathf.PI / sides, u = a * pleats + 1.1f * Mathf.Sin(a * 3 + 1) + 0.5f * Mathf.Sin(k * 4 + a * 2); return Mathf.Sin(u + 0.55f * Mathf.Sin(u)) * (0.8f + 0.2f * Mathf.Sin(a * 5)); }
             for (int i = 0; i <= sides; i++)
             {
-                float a = i * 2 * Mathf.PI / sides, s = Mathf.Sin(a), c = Mathf.Cos(a), fold = Mathf.Cos(a * 10) * 0.5f + Mathf.Cos(a * 7 + 1) * 0.5f, wide = 0;
+                int q = i % sides; float a = i * 2 * Mathf.PI / sides, s = Mathf.Sin(a), c = Mathf.Cos(a), waist = wide[belt, q], hem = Mathf.Max(0.35f, waist * 0.55f + 0.24f) * (1 + 0.05f * Mathf.Abs(c)), most = 0;
                 for (int r = 0; r <= rows; r++)
                 {
-                    float k = r / (float)rows, y = Mathf.Lerp(top, low, k); wide = Mathf.Max(wide, r < 7 ? Reach(y, s, c) + 0.014f + 0.02f * Mathf.Sin(k * 3) : 0); float hem = Mathf.Lerp(0.2f, 0.37f, Mathf.Pow(k, 0.85f)) * (1 + 0.06f * Mathf.Abs(c)); float far = Mathf.Max(wide, hem) + fold * 0.02f * Mathf.Clamp01(k * 2.2f);
-                    at[r, i] = new Vector3(s * far, y, mid.y + c * far);
+                    float k = Mathf.Clamp01((Down(r) - 0.05f) / (top - low - 0.05f)), far;
+                    if (r <= belt) far = wide[r, q] + (r == 0 ? 0.002f : 0.015f); // the edge is turned to the body: no barrel
+                    else { most = Mathf.Max(most, wide[r, q] + 0.018f); far = Mathf.Max(most, Mathf.Lerp(waist + 0.02f, hem, Mathf.Pow(k, 0.62f))) + Pleat(q, k) * Mathf.Lerp(0.006f, 0.026f, Mathf.Pow(k, 0.7f)); }
+                    at[r, i] = new Vector3(s * far, top - Down(r) + (r == rows ? 0.008f * Pleat(q, 1) : 0), mid.y + c * far);
                 }
             }
             for (int r = 0; r <= rows; r++) for (int i = 0; i <= sides; i++)
                 {
-                    Vector3 dx = at[r, (i + 1) % sides] - at[r, (i + sides - 1) % sides], dy = at[Mathf.Min(r + 1, rows), i] - at[Mathf.Max(r - 1, 0), i]; var n = Vector3.Cross(dy, dx).normalized; float k = r / (float)rows, a = i * 2 * Mathf.PI / sides, s = Mathf.Sin(a), fold = Mathf.Cos(a * 10) * 0.5f + Mathf.Cos(a * 7 + 1) * 0.5f;
-                    heap.P.Add(at[r, i]); heap.N.Add(n); heap.U.Add(new Vector2(a * 0.3f, at[r, i].y)); bool over = apron && Mathf.Cos(a) > 0.6f && k > 0.03f && k < 0.8f; var tone = over ? white : cloth; tone *= Mathf.Lerp(0.72f, 1.05f, fold * 0.5f + 0.5f) * (k > 0.93f ? 0.8f : 1); tone = Color.Lerp(tone, Dust, Mathf.InverseLerp(0.78f, 1, k) * 0.35f); tone.a = 0; heap.C.Add(tone);
-                    float legs = Mathf.SmoothStep(0, 0.82f, k * 1.5f), left = Mathf.SmoothStep(0, 1, 0.5f - s * 0.9f), shin = Mathf.InverseLerp(0.55f, 1, k) * 0.45f; // the left leg is at -x
+                    Vector3 dx = at[r, (i + 1) % sides] - at[r, (i + sides - 1) % sides], dy = at[Mathf.Min(r + 1, rows), i] - at[Mathf.Max(r - 1, 0), i]; var n = Vector3.Cross(dy, dx).normalized; float k = Mathf.Clamp01((Down(r) - 0.05f) / (top - low - 0.05f)), a = i * 2 * Mathf.PI / sides, s = Mathf.Sin(a), fold = Pleat(i % sides, k); bool band = r <= belt;
+                    heap.P.Add(at[r, i]); heap.N.Add(n); heap.U.Add(new Vector2(a * 0.3f, at[r, i].y)); bool over = apron && (band || Mathf.Cos(a) > 0.55f && k < 0.78f); var tone = over ? white : band ? cloth * 0.7f : cloth; if (!band) tone *= Mathf.Lerp(0.55f, 1.06f, fold * 0.5f + 0.5f); if (k > 0.9f && k < 0.96f) tone *= 0.72f; tone = Color.Lerp(tone, Dust, Mathf.InverseLerp(0.8f, 1, k) * 0.35f); tone.a = 0; heap.C.Add(tone);
+                    float legs = Mathf.SmoothStep(0, 1, k * 1.9f), left = Mathf.SmoothStep(0, 1, 0.5f - s * 0.9f), shin = Mathf.InverseLerp(0.55f, 1, k) * 0.45f; // the left leg is at -x
                     if (place[legL].x > 0) left = 1 - left; float l = legs * left, q = legs * (1 - left);
                     // Only four bones: below the knee the shins take over from the hips.
                     float rest = 1 - legs; var w = shin > 0 ? new[] { (legL, l * (1 - shin) + rest / 2), (legR, q * (1 - shin) + rest / 2), (shinL, l * shin), (shinR, q * shin) } : new[] { (hips, rest), (legL, l), (legR, q), (hips, 0f) }; System.Array.Sort(w, (x, z) => z.Item2.CompareTo(x.Item2));

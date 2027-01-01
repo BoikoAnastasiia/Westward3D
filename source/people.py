@@ -24,10 +24,15 @@ for o in list(bpy.data.objects):
 
 MAN = dict(gender=1.0, age=0.6, muscle=0.55, weight=0.5, height=0.5, proportions=0.5, cupsize=0.5, firmness=0.6)
 WHITE = dict(asian=0.0, caucasian=1.0, african=0.0)
+# A fat person is fat everywhere: arms, legs, neck and face too. A belly alone looks like a swallowed disc.
+PLUMP = {'neck/neck-double-incr': .6, 'neck/neck-scale-horiz-incr': .5, 'head/head-fat-incr': .5,
+         **{f'{d}/{s}-{b}': k for s in 'lr' for d, b, k in (('arms', 'upperarm-fat-incr', .9), ('arms', 'lowerarm-fat-incr', .5), ('legs', 'upperleg-fat-incr', .9), ('legs', 'lowerleg-fat-incr', .5), ('cheek', 'cheek-volume-incr', .6))}}
+# A woman grows mostly in the hips, the thighs and the breast, a man in the belly and the chest.
+FAT_WOMAN = dict(PLUMP, **{'torso/measure-hips-circ-incr': 1.0, 'torso/measure-bust-circ-incr': .7, 'torso/measure-underbust-circ-incr': .4, 'torso/measure-waist-circ-incr': .4, 'stomach/stomach-pregnant-incr': .08, 'stomach/stomach-tone-decr': .3})
 # Slider: what changes in the whole body, then files added on top of it. MakeHuman alone makes a fat man only 2 cm fatter.
 MACRO = {
     'thin': (dict(weight=0.0, muscle=0.35), {'torso/measure-waist-circ-decr': .5, 'neck/neck-scale-horiz-decr': .5}),
-    'fat': (dict(weight=1.0), {'stomach/stomach-pregnant-incr': .8, 'torso/measure-waist-circ-incr': 1.1, 'torso/measure-underbust-circ-incr': .6, 'cheek/l-cheek-volume-incr': .7, 'cheek/r-cheek-volume-incr': .7, 'torso/measure-hips-circ-incr': .5, 'head/head-fat-incr': .6, 'neck/neck-double-incr': .5}),
+    'fat': (dict(weight=1.0), dict(PLUMP, **{'stomach/stomach-pregnant-incr': .32, 'stomach/stomach-tone-decr': .5, 'torso/measure-waist-circ-incr': .6, 'torso/measure-underbust-circ-incr': .7, 'torso/measure-bust-circ-incr': .5, 'torso/measure-hips-circ-incr': .5})),
     'strong': (dict(muscle=1.0, weight=0.58), {'torso/torso-muscle-dorsi-incr': .5}),
     'old': (dict(age=1.0, muscle=0.42), {'head/head-age-incr': .7, 'neck/neck-double-incr': .35, 'mouth/mouth-angles-down': .35, 'nose/nose-volume-incr': .35, 'nose/nose-point-down': .3,
                                             **{f'{a}/{s}-{b}': k for s in 'lr' for a, b, k in (('eyes', 'eye-bag-incr', .8), ('eyes', 'eye-eyefold-down', .45), ('eyes', 'eye-corner2-down', .4), ('cheek', 'cheek-volume-decr', .6), ('cheek', 'cheek-trans-down', .4), ('ears', 'ear-scale-incr', .35), ('ears', 'ear-lobe-incr', .6))}}), 'young': (dict(age=0.5), {}), 'woman': (dict(gender=0.0), {}),
@@ -75,6 +80,10 @@ RAW = {'': mixed(base)}  # every slider at full weight, still in the MakeHuman p
 for name, (change, extra) in MACRO.items():
     b = human(change, extra)
     RAW[name] = mixed(b)
+    bpy.data.objects.remove(b)
+slim, full = human(dict(gender=0.0), {}), human(dict(gender=0.0, weight=1.0), FAT_WOMAN)
+RAW['fat_woman'] = RAW[''] + mixed(full) - mixed(slim)
+for b in (slim, full):
     bpy.data.objects.remove(b)
 zero = points(base.data.shape_keys.key_blocks[0].data)
 for name, files in FACE.items():

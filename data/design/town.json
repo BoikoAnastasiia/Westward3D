@@ -4,15 +4,15 @@
   "sell_percent": 90, "buy_percent": 110,
   "shops": [
     {"id": "market", "name": "Рынок", "en": "Market", "note": "", "wares": [
-      {"item": "corn", "name": "Кукуруза", "en": "Corn", "cents": 137},
-      {"item": "beans", "name": "Фасоль", "en": "Beans", "cents": 148},
-      {"item": "potato", "name": "Картофель", "en": "Potatoes", "cents": 146},
-      {"item": "tomato", "name": "Помидоры", "en": "Tomatoes", "cents": 207},
-      {"item": "carrot", "name": "Морковь", "en": "Carrots", "cents": 87},
-      {"item": "pumpkin", "name": "Тыква", "en": "Pumpkin", "cents": 153},
-      {"item": "berries", "name": "Ягоды", "en": "Berries", "cents": 34},
-      {"item": "mushrooms", "name": "Съедобные грибы", "en": "Edible mushrooms", "cents": 51},
-      {"item": "eggs", "name": "Яйца, 5 штук", "en": "Eggs, 5 pieces", "cents": 17}
+      {"item": "corn", "name": "Кукуруза", "en": "Corn", "cents": 137, "portions": 3},
+      {"item": "beans", "name": "Фасоль", "en": "Beans", "cents": 148, "portions": 3},
+      {"item": "potato", "name": "Картофель", "en": "Potatoes", "cents": 146, "portions": 5},
+      {"item": "tomato", "name": "Помидоры", "en": "Tomatoes", "cents": 207, "portions": 2},
+      {"item": "carrot", "name": "Морковь", "en": "Carrots", "cents": 87, "portions": 2},
+      {"item": "pumpkin", "name": "Тыква", "en": "Pumpkin", "cents": 153, "portions": 5},
+      {"item": "berries", "name": "Ягоды", "en": "Berries", "cents": 34, "portions": 1},
+      {"item": "mushrooms", "name": "Съедобные грибы", "en": "Edible mushrooms", "cents": 51, "portions": 1},
+      {"item": "eggs", "name": "Яйца, 5 штук", "en": "Eggs, 5 pieces", "cents": 17, "portions": 1}
     ]},
     {"id": "grocery", "name": "Продовольственная лавка", "en": "Gaskill Brothers", "note": "", "wares": [
       {"item": "food", "name": "Еда", "en": "Food", "cents": 50}
@@ -28,7 +28,7 @@
     ]},
     {"id": "carpenter", "name": "Плотник", "en": "Carpenter", "note": "", "wares": [
       {"item": "wood", "name": "Дерево", "en": "Wood", "cents": 47},
-      {"item": "board", "name": "Доска", "en": "Boards", "cents": 23}
+      {"item": "board", "name": "Доска", "en": "Planks", "cents": 23}
     ]},
     {"id": "guns", "name": "Оружейная лавка", "en": "Holt & Son", "note": "", "wares": [
       {"item": "revolver", "name": "Ржавый револьвер", "en": "Rusty Revolver", "cents": 590},
@@ -54,6 +54,14 @@
     {"id": "saloon", "name": "Салун", "en": "Joe's Saloon", "note": "", "wares": [
       {"item": "whiskey", "name": "Виски", "en": "Whiskey", "cents": 63}
     ]},
-    {"id": "bank", "name": "Банк", "en": "Bank", "note": "Closed for now", "wares": []}
+    {"id": "bank", "name": "Банк", "en": "Bank", "note": "We buy gold", "buys_only": true, "wares": [
+      {"item": "dust", "name": "Щепотка золотого песка", "en": "Gold dust", "cents": 80},
+      {"item": "nugget", "name": "Самородок", "en": "Gold nugget", "cents": 1955}
+    ]},
+    {"id": "church", "name": "Церковь", "en": "Church", "note": "Church fair, handmade", "wares": [
+      {"item": "candles", "name": "Восковые свечи", "en": "Beeswax candles", "cents": 24},
+      {"item": "wreath", "name": "Венок из сухих цветов", "en": "Dried flower wreath", "cents": 45},
+      {"item": "quilt", "name": "Лоскутное одеяло", "en": "Patchwork quilt", "cents": 391}
+    ]}
   ]
 }

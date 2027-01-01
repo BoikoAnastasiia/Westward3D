@@ -15,6 +15,10 @@ namespace Westward
         public readonly Paths Paths = new Paths();
         public readonly List<Rest> Rests = new List<Rest>();
 
+        /// <summary>Where flowers grow: butterflies and bees live there.</summary>
+        readonly List<Vector3> blooms = new List<Vector3>();
+        public Wings Wings { get; private set; }
+
         Transform wellSite, wellHole, wellStones, wellTop;
 
         public void Build(int trees)
@@ -23,6 +27,7 @@ namespace Westward
             Land.Build(t);
             Broken = House.Build(t); foreach (var part in Broken.Values) Places.Add(part.Place); Porch();
             Barrels(); Spring(); TownSign(); WellSite(); Outside(); OldFence(); Trees(trees); Dooryard(); Greenery(); Woodpile(); Lamp(); Ways(); RestPlaces();
+            Wings = Wings.Make(t, new[] { t.Find("Дом") }, blooms, new Vector3(0, 0, 4), Land.Height, p => Land.ToStream(p.x, p.z) > 3, 31);
         }
 
         /// <summary>What cannot be walked through.</summary>
@@ -536,7 +541,7 @@ namespace Westward
                 for (int k = 0; k < many; k++)
                 {
                     float a = R(0, 6.283f), far = Mathf.Sqrt(R(0, 1)) * wide, fx = x + Mathf.Cos(a) * far * 1.5f, fz = z + Mathf.Sin(a) * far; if (!Clear(fx, fz, 0)) continue;
-                    float size = what == Sprig.Lupine ? R(0.55f, 0.85f) : what == Sprig.Paintbrush ? R(0.45f, 0.65f) : what == Sprig.DryGrass ? R(0.6f, 1) : R(0.4f, 0.6f); Plants.Flower(s, what, On(fx, fz), size, 2 + k % 2);
+                    float size = what == Sprig.Lupine ? R(0.55f, 0.85f) : what == Sprig.Paintbrush ? R(0.45f, 0.65f) : what == Sprig.DryGrass ? R(0.6f, 1) : R(0.4f, 0.6f); Plants.Flower(s, what, On(fx, fz), size, 2 + k % 2); if (what != Sprig.DryGrass) blooms.Add(On(fx, fz));
                 }
             }
             foreach (var s in drifts.Values) s.Put("Цветы", g).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
