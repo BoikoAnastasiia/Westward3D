@@ -5,7 +5,8 @@ from price_catalog import ROOT, read
 
 INK, LIGHT, RUST, GREEN, TEAL, GOLD, SAND = '#362b25', '#fff9ed', '#994625', '#47614b', '#3f676d', '#94651f', '#867052'
 X0, Y0, U = 60, 180, 17
-ROADS = ([(32, 50), (32, 30), (13, 30), (13, 8.5), (41, 8.5)], [(32, 30), (52, 30), (52, 8.5), (47, 8.5)], [(11, 30), (14, 30)])
+# Те же дороги, что в игре: на юг в город, на запад в лес, на север к роднику.
+ROADS = ([(64, 38), (65, 46), (65.6, 51), (67.4, 65), (66.6, 83), (68, 104)], [(64, 38), (46, 37.2), (25, 39.5), (0, 39)], [(64, 40), (69.4, 38), (74.8, 34), (84, 30), (84, 12), (80, 0)])
 FIELDS = [('#b68042', '#f1c778'), ('#52693f', '#97ac66'), ('#85502f', '#d98949'), ('#647542', '#b4c680')]
 
 
@@ -33,9 +34,10 @@ def render():
         'house': ('Главный дом|кабинет и кухня', RUST), 'west': (f'Жилое крыло|всего {beds[1]} мест', RUST),
         'east': ('Мастерская', GOLD), 'clinic': ('Лазарет', GOLD), 'yard': ('Учебный|двор', GREEN),
         'stable': (f'Конюшня|до {stalls[-1]} лошадей', GREEN), 'paddock': ('Загон|жеребята и мустанги', GREEN),
-        'breeding': ('Племенной|загон', GREEN), 'coop': ('Курятник|по желанию', TEAL), 'store': ('Склад|с погребом', GOLD), 'spring': ('Родник', TEAL),
+        'coop': ('Курятник|по желанию', TEAL), 'store': ('Склад|с погребом', GOLD),
         'court': ('Свободный двор', SAND), 'gate': ('Ворота', SAND), 'garden': ('Большое поле, по желанию    /    16 участков', GREEN)}
-    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1740 2050">', '<rect width="1740" height="2050" fill="#faf3e4"/>',
+    right = X0 + plot['width'] * U + 62
+    out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {right + 535} 2050">', f'<rect width="{right + 535}" height="2050" fill="#faf3e4"/>',
            text(60, 80, 'Путь на Запад   /   Ранчо', 48, title=True),
            text(60, 133, f"Генплан при полной застройке   •   {plot['width']} × {plot['height']} условных клеток   •   Север вверху", 24),
            rect(X0, Y0, plot['width'] * U, plot['height'] * U, '#ede1c5', INK)]
@@ -59,7 +61,7 @@ def render():
         for i, said in enumerate(parts):
             out.append(text(x + w / 2, middle + (i - (len(parts) - 1) / 2) * 27, said, 18, LIGHT, bold=not i, middle=True))
     out.append(text(60, 1998, 'Светлые дорожки связывают дворы. Главы, цены и материалы — в плане дома.', 21))
-    x = 1205
+    x = right
     out.append(text(x, 208, 'Дом внутри', 34, title=True))
     for y, title, rooms, color in [
             (262, 'Второй этаж, последний уровень', [(0, 0, 9, 7, 'Спальни'), (9, 0, 9, 7, 'Спальни')], TEAL),

@@ -11,10 +11,11 @@ namespace Westward
     /// </summary>
     public static class DesignData
     {
-        [Serializable] class File { public Water water; public Clock clock; public Errands errands; public Trips trips; public Trees trees; public Home home; public List<Wild> wild; public Plot plot; }
+        [Serializable] class File { public Water water; public Clock clock; public Errands errands; public Trips trips; public Trees trees; public Home home; public List<Wild> wild; public Plot plot; public Start start; }
+        [Serializable] class Start { public int treasury_cents; }
         [Serializable] public class Plot { public int width, height; public Areas areas; }
         /// <summary>Left, top, width and height of every place on the site plan.</summary>
-        [Serializable] public class Areas { public int[] house, west, east, clinic, yard, garden, coop, store, stable, spring, court, gate, paddock, breeding; }
+        [Serializable] public class Areas { public int[] house, west, east, clinic, yard, garden, coop, store, stable, court, gate, paddock; }
         [Serializable] class Home { public List<Repair> repairs; public Repair window; public int[] windows; }
         [Serializable] class Clock { public int start, end; }
         [Serializable] class Water { public Sources sources; }
@@ -27,6 +28,10 @@ namespace Westward
         [Serializable] class Trip { public string name; public List<Drop> loot; public List<Find> finds; }
 
         public static LookTables Looks() => JsonUtility.FromJson<LookTables>(Resources.Load<TextAsset>("looks").text);
+
+        public static Market Town() => JsonUtility.FromJson<Market>(Resources.Load<TextAsset>("town").text);
+        /// <summary>Money on the first morning, in cents.</summary>
+        public static int FirstMoney() => JsonUtility.FromJson<File>(Resources.Load<TextAsset>("ranch").text).start.treasury_cents;
 
         public static Areas SitePlan() => JsonUtility.FromJson<File>(Resources.Load<TextAsset>("ranch").text).plot.areas;
 

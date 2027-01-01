@@ -6,6 +6,8 @@ namespace Westward
     public class Place : MonoBehaviour
     {
         public string Title, Job;
+        /// <summary>A house of the town, see town.json.</summary>
+        public Westward.Rules.Shop Shop;
         /// <summary>The broken part of the house, see repairs in ranch.json.</summary>
         public string Repair;
         /// <summary>The middle of the thing, when it does not stand in its own zero.</summary>

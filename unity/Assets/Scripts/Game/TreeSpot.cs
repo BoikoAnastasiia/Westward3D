@@ -2,26 +2,37 @@ using UnityEngine;
 
 namespace Westward
 {
-    /// <summary>A tree, a bush or a herb by the yard: it is cut or gathered, and a new one grows on the spot.</summary>
+    public enum Sort { Fir, Pine, Aspen, Cottonwood, Juniper, Snag }
+
+    /// <summary>A tree, a bush, a herb or a white stone: it is cut, gathered or broken, and a new one appears on the spot.</summary>
     public class TreeSpot : MonoBehaviour
     {
         public int Number;
         /// <summary>Who is already going to fell it.</summary>
         public string By;
-        public bool IsTree = true, IsHerb;
+        public bool IsTree = true, IsHerb, IsStone;
         Transform tree;
         GameObject stump;
         float shake, fall = -1, grown = 1;
         Vector3 axis;
 
-        public static Place Make(Transform parent, int number, Vector3 at, bool aspen)
+        public static Place Make(Transform parent, int number, Vector3 at, Sort what)
         {
             var g = Shapes.Group("Дерево у двора", parent, at);
             var s = g.gameObject.AddComponent<TreeSpot>();
             s.Number = number;
             float size = 0.95f + number * 37 % 5 * 0.07f;
             s.tree = Shapes.Group("Ствол и крона", g, Vector3.zero);
-            if (aspen) Plants.Aspen(s.tree, Vector3.zero, size, number); else if (number % 3 == 2) Plants.Pine(s.tree, Vector3.zero, size * 0.9f, number); else Plants.Fir(s.tree, Vector3.zero, size, number);
+            bool aspen = what == Sort.Aspen;
+            switch (what)
+            {
+                case Sort.Aspen: Plants.Aspen(s.tree, Vector3.zero, size, number); break;
+                case Sort.Pine: Plants.Pine(s.tree, Vector3.zero, size * 0.9f, number); break;
+                case Sort.Cottonwood: Plants.Cottonwood(s.tree, Vector3.zero, size * 0.95f, number); break;
+                case Sort.Juniper: Plants.Juniper(s.tree, Vector3.zero, size * 1.1f, number); break;
+                case Sort.Snag: Plants.Snag(s.tree, Vector3.zero, size, number); break;
+                default: Plants.Fir(s.tree, Vector3.zero, size, number); break;
+            }
             var wood = new Sculpt(Kind.Bark, 80 + number);
             wood.Round(Matrix4x4.identity, aspen ? "#C9C0AC" : "#6B4A33", 10, new Vector2(0.4f, -0.1f), new Vector2(0.29f, 0.15f), new Vector2(0.26f, 0.42f));
             s.stump = wood.Put("Пень", g);
@@ -30,7 +41,7 @@ namespace Westward
             s.stump.SetActive(false);
             // The clickable part follows the crown, so that a fence behind the thin top can still be clicked.
             var p = aspen ? Place.Add(g, "", new Vector3(0, 1.4f, 0), new Vector3(0.6f, 2.8f, 0.6f)) : Place.Add(g, "", new Vector3(0, 1.1f, 0), new Vector3(2.1f, 2.2f, 2.1f));
-            if (aspen) p.Also(new Vector3(0, 4.2f, 0), new Vector3(2, 2.8f, 2));
+            if (aspen) p.Also(new Vector3(0, 4.2f, 0), new Vector3(2, 2.8f, 2)); else if (what == Sort.Cottonwood) p.Also(new Vector3(0, 4.4f, 0), new Vector3(4, 2.6f, 4)); else if (what == Sort.Juniper || what == Sort.Snag) p.Also(new Vector3(0, 2.6f, 0), new Vector3(1.6f, 1, 1.6f));
             else { p.Also(new Vector3(0, 3, 0), new Vector3(1.2f, 1.6f, 1.2f)); p.Also(new Vector3(0, 4.7f, 0), new Vector3(0.5f, 1.8f, 0.5f)); }
             p.Named = false; p.LabelHeight = 3.2f; p.Parts = new[] { s.tree };
             return p;
@@ -39,6 +50,7 @@ namespace Westward
         /// <summary>A bush to cut or a herb to pick. They go at once and leave only a few twigs.</summary>
         public static Place Small(Transform parent, int number, string id, Vector3 at)
         {
+            if (id == "marble") return Marble(parent, number, at);
             bool herb = id != "bush"; var g = Shapes.Group(herb ? "Трава на сбор" : "Куст у двора", parent, at, number * 77);
             var s = g.gameObject.AddComponent<TreeSpot>(); s.Number = number; s.IsTree = false; s.IsHerb = herb; s.tree = Shapes.Group("Растение", g, Vector3.zero);
             if (herb)
@@ -58,9 +70,23 @@ namespace Westward
             return p;
         }
 
+        /// <summary>White stone that sticks out at the foot of the rocks. Chips stay after it.</summary>
+        static Place Marble(Transform parent, int number, Vector3 at)
+        {
+            var g = Shapes.Group("Белый камень", parent, at, number * 61); var s = g.gameObject.AddComponent<TreeSpot>(); s.Number = number; s.IsTree = false; s.IsStone = true; s.tree = Shapes.Group("Глыба", g, Vector3.zero);
+            var white = new Sculpt(Kind.Marble, 400 + number);
+            for (int i = 0; i < 6; i++) { float a = i * 1.1f, far = i == 0 ? 0 : white.R(0.45f, 0.85f), big = i == 0 ? 0.95f : white.R(0.32f, 0.62f); white.Rock(Sculpt.At(Mathf.Cos(a) * far, big * 0.2f, Mathf.Sin(a) * far, white.R(-16, 16), white.R(0, 360), white.R(-16, 16)), new Vector3(big * 0.72f, big * white.R(0.9f, 1.25f), big * 0.62f), white.Pick("#D9D2C4", "#CFC7B8", "#E3DCCD"), 0.26f, 6, 9); }
+            white.Put("Мрамор", s.tree); var bits = new Sculpt(Kind.Marble, 440 + number);
+            for (int i = 0; i < 9; i++) { float k = bits.R(0.06f, 0.17f); bits.Rock(Sculpt.At(bits.R(-0.8f, 0.8f), 0.02f, bits.R(-0.8f, 0.8f)), new Vector3(k, k * 0.6f, k * 0.8f), "#E9E4D8", 0.2f, 3, 6); }
+            s.stump = bits.Put("Осколки", g); s.stump.SetActive(false);
+            var p = Place.Add(g, "", new Vector3(0, 0.6f, 0), new Vector3(2, 1.5f, 2)); p.Named = false; p.LabelHeight = 2; p.Parts = new[] { s.tree };
+            return p;
+        }
+
         public void Hit(Vector3 from)
         {
             shake = 1;
+            if (IsStone) { Bits.Throw(transform.parent, transform.position + (from - transform.position).normalized * 0.6f + Vector3.up * 0.6f, 9, "#F4F0E6", 0.08f); return; }
             if (!IsTree) { Bits.Throw(transform.parent, transform.position + Vector3.up * 0.45f, IsHerb ? 2 : 6, IsHerb ? "#8FA06A" : "#A3966E", 0.06f); return; }
             Bits.Throw(transform.parent, transform.position + (from - transform.position).normalized * 0.35f + Vector3.up * 0.9f, 7, "#C79E68", 0.09f);
         }

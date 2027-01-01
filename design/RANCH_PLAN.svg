@@ -1,24 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1740 2050">
-<rect width="1740" height="2050" fill="#faf3e4"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2323 2050">
+<rect width="2323" height="2050" fill="#faf3e4"/>
 <text x="60" y="80" font-family="Georgia, serif" font-size="48" fill="#362b25" font-weight="bold">Путь на Запад   /   Ранчо</text>
-<text x="60" y="133" font-family="Arial, sans-serif" font-size="24" fill="#362b25">Генплан при полной застройке   •   64 × 104 условных клеток   •   Север вверху</text>
-<rect x="60" y="180" width="1088" height="1768" fill="#ede1c5" stroke="#362b25" stroke-width="2"/>
-<polyline points="604,1030 604,690 281,690 281,324.5 757,324.5" fill="none" stroke="#d4b68c" stroke-width="17"/>
-<polyline points="604,690 944,690 944,324.5 859,324.5" fill="none" stroke="#d4b68c" stroke-width="17"/>
-<polyline points="247,690 298,690" fill="none" stroke="#d4b68c" stroke-width="17"/>
-<rect x="468" y="452" width="306" height="221" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="621.0" y="556.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Главный дом</text>
-<text x="621.0" y="583.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">кабинет и кухня</text>
-<rect x="298" y="452" width="170" height="221" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="383.0" y="556.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Жилое крыло</text>
-<text x="383.0" y="583.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">всего 5 мест</text>
-<rect x="774" y="452" width="153" height="221" fill="#94651f" stroke="#fff9ed" stroke-width="2"/>
-<text x="850.5" y="569.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Мастерская</text>
-<rect x="298" y="350" width="170" height="102" fill="#94651f" stroke="#fff9ed" stroke-width="2"/>
-<text x="383.0" y="408.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Лазарет</text>
-<rect x="94" y="214" width="187" height="221" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
-<text x="187.5" y="318.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Учебный</text>
-<text x="187.5" y="345.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">двор</text>
+<text x="60" y="133" font-family="Arial, sans-serif" font-size="24" fill="#362b25">Генплан при полной застройке   •   98 × 104 условных клеток   •   Север вверху</text>
+<rect x="60" y="180" width="1666" height="1768" fill="#ede1c5" stroke="#362b25" stroke-width="2"/>
+<polyline points="1148,826 1165,962 1175.1999999999998,1047 1205.8000000000002,1285 1192.1999999999998,1591 1216,1948" fill="none" stroke="#d4b68c" stroke-width="17"/>
+<polyline points="1148,826 842,812.4000000000001 485,851.5 60,843" fill="none" stroke="#d4b68c" stroke-width="17"/>
+<polyline points="1148,860 1239.8000000000002,826 1331.6,758 1488,690 1488,384 1420,180" fill="none" stroke="#d4b68c" stroke-width="17"/>
+<rect x="1012" y="452" width="306" height="221" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1165.0" y="556.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Главный дом</text>
+<text x="1165.0" y="583.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">кабинет и кухня</text>
+<rect x="842" y="452" width="170" height="221" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="927.0" y="556.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Жилое крыло</text>
+<text x="927.0" y="583.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">всего 5 мест</text>
+<rect x="1318" y="452" width="153" height="221" fill="#94651f" stroke="#fff9ed" stroke-width="2"/>
+<text x="1394.5" y="569.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Мастерская</text>
+<rect x="842" y="350" width="170" height="102" fill="#94651f" stroke="#fff9ed" stroke-width="2"/>
+<text x="927.0" y="408.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Лазарет</text>
+<rect x="213" y="537" width="187" height="221" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
+<text x="306.5" y="641.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Учебный</text>
+<text x="306.5" y="668.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">двор</text>
 <rect x="94" y="1030" width="1020" height="884" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
 <rect x="108" y="1090" width="238" height="192" fill="#b68042" stroke="#fff9ed" stroke-width="2"/>
 <rect x="115" y="1096" width="223" height="7" fill="#f1c778"/>
@@ -261,55 +261,50 @@
 <circle cx="892" cy="1735" r="22" fill="#362b25"/>
 <text x="892" y="1742" font-family="Arial, sans-serif" font-size="21" fill="#fff9ed" font-weight="bold" text-anchor="middle">16</text>
 <text x="604.0" y="1063.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Большое поле, по желанию    /    16 участков</text>
-<rect x="961" y="486" width="170" height="153" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
-<text x="1046.0" y="556.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Курятник</text>
-<text x="1046.0" y="583.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">по желанию</text>
-<rect x="961" y="690" width="170" height="136" fill="#94651f" stroke="#fff9ed" stroke-width="2"/>
-<text x="1046.0" y="751.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Склад</text>
-<text x="1046.0" y="778.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">с погребом</text>
-<rect x="94" y="707" width="289" height="119" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
-<text x="238.5" y="760.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Конюшня</text>
-<text x="238.5" y="787.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">до 8 лошадей</text>
-<rect x="757" y="248" width="102" height="102" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
-<text x="808.0" y="306.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Родник</text>
-<rect x="434" y="707" width="408" height="170" fill="#867052" stroke="#fff9ed" stroke-width="2"/>
-<text x="638.0" y="799.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Свободный двор</text>
-<rect x="553" y="877" width="102" height="119" fill="#867052" stroke="#fff9ed" stroke-width="2"/>
-<text x="604.0" y="943.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Ворота</text>
-<rect x="94" y="826" width="289" height="136" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
-<text x="238.5" y="887.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Загон</text>
-<text x="238.5" y="914.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">жеребята и мустанги</text>
-<rect x="94" y="486" width="170" height="170" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
-<text x="179.0" y="564.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Племенной</text>
-<text x="179.0" y="591.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">загон</text>
+<rect x="1505" y="486" width="170" height="153" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
+<text x="1590.0" y="556.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Курятник</text>
+<text x="1590.0" y="583.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">по желанию</text>
+<rect x="1505" y="690" width="170" height="136" fill="#94651f" stroke="#fff9ed" stroke-width="2"/>
+<text x="1590.0" y="751.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Склад</text>
+<text x="1590.0" y="778.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">с погребом</text>
+<rect x="434" y="588" width="374" height="170" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
+<text x="621.0" y="666.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Конюшня</text>
+<text x="621.0" y="693.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">до 8 лошадей</text>
+<rect x="978" y="707" width="408" height="170" fill="#867052" stroke="#fff9ed" stroke-width="2"/>
+<text x="1182.0" y="799.0" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Свободный двор</text>
+<rect x="1097" y="877" width="102" height="119" fill="#867052" stroke="#fff9ed" stroke-width="2"/>
+<text x="1148.0" y="943.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Ворота</text>
+<rect x="434" y="333" width="374" height="238" fill="#47614b" stroke="#fff9ed" stroke-width="2"/>
+<text x="621.0" y="445.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" font-weight="bold" text-anchor="middle">Загон</text>
+<text x="621.0" y="472.5" font-family="Arial, sans-serif" font-size="18" fill="#fff9ed" text-anchor="middle">жеребята и мустанги</text>
 <text x="60" y="1998" font-family="Arial, sans-serif" font-size="21" fill="#362b25">Светлые дорожки связывают дворы. Главы, цены и материалы — в плане дома.</text>
-<text x="1205" y="208" font-family="Georgia, serif" font-size="34" fill="#362b25" font-weight="bold">Дом внутри</text>
-<text x="1205" y="284" font-family="Arial, sans-serif" font-size="24" fill="#3f676d" font-weight="bold">Второй этаж, последний уровень</text>
-<rect x="1205.0" y="306" width="226.5" height="95" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
-<text x="1319.75" y="361" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Спальни</text>
-<rect x="1434.5" y="306" width="226.5" height="95" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
-<text x="1549.25" y="361" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Спальни</text>
-<text x="1205" y="472" font-family="Arial, sans-serif" font-size="24" fill="#994625" font-weight="bold">Первый этаж</text>
-<rect x="1205.0" y="494" width="150.0" height="67" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="1281.5" y="535" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Кухня</text>
-<rect x="1358.0" y="494" width="99.0" height="67" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="1409.0" y="535" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Лестница</text>
-<rect x="1460.0" y="494" width="201.0" height="67" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="1562.0" y="535" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Кабинет</text>
-<rect x="1205.0" y="564" width="277.5" height="109" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="1345.25" y="626" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Общая комната</text>
-<rect x="1485.5" y="564" width="175.5" height="109" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
-<text x="1574.75" y="626" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Спальня</text>
-<text x="1205" y="760" font-family="Georgia, serif" font-size="34" fill="#47614b" font-weight="bold">Мест для наёмников</text>
-<text x="1205" y="816" font-family="Arial, sans-serif" font-size="32" fill="#994625" font-weight="bold">2   →   3   →   5   →   6   →   8</text>
-<text x="1205" y="860" font-family="Arial, sans-serif" font-size="23" fill="#362b25">До четырёх человек в одном походе.</text>
-<text x="1205" y="960" font-family="Georgia, serif" font-size="34" fill="#47614b" font-weight="bold">Мест для лошадей</text>
-<text x="1205" y="1016" font-family="Arial, sans-serif" font-size="32" fill="#994625" font-weight="bold">4   →   6   →   8</text>
-<text x="1205" y="1060" font-family="Arial, sans-serif" font-size="23" fill="#362b25">Хозяин копит на лошадей</text>
-<text x="1205" y="1095" font-family="Arial, sans-serif" font-size="23" fill="#362b25">и сам выбирает их у заводчиков.</text>
-<text x="1205" y="1190" font-family="Georgia, serif" font-size="34" fill="#47614b" font-weight="bold">Большое поле</text>
-<text x="1205" y="1246" font-family="Arial, sans-serif" font-size="32" fill="#994625" font-weight="bold">1   →   4   →   9   →   16</text>
-<text x="1205" y="1290" font-family="Arial, sans-serif" font-size="23" fill="#362b25">Каждый участок засеваем целиком.</text>
-<text x="1205" y="1325" font-family="Arial, sans-serif" font-size="23" fill="#362b25">Отдельные растения поливать</text>
-<text x="1205" y="1360" font-family="Arial, sans-serif" font-size="23" fill="#362b25">и собирать вручную не нужно.</text>
+<text x="1788" y="208" font-family="Georgia, serif" font-size="34" fill="#362b25" font-weight="bold">Дом внутри</text>
+<text x="1788" y="284" font-family="Arial, sans-serif" font-size="24" fill="#3f676d" font-weight="bold">Второй этаж, последний уровень</text>
+<rect x="1788.0" y="306" width="226.5" height="95" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
+<text x="1902.75" y="361" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Спальни</text>
+<rect x="2017.5" y="306" width="226.5" height="95" fill="#3f676d" stroke="#fff9ed" stroke-width="2"/>
+<text x="2132.25" y="361" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Спальни</text>
+<text x="1788" y="472" font-family="Arial, sans-serif" font-size="24" fill="#994625" font-weight="bold">Первый этаж</text>
+<rect x="1788.0" y="494" width="150.0" height="67" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1864.5" y="535" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Кухня</text>
+<rect x="1941.0" y="494" width="99.0" height="67" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1992.0" y="535" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Лестница</text>
+<rect x="2043.0" y="494" width="201.0" height="67" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="2145.0" y="535" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Кабинет</text>
+<rect x="1788.0" y="564" width="277.5" height="109" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="1928.25" y="626" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Общая комната</text>
+<rect x="2068.5" y="564" width="175.5" height="109" fill="#994625" stroke="#fff9ed" stroke-width="2"/>
+<text x="2157.75" y="626" font-family="Arial, sans-serif" font-size="19" fill="#fff9ed" text-anchor="middle">Спальня</text>
+<text x="1788" y="760" font-family="Georgia, serif" font-size="34" fill="#47614b" font-weight="bold">Мест для наёмников</text>
+<text x="1788" y="816" font-family="Arial, sans-serif" font-size="32" fill="#994625" font-weight="bold">2   →   3   →   5   →   6   →   8</text>
+<text x="1788" y="860" font-family="Arial, sans-serif" font-size="23" fill="#362b25">До четырёх человек в одном походе.</text>
+<text x="1788" y="960" font-family="Georgia, serif" font-size="34" fill="#47614b" font-weight="bold">Мест для лошадей</text>
+<text x="1788" y="1016" font-family="Arial, sans-serif" font-size="32" fill="#994625" font-weight="bold">4   →   6   →   8</text>
+<text x="1788" y="1060" font-family="Arial, sans-serif" font-size="23" fill="#362b25">Хозяин копит на лошадей</text>
+<text x="1788" y="1095" font-family="Arial, sans-serif" font-size="23" fill="#362b25">и сам выбирает их у заводчиков.</text>
+<text x="1788" y="1190" font-family="Georgia, serif" font-size="34" fill="#47614b" font-weight="bold">Большое поле</text>
+<text x="1788" y="1246" font-family="Arial, sans-serif" font-size="32" fill="#994625" font-weight="bold">1   →   4   →   9   →   16</text>
+<text x="1788" y="1290" font-family="Arial, sans-serif" font-size="23" fill="#362b25">Каждый участок засеваем целиком.</text>
+<text x="1788" y="1325" font-family="Arial, sans-serif" font-size="23" fill="#362b25">Отдельные растения поливать</text>
+<text x="1788" y="1360" font-family="Arial, sans-serif" font-size="23" fill="#362b25">и собирать вручную не нужно.</text>
 </svg>

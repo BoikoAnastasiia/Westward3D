@@ -140,25 +140,301 @@ def stone():
     return 15, 24
 
 
+def strewn(points, make):
+    """Много мелких частей одной сеткой: make возвращает вершины и грани."""
+    v, f = [], []
+    for q in points:
+        vs, fs = make(q); n = len(v); v += vs; f += [tuple(n + i for i in g) for g in fs]
+    me = bpy.data.meshes.new('s'); me.from_pydata(v, [], f); me.update()
+    o = bpy.data.objects.new('s', me); bpy.context.collection.objects.link(o); bpy.context.view_layer.objects.active = o
+    for x in bpy.context.selected_objects: x.select_set(False)
+    o.select_set(True)
+    return o
+
+
 def hide():
-    half = [(0, 1.15), (0.28, 1.12), (0.36, 0.85), (0.95, 1.2), (1.18, 1.0), (0.78, 0.5), (0.72, 0), (0.82, -0.5), (1.2, -0.95), (0.95, -1.18), (0.45, -0.9), (0.12, -0.95), (0.08, -1.4), (0, -1.42)]
+    """Растянутая шкура: лапы, хвост, густой ворс, тёмная спина, белые пятна и светлый край."""
+    half = [(0, 1.3), (0.26, 1.28), (0.34, 0.98), (0.62, 0.9), (1.05, 1.2), (1.3, 1.02), (1.02, 0.62), (0.8, 0.3), (0.78, -0.2), (0.92, -0.55), (1.32, -0.98), (1.08, -1.2), (0.62, -0.95), (0.24, -1.02), (0.2, -1.45), (0, -1.55)]
     ring = half + [(-x, y) for x, y in reversed(half[1:-1])]
-    for k, (size, lift, mat) in enumerate(((1, 0, paint('#6E4526', '#A9713F', 0.9, 7, (2, 1, 1), bump=0.7)), (0.72, -0.05, paint('#B98A58', '#DDB885', 0.9, 7, (2, 1, 1), bump=0.6)))):
-        me = bpy.data.meshes.new('h'); me.from_pydata([(x * size, lift + 0.1 * math.sin(x * 2.4), y * size) for x, y in ring], [], [tuple(range(len(ring)))]); me.update()
-        o = bpy.data.objects.new('h', me); bpy.context.collection.objects.link(o); bpy.context.view_layer.objects.active = o
-        for x in bpy.context.selected_objects: x.select_set(False)
-        o.select_set(True); s = o.modifiers.new('s', 'SOLIDIFY'); s.thickness = 0.1; done(o, mat, 0.03)
-    return -14, 6
+
+    def gap(x, y):  # расстояние до края, внутри больше нуля
+        best, inside = 9, False
+        for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+            k = max(0, min(1, ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2)))
+            best = min(best, math.hypot(x - x0 - (x1 - x0) * k, y - y0 - (y1 - y0) * k))
+            if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0): inside = not inside
+        return best if inside else -best
+
+    me = bpy.data.meshes.new('h'); me.from_pydata([(x, 0, y) for x, y in ring], [], [tuple(range(len(ring)))]); o = bpy.data.objects.new('h', me); bpy.context.collection.objects.link(o)
+    me.materials.append(paint('#D9B98C', '#F0DCB8', 0.9)); o.modifiers.new('s', 'SOLIDIFY').thickness = 0.08
+    spots = [(s * x, y) for s in (-1, 1) for x, y in ((0.28, 0.62), (0.56, 0.48), (0.3, 0.22), (0.58, 0.05), (0.28, -0.2), (0.58, -0.38), (0.3, -0.62))]
+    tufts = {'back': [], 'coat': [], 'pale': []}
+    while sum(map(len, tufts.values())) < 9000:
+        x, y = rnd.uniform(-1.35, 1.35), rnd.uniform(-1.6, 1.35); g = gap(x, y)
+        if g < 0.01: continue
+        tufts['pale' if g < 0.1 + rnd.uniform(-0.03, 0.03) or min(math.hypot(x - a, y - b) for a, b in spots) < 0.095 else 'back' if abs(x) < 0.13 + rnd.uniform(-0.04, 0.04) else 'coat'].append((x, y))
+
+    def tuft(q):
+        x, y = q; w, n = 0.022, rnd.uniform(0.12, 0.2); lean = rnd.uniform(-0.05, 0.05) + x * 0.05
+        return [(x - w, -0.06, y), (x + w, -0.06, y), (x, -0.06, y + w), (x + lean, -0.13, y - n)], [(0, 1, 3), (1, 2, 3), (2, 0, 3)]
+    for name, (dark, light) in {'back': ('#4A2A16', '#70421F'), 'coat': ('#96561F', '#C98340'), 'pale': ('#EAD3A8', '#FFF3DA')}.items():
+        strewn(tufts[name], tuft).data.materials.append(paint(dark, light, 0.9, 3, bump=0))
+    return -12, 6
+
+
+def meat():
+    """Сырой стейк: красное мясо, белый жир по краю и круглая кость."""
+    red = paint('#8E1F1C', '#D2493C', 0.35, 2.2, (1, 1, 2.4), bump=0.12); fat = paint('#F0D9BC', '#FFF4E2', 0.45, 3, bump=0.1); bone = paint('#E8D9B8', '#FFF8E6', 0.5); core = paint('#9C3A2A', '#C05A44', 0.7)
+    def shape(grow, thick, lift, mat):
+        pts = []
+        for i in range(48):
+            a = i * 2 * math.pi / 48; r = 1 + 0.16 * math.cos(2 * a + 0.5) + 0.1 * math.cos(3 * a - 0.7); pts.append(((r * 1.12 - grow) * math.cos(a), (r * 0.92 - grow) * math.sin(a)))
+        n = len(pts); v = [(x, lift, z) for x, z in pts] + [(x, lift + thick, z) for x, z in pts]
+        o = strewn([0], lambda _: (v, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)])); return done(o, mat, 0.07)
+    shape(0, 0.5, 0, fat); shape(0.15, 0.5, -0.06, red)
+    rod((-0.42, -0.16, 0.3), (-0.42, 0.3, 0.3), 0.27, bone, bevel=0.05); rod((-0.42, -0.19, 0.3), (-0.42, 0.2, 0.3), 0.15, core, bevel=0)
+    for x, z, t, n in ((0.3, 0.36, 25, 0.62), (0.44, 0.02, 12, 0.7), (0.18, -0.36, -8, 0.76)):
+        box((x, -0.07, z), (n, 0.05, 0.07), fat, (0, t, 0), 0.02)
+    return 24, 16
 
 
 def find():
-    oak = paint('#7A4A26', '#B2773F', 0.6, 3, (1, 6, 6), bump=0.3); brass = paint('#B98A2E', '#F2C558', 0.28, metal=0.7)
-    box((0, 0, 0.33), (1.9, 1.15, 0.91), oak, bevel=0.01)
-    bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.575, depth=1.86, location=(0, 0, 0.74), rotation=(0, math.pi / 2, 0)); done(bpy.context.object, oak)
-    for x in (-0.72, 0.72):
-        box((x, 0, 0.31), (0.2, 1.21, 0.9), brass); bpy.ops.mesh.primitive_cylinder_add(vertices=40, radius=0.605, depth=0.2, location=(x, 0, 0.74), rotation=(0, math.pi / 2, 0)); done(bpy.context.object, brass)
-    box((0, -0.62, 0.68), (0.36, 0.1, 0.42), brass)
-    return 28, 20
+    """Керосиновый фонарь: вещь, которая украсит дом."""
+    brass = paint('#B07A26', '#F0BE56', 0.3, metal=0.55, bump=0.05); glass = paint('#F6C04A', '#FFE9A6', 0.12, 2, bump=0); iron = paint('#3A2F2A', '#5C4B40', 0.5)
+    turned([(0, -1.05), (0.72, -1.05), (0.78, -0.95), (0.78, -0.62), (0.62, -0.5), (0.34, -0.42), (0.34, -0.3), (0, -0.3)], brass); turned([(0.34, -0.3), (0.52, -0.05), (0.54, 0.2), (0.38, 0.5), (0.28, 0.6), (0, 0.6)], glass)
+    turned([(0.3, 0.55), (0.46, 0.62), (0.46, 0.72), (0.24, 0.86), (0.24, 1.0), (0.34, 1.05), (0, 1.14)], brass)
+    for s in (-1, 1):
+        pts = [(s * 0.74, -0.75), (s * 0.84, -0.2), (s * 0.8, 0.5), (s * 0.42, 0.82)]
+        for a, b in zip(pts, pts[1:]): rod((a[0], 0, a[1]), (b[0], 0, b[1]), 0.055, iron, bevel=0)
+    bpy.ops.mesh.primitive_torus_add(location=(0, 0, 0.95), rotation=(math.pi / 2, 0, 0), major_radius=0.5, minor_radius=0.045); done(bpy.context.object, iron, 0)
+    return 0, 12
+
+
+def leaves(at, n, size, dark='#2F6A2C', light='#6FA843', lift=0.5):
+    m = paint(dark, light, 0.6, 3)
+    for i in range(n):
+        a = i * 2 * math.pi / n + 0.3; x, y = math.cos(a), math.sin(a); px, py = -y * 0.22 * size, x * 0.22 * size
+        o = strewn([0], lambda _: ([(at[0], at[1], at[2]), (at[0] + x * size * 0.5 + px, at[1] + y * size * 0.5 + py, at[2] + lift * size * 0.6), (at[0] + x * size, at[1] + y * size, at[2] + lift * size * 0.5), (at[0] + x * size * 0.5 - px, at[1] + y * size * 0.5 - py, at[2] + lift * size * 0.6)], [(0, 1, 2, 3)]))
+        o.modifiers.new('s', 'SOLIDIFY').thickness = 0.05; done(o, m, 0)
+
+
+def corn():
+    grain = paint('#E09A1E', '#FFD65A', 0.35, 4, bump=0); husk = paint('#4F7A2A', '#9CBF57', 0.7, 3, (1, 1, 0.3))
+    def q(i): r, k = i // 16, i % 16; z = -0.9 + r * 0.155; w = 0.46 * max(0.12, 1 - max(0, (r - 7) / 7) ** 2.2); a = (k + (r % 2) * 0.5) * math.pi / 8; return w, a, z
+    for i in range(14 * 16):
+        w, a, z = q(i); ball((w * math.cos(a), w * math.sin(a), z), (0.1, 0.1, 0.085), grain)
+    turned([(0.4, -0.95), (0.42, 0), (0.2, 1.1), (0, 1.25)], grain)
+    for a in (-35, 200, 80):
+        x, y = math.cos(math.radians(a)), math.sin(math.radians(a)); v = [(x * r - y * w, y * r + x * w, z) for r, z, ww in ((0.1, -1.25, 0.12), (0.56, -0.7, 0.4), (0.72, -0.1, 0.34), (1.0, 0.45, 0.03)) for w in (-ww, ww)]
+        o = strewn([0], lambda _: (v, [(k, k + 1, k + 3, k + 2) for k in (0, 2, 4)])); o.modifiers.new('s', 'SOLIDIFY').thickness = 0.05; done(o, husk, 0)
+    for o in bpy.context.scene.objects: o.matrix_world = Matrix.Rotation(math.radians(28), 4, 'Y') @ o.matrix_world
+    return 0, 8
+
+
+def beans():
+    pod = paint('#4E8A32', '#93C254', 0.5, 2); bean = [paint('#7A2C22', '#B04A36', 0.25, 2, bump=0), paint('#E8D6B4', '#FFF4DC', 0.3, 2, bump=0)]
+    for i in range(13): a = i * 2.4; r = 0.24 * math.sqrt(i); ball((r * math.cos(a), r * math.sin(a) * 0.8, 0.16 + 0.3 * (1 - r)), (0.27, 0.17, 0.16), bean[i % 3 == 0]).rotation_euler.z = a * 1.7
+    for s in (-1, 1):
+        for k in range(7): ball((-0.9 + k * 0.3, s * 0.55 - 0.3, 0.72 + math.sin(k / 6 * math.pi) * 0.2 + s * 0.1), (0.24, 0.15, 0.17), pod)
+    return 10, 35
+
+
+def potato():
+    skin = paint('#A8743A', '#DDB070', 0.8, 6, bump=0.35); eye = paint('#6E4722', '#8A5C30', 0.9)
+    for at, size, seed in (((-0.45, 0.2, 0), (0.78, 0.6, 0.56), 1), ((0.6, 0.25, -0.05), (0.62, 0.55, 0.5), 2), ((0.12, -0.5, -0.06), (0.72, 0.52, 0.48), 3)):
+        ball(at, size, skin); r = random.Random(seed)
+        for i in range(5): a, b = r.uniform(-2.6, -0.6), r.uniform(0, 1); ball((at[0] + size[0] * math.cos(a) * math.cos(b), at[1] + size[1] * math.sin(a) * math.cos(b), at[2] + size[2] * math.sin(b)), (0.06, 0.05, 0.04), eye)
+    return 0, 28
+
+
+def tomato():
+    red = paint('#B8201A', '#F0503A', 0.15, 1.5, bump=0)
+    o = ball((0, 0, 0), (1, 1, 0.8), red)
+    for v in o.data.vertices: a = math.atan2(v.co.y, v.co.x); k = math.hypot(v.co.x, v.co.y); v.co.x *= 1 + 0.045 * math.cos(6 * a); v.co.y *= 1 + 0.045 * math.cos(6 * a); v.co.z -= max(0, v.co.z) * 0.4 * max(0, 1 - k * 1.8)
+    leaves((0, 0, 0.58), 6, 0.62, lift=0.3); rod((0, 0, 0.55), (0.06, 0, 0.95), 0.07, paint('#3E6E2A', '#5E8E3A'))
+    return 0, 30
+
+
+def carrot():
+    orange = paint('#D65A14', '#FF9A3C', 0.5, 3, (1, 1, 6), bump=0.3)
+    for x, t in ((-0.42, 8), (0.42, -10)):
+        n = len(bpy.context.scene.objects); turned([(0, -1.3), (0.09, -1.15), (0.24, -0.4), (0.35, 0.25), (0.34, 0.45), (0.15, 0.56), (0, 0.55)], orange); leaves((0, 0, 0.5), 7, 0.5, lift=2.4)
+        for o in list(bpy.context.scene.objects)[n:]: o.matrix_world = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(math.radians(t), 4, 'Y') @ o.matrix_world
+    return 0, 10
+
+
+def pumpkin():
+    skin = paint('#CF6414', '#FFA23E', 0.45, 2, (1, 1, 0.4), bump=0.1)
+    for i in range(10): a = i * math.pi / 5; ball((0.5 * math.cos(a), 0.5 * math.sin(a), 0), (0.5, 0.5, 0.74), skin)
+    rod((0, 0, 0.55), (0.14, 0, 1.08), 0.16, paint('#5E6E2C', '#8E9A48', 0.8, 4, (4, 4, 1)), 0.1)
+    return 10, 24
+
+
+def berries():
+    for at, c in (((-0.5, -0.1, 0), 0), ((0.5, -0.1, -0.05), 0), ((0, -0.35, 0.1), 1), ((0.02, 0.35, 0.3), 0)):
+        m = paint('#4A1230', '#8E2A52', 0.15, 2, bump=0) if c == 0 else paint('#8E1634', '#D63A54', 0.15, 2, bump=0)
+        for i in range(40):
+            z = 1 - 2 * (i + 0.5) / 40; r = math.sqrt(1 - z * z); a = i * 2.39996; ball((at[0] + 0.4 * r * math.cos(a), at[1] + 0.4 * r * math.sin(a), at[2] + 0.48 * z), (0.125, 0.125, 0.125), m)
+    leaves((0, 0.1, 0.62), 4, 0.8, lift=0.5)
+    return 0, 24
+
+
+def mushrooms():
+    cap = paint('#7A4320', '#BC7A3E', 0.5, 3, bump=0.15); leg = paint('#DCC9A4', '#F8ECD2', 0.8, 5, (4, 4, 1)); gill = paint('#C8AE7E', '#E6D2A8', 0.9)
+    for x, y, k in ((-0.35, 0, 1), (0.62, -0.25, 0.62)):
+        turned([(0, -0.9), (0.3, -0.88), (0.33, -0.6), (0.24, 0), (0.24, 0.25)], leg, (x, y, (k - 1) * 0.9)).scale = (k, k, k); turned([(0.2, 0.12), (0.8, 0.1), (0.86, 0.2)], gill, (x, y, (k - 1) * 0.9)).scale = (k, k, k); turned([(0.84, 0.12), (0.88, 0.25), (0.72, 0.6), (0.4, 0.83), (0, 0.9)], cap, (x, y, (k - 1) * 0.9)).scale = (k, k, k)
+    return 0, 10
+
+
+def eggs():
+    straw = paint('#B98A3A', '#EBCB78', 0.9, 5); shells = [paint('#D9A47A', '#F2CDA8', 0.5, 2, bump=0.03), paint('#EFE4D2', '#FFFBF2', 0.5, 2, bump=0.03)]
+    for i, (x, y) in enumerate(((-0.42, 0.1), (0.42, 0.14), (0, -0.28))):
+        o = turned([(0, -0.5)] + [(0.4 * math.sin(a) * (1 - 0.16 * -math.cos(a)), -0.5 * math.cos(a) * (1.25 if a > math.pi / 2 else 1)) for a in [k * math.pi / 20 for k in range(1, 20)]] + [(0, 0.625)], shells[i % 2], (x, y, 0.28)); o.rotation_euler = (0.25, (x * 0.7), 0)
+    r = random.Random(3)
+    for i in range(130):
+        a = r.uniform(0, 6.28); R = r.uniform(0.75, 1.08); t = a + 1.57 + r.uniform(-0.45, 0.45); z = r.uniform(-0.25, 0.12); n = r.uniform(0.3, 0.5); rod((R * math.cos(a) - n * math.cos(t), (R * math.sin(a) - n * math.sin(t)) * 0.9, z), (R * math.cos(a) + n * math.cos(t), (R * math.sin(a) + n * math.sin(t)) * 0.9, z + r.uniform(-0.1, 0.1)), 0.03, straw, bevel=0, sides=5)
+    return 0, 30
+
+
+def metal():
+    iron = paint('#5E6870', '#A8B2B8', 0.35, 3, metal=0.55, bump=0.1)
+    for x, y, z, t in ((-0.52, 0, 0, 0), (0.52, 0, 0, 0), (0, 0, 0.5, 0)):
+        o = box((x, y, z), (0.92, 2, 0.46), iron, bevel=0.06)
+        for v in o.data.vertices: v.co.x *= 0.8 if v.co.z > 0 else 1; v.co.y *= 0.92 if v.co.z > 0 else 1
+    return 32, 26
+
+
+def brick():
+    clay = paint('#8E3B26', '#C4633F', 0.9, 7, bump=0.5)
+    box((-0.1, 0, 0), (1.9, 0.92, 0.55), clay, bevel=0.05); box((0.1, 0.05, 0.58), (1.9, 0.92, 0.55), clay, (0, 0, 22), 0.05)
+    return 28, 26
+
+
+STEEL, GRIP = ('#4A5258', '#9AA4AA'), ('#6A3A1C', '#A8683A')
+
+
+def revolver():
+    steel = paint(*STEEL, 0.3, 3, metal=0.55, bump=0.05); grip = paint(*GRIP, 0.45, 3, (1, 1, 4))
+    rod((0.1, 0, 0.42), (1.75, 0, 0.42), 0.13, steel); rod((0.1, 0, 0.2), (1.35, 0, 0.2), 0.07, steel); box((1.66, 0, 0.6), (0.1, 0.05, 0.12), steel, bevel=0.01)
+    rod((-0.42, 0, 0.3), (0.3, 0, 0.3), 0.33, steel, bevel=0.05); box((-0.62, 0, 0.3), (0.5, 0.24, 0.62), steel); box((-0.1, 0, 0.66), (1.1, 0.16, 0.12), steel); box((-0.86, 0, 0.7), (0.14, 0.1, 0.34), steel, (0, -30, 0))
+    box((-0.98, 0, -0.32), (0.44, 0.28, 1.05), grip, (0, 22, 0), 0.1)
+    bpy.ops.mesh.primitive_torus_add(location=(-0.35, 0, -0.16), rotation=(math.pi / 2, 0, 0), major_radius=0.24, minor_radius=0.045); done(bpy.context.object, steel, 0); rod((-0.35, 0, 0.02), (-0.4, 0, -0.24), 0.04, steel)
+    for o in bpy.context.scene.objects: o.matrix_world = Matrix.Rotation(math.radians(-18), 4, 'Y') @ o.matrix_world
+    return 10, 8
+
+
+def long_gun(barrels, lever):
+    steel = paint(*STEEL, 0.3, 3, metal=0.55, bump=0.05); grip = paint(*GRIP, 0.45, 3, (4, 1, 1))
+    for y in barrels: rod((-0.2, y, 0.16), (2.3, y, 0.16), 0.1, steel)
+    box((0.55, 0, 0.0), (1.1, 0.26 if len(barrels) == 1 else 0.36, 0.2), grip, bevel=0.06); box((-0.45, 0, 0.1), (0.75, 0.24 if len(barrels) == 1 else 0.36, 0.36), steel)
+    box((-0.98, 0, -0.03), (0.55, 0.2, 0.24), grip, (0, -18, 0), 0.07); box((-1.65, 0, -0.27), (1.1, 0.22, 0.46), grip, (0, -14, 0), 0.08)
+    bpy.ops.mesh.primitive_torus_add(location=(-0.6, 0, -0.2), rotation=(math.pi / 2, 0, 0), major_radius=0.17, minor_radius=0.04); done(bpy.context.object, steel, 0)
+    if lever: box((-0.95, 0, -0.3), (0.5, 0.08, 0.06), steel, (0, -18, 0), 0.01)
+    for o in bpy.context.scene.objects: o.matrix_world = Matrix.Rotation(math.radians(-38), 4, 'Y') @ o.matrix_world
+    return 8, 8
+
+
+def rifle(): return long_gun((0,), True)
+def shotgun(): return long_gun((-0.1, 0.1), False)
+
+
+def bow():
+    wood_ = paint('#7A4A24', '#B98048', 0.5, 3, (1, 1, 5)); string = paint('#D9CBAE', '#F4EAD2'); wrap = paint('#5A2A1A', '#8A4A2E'); head = paint('#6E7478', '#A8B0B4', 0.4, metal=0.4); plume = paint('#B43A2A', '#E06A4A', 0.8)
+    pts = [(0.75 * math.cos(a) - 0.3 + 0.25 * max(0, abs(a) - 1.1), 1.45 * math.sin(a)) for a in [(-1.3 + i * 0.13) for i in range(21)]]
+    for i, (a, b) in enumerate(zip(pts, pts[1:])): r = 0.1 - abs(i - 9.5) * 0.0055; rod((a[0], 0, a[1]), (b[0], 0, b[1]), r, wood_, bevel=0)
+    rod((0.44, 0, -0.2), (0.44, 0, 0.2), 0.13, wrap); rod((pts[0][0], 0, pts[0][1]), (pts[-1][0], 0, pts[-1][1]), 0.025, string, bevel=0)
+    rod((-0.75, -0.15, 0), (1.05, -0.15, 0), 0.04, wood_, bevel=0); rod((1.0, -0.15, 0), (1.35, -0.15, 0), 0.13, head, 0.0, bevel=0)
+    for s in (-1, 1): box((-0.62, -0.15, s * 0.09), (0.4, 0.03, 0.16), plume, (0, s * 14, 0), 0.01)
+    for o in bpy.context.scene.objects: o.matrix_world = Matrix.Rotation(math.radians(-30), 4, 'Y') @ o.matrix_world
+    return 10, 6
+
+
+def knife():
+    steel = paint('#8E989E', '#D6DEE2', 0.25, 2, metal=0.5, bump=0.03); grip = paint(*GRIP, 0.5, 3, (4, 1, 1)); brass = paint('#B98A2E', '#F2C558', 0.3, metal=0.6)
+    v = [(0, 0, 0.2), (1.25, 0, 0.2), (1.75, 0, 0.0), (1.35, 0, -0.17), (0, 0, -0.2)]; o = strewn([0], lambda _: (v, [(0, 1, 2, 3, 4)])); o.modifiers.new('s', 'SOLIDIFY').thickness = 0.07; done(o, steel, 0.01)
+    box((-0.03, 0, 0), (0.12, 0.2, 0.62), brass); box((-0.55, 0, 0), (0.95, 0.2, 0.3), grip, bevel=0.08)
+    for x in (-0.3, -0.55, -0.8): rod((x, -0.13, 0), (x, 0.1, 0), 0.05, brass, bevel=0)
+    for o in bpy.context.scene.objects: o.matrix_world = Matrix.Rotation(math.radians(-42), 4, 'Y') @ o.matrix_world
+    return 8, 8
+
+
+def powder_bomb():
+    ball((0, 0, 0), (1, 1, 1), paint('#26282C', '#4A4E54', 0.35, 3, bump=0.1)); rod((0.5, 0, 0.72), (0.66, 0, 0.98), 0.25, paint('#55595E', '#7E848A', 0.4, metal=0.3))
+    cord = paint('#B08A52', '#E0C088', 0.9); pts = [(0.66, 0.95), (0.78, 1.18), (0.98, 1.24), (1.14, 1.12)]
+    for a, b in zip(pts, pts[1:]): rod((a[0], 0, a[1]), (b[0], 0, b[1]), 0.055, cord, bevel=0)
+    fire = paint('#FF8A1E', '#FFE45A', 0.5)
+    for i in range(8): a = i * math.pi / 4; rod((1.16, -0.05, 1.1), (1.16 + 0.3 * math.cos(a), -0.05, 1.1 + 0.3 * math.sin(a)), 0.07, fire, 0, bevel=0)
+    return 0, 10
+
+
+def leather():
+    """Развёрнутый рулон гладкой кожи со строчкой, чтобы не путать с брёвнами."""
+    skin = paint('#8E4A1E', '#C98046', 0.35, 2.5, bump=0.1); back = paint('#D9A872', '#EFCB9C', 0.8, 5); thread = paint('#F0DDB4', '#FFF2D6', 0.8)
+    rod((-1.0, 0.35, 0.28), (1.0, 0.35, 0.28), 0.42, skin, bevel=0.03); rod((-1.02, 0.35, 0.28), (1.02, 0.35, 0.28), 0.34, back, bevel=0); rod((-1.03, 0.35, 0.28), (1.03, 0.35, 0.28), 0.24, skin, bevel=0); rod((-1.04, 0.35, 0.28), (1.04, 0.35, 0.28), 0.12, back, bevel=0)
+    box((0, -0.55, -0.1), (2, 1.9, 0.1), skin, bevel=0.03)
+    for i in range(11): box((-0.85 + i * 0.17, -1.36, -0.04), (0.1, 0.035, 0.03), thread, bevel=0)
+    for i in range(7):
+        for x in (-0.88, 0.88): box((x, -1.25 + i * 0.17, -0.04), (0.035, 0.1, 0.03), thread, bevel=0)
+    return 28, 32
+
+
+def cloth():
+    for i, c in enumerate((('#8E2A2A', '#C04A40'), ('#D9CBAE', '#F6ECD6'), ('#2E4E74', '#5A82AC'))):
+        box((0, 0, i * 0.42), (1.9 - i * 0.08, 1.3, 0.38), paint(*c, 0.95, 18, (1, 1, 1), bump=0.3), (0, 0, (-4, 5, -2)[i]), 0.16)
+    return 28, 26
+
+
+def bandage():
+    linen = paint('#DCCDB0', '#FBF4E4', 0.95, 24, bump=0.4); inner = paint('#B9A888', '#D2C2A2', 0.95)
+    rod((0, -0.45, 0.3), (0, 0.45, 0.3), 0.78, linen, bevel=0.05)
+    for k in (0.62, 0.46, 0.3, 0.16): bpy.ops.mesh.primitive_torus_add(location=(0, -0.46, 0.3), rotation=(math.pi / 2, 0, 0), major_radius=k, minor_radius=0.025); done(bpy.context.object, inner, 0)
+    box((0.85, 0, -0.43), (1.5, 0.88, 0.07), linen, bevel=0.02)
+    return 30, 18
+
+
+def bottle(tint, label, cork=True):
+    glass = paint(*tint, 0.08, 1.5, bump=0)
+    turned([(0, -1.1), (0.5, -1.1), (0.56, -1.02), (0.56, 0.1), (0.48, 0.34), (0.2, 0.56), (0.18, 0.95), (0.24, 0.97), (0.24, 1.07), (0, 1.07)], glass); rod((0, 0, 1.05), (0, 0, 1.28), 0.15, paint('#A87848', '#D8AC74', 0.9, 8))
+    turned([(0.57, -0.72), (0.575, -0.7), (0.575, -0.12), (0.57, -0.1)], paint('#D9C79E', '#F6EACB', 0.9, 6)); return paint(*label, 0.7)
+
+
+def antidote():
+    ink = bottle(('#1F6A48', '#4FB07A'), ('#2E6E3A', '#4E9A52'))
+    for a in (0, 90): box((0, -0.58, -0.41), (0.34, 0.03, 0.11), ink, (0, a, 0), 0.01)
+    return 0, 8
+
+
+def whiskey():
+    ink = bottle(('#8A3E10', '#D88A30'), ('#6E2A1A', '#9A4028'))
+    for z, w in ((-0.28, 0.5), (-0.42, 0.34), (-0.55, 0.5)): box((0, -0.575, z), (w, 0.03, 0.06), ink, bevel=0.005)
+    return 0, 8
+
+
+def medkit():
+    skin = paint('#7A4A24', '#AE7440', 0.6, 4, bump=0.2); white = paint('#EFE4D0', '#FFFAF0', 0.8); red = paint('#A82420', '#D8443A', 0.6); brass = paint('#B98A2E', '#F2C558', 0.3, metal=0.6)
+    box((0, 0, 0), (1.9, 0.85, 1.25), skin, bevel=0.12); box((0, -0.43, 0.02), (0.86, 0.05, 0.86), white, bevel=0.03)
+    for a in (0, 90): box((0, -0.47, 0.02), (0.62, 0.05, 0.2), red, (0, a, 0), 0.01)
+    bpy.ops.mesh.primitive_torus_add(location=(0, 0, 0.64), rotation=(math.pi / 2, 0, 0), major_radius=0.36, minor_radius=0.075); done(bpy.context.object, skin, 0)
+    for x in (-0.68, 0.68): box((x, -0.43, 0.3), (0.16, 0.06, 0.24), brass)
+    return 20, 16
+
+
+def money():
+    gold = paint('#C08A1E', '#FFD85C', 0.25, 2, metal=0.45, bump=0.05); dark = paint('#8E5E10', '#B8841E', 0.4)
+    for x, y, n in ((-0.55, 0.1, 5), (0.5, 0.2, 3), (0.1, -0.5, 2)):
+        for i in range(n): rod((x + 0.03 * (i % 2), y, i * 0.2), (x + 0.03 * (i % 2), y, i * 0.2 + 0.17), 0.52, gold, bevel=0.03)
+        bpy.ops.mesh.primitive_torus_add(location=(x, y, n * 0.2 - 0.02), major_radius=0.38, minor_radius=0.025); done(bpy.context.object, dark, 0); box((x, y, n * 0.2 - 0.02), (0.12, 0.4, 0.04), dark, bevel=0)
+    return 12, 34
+
+
+def flour():
+    sack = paint('#C2A470', '#EAD4A4', 0.95, 16, bump=0.4); cord = paint('#7A4A24', '#A86E3C', 0.9); ear = paint('#C8861C', '#F2BE4A', 0.7)
+    turned([(0, -1), (0.72, -0.98), (0.84, -0.6), (0.82, 0), (0.62, 0.48), (0.24, 0.7), (0.26, 0.8), (0.48, 1.05), (0.3, 1.0), (0, 0.86)], sack)
+    bpy.ops.mesh.primitive_torus_add(location=(0, 0, 0.73), major_radius=0.25, minor_radius=0.06); done(bpy.context.object, cord, 0)
+    for z in range(5):
+        for s in (-1, 1): ball((s * 0.11, -0.84, -0.5 + z * 0.16), (0.075, 0.05, 0.12), ear).rotation_euler.y = s * 0.5
+    rod((0, -0.82, -0.8), (0, -0.84, 0.32), 0.025, ear, bevel=0)
+    return 0, 10
 
 
 def hourglass():
@@ -183,7 +459,10 @@ def home():
     return 30, 20
 
 
-ALL = [food, water, wood, board, nails, clay, stone, hide, find, hourglass, home]
+ALL = [food, water, wood, board, nails, clay, stone, hide, meat, find, hourglass, home,
+       corn, beans, potato, tomato, carrot, pumpkin, berries, mushrooms, eggs, metal, brick, revolver, rifle, shotgun, bow, knife, powder_bomb, leather, cloth, bandage, antidote, medkit, whiskey, money, flour]
+if os.environ.get('ONLY'):  # для пробы: только названные значки
+    ALL = [f for f in ALL if f.__name__ in os.environ['ONLY'].split(',')]
 HERBS = {'yarrow': 10, 'herbs': 15, 'jimsonweed': 14}
 
 
@@ -238,7 +517,7 @@ def main():
         ok = ((yy >= y0) & (yy <= y1))[:, None] & ((xx >= x0) & (xx <= x1))[None]; big[:] = pic[np.clip(yy, 0, cell - 1)][:, np.clip(xx, 0, cell - 1)]; big[~ok] = 0
         big[..., :3] = np.clip(big[..., :3] * 1.18, 0, 1); shown.append(save(name, big))
     if '--' in sys.argv:  # лист для просмотра: крупно и в размер игры
-        n = 5; rows = -(-len(shown) // n); pic = np.ones((rows * (SIZE + 36), n * SIZE, 4), np.float32); pic[..., :3] = np.array([43, 30, 21]) / 255
+        n = 8; rows = -(-len(shown) // n); pic = np.ones((rows * (SIZE + 36), n * SIZE, 4), np.float32); pic[..., :3] = np.array([43, 30, 21]) / 255
         for i, a in enumerate(shown):
             y = (rows - 1 - i // n) * (SIZE + 36); x = i % n * SIZE; tiny = a[:SIZE // 4 * 4].reshape(32, 4, 32, 4, 4).mean((1, 3))
             for img, oy, ox in ((a, 36, 0), (tiny, 2, 48)):

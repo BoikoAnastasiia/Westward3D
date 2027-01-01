@@ -21,7 +21,7 @@ namespace Westward.Rules
         {
             switch (item)
             {
-                case "meat": food += n; break; // one portion of meat feeds one man
+                case "meat": case "food": food += n; break; // one portion of meat feeds one man
                 case "water": water += n; break;
                 case "wood": wood += n; break;
                 case "board": board += n; break;
@@ -35,6 +35,8 @@ namespace Westward.Rules
                 default: throw new ArgumentException(item);
             }
         }
+
+        public int Count(string item) => item switch { "food" => food, "water" => water, "wood" => wood, "board" => board, "nails" => nails, "clay" => clay, "stone" => stone, "hide" => hide, "yarrow" => yarrow, "herbs" => herbs, "jimsonweed" => jimsonweed, _ => -1 };
 
         public bool Covers(Goods need) => food >= need.food && water >= need.water && wood >= need.wood && board >= need.board && nails >= need.nails
             && clay >= need.clay && stone >= need.stone && hide >= need.hide
@@ -89,6 +91,12 @@ namespace Westward.Rules
     /// <summary>One broken part of the house. No days means that it is done at once.</summary>
     [Serializable] public class Repair { public string id, name; public int days; public Goods cost = new Goods(); }
 
+    /// <summary>A thing on a shelf. The price is the base one, the same as in design/CATALOG.md.</summary>
+    [Serializable] public class Ware { public string item, name; public int cents; }
+    [Serializable] public class Shop { public string id, name, note; public List<Ware> wares = new List<Ware>(); }
+    /// <summary>The town: every ware is traded only in its own shop.</summary>
+    [Serializable] public class Market { public int sell_percent = 90, buy_percent = 110; public List<Shop> shops = new List<Shop>(); }
+
     public enum Refusal { None, Busy, NoHours }
 
     public class Haul
@@ -119,6 +127,11 @@ namespace Westward.Rules
         public readonly List<Find> Found = new List<Find>();
         /// <summary>Trees, bushes and herbs by the yard: days until each is grown, 0 is ready.</summary>
         public readonly int[] Growing;
+        /// <summary>Money in cents.</summary>
+        public int Cents;
+        public Market Market = new Market();
+        /// <summary>What was bought and has no use in the yard yet: weapons, medicine, vegetables.</summary>
+        public readonly Dictionary<string, int> Chest = new Dictionary<string, int>();
         readonly HashSet<int> beingCut = new HashSet<int>();
         public Person Owner => People[0];
         public int Day { get; private set; } = 1;
@@ -187,6 +200,15 @@ namespace Westward.Rules
             var plant = Numbers.Plants[tree]; Growing[tree] = plant.grow_days;
             Stock.Add(plant.item, plant.give);
         }
+
+        public int Owned(string item) { int n = Stock.Count(item); return n >= 0 ? n : Chest.TryGetValue(item, out int have) ? have : 0; }
+        void Put(string item, int n) { if (Stock.Count(item) >= 0) Stock.Add(item, n); else Chest[item] = Owned(item) + n; }
+        /// <summary>We always pay a little more than we get: no money from buying and selling the same thing.</summary>
+        public int PriceToBuy(Ware w) => (w.cents * Market.buy_percent + 99) / 100;
+        public int PriceToSell(Ware w) => w.cents * Market.sell_percent / 100;
+        public bool CanBuy(Ware w) => Cents >= PriceToBuy(w);
+        public void Buy(Ware w) { if (!CanBuy(w)) throw new InvalidOperationException("Не хватает денег"); Cents -= PriceToBuy(w); Put(w.item, 1); }
+        public void Sell(Ware w, int n = 1) { if (n < 1 || Owned(w.item) < n) throw new InvalidOperationException("Этого у нас нет"); Put(w.item, -n); Cents += PriceToSell(w) * n; }
 
         public bool CanMendFence => Stock.wood >= Numbers.FenceWood;
         public void MendFence() => Stock.Take(new Goods { wood = Numbers.FenceWood });

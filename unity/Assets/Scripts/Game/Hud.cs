@@ -16,18 +16,20 @@ namespace Westward
         Action<string> fit;
         readonly List<Icon> faces = new List<Icon>();
         Place anchor;
-        Label day, help;
+        Label day, help, money;
+        VisualElement team;
+        readonly List<VisualElement> onlyAtHome = new List<VisualElement>(); Button back; bool inTown;
         readonly Dictionary<string, Label> stock = new Dictionary<string, Label>();
         readonly Dictionary<Person, (VisualElement card, Label left, VisualElement[] cells)> cards = new Dictionary<Person, (VisualElement, Label, VisualElement[])>();
         readonly Dictionary<Place, Label> labels = new Dictionary<Place, Label>();
 
         static readonly Dictionary<string, string> Names = new Dictionary<string, string>
-            { ["food"] = "Еда", ["meat"] = "Мясо", ["water"] = "Вода", ["wood"] = "Дерево", ["board"] = "Доски", ["nails"] = "Гвозди", ["clay"] = "Глина", ["stone"] = "Камень", ["hide"] = "Шкуры", ["find"] = "Для дома", ["yarrow"] = "Тысячелистник", ["herbs"] = "Мята", ["jimsonweed"] = "Дурман" };
+            { ["food"] = "Еда", ["meat"] = "Мясо", ["water"] = "Вода", ["wood"] = "Дерево", ["board"] = "Доски", ["nails"] = "Гвозди", ["clay"] = "Глина", ["stone"] = "Камень", ["hide"] = "Шкуры", ["find"] = "Украшение", ["yarrow"] = "Тысячелистник", ["herbs"] = "Мята", ["jimsonweed"] = "Дурман" };
 
         static IEnumerable<(string icon, int n)> Parts(Goods g) =>
             new[] { ("food", g.food), ("water", g.water), ("wood", g.wood), ("board", g.board), ("nails", g.nails), ("clay", g.clay), ("stone", g.stone), ("hide", g.hide), ("yarrow", g.yarrow), ("herbs", g.herbs), ("jimsonweed", g.jimsonweed) };
 
-        static Icon Picture(string item) => new Icon(item == "meat" ? "food" : item);
+        static Icon Picture(string item) => new Icon(item);
 
         static T Put<T>(VisualElement parent, T e, string classes) where T : VisualElement
         {
@@ -51,7 +53,7 @@ namespace Westward
             foreach (var c in e.Children()) Untouchable(c);
         }
 
-        public void Build(RanchDay ranch, List<Place> places, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit, Action showAll, Action plan)
+        public void Build(RanchDay ranch, List<Place> places, Action home, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit, Action showAll, Action plan)
         {
             this.fit = fit;
             root = GetComponent<UIDocument>().rootVisualElement;
@@ -74,9 +76,10 @@ namespace Westward
                 Put(one, new Label(Names[icon]), "stock-name");
                 stock[icon] = Put(one, new Label(), "stock-number"); one.name = "stock-" + icon;
             }
+            var purse = Row(strip, "purse"); purse.Add(new Icon("money")); money = Put(purse, new Label(), "stock-number"); purse.name = "stock-money";
             news = Put(root, new VisualElement(), "news");
 
-            var team = Put(root, new VisualElement(), "team");
+            team = Put(root, new VisualElement(), "team");
             foreach (var who in ranch.People)
             {
                 var card = Put(team, new VisualElement(), who.IsOwner ? "card card-owner" : "card");
@@ -104,9 +107,8 @@ namespace Westward
             Click(corner, "", "small", showAll).Add(new Icon("eye"));
             var l1 = Click(corner, "", "small", () => turn(45)); l1.Add(new Icon("left")); l1.name = "turn";
             Click(corner, "", "small", () => turn(-45)).Add(new Icon("right"));
-            Click(corner, "План", "end fit", plan).name = "plan";
-            Click(corner, "Примерка", "end fit", () => fit("open")).name = "fit";
-            Click(corner, "Завершить день", "end", endDay).name = "end";
+            foreach (var (text, name, classes, act) in new (string, string, string, Action)[] { ("План", "plan", "end fit", plan), ("Примерка", "fit", "end fit", () => fit("open")), ("Завершить день", "end", "end", endDay) }) { var b = Click(corner, text, classes, act); b.name = name; onlyAtHome.Add(b); }
+            onlyAtHome.Add(team); back = Click(corner, "На ранчо", "end", home); back.name = "back"; back.style.display = DisplayStyle.None;
             fitting = Put(root, new VisualElement(), "fitting"); fitting.style.display = DisplayStyle.None;
             panel = Put(root, new VisualElement(), "panel");
             panel.style.display = DisplayStyle.None;
@@ -129,12 +131,16 @@ namespace Westward
         }
 
         public void CloseFitting() => fitting.style.display = DisplayStyle.None;
+        /// <summary>In the town only the goods, the money and the way back are left.</summary>
+        public void Visit(bool town) { inTown = town; foreach (var e in onlyAtHome) e.style.display = town ? DisplayStyle.None : DisplayStyle.Flex; back.style.display = town ? DisplayStyle.Flex : DisplayStyle.None; }
+        static string Money(int cents) => $"${cents / 100},{cents % 100:00}";
+
         public void Hide() => root.style.display = DisplayStyle.None;
 
         public void Refresh(RanchDay r, Person chosen)
         {
             faces.RemoveAll(f => f.panel == null); foreach (var f in faces) f.MarkDirtyRepaint();
-            day.text = "День " + r.Day;
+            day.text = "День " + r.Day; money.text = Money(r.Cents);
             foreach (var (icon, n) in Parts(r.Stock))
             {
                 stock[icon].text = n.ToString();
@@ -209,7 +215,7 @@ namespace Westward
             foreach (var (_, label) in planned) label.RemoveFromHierarchy(); planned.Clear(); legend?.RemoveFromHierarchy(); legend = null;
             if (all == null) return;
             foreach (var (at, name, free) in all) { var l = new Label(name); root.Insert(0, l); foreach (var c in new[] { "label", free ? "label-plan" : "label-plan-busy" }) l.AddToClassList(c); l.pickingMode = PickingMode.Ignore; planned.Add((at, l)); }
-            legend = Put(root, new Label("Зелёное — уже помещается. Рыжее — мешает лес, ручей или скалы"), "legend"); legend.pickingMode = PickingMode.Ignore;
+            legend = Put(root, new Label("Зелёное — место подходит, деревья здесь срубим. Рыжее — мешает речка или скала"), "legend"); legend.pickingMode = PickingMode.Ignore;
         }
 
         public void PlaceLabels(Camera cam, Place hot, bool near)
@@ -219,7 +225,7 @@ namespace Westward
             foreach (var (place, label) in labels)
             {
                 var at = place.Centre + Vector3.up * place.LabelHeight;
-                bool seen = place != anchor && (place.Named && !near || place == hot) && cam.WorldToViewportPoint(at).z > 0;
+                bool seen = place != anchor && place.Shop != null == inTown && (place.Named && !near || place == hot) && cam.WorldToViewportPoint(at).z > 0;
                 label.style.display = seen ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!seen) continue;
                 var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, cam);
@@ -283,8 +289,8 @@ namespace Westward
             {
                 var one = Put(loot, new VisualElement(), "drop");
                 one.Add(Picture(d.item));
-                Put(one, new Label(d.item == "find" ? Names[d.item] : $"{Names[d.item]} {d.count}"), "drop-name");
-                if (d.percent < 100) Put(one, new Label(d.percent + "%"), "drop-chance");
+                Put(one, new Label(Names[d.item]), "drop-name");
+                Put(one, new Label(d.percent + "%"), "drop-chance");
             }
             var row = Row(panel, "men");
             foreach (var who in r.People)
@@ -293,6 +299,22 @@ namespace Westward
                 b.name = "go-" + r.People.IndexOf(who);
                 Face(b, who);
                 Put(b, new Label(who.Name), "man-name");
+            }
+        }
+
+        /// <summary>One shop: what it has, what we have, a button to buy and a button to sell. Before a sale it asks once more.</summary>
+        public void ShowShop(RanchDay r, Place place, Action<Ware, int> trade)
+        {
+            OpenPanel(place, place.Shop.name, place.Shop.note);
+            foreach (var w in place.Shop.wares)
+            {
+                int own = r.Owned(w.item); var row = Row(panel, "ware"); row.Add(Picture(w.item)); Put(row, new Label(w.name), "ware-name"); Put(row, new Label(own > 0 ? "есть " + own : ""), "ware-own");
+                Button Deal(string text, bool can, string name, Action act) { var b = Click(row, text, can ? "deal" : "deal faded", () => { if (can) act(); }); b.name = name + "-" + w.item; return b; }
+                Deal("Купить " + Money(r.PriceToBuy(w)), r.CanBuy(w), "buy", () => trade(w, 1));
+                Button sell = null; bool sure = false;
+                sell = Deal("Продать " + Money(r.PriceToSell(w)), own > 0, "sell", () => { if (sure) { trade(w, -1); return; } sure = true; sell.text = "Точно продать?"; sell.AddToClassList("sure"); });
+                sell.AddToClassList("deal-sell");
+                if (own > 1) { Button all = null; bool really = false; all = Deal("Всё " + Money(r.PriceToSell(w) * own), true, "all", () => { if (really) { trade(w, -own); return; } really = true; all.text = "Точно всё?"; all.AddToClassList("sure"); }); all.AddToClassList("deal-sell"); all.AddToClassList("deal-all"); }
             }
         }
 

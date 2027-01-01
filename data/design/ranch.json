@@ -180,12 +180,13 @@
     "opens": "office_2",
     "hours": {"coop": 1, "stable": 2, "clean": 3, "water": 2, "hunt": 8}
   },
-  "trees": {"status": "draft", "count": 12, "wood": 5, "hours": 2, "grow_days": 10},
+  "trees": {"status": "draft", "count": 46, "wood": 5, "hours": 2, "grow_days": 20},
   "wild": [
     {"id": "bush", "name": "Куст", "item": "wood", "give": 1, "count": 10, "hours": 0, "grow_days": 10},
     {"id": "yarrow", "name": "Тысячелистник", "item": "yarrow", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
     {"id": "herbs", "name": "Горная мята", "item": "herbs", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
-    {"id": "jimsonweed", "name": "Дурман", "item": "jimsonweed", "give": 1, "count": 3, "hours": 0, "grow_days": 5}
+    {"id": "jimsonweed", "name": "Дурман", "item": "jimsonweed", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
+    {"id": "marble", "name": "Белый камень", "item": "stone", "give": 2, "count": 5, "hours": 3, "grow_days": 10}
   ],
   "trips": {
     "status": "draft", "hours": 8, "bonus_days": 3,
@@ -202,7 +203,7 @@
       {"item": "hide", "count": 1, "percent": 10}, {"item": "find", "count": 1, "percent": 15}],
       "finds": [{"id": "horseshoe", "name": "Подкова на счастье"}, {"id": "mug", "name": "Жестяная кружка"}, {"id": "jug", "name": "Глиняный кувшин"}]}
   },
-  "plot": {"width": 64, "height": 104, "areas": {"house": [24, 16, 18, 13], "west": [14, 16, 10, 13], "east": [42, 16, 9, 13], "clinic": [14, 10, 10, 6], "yard": [2, 2, 11, 13], "garden": [2, 50, 60, 52], "coop": [53, 18, 10, 9], "store": [53, 30, 10, 8], "stable": [2, 31, 17, 7], "spring": [41, 4, 6, 6], "court": [22, 31, 24, 10], "gate": [29, 41, 6, 7], "paddock": [2, 38, 17, 8], "breeding": [2, 18, 10, 10]}, "buildings": {"home": ["house", "west"], "office": ["house"], "kitchen": ["house", "store"], "workshop": ["east"], "infirmary": ["clinic"], "stable": ["stable", "paddock", "breeding"], "yard": ["yard"], "coop": ["coop"]}},
+  "plot": {"width": 98, "height": 104, "areas": {"house": [56, 16, 18, 13], "west": [46, 16, 10, 13], "east": [74, 16, 9, 13], "clinic": [46, 10, 10, 6], "yard": [9, 21, 11, 13], "garden": [2, 50, 60, 52], "coop": [85, 18, 10, 9], "store": [85, 30, 10, 8], "stable": [22, 24, 22, 10], "court": [54, 31, 24, 10], "gate": [61, 41, 6, 7], "paddock": [22, 9, 22, 14]}, "buildings": {"home": ["house", "west"], "office": ["house"], "kitchen": ["house", "store"], "workshop": ["east"], "infirmary": ["clinic"], "stable": ["stable", "paddock"], "yard": ["yard"], "coop": ["coop"]}},
   "livestock": {"half_units_per_coop": 0, "half_units_per_horse": 1, "postal_days": [2, 5], "rental_cents": 250, "horse_price_cents": 10000, "pack_slots": 4, "brood": {"eggs": 1, "hatch_days": 1, "grow_days": 2, "days": 3, "young": 1}, "postal_limit": 2, "purchase_cents": {"working": 10000, "select": 42000, "exceptional": 100000}},
   "story_horses": {
     "spark": {

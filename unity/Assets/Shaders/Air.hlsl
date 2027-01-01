@@ -29,7 +29,7 @@ half3 Air(float3 dir, float3 sun)
 half3 Haze(half3 c, float3 world, float3 sun)
 {
     float3 way = world - _WorldSpaceCameraPos; float far = length(way); way /= far; way.y = max(way.y, 0) * 0.5;
-    return lerp(c, Air(way, sun), (1 - exp(-max(0, far - 70) / 130)) * 0.9);
+    return lerp(c, Air(way, sun), (1 - exp(-max(0, far - 70 - _WorldSpaceCameraPos.y * 0.6) / 130)) * 0.9);
 }
 
 /// Soft shadows of the clouds slide over the land.

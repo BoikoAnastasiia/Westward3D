@@ -38,8 +38,8 @@ namespace Westward
         Transform body;
         Human figure;
         /// <summary>For pictures: he freezes in this stance.</summary>
-        public void Freeze(Func<Build, Stance> how, bool carves = false) { enabled = false; foreach (var t in tools) t.SetActive(carves); axe.SetActive(false); var p = how(figure.Build); axe.SetActive(p.ToolAlong != Vector3.zero); figure.Bones.Take(p, 1, 0); }
-        GameObject buckets, sack, axe, hammer, straw, ring;
+        public void Freeze(Func<Build, Stance> how, bool carves = false) { enabled = false; foreach (var t in tools) t.SetActive(carves); axe.SetActive(false); pick.SetActive(false); var p = how(figure.Build); axe.SetActive(p.ToolAlong != Vector3.zero); figure.Bones.Take(p, 1, 0); }
+        GameObject buckets, sack, axe, pick, hammer, straw, ring;
         BoxCollider touch;
         Stance now;
 
@@ -65,7 +65,7 @@ namespace Westward
         /// <summary>Builds the body again: new looks or new upgrades on the clothes.</summary>
         public void Dress()
         {
-            bool water = buckets && buckets.activeSelf, load = sack && sack.activeSelf, chops = axe && axe.activeSelf, nails = hammer && hammer.activeSelf;
+            bool water = buckets && buckets.activeSelf, load = sack && sack.activeSelf, chops = axe && axe.activeSelf, digs = pick && pick.activeSelf, nails = hammer && hammer.activeSelf;
             for (int i = body.childCount - 1; i >= 0; i--) { var old = body.GetChild(i).gameObject; old.SetActive(false); Destroy(old); }
             figure = new Human(body, Who.Looks, Who.Outfit, Who.IsOwner); var bones = figure.Bones;
             body.localScale = Vector3.one * Who.Looks.Height * 1.05f;
@@ -80,6 +80,11 @@ namespace Westward
             {
                 w.Round(Sculpt.At(0, 0, -0.12f, 90), "#A97C4C", 8, 0.7f, false, null, 0, 360, V(0.022f, 0), V(0.017f, 0.1f), V(0.016f, 0.55f), V(0.019f, 0.84f), V(0, 0.85f));
                 m.Net(Sculpt.At(0, 0, 0.66f), "#8A8F92", 4, 8, true, (r, i) => { float y = r / 4f, a = i * Mathf.PI / 4; float wide = Mathf.Lerp(0.055f, 0.1f, y * y), thick = Mathf.Lerp(0.026f, 0.001f, y); return new Vector3(Mathf.Sign(Mathf.Sin(a) + 1e-4f) * Mathf.Min(1, Mathf.Abs(Mathf.Sin(a)) * 1.5f) * thick, 0.05f - y * 0.2f, Mathf.Cos(a) * wide); }, (p, c) => p.y < -0.12f ? Sculpt.Tone(c, 1.6f) : c);
+            }).gameObject;
+            pick = Tool("Кирка", bones.Tool, Quaternion.identity, (w, m) =>
+            {
+                w.Round(Sculpt.At(0, 0, -0.12f, 90), "#A97C4C", 8, 0.7f, false, null, 0, 360, V(0.022f, 0), V(0.017f, 0.1f), V(0.016f, 0.55f), V(0.021f, 0.86f), V(0, 0.87f));
+                foreach (int s in new[] { -1, 1 }) m.Round(Sculpt.At(0, 0, 0.69f, s < 0 ? 180 : 0), "#6F7478", 6, 1, false, p => p + new Vector3(0, 0, -s * p.y * p.y * 0.7f), 0, 360, V(0.03f, 0), V(0.026f, 0.1f), V(0.017f, 0.2f), V(0, 0.3f));
             }).gameObject;
             hammer = Tool("Молоток", bones.HandR, Quaternion.Euler(0, 0, -90), (w, m) =>
             {
@@ -106,7 +111,7 @@ namespace Westward
             var form = new Form(4, (y, a) => 0.014f * Mathf.Sin(a * 0.07f + y * 14), new Ring(-0.3f, 0, 0), new Ring(-0.28f, 0.13f, 0.1f), new Ring(-0.12f, 0.2f, 0.16f), new Ring(0.06f, 0.18f, 0.14f), new Ring(0.2f, 0.08f, 0.07f), new Ring(0.25f, 0.045f, 0.04f), new Ring(0.32f, 0.08f, 0.07f), new Ring(0.33f, 0, 0));
             form.Whole(bag, "#B99A6B", 18); form.Patch(bag, "#7A5A3C", 0.235f, 0.262f, 0, 360, 0.008f);
             sack = bag.Put("Мешок", bones.Chest, new Vector3(0.09f, 0.13f, -0.27f)); sack.transform.localRotation = Quaternion.Euler(-16, 0, -14);
-            now = Stance.Stand(Time.time, own, figure.Build); Carry(water, load); Hold(chops ? axe : nails ? hammer : null); Relaxed(false);
+            now = Stance.Stand(Time.time, own, figure.Build); Carry(water, load); Hold(chops ? axe : digs ? pick : nails ? hammer : null); Relaxed(false);
             bones.Take(now, 1, 0);
         }
         GameObject[] tools = new GameObject[0];
@@ -117,7 +122,7 @@ namespace Westward
         public void Glow(bool on) => Outline.Set(this, on, body);
 
         void Carry(bool water, bool load) { buckets.SetActive(water); sack.SetActive(load); }
-        void Hold(GameObject tool) { axe.SetActive(tool == axe); hammer.SetActive(tool == hammer); }
+        void Hold(GameObject tool) { axe.SetActive(tool == axe); pick.SetActive(tool == pick); hammer.SetActive(tool == hammer); }
         void Relaxed(bool there)
         {
             straw.SetActive(there && Rest != null && Rest.Kind == Rest.Way.Lie);
@@ -191,7 +196,7 @@ namespace Westward
         {
             hits = 0; swing = 0; GetUp(); way.Clear();
             if (chores.Count == 0) { Hold(null); return; }
-            Hold(chores[0].Tool == "axe" ? axe : chores[0].Tool == "hammer" ? hammer : null);
+            Hold(chores[0].Tool == "axe" ? axe : chores[0].Tool == "pick" ? pick : chores[0].Tool == "hammer" ? hammer : null);
             Walk(chores[0].At, chores[0].Near, chores[0].Far);
         }
 
@@ -200,8 +205,8 @@ namespace Westward
             var c = chores[0];
             var to = c.At - transform.localPosition; to.y = 0;
             transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(to), 14 * Time.deltaTime);
-            float was = swing; swing += Time.deltaTime * (c.Tool == "axe" ? 0.82f : c.Tool == "hammer" ? 1.6f : 0.9f);
-            float k = swing % 1; Set(c.Tool == "axe" ? Stance.Chop(k, figure.Build) : c.Tool == "hammer" ? Stance.Nail(k, figure.Build) : Stance.Pick(k, figure.Build), hits == 0 && swing < 0.5f ? 14 : 45);
+            float was = swing; bool big = c.Tool == "axe" || c.Tool == "pick"; swing += Time.deltaTime * (big ? 0.82f : c.Tool == "hammer" ? 1.6f : 0.9f);
+            float k = swing % 1; Set(big ? Stance.Chop(k, figure.Build) : c.Tool == "hammer" ? Stance.Nail(k, figure.Build) : Stance.Pick(k, figure.Build), hits == 0 && swing < 0.5f ? 14 : 45);
             if ((int)swing == (int)was) return;
             c.Hit();
             if (++hits < c.Hits) return;
@@ -269,7 +274,7 @@ namespace Westward
             transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(to), 6 * Time.deltaTime);
             float fast = Mathf.InverseLerp(Hurry, Fast, speed), size = Who.Looks.Height * 1.05f, stride = Stance.Stride(speed) * size; step += move / stride;
             var p = Stance.Walk(step, fast, stride / size, buckets.activeSelf, figure.Build);
-            if (axe.activeSelf) p = p.ToolOnShoulder(); else if (sack.activeSelf) p = p.SackOnShoulder();
+            if (axe.activeSelf || pick.activeSelf) p = p.ToolOnShoulder(); else if (sack.activeSelf) p = p.SackOnShoulder();
             Set(p, 34);
         }
 

@@ -18,7 +18,7 @@ public class RanchDayTests
     static Haul Do(RanchDay d, int who, string job) { d.Start(d.People[who], d.JobOf(job)); return d.Finish(d.People[who]); }
 
     [Test] public void CopyOfDataIsFresh() =>
-        Assert.AreEqual((Design("ranch.json"), Design("looks.json")), (Resources.Load<TextAsset>("ranch").text, Resources.Load<TextAsset>("looks").text));
+        Assert.AreEqual((Design("ranch.json"), Design("looks.json"), Design("town.json")), (Resources.Load<TextAsset>("ranch").text, Resources.Load<TextAsset>("looks").text, Resources.Load<TextAsset>("town").text));
 
     [Test] public void EveryOriginHasLooks()
     {
@@ -173,12 +173,32 @@ public class RanchDayTests
     [Test] public void BushesAndHerbsAreTakenWithoutHours()
     {
         var d = New(); int Nth(string id) => d.Numbers.Plants.FindIndex(p => p.id == id);
-        Assert.AreEqual((12, 12, 22), (d.Numbers.Trees, Nth("bush"), Nth("yarrow")));
+        Assert.AreEqual((46, 46, 56), (d.Numbers.Trees, Nth("bush"), Nth("yarrow")));
         d.Owner.HoursLeft = 0;
         foreach (var id in new[] { "bush", "yarrow", "herbs", "jimsonweed" }) { d.StartTree(d.Owner, Nth(id)); d.Fell(Nth(id)); Assert.AreEqual(Refusal.Busy, d.CheckTree(d.Owner, Nth(id))); }
         Assert.AreEqual((1, 1, 1, 1, 0), (d.Stock.wood, d.Stock.yarrow, d.Stock.herbs, d.Stock.jimsonweed, d.Owner.HoursLeft));
         for (int i = 0; i < 5; i++) d.EndDay();
         Assert.AreEqual((Refusal.Busy, Refusal.None), (d.CheckTree(d.Owner, Nth("bush")), d.CheckTree(d.Owner, Nth("yarrow"))));
+    }
+
+    [Test] public void WhiteStoneGivesTwo()
+    {
+        var d = New(); int n = d.Numbers.Plants.FindIndex(p => p.id == "marble");
+        d.StartTree(d.Owner, n); d.Fell(n);
+        Assert.AreEqual((2, 9), (d.Stock.stone, d.Owner.HoursLeft));
+    }
+
+    [Test] public void TownBuysCheaperThanItSells()
+    {
+        var d = New(); d.Market = DesignData.Town(); d.Cents = 200; d.Stock.wood = 3;
+        Ware Of(string item) => d.Market.shops.SelectMany(s => s.wares).Single(w => w.item == item);
+        foreach (var w in d.Market.shops.SelectMany(s => s.wares)) Assert.Less(d.PriceToSell(w), d.PriceToBuy(w), w.name);
+        d.Sell(Of("wood"), 3); Assert.AreEqual((0, 326), (d.Stock.wood, d.Cents));
+        Assert.Throws<InvalidOperationException>(() => d.Sell(Of("wood")));
+        int food = d.Stock.food; d.Buy(Of("food")); Assert.AreEqual((food + 1, 271), (d.Stock.food, d.Cents));
+        d.Buy(Of("knife")); Assert.AreEqual((1, 177), (d.Owned("knife"), d.Cents)); // lies in the chest
+        Assert.Throws<InvalidOperationException>(() => d.Buy(Of("revolver")));
+        Assert.AreEqual(177, d.Cents);
     }
 
     [Test] public void OwnerAwayCannotFell()

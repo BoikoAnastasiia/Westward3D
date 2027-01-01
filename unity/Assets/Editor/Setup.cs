@@ -16,7 +16,7 @@ namespace Westward
         [MenuItem("Westward/Обновить данные из design")]
         public static void CopyData()
         {
-            foreach (var name in new[] { "ranch.json", "looks.json" })
+            foreach (var name in new[] { "ranch.json", "looks.json", "town.json" })
             {
                 File.Copy(Path.Combine(Application.dataPath, "../../data/design", name), "Assets/Resources/" + name, true);
                 AssetDatabase.ImportAsset("Assets/Resources/" + name);
@@ -59,7 +59,11 @@ namespace Westward
             Look(Kind.Metal, "Brush", 1.5f, 1.5f, 0.5f, 0.1f, 0.002f, 0.36f, 0.75f);
             Look(Kind.Glow, "Brush", 2, 2, 0.2f, 0.5f, glow: 0.7f);
             Look(Kind.Ground, "Brush", 2, 2, 1, 0.08f);
-            var water = new Material(Shader.Find("Westward/Water")); water.SetTexture("_Ripples", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Ripples_bumps.png")); Save(water, "Assets/Resources/Look/Water.mat");
+            var water = new Material(Shader.Find("Westward/Water")); water.SetTexture("_Ripples", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Ripples_bumps.png")); Save(water, "Assets/Resources/Look/Water.mat"); // clear water waits here for a pond with ducks
+            var mud = new Material(water); mud.SetFloat("_Mud", 1); Save(mud, "Assets/Resources/Look/Mud.mat");
+            // The pictures on the signs of the town.
+            var sign = new Material(Shader.Find("Universal Render Pipeline/Lit")); sign.SetFloat("_AlphaClip", 1); sign.SetFloat("_Cutoff", 0.5f); sign.EnableKeyword("_ALPHATEST_ON"); sign.SetFloat("_Smoothness", 0.1f); sign.renderQueue = 2450; Save(sign, "Assets/Resources/Look/Sign.mat");
+            Look(Kind.Marble, "Stone", 1.5f, 1.5f, 0.8f, 0.15f, 0.03f, 0.5f, foot: 0.3f, mortar: "#CFC8BA");
             Look(Kind.Sprig, "Brush", 1, 1, 1, 0.34f, 0, 0.72f, sway: 1, bothSides: true); var sprig = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Sprig.mat");
             sprig.SetTexture("_Photo", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sprigs.png")); sprig.SetFloat("_Through", 0.5f); sprig.SetFloat("_Mask", 1); sprig.EnableKeyword("_SPRIG"); EditorUtility.SetDirty(sprig);
             // Photos of real surfaces, Poly Haven, CC0. Made smaller by source/photo_assets.py.

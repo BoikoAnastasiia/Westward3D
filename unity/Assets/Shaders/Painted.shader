@@ -64,7 +64,18 @@ Shader "Westward/Painted"
         {
             float t = _Time.y;
             float gust = sin(p.x * 0.35 + p.z * 0.22 + t * 1.3) + 0.5 * sin(p.x * 1.7 - p.z * 1.1 + t * 2.9);
-            return p + float3(0.09, 0, 0.05) * gust * bend * _Sway;
+            p += float3(0.09, 0, 0.05) * gust * bend * _Sway;
+            #if defined(_SPRIG)
+                // every twig also nods by itself, quicker in a gust
+                float3 q = p * 5.3; p += float3(sin(q.x + q.y * 1.3 + t * 3.1), 0.7 * sin(q.z + q.x * 0.9 + t * 3.7), sin(q.y + q.z * 1.2 + t * 2.7)) * 0.035 * saturate(bend * 2) * (0.6 + 0.4 * abs(gust)) * _Sway;
+            #endif
+            return p;
+        }
+        /// The leaves tremble inside the picture of a twig, neighbours go different ways. Only the upper half of the sheet: trees and bushes, the flowers below stay whole.
+        float2 Tremble(float2 uv, float3 world, half bend)
+        {
+            float t = _Time.y, gust = 0.55 + 0.45 * sin(world.x * 0.35 + world.z * 0.22 + t * 1.3); float2 w = world.xz * 2.1;
+            return uv + float2(sin(uv.y * 210 + w.x + t * 6.3) + 0.6 * sin(uv.x * 260 - t * 8.1 + w.y), sin(uv.x * 190 + w.y + t * 7.1)) * 0.0017 * gust * saturate(bend * 2.2) * step(0.5, uv.y) * _Sway;
         }
 
         // Forearms and hands of this person: two points and a thickness each.
@@ -173,8 +184,11 @@ Shader "Westward/Painted"
                     paint = lerp(bare, grass, green * 0.88);
                     paint *= lerp(1, 0.55 + fine * 0.9, 0.55) * lerp(1, 0.75 + mid * 0.5, 0.6);
                     // two wheel ruts along the path
-                    float rut = abs(abs(i.land.x) - 0.62 + (mid - 0.5) * 0.25);
-                    paint *= 1 - 0.3 * path * smoothstep(-1.5, 2.5, i.land.z) * (1 - smoothstep(0.1, 0.3, rut)) * smoothstep(0.3, 0.55, fine + 0.12);
+                    // They wander, come together and apart, get lost under dust and are deeper where the earth was wet.
+                    float2 g = i.world.xz; half worn = Tex(g / 6.1 + 0.77).r; float drift = 0.16 * sin(g.x * 0.55 + g.y * 0.43) + 0.1 * sin(g.x * 1.1 - g.y * 0.9 + 2), drift2 = 0.13 * sin(g.x * 0.8 + g.y * 0.6 + 4) + 0.06 * sin(g.y * 2.3 + g.x * 1.9);
+                    float side1 = i.land.x + drift, rut = abs(abs(side1) - 0.6 + drift2 * (side1 > 0 ? 1 : -0.7)) * (1 + 2.2 * drift2) + (fine - 0.5) * 0.12;
+                    half press = smoothstep(0.36, 0.58, worn) * (side1 > 0 ? 1 : 0.35 + 0.65 * smoothstep(0.4, 0.6, mid));
+                    paint *= 1 - 0.3 * path * smoothstep(-1.5, 2.5, i.land.z) * (1 - smoothstep(0.06, 0.34, rut)) * press * smoothstep(0.3, 0.55, fine + 0.12);
                     half bank = 1 - smoothstep(2.5, 4.3, i.land.y + edge * 0.35), wet = 1 - smoothstep(2.1, 2.9, i.land.y + edge * 0.12);
                     paint = lerp(paint, S(158, 108, 80) * (0.7 + fine * 0.6), bank * 0.85);
                     paint = lerp(paint, S(96, 62, 46) * (0.8 + fine * 0.4), wet);
@@ -201,7 +215,7 @@ Shader "Westward/Painted"
                         half dust = smoothstep(0.47, 0.6, Tex(i.world.xz / 5.3 + 0.4).r * 0.5 + Tex(i.world.zx / 17).r * 0.35 + fine * 0.15 + dirt * 0.05) * (1 - green) * 0.85; float2 ps = i.world.xz / 2.9;
                         half3 sand = SAMPLE_TEXTURE2D(_Sand, sampler_Photo, ps).rgb / half3(0.16, 0.13, 0.095) * _Mean.rgb; earth = lerp(earth, sand, dust); m = lerp(m, (SAMPLE_TEXTURE2D(_SandBumps, sampler_Bumps, ps).xy * 2 - 1) * 0.8, dust); arm = lerp(arm, half3(1, 0.9, 0), dust);
                         half3 under = lerp(S(184, 148, 108), S(208, 172, 130), big * 0.6 + mid * 0.4); under = lerp(under, S(118, 122, 62), green * 0.95); under *= lerp(1, 1.22, path);
-                        under = lerp(under, S(176, 122, 86), smoothstep(0.5, 0.68, Tex(i.world.xz / 41 + 0.7).r) * 0.5 * (1 - green)); float deep = path * (1 - smoothstep(0.1, 0.3, rut)) * smoothstep(0.2, 0.5, mid + 0.1); under *= 1 - 0.4 * deep;
+                        under = lerp(under, S(176, 122, 86), smoothstep(0.5, 0.68, Tex(i.world.xz / 41 + 0.7).r) * 0.5 * (1 - green)); float deep = path * (1 - smoothstep(0.06, 0.34, rut)) * press; under *= 1 - 0.4 * deep;
                         earth = lerp(earth, earth / _Mean.rgb * under, _Tint) * lerp(0.78, 1.14, smoothstep(0.35, 0.65, mid)) * lerp(0.7, 1.1, arm.r);
                         paint = lerp(paint, earth, dry0); rough = lerp(rough, max(0.6, arm.g), dry0);
                         half3 flat2 = SafeNormalize(i.normal), dented = normalize(flat2 + half3(m.x + m2.y * 0.5, 0, m.y - m2.x * 0.5) * 1.1); n = normalize(lerp(n, dented, dry0));
@@ -213,7 +227,7 @@ Shader "Westward/Painted"
                     n = Bump(i.world, n, d.g, Tex(i.uv + ddx(i.uv)).g, Tex(i.uv + ddy(i.uv)).g, _Relief);
                 #elif defined(_SPRIG)
                     // Painted branches, leaves and flowers: the sheet gives the shape and the colour.
-                    half4 leaf = SAMPLE_TEXTURE2D(_Photo, sampler_Photo, i.uv); clip(leaf.a - 0.2); cover = saturate((leaf.a - 0.5) / max(fwidth(leaf.a), 0.001) + 0.5);
+                    half4 leaf = SAMPLE_TEXTURE2D_BIAS(_Photo, sampler_Photo, Tremble(i.uv, i.world, i.color.a), i.uv.y > 0.5 ? -1 : 0); clip(leaf.a - 0.2); cover = saturate((leaf.a - 0.5) / max(fwidth(leaf.a), 0.001) + 0.5);
                     paint = leaf.rgb * i.color.rgb * lerp(0.86, 1.14, Tex(i.world.xz / 9).r); hollow = lerp(0.6, 1, saturate(i.color.g));
                 #elif defined(_ROCK)
                     // The stone lies over the rock from three sides by its place in the world, red layers go through all rocks at the same height.

@@ -152,7 +152,7 @@ def pine():
     stem(main, 0.013, 0.007, bark)
     for pts, t in ends:
         o, a = along(pts, t)
-        for i in range(150):
+        for i in range(95):
             b = a + rnd.gauss(0, 0.95)
             L = rnd.uniform(0.15, 0.235) * (1.05 - 0.14 * abs(b - a))
             leaf(add(o, [rnd.uniform(-0.018, 0.018), rnd.uniform(-0.03, 0.02), rnd.uniform(0, 0.05)]), way(b, rnd.uniform(-0.2, 1.0)), L, 0.0052, dark, mix(light, rgb('#A9B36A'), rnd.random() * 0.5), 'needle', 0, rnd.uniform(-0.15, 0.1))
@@ -173,14 +173,7 @@ def spray(o, a, size, depth, dark, light, wide):
 
 def juniper():
     dark, light, bark = rgb('#44573F'), rgb('#9DAA80'), rgb('#8A7361')
-    for i in range(15):
-        a = (i - 7) * 0.145 + rnd.uniform(-0.08, 0.08)
-        L = rnd.uniform(0.42, 0.66) * (1 - abs(a) * 0.2)
-        pts = line(add(base(), [0, 0, rnd.uniform(-0.08, 0.08)]), a, L, rnd.uniform(-0.4, 0.4))
-        stem(pts, 0.006, 0.003, bark, 4)
-        for k in range(7):
-            p, b = along(pts, 0.28 + k * 0.12)
-            spray(p, b + rnd.uniform(-0.8, 0.8), rnd.uniform(0.1, 0.15), 2, dark, mix(light, rgb('#7E9168'), rnd.random()), 0.011)
+    leafy('oval', 0.5, 0.034, dark, light, bark, 7, 13, 0.1, (0.5, 0.84), '#7E9168')
     for i in range(26):
         o = [at[0] + rnd.uniform(0.25, 0.75), at[1] + rnd.uniform(0.3, 0.58), 0.12]
         for k in range(5):
@@ -196,19 +189,25 @@ def leafy(shape, wide, size, dark, light, bark, twigs, per, droop=0.5, reach=(0.
             t = 0.16 + 0.84 * k / per
             o, b = along(pts, t)
             d = way(b + (1 if k % 2 else -1) * rnd.uniform(0.5, 1.5), rnd.uniform(-0.3, 0.8))
-            p = add(o, d, size * 0.5)
-            stem([o, add(o, d, size * 0.25), p], 0.0016, 0.0012, light, 3)
-            hang = unit(add(d, [0, -1, 0], rnd.uniform(0, droop)))
-            tip = mix(light, rgb(gold), rnd.random()) if gold else light
-            leaf(p, hang, size * rnd.uniform(0.8, 1.2), size * wide * rnd.uniform(0.85, 1.1), mix(dark, tip, rnd.random() * 0.6), tip, shape, rnd.uniform(-0.9, 0.9), rnd.uniform(-0.25, 0.1))
+            # Веточка в сторону, на ней три-пять листьев. Каждый смотрит по-своему.
+            side = line(o, math.atan2(d[0], d[1]), size * rnd.uniform(0.9, 2.6), rnd.uniform(-0.6, 0.6), 4, d[2] * 0.5)
+            stem(side, 0.0022, 0.0012, bark, 3)
+            for j in range(rnd.randint(3, 5)):
+                q, c = along(side, 1 - j * 0.24)
+                e = way(c + (1 if j % 2 else -1) * rnd.uniform(0.2, 1.3), rnd.uniform(-0.3, 0.9))
+                p = add(q, e, size * 0.3)
+                stem([q, add(q, e, size * 0.15), p], 0.0013, 0.001, light, 3)
+                hang = unit(add(e, [0, -1, 0], rnd.uniform(0, droop)))
+                tip = mix(light, rgb(gold), rnd.random()) if gold else light
+                leaf(p, hang, size * rnd.uniform(0.7, 1.2), size * wide * rnd.uniform(0.75, 1.1), mix(dark, tip, rnd.random() * 0.5), tip, shape, rnd.uniform(-0.9, 0.9), rnd.uniform(-0.3, 0.1))
 
 
 def aspen():
-    leafy('round', 0.95, 0.075, rgb('#B87E22'), rgb('#F0C548'), rgb('#9A8C70'), 9, 24, 0.9, (0.55, 0.88), '#D99A2C')
+    leafy('round', 0.95, 0.05, rgb('#A8701C'), rgb('#F4CC52'), rgb('#9A8C70'), 6, 10, 0.9, (0.55, 0.88), '#D99A2C')
 
 
 def cottonwood():
-    leafy('heart', 0.92, 0.1, rgb('#50652F'), rgb('#A5B256'), rgb('#8B7B60'), 8, 19, 0.8, (0.55, 0.85), '#86994A')
+    leafy('heart', 0.9, 0.058, rgb('#3F5626'), rgb('#A9BA58'), rgb('#8B7B60'), 6, 10, 0.8, (0.55, 0.85), '#86994A')
 
 
 def sage():
@@ -222,7 +221,7 @@ def sage():
 
 
 def ceanothus():
-    leafy('oval', 0.55, 0.065, rgb('#3C5430'), rgb('#86A055'), rgb('#7A5F4A'), 11, 26, 0.2, (0.5, 0.86), '#6E8A48')
+    leafy('oval', 0.55, 0.045, rgb('#34492A'), rgb('#86A055'), rgb('#7A5F4A'), 11, 14, 0.2, (0.5, 0.86), '#6E8A48')
     for i in range(11):
         a = (i - 5) * 0.15
         o = [at[0] + 0.5 + math.sin(a) * 0.55, at[1] + math.cos(a) * rnd.uniform(0.5, 0.66), 0.16]

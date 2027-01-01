@@ -18,6 +18,7 @@ namespace Westward
         readonly System.Random rnd;
         /// <summary>Where the next brick box lies in its wall, so the pattern goes on from box to box.</summary>
         public Vector3 Origin;
+        public bool Empty => ToMesh("").vertexCount == 0;
 
         public Sculpt(Kind kind, int seed = 1) { this.kind = kind; rnd = new System.Random(seed); }
         public float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);

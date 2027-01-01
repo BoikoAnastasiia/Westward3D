@@ -43,7 +43,8 @@ namespace Westward
             ranch.Stock.food = 9; ranch.Stock.water = 6;
             cam = Eye.GetComponent<Camera>();
             yard = new GameObject("Двор").AddComponent<Yard>();
-            yard.Build();
+            yard.Build(ranch.Numbers.Trees);
+            ranch.Market = DesignData.Town(); ranch.Cents = DesignData.FirstMoney();
             looks = DesignData.Looks(); faces = shots < 0 ? new System.Random() : new System.Random(11);
             ranch.Owner.Looks = Looks.Owner();
             foreach (var p in ranch.People) if (!p.IsOwner) NewFace(p);
@@ -52,7 +53,8 @@ namespace Westward
             // The hired men are free in the morning: one lies in the grass, one cuts a stick on the log.
             walkers[1].StartResting(yard.Rests.Find(r => r.Kind == Rest.Way.Lie)); walkers[2].StartResting(yard.Rests[0]);
             foreach (var (id, part) in yard.Broken) part.Place.Title = ranch.RepairOf(id).name;
-            Hud.Build(ranch, yard.Places, EndDay, by => Eye.Turn += by, Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan);
+            town = Town.Build(ranch.Market, looks, new System.Random(4)); var all = new List<Place>(yard.Places); all.AddRange(town.Places);
+            Hud.Build(ranch, all, () => Visit(false), EndDay, by => Eye.Turn += by, Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan);
             flag = Shapes.Ring(yard.transform, Vector3.zero, 0.3f, "#FFD66B"); flag.SetActive(false);
             Hud.Say("Тяни мышкой за землю, чтобы осмотреться. Держи Option — светится всё, с чем можно что-то сделать");
             Choose(ranch.Owner);
@@ -82,6 +84,7 @@ namespace Westward
                 if (!ui && Physics.Raycast(cam.ScreenPointToRay(at), out var hit, 300))
                 {
                     man = hit.collider.GetComponentInParent<Walker>();
+                    if (man && !walkers.Contains(man)) man = null; // a stranger in the town
                     if (!man) now = hit.collider.GetComponentInParent<Place>();
                     if (!man && !now && hit.collider.name == "Пол") ground = hit.point;
                 }
@@ -91,7 +94,7 @@ namespace Westward
                 if (mouse.leftButton.wasReleasedThisFrame && pressedYard && !Eye.Dragging && !ui && pressed == now && pressedMan == man) { if (man) Press(man.Who); else if (now) Open(now); else if (open) Close(); else if (ground != null) { Come(ground.Value, Time.unscaledTime - lastClick < 0.35f); lastClick = Time.unscaledTime; } }
                 if (!mouse.leftButton.isPressed) Eye.Dragging = false;
             }
-            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) Close();
+            if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) { if (!open && InTown) Visit(false); Close(); }
             if (man != hotMan) { if (hotMan) hotMan.Glow(false); hotMan = man; if (man) man.Glow(true); }
             if (now != hot) { if (hot) hot.Glow(hot == open); hot = now; if (hot) hot.Glow(true); }
             var keys = Keyboard.current; if (showAll > 0) showAll -= Time.deltaTime;
@@ -110,7 +113,7 @@ namespace Westward
         {
             if (!on && !allShown) return;
             allShown = on;
-            foreach (var p in yard.Places)
+            foreach (var p in InTown ? town.Places : yard.Places)
             {
                 bool lit = p == hot || p == open;
                 if (on && !lit) { var c = p.GetComponentInChildren<Collider>(); lit = c && c.enabled && (p.Repair == null || Seen(p)); }
@@ -133,7 +136,7 @@ namespace Westward
             Shader.SetGlobalColor("_SkyTop", Sky("#7FA3C4", "#6A7296", "#141D3A")); Shader.SetGlobalColor("_SkyLow", Sky("#DCD8CB", "#D8AE96", "#2C3A5E")); Shader.SetGlobalColor("_SkyWarm", Sky("#F6E3BC", "#FFB26E", "#4A5E8C"));
             Color Around(float r, float g, float b, float r1, float g1, float b1, float n) => Color.Lerp(Color.Lerp(new Color(r, g, b), new Color(r1, g1, b1), day), new Color(n * 0.55f, n * 0.72f, n * 1.2f), dark);
             RenderSettings.ambientSkyColor = Around(0.48f, 0.53f, 0.63f, 0.5f, 0.48f, 0.66f, 0.3f); RenderSettings.ambientEquatorColor = Around(0.4f, 0.4f, 0.43f, 0.5f, 0.4f, 0.42f, 0.24f); RenderSettings.ambientGroundColor = Around(0.3f, 0.23f, 0.18f, 0.3f, 0.23f, 0.18f, 0.14f);
-            Shader.SetGlobalFloat("_Dark", dark); yard.Dark(dark);
+            Shader.SetGlobalFloat("_Dark", dark); yard.Dark(dark); if (town) town.Dark(dark);
         }
 
         /// <summary>The first press chooses a man, the second one brings the eye to him and then back.</summary>
@@ -142,6 +145,7 @@ namespace Westward
             bool near = Eye.Follow, same = chosen && chosen.Who == who;
             if (!same) Choose(who);
             if (fitting) return;
+            if (InTown) Visit(false);
             if (near && same) Eye.ResetView(); else if (near || same) Near();
         }
 
@@ -203,7 +207,7 @@ namespace Westward
         {
             Close(); if (fitting) return;
             bool on = plan == null; Eye.High = on; if (on) plan = new PlanView(yard.transform, yard); else { plan.Remove(); plan = null; }
-            Hud.ShowPlan(on ? plan.Names : null); Eye.ResetView(); if (on) { Eye.Look = new Vector3(-2, 0, -12); Eye.Turn = 0; Eye.Tilt = 62; Eye.Distance = 122; }
+            Hud.ShowPlan(on ? plan.Names : null); Eye.ResetView(); if (on) { Eye.Look = new Vector3(-14, 0, -20); Eye.Turn = 0; Eye.Tilt = 64; Eye.Distance = 165; }
         }
 
         void Redraw()
@@ -212,7 +216,7 @@ namespace Westward
             Hud.Refresh(ranch, chosen.Who);
             yard.ShowWood(ranch.Stock.wood);
             foreach (var p in yard.Places)
-                if (p.GetComponent<TreeSpot>() is TreeSpot t && t) { var w = ranch.Numbers.Plants[t.Number]; p.Title = t.IsHerb ? t.By != null ? t.By + " сейчас соберёт" : $"{name} соберёт: {w.name.ToLower()} +{w.give}" : t.By != null ? t.By + " сейчас срубит" : $"{name} срубит: +{w.give} {(w.give == 1 ? "дерево" : "дерева")}{(w.hours > 0 ? $", {w.hours} ч" : "")}"; }
+                if (p.GetComponent<TreeSpot>() is TreeSpot t && t) { var w = ranch.Numbers.Plants[t.Number]; p.Title = t.IsStone ? t.By != null ? t.By + " сейчас добудет" : $"{name} добудет: камень +{w.give}, {w.hours} ч" : t.IsHerb ? t.By != null ? t.By + " сейчас соберёт" : $"{name} соберёт: {w.name.ToLower()} +{w.give}" : t.By != null ? t.By + " сейчас срубит" : $"{name} срубит: +{w.give} {(w.give == 1 ? "дерево" : "дерева")}{(w.hours > 0 ? $", {w.hours} ч" : "")}"; }
             yard.ShowWell(ranch.WellGrowing ? 1 + ranch.Numbers.WellDays - ranch.WellDaysLeft : 0, ranch.WellBuilt);
             if (open) Show(open);
         }
@@ -221,6 +225,7 @@ namespace Westward
         {
             Close();
             if (p.GetComponent<TreeSpot>()) { Chop(p); return; }
+            if (p == yard.ToTown) { Visit(true); return; }
             open = p; p.Glow(true); Show(p);
         }
 
@@ -233,7 +238,8 @@ namespace Westward
 
         void Show(Place p)
         {
-            if (p == yard.Well) Hud.ShowWell(ranch, p, Dig);
+            if (p.Shop != null) Hud.ShowShop(ranch, p, (ware, n) => { if (n > 0) ranch.Buy(ware); else ranch.Sell(ware, -n); Redraw(); });
+            else if (p == yard.Well) Hud.ShowWell(ranch, p, Dig);
             else if (p.Repair != null)
             {
                 var job = ranch.RepairOf(p.Repair); int left = ranch.RepairDaysLeft(job.id);
@@ -241,6 +247,17 @@ namespace Westward
             }
             else if (p.GetComponent<Fence>() is Fence f && f) Hud.ShowRepair(ranch, p, 0, new Goods { wood = ranch.Numbers.FenceWood }, f.By != null ? f.By + " сейчас починит" : null, ranch.CanMendFence, Free, who => Mend(who, p));
             else Hud.AskWho(ranch, p, (who, job) => Send(who, job, p));
+        }
+
+        Town town;
+        bool InTown => town.gameObject.activeSelf;
+
+        /// <summary>Opens the town or comes back. Nobody walks there and it takes no hours.</summary>
+        void Visit(bool go)
+        {
+            if (night || go == InTown) return;
+            Close(); if (plan != null) ShowPlan(); if (fitting) Fit("open"); ShowAll(false); showAll = 0;
+            town.gameObject.SetActive(go); Eye.Town = go; Eye.ResetView(); Eye.Snap(); Hud.Visit(go);
         }
 
         bool Free(Person who) => who.Doing == null && !walkers.Find(w => w.Who == who).Gone;
@@ -278,7 +295,7 @@ namespace Westward
             ranch.StartTree(who, tree.Number);
             tree.By = who.Name;
             bool big = tree.IsTree; var plant = ranch.Numbers.Plants[tree.Number];
-            man.Do(at, big ? 1.35f : 0.75f, big ? 1.8f : 1.2f, tree.IsHerb ? "hands" : "axe", big ? 5 : tree.IsHerb ? 1 : 2, () => tree.Hit(man.transform.position), () =>
+            man.Do(at, big ? 1.35f : tree.IsStone ? 1.45f : 0.75f, big ? 1.8f : tree.IsStone ? 1.95f : 1.2f, tree.IsHerb ? "hands" : tree.IsStone ? "pick" : "axe", big || tree.IsStone ? 5 : tree.IsHerb ? 1 : 2, () => tree.Hit(man.transform.position), () =>
             {
                 ranch.Fell(tree.Number);
                 tree.Fell(man.transform.position);

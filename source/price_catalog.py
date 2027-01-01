@@ -11,6 +11,19 @@ def read(n):
     return json.loads((ROOT / 'data/design' / f'{n}.json').read_text(encoding='utf-8'))
 
 
+def base_prices():
+    """Базовая цена каждой вещи городских лавок в центах, оружие и шкура самые простые."""
+    goods, loot, prices = read('goods'), read('loot'), read('prices')
+    own = dict(goods['priced'])
+    own.update({k: v['price_cents'] for k, v in loot['materials'].items()})
+    own.update(loot['herbs']['sale_cents'])
+    own.update({k: v['sale_cents'] for k, v in read('homestead')['garden']['crops'].items()})
+    own.update({k: v['cents'][0] for k, v in prices['weapons'].items()})
+    own.update(whiskey=read('combat')['healing']['whiskey']['cents'], hide=loot['animals']['deer']['hide_cents'],
+               powder_bomb=next(x['cents'] for x in goods['groups']['gear']['items'] if x['name'] == 'Пороховая бомба'))
+    return own
+
+
 def usd(cents):
     return ('$' + f'{cents / 100:.2f}').replace('.00', '').replace('.', ',')
 

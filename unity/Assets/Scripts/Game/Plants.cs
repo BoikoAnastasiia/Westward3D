@@ -35,11 +35,13 @@ namespace Westward
         /// <summary>A cloud of branches around a point: dark inside and below, light on top.</summary>
         static void Cloud(Sculpt s, Sprig what, Vector3 at, float radius, int count, float size, float wide, float sway)
         {
+            // Many small twigs at different depth, each turned its own way, so no big fans are seen.
+            count = count * 7 / 2; size *= 0.56f;
             for (int i = 0; i < count; i++)
             {
                 float z = 1 - 1.6f * (i + 0.5f) / count, a = i * 2.4f + s.R(-0.3f, 0.3f), k = Mathf.Sqrt(1 - z * z); var dir = new Vector3(k * Mathf.Cos(a), z * 0.85f, k * Mathf.Sin(a));
-                var along = dir + Vector3.up * s.R(0.1f, 0.5f) + new Vector3(s.R(-0.3f, 0.3f), 0, s.R(-0.3f, 0.3f)); float lit = Mathf.Lerp(0.66f, 1.08f, Mathf.InverseLerp(-0.6f, 0.7f, z));
-                s.Card(what, at + dir * radius * 0.15f, along, new Vector3(s.R(-1, 1), s.R(-0.5f, 0.5f), s.R(-1, 1)), radius * size * s.R(0.85f, 1.15f), radius * size * wide, dir + Vector3.up * 0.45f, lit * 0.5f, lit, sway * 0.3f, sway, s.R(0.05f, 0.2f));
+                var along = dir + Vector3.up * s.R(-0.2f, 0.6f) + new Vector3(s.R(-0.6f, 0.6f), 0, s.R(-0.6f, 0.6f)); float far = s.R(0.1f, 0.85f), lit = Mathf.Lerp(0.62f, 1.1f, Mathf.InverseLerp(-0.6f, 0.7f, z)) * Mathf.Lerp(0.6f, 1.12f, far * 1.2f);
+                s.Card(what, at + dir * radius * far, along, new Vector3(s.R(-1, 1), s.R(-0.5f, 0.5f), s.R(-1, 1)), radius * size * s.R(0.85f, 1.15f), radius * size * wide, dir + Vector3.up * 0.45f, lit * 0.5f, lit, sway * 0.5f, sway, s.R(0.05f, 0.3f), 1);
             }
         }
 
@@ -91,10 +93,10 @@ namespace Westward
             {
                 float q = i / 18f, y = Mathf.Lerp(3.3f, 8.1f, q), a = i * 2.4f + wood.R(-0.3f, 0.3f), len = Mathf.Lerp(2.2f, 0.55f, q * q) * wood.R(0.75f, 1.1f); var way = Way(a); var tip = On(y) + way * len + Vector3.up * len * 0.22f;
                 Limb(wood, On(y), tip, 0.08f * (1.2f - q), 0.025f, "#8A5A40", 5);
-                for (int t = 0; t < 4; t++)
+                for (int t = 0; t < 7; t++)
                 {
-                    var root = Vector3.Lerp(On(y), tip, 0.4f + t * 0.17f); float spread = (t % 2 == 0 ? 1 : -1) * leaf.R(0.3f, 1.0f); var go = Way(a + (t == 3 ? 0 : spread)) + Vector3.up * leaf.R(0.25f, 0.7f);
-                    for (int c = 0; c < 2; c++) leaf.Card(Sprig.Pine, root, go, new Vector3(-go.z, c == 0 ? 0.3f : 2f, go.x), leaf.R(1.15f, 1.45f), 1.15f, go + Vector3.up * 0.8f, 0.5f, Mathf.Lerp(0.85f, 1.15f, q), 0.05f, 0.3f, 0.08f);
+                    var root = Vector3.Lerp(On(y), tip, 0.34f + t * 0.1f); float spread = (t % 2 == 0 ? 1 : -1) * leaf.R(0.3f, 1.0f); var go = Way(a + (t == 6 ? 0 : spread)) + Vector3.up * leaf.R(0.25f, 0.7f);
+                    for (int c = 0; c < 2; c++) leaf.Card(Sprig.Pine, root, go, new Vector3(-go.z, c == 0 ? 0.3f : 2f, go.x), leaf.R(0.8f, 1.05f), 0.8f, go + Vector3.up * 0.8f, 0.5f, Mathf.Lerp(0.85f, 1.15f, q), 0.05f, 0.3f, 0.08f);
                 }
             }
             for (int i = 0; i < 6; i++) leaf.Card(Sprig.Pine, On(7.9f), Way(i * 1.05f, 1.3f), Way(i * 1.05f + 1.57f), 1.2f, 1.1f, Way(i * 1.05f, 1), 0.6f, 1.15f, 0.05f, 0.3f);
@@ -166,7 +168,7 @@ namespace Westward
         /// <summary>Thin short blades all over the green places. They are cut into squares, so only what is seen is drawn.</summary>
         public static void Lawn(Transform parent, System.Func<float, float, bool> clear)
         {
-            const float size = 12, west = -48, south = -40; const int wide = 8, deep = 8;
+            const float size = 12, west = -72, south = -76; const int wide = 10, deep = 10;
             var rnd = new System.Random(77); float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
             Color L(string hex) => Shapes.Hex(hex).linear;
             Color[] foot = { L("#5F6632"), L("#7C6E3C") }, top = { L("#8F9A4A"), L("#A6A552"), L("#7F8F45") }, straw = { L("#CDB36C"), L("#BFA257") };

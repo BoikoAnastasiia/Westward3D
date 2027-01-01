@@ -71,3 +71,16 @@
 .label-plan { background-color: rgba(62, 92, 48, 0.92); translate: -50% -50%; -unity-text-align: middle-center; font-size: 13px; }
 .label-plan-busy { background-color: rgba(168, 84, 34, 0.94); translate: -50% -50%; -unity-text-align: middle-center; font-size: 13px; }
 .legend { position: absolute; left: 14px; top: 54px; padding: 6px 12px; border-radius: 8px; background-color: rgba(43, 30, 21, 0.92); font-size: 14px; }
+
+.purse { position: absolute; right: 16px; top: 0; bottom: 0; }
+.purse > .stock-number { color: #f4c95d; margin-left: 4px; }
+.ware { margin-top: 5px; }
+.ware > .icon { width: 30px; height: 30px; }
+.ware-name { width: 128px; margin: 0 0 0 6px; padding: 0; white-space: nowrap; }
+.ware-own { width: 50px; font-size: 12px; color: #f4c95d; margin: 0 6px 0 0; padding: 0; }
+.deal { width: 112px; margin-left: 5px; padding: 4px 4px; font-size: 13px; background-color: #5c6b3c; }
+.deal:hover { background-color: #72844a; }
+.deal-sell { background-color: #b5653c; }
+.deal-sell:hover { background-color: #cc7747; }
+.deal-all { width: 92px; }
+.sure { background-color: #e0a12e; color: #2b1e15; }

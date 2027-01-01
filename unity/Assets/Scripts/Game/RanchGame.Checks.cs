@@ -60,20 +60,20 @@ namespace Westward
                 Eye.ResetView(); yield return new WaitForSeconds(1); turned = Eye.Turn;
                 yield return TapOn("turn");
                 Debug.Log($"SHOTS button turns by {Eye.Turn - turned:0}");
-                Eye.Look = new Vector3(20, 0, 4); Eye.Turn = 48; Eye.Tilt = 26; Eye.Distance = 44;
+                Eye.Look = new Vector3(30, 0, 0); Eye.Turn = 48; Eye.Tilt = 26; Eye.Distance = 48;
                 yield return new WaitForSeconds(1);
                 yield return Shot("stream-and-hills");
                 Eye.ResetView();
                 yield return new WaitForSeconds(1);
-                foreach (var title in new[] { "Холмы", "Ручей", "Лес", "Родник" })
+                foreach (var title in new[] { "Холмы", "Мутная речка", "Лес", "Родник" })
                 {
                     yield return Tap(On(P(title)));
                     Debug.Log($"SHOTS click on {title} opens: {(open ? open.Title : "nothing")}, nobody sent: {ranch.People.TrueForAll(p => p.Doing == null)}");
-                    if (title == "Ручей") yield return Shot("window");
+                    if (title == "Мутная речка") yield return Shot("window");
                 }
                 yield return TapOn("go-1");
                 Debug.Log("SHOTS click on Eli gives: " + (Eli.Doing == null ? "nothing" : Eli.Doing.Name));
-                Order(Tom, "Ручей");
+                Order(Tom, "Мутная речка");
                 Close();
                 yield return new WaitForSeconds(2.2f);
                 yield return Shot("walking");
@@ -110,11 +110,11 @@ namespace Westward
                 yield return Shot("falling");
                 yield return new WaitForSeconds(2);
                 Debug.Log($"SHOTS one tree gives {ranch.Stock.wood - wood} wood for {free - Owner.HoursLeft} h");
-                foreach (int i in new[] { 13, 22 })
+                foreach (int i in new[] { ranch.Numbers.Trees + 1, ranch.Numbers.Trees + 10, ranch.Numbers.Trees + 19 })
                 {
                     var plant = yard.Firewood[i]; Eye.Look = plant.transform.position; Eye.Distance = 14; yield return new WaitForSeconds(1); Look(new MouseState { position = cam.WorldToScreenPoint(plant.Centre) }); yield return new WaitForSeconds(0.2f); yield return Shot("plant-label"); string title = plant.Title; yield return Tap(cam.WorldToScreenPoint(plant.Centre));
                     Time.timeScale = 3; for (int q = 0; q < 400 && walkers[0].Walks; q++) yield return null; Time.timeScale = 1; yield return new WaitForSeconds(0.45f); yield return Shot("plant-taken"); for (int q = 0; q < 60 && walkers[0].AtChores; q++) yield return new WaitForSeconds(0.1f);
-                    Debug.Log($"SHOTS {title}: wood {ranch.Stock.wood}, yarrow {ranch.Stock.yarrow}, hours {Owner.HoursLeft}, grows {ranch.Growing[i]} days");
+                    Debug.Log($"SHOTS {title}: wood {ranch.Stock.wood}, yarrow {ranch.Stock.yarrow}, hours {Owner.HoursLeft}, stone {ranch.Stock.stone}, grows {ranch.Growing[i]} days");
                 }
                 Eye.Look = tree.transform.position; Eye.Distance = 26; yield return new WaitForSeconds(1);
                 yield return Tap(On(pieces[1])); yield return new WaitForSeconds(0.3f); yield return Shot("fence-window"); yield return TapOn("go-0");
@@ -151,6 +151,14 @@ namespace Westward
                 Debug.Log($"SHOTS press on the owner: near {Eye.Follow == me.transform}, distance {Eye.Distance:0.0}");
                 yield return Tap(Body(me)); yield return new WaitForSeconds(1.5f); Debug.Log($"SHOTS second press: far {!Eye.Follow}, distance {Eye.Distance:0}");
                 yield return TapOn("plan"); yield return new WaitForSeconds(1.2f); yield return Shot("plan"); yield return TapOn("plan"); yield return new WaitForSeconds(0.8f);
+                // The signpost opens the town, a house opens its shop, a sale asks once more.
+                Place T(string id) => town.Places.Find(x => x.Shop.id == id);
+                yield return Tap(On(P("Город"))); yield return new WaitForSeconds(1.5f); yield return Shot("town"); Debug.Log($"SHOTS press on the signpost: in the town {InTown}, money {ranch.Cents}");
+                ranch.Stock.wood = 4; Redraw(); yield return Tap(cam.WorldToScreenPoint(T("carpenter").Centre + Vector3.up)); yield return new WaitForSeconds(0.4f); yield return Shot("shop"); int wasWood = ranch.Stock.wood;
+                yield return TapOn("sell-wood"); int asked = ranch.Stock.wood; yield return TapOn("sell-wood"); yield return new WaitForSeconds(0.3f); Debug.Log($"SHOTS sells wood: {wasWood} -> after the first press {asked} -> after the second {ranch.Stock.wood}, money {ranch.Cents}"); Close();
+                yield return Tap(cam.WorldToScreenPoint(T("market").Centre)); yield return new WaitForSeconds(0.4f); yield return Shot("shop-market"); yield return TapOn("buy-eggs"); Debug.Log($"SHOTS buys eggs: has {ranch.Owned("eggs")}, money {ranch.Cents}"); Close();
+                SetSun(20); yield return new WaitForSeconds(0.5f); yield return Shot("town-evening"); SetSun(8);
+                yield return TapOn("back"); yield return new WaitForSeconds(1); Debug.Log($"SHOTS back on the ranch: {!InTown}");
                 walkers[1].StartResting(yard.Rests.Find(x => x.Kind == Rest.Way.Lie)); Press(Eli); Press(Eli); yield return new WaitForSeconds(1.5f); yield return Shot("lying-near"); Eye.ResetView(); Choose(Owner); yield return new WaitForSeconds(1);
                 yield return TapOn("card-0"); yield return new WaitForSeconds(1); Debug.Log($"SHOTS press on his card: near {Eye.Follow == me.transform}"); Eye.ResetView(); yield return new WaitForSeconds(1);
             }
@@ -202,7 +210,7 @@ namespace Westward
             {
                 if (ranch.CanDigWell) { Open(yard.Well); yield return Shot("well"); yield return TapOn("build"); Debug.Log("SHOTS click on build: " + ranch.WellGrowing); Close(); }
                 Order(Eli, ranch.Stock.stone < 8 ? "Холмы" : "Лес");
-                Order(Tom, ranch.Stock.clay < 6 ? "Ручей" : ranch.Stock.stone < 8 ? "Холмы" : "Лес");
+                Order(Tom, ranch.Stock.clay < 6 ? "Мутная речка" : ranch.Stock.stone < 8 ? "Холмы" : "Лес");
                 if (ranch.Stock.water < 6) Order(Owner, "Родник"); else if (d < 8) { Choose(Owner); Chop(yard.Firewood[1 + d]); }
                 EndDay(); Time.timeScale = 4; while (night) yield return null; Time.timeScale = 1;
                 Debug.Log($"SHOTS morning {ranch.Day} food={ranch.Stock.food} water={ranch.Stock.water} wood={ranch.Stock.wood} clay={ranch.Stock.clay} stone={ranch.Stock.stone} hide={ranch.Stock.hide} well={ranch.WellBuilt}, says: {Hud.NewsText}");
@@ -244,13 +252,14 @@ namespace Westward
             {
                 // The trial corner of the yard: as the player sees it, nearer, and beside the barrels.
                 yield return Shot("corner-far", new Vector3(-2, 1, 5), -28, 34, 26); yield return Shot("corner", new Vector3(-3.4f, 1.2f, 5), -24, 20, 11); yield return Shot("corner-barrels", new Vector3(-5.2f, 0.8f, 5), -32, 20, 4.6f); yield return Shot("corner-porch", new Vector3(-0.6f, 1.3f, 5), 28, 14, 6.5f);
-                yield return Shot("yard", new Vector3(5.6f, 1, 2.8f), -28, 40, 58); yield return Shot("ruin", new Vector3(5.5f, 2, 7), -32, 30, 17); yield return Shot("breach", new Vector3(7.6f, 1.4f, 6.5f), -30, 16, 8.5f); yield return Shot("back", new Vector3(0, 2, 12), 150, 32, 30); yield return Shot("cliffs", new Vector3(30, 2, 15), 60, 30, 34);
+                yield return Shot("yard", new Vector3(5.6f, 1, 2.8f), -28, 40, 58); yield return Shot("ruin", new Vector3(5.5f, 2, 7), -32, 30, 17); yield return Shot("breach", new Vector3(7.6f, 1.4f, 6.5f), -30, 16, 8.5f); yield return Shot("back", new Vector3(0, 2, 12), 150, 32, 30); yield return Shot("cliffs", new Vector3(30, 2, 10), 50, 30, 40);
                 // What glows under the mouse.
                 IEnumerator Lit(string name, Vector3 at, float turn, float tilt, float far, params string[] ids) { foreach (string id in ids) yard.Broken[id].Place.Glow(true); yield return Shot(name, at, turn, tilt, far); foreach (string id in ids) yard.Broken[id].Place.Glow(false); }
                 yield return Lit("lit-corner", new Vector3(5.5f, 2, 7), -32, 30, 17, "corner"); yield return Lit("lit-roof", new Vector3(2, 4, 8), -28, 36, 24, "roof_left"); yield return Lit("lit-window", new Vector3(-4, 1.8f, 6), -10, 20, 11, "window_0", "door");
                 var near = One(Looks.Owner(), new Outfit(), new Vector3(0, 0, -4), true); near.Chosen = false; near.Glow(true); yard.Firewood[0].Glow(true); yard.Places.Find(x => x.GetComponent<Fence>()).Glow(true); yield return Shot("lit-man", new Vector3(0, 1, -4), -20, 22, 7);
                 Eye.Look = new Vector3(1, 0, 3); showAll = 9; yield return null; yield return Shot("lit-all", new Vector3(1, 1, 3), -28, 40, 50); showAll = 0; near.Glow(false); Clear();
-yield return Shot("water", new Vector3(21, 0, -11), 20, 30, 13); yield return Shot("water-near", new Vector3(24, 0, -8), -50, 20, 6); yield return Shot("spring", new Vector3(15, 0, 30), -20, 32, 9);
+                yield return Shot("valley", new Vector3(-4, 0, -6), -28, 42, 90); yield return Shot("meadow", new Vector3(-34, 0, -30), -30, 36, 70); yield return Shot("groves", new Vector3(-36, 0, 10), -28, 36, 48); yield return Shot("water", new Vector3(41, 0, -24), 24, 30, 24); yield return Shot("marble", new Vector3(32, 0.5f, 17), 40, 24, 14); yield return Shot("spring", new Vector3(15, 0, 32), -12, 30, 24);
+                town.gameObject.SetActive(true); yield return new WaitForSeconds(0.3f); var t0 = Town.At; yield return Shot("town", t0 + new Vector3(0, 0, 3), -14, 33, 57); yield return Shot("town-east", t0 + new Vector3(12, 1, 3), 14, 26, 30); yield return Shot("town-west", t0 + new Vector3(-16, 1, 3), -24, 24, 28); yield return Shot("town-market", t0 + new Vector3(7, 1, -6), 8, 24, 15); yield return Shot("town-saloon", t0 + new Vector3(0, 3, 6), 0, 12, 20); town.gameObject.SetActive(false);
                 yield return Shot("dooryard", new Vector3(0, 0, -4), -28, 34, 24); yield return Shot("tools", new Vector3(6.6f, 0.6f, -6.2f), -30, 18, 6); yield return Shot("flowers", new Vector3(-8, 0, -18), -20, 24, 12);
                 foreach (var (name, make) in new (string, System.Action<Vector3, int>)[] { ("trees-near", (at, i) => { if (i == 0) Plants.Fir(show, at, 1, 1); else if (i == 1) Plants.Pine(show, at, 0.9f, 1); else if (i == 2) Plants.Aspen(show, at, 1, 1); else if (i == 3) Plants.Cottonwood(show, at, 1, 1); else Plants.Juniper(show, at, 1.4f, 1); }) }) { for (int i = 0; i < 5; i++) make(new Vector3(-9 + i * 4.6f, 0, -27), i); yield return Shot(name, new Vector3(0, 3.2f, -27), 0, 6, 27); Clear(); }
                 Application.Quit(); yield break;

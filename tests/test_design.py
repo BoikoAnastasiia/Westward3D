@@ -629,11 +629,25 @@ class DesignTests(unittest.TestCase):
 
     def test_bushes_and_herbs_by_the_yard(self):
         r = design.read('ranch'); wild = {w['id']: w for w in r['wild']}
-        self.assertEqual(set(wild), {'bush', 'yarrow', 'herbs', 'jimsonweed'})
+        self.assertEqual(set(wild), {'bush', 'yarrow', 'herbs', 'jimsonweed', 'marble'})
         self.assertEqual((wild['bush']['item'], wild['bush']['give']), ('wood', 1))
+        self.assertEqual((wild['marble']['item'], wild['marble']['give']), ('stone', 2))  # белый камень на скале
         for w in wild.values():  # дерево выгоднее куста, сбор у дома не заменяет вылазку
             self.assertLess(w['count']*w['give']/w['grow_days'], r['trees']['count']*r['trees']['wood']/r['trees']['grow_days'])
             self.assertLessEqual(w['count']*w['give']/w['grow_days'], 1)
+
+    def test_town_shops(self):
+        from price_catalog import base_prices
+        town, trade, res = design.read('town'), design.read('loot')['trade'], design.read('resources')['items']
+        self.assertEqual((town['sell_percent'], town['buy_percent']), (trade['price_percent']['ranch'], trade['buy_percent']['ranch']))
+        sold, own = {}, base_prices()
+        for shop in town['shops']:
+            for w in shop['wares']:
+                self.assertNotIn(w['item'], sold, 'каждый товар только в своей лавке'); sold[w['item']] = shop['id']
+                self.assertEqual(w['cents'], own[w['item']], w['name'])
+                self.assertNotIn('seed', w['item'])
+        for item in sold:
+            self.assertEqual(sold[item] == 'market', res.get(item, {}).get('buyer') == 'Рынок', item)
 
     def test_trip_chances(self):
         from collections import Counter
