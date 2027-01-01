@@ -92,7 +92,13 @@ namespace Westward
             {
                 // The lower sheets start further down the tail and are longer.
                 float d = new[] { 1, 0.75f, 0.55f, 0.35f, 0.15f, 0 }[layer], own1 = R(0, 9), swell = new[] { 0.5f, 0.68f, 0.82f, 0.92f, 1, 1.05f }[layer], end = new[] { 0.3f, 0.34f, 0.37f, 0.42f, 0.5f, 0.6f }[layer]; var root = d < 0.35f ? Vector3.Lerp(new Vector3(0, 1.395f, -0.79f), new Vector3(0, 1.285f, -0.915f), d / 0.35f) : Vector3.Lerp(new Vector3(0, 1.285f, -0.915f), new Vector3(0, 0.95f, -0.965f), (d - 0.35f) / 0.65f);
-                brush.Veil(hex, 14, 36, (r1, i) => { float a = (i / 18f - 1) * 2.7f, u = r1 / 14f, low = end + 0.05f * Mathf.Sin(a * 3 + own1) + 0.03f * Mathf.Sin(a * 8 + own1), y = Mathf.Lerp(root.y + 0.02f, low, u), wide = swell * (0.034f + 0.052f * Mathf.Sin(Mathf.Min(1, u * 1.2f) * 2.5f)) * (1 + 0.1f * Mathf.Sin(a * 9 + own1 + u)), z = Mathf.Lerp(root.z, -0.985f, Mathf.SmoothStep(0, 1, u * 3.2f)) - 0.015f * Mathf.Sin(u * 5 + own1); return new Vector3(Mathf.Sin(a) * wide + 0.012f * Mathf.Sin(u * 5 + own1) * u, y, z - Mathf.Cos(a) * wide * 0.8f) - from; }, (r1, i) => { float a = (i / 18f - 1) * 2.7f; return new Vector3(Mathf.Sin(a), 0.1f, -Mathf.Cos(a)); }, 0.75f + layer * 0.06f);
+                // The tail is narrow at the bone, full in the middle and thin at the end, parted into twisted locks of different length.
+                brush.Veil(hex, 20, 72, (r1, i) =>
+                {
+                    float a = (i / 36f - 1) * 2.9f, u = r1 / 20f, twist = a * 7 + own1 + u * 2.6f * Mathf.Sin(own1 * 3), lock1 = Mathf.Abs(Mathf.Sin(twist)), low = end + 0.1f * (1 - lock1) + 0.05f * Mathf.Sin(a * 2.3f + own1), y = Mathf.Lerp(root.y + 0.02f, low, u);
+                    float full = 0.026f + 0.062f * Mathf.Pow(Mathf.Max(0, Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.8f))), 1.2f), wide = swell * full * (0.74f + 0.34f * lock1), z = Mathf.Lerp(root.z, -0.985f, Mathf.SmoothStep(0, 1, u * 3.2f)) - 0.03f * Mathf.Sin(u * 3 + 0.4f);
+                    return new Vector3(Mathf.Sin(a) * wide + 0.022f * Mathf.Sin(u * 4 + own1 * 0.3f) * u, y, z - Mathf.Cos(a) * wide * 0.8f) - from;
+                }, (r1, i) => { float a = (i / 36f - 1) * 2.9f, u = r1 / 20f, side = Mathf.Cos(2 * (a * 7 + own1 + u * 2.6f * Mathf.Sin(own1 * 3))) * 0.5f; return new Vector3(Mathf.Sin(a + side), 0.1f, -Mathf.Cos(a + side)); }, 0.72f + layer * 0.08f);
             }
             brush.Put("Хвост", tail);
         }

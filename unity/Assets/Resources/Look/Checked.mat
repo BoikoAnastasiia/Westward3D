@@ -1,0 +1,85 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Checked
+  m_Shader: {fileID: 4800000, guid: cbd7bb25acb294769a728f4beeb5a45e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords:
+  - _DEEP
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _Bumps:
+        m_Texture: {fileID: 2800000, guid: 18cfc5717081f4562a256d349644a4f7, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Cobbles:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Deep:
+        m_Texture: {fileID: 2800000, guid: 0212fe16b7598490f8ecb28a5d49995d, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Detail:
+        m_Texture: {fileID: 2800000, guid: 8ff63da455d594031817afc07a771c02, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Gloss:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Photo:
+        m_Texture: {fileID: 2800000, guid: 277d03c8062014bbbaf97a94b0a8f730, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Sand:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SandBumps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Aged: 0
+    - _Cull: 0
+    - _Deepness: 0.25
+    - _Foot: 0
+    - _Glow: 0
+    - _Grime: 0
+    - _Mask: 0
+    - _Metal: 0
+    - _Relief: 0.0004
+    - _Rough: 0.86
+    - _Strength: 0.5
+    - _Surface: 0
+    - _Sway: 0
+    - _Through: 0
+    - _Tint: 0
+    - _Worn: 0.06
+    - _Wrap: 0.2
+    m_Colors:
+    - _Corner: {r: 0.2, g: 0, b: 0, a: 0}
+    - _DeepTile: {r: 0.9, g: 0.9, b: 0, a: 0}
+    - _Mean: {r: 0.2202, g: 0.2202, b: 0.2202, a: 1}
+    - _Mortar: {r: 0.9137255, g: 0.8745098, b: 0.78431374, a: 1}
+    - _Tile: {r: 0.3, g: 0.3, b: 0, a: 0}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

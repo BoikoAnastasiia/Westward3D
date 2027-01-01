@@ -87,7 +87,7 @@ def along(maps):
 
 
 def surfaces(only=()):
-    means = [line for line in (PHOTO / 'means.txt').read_text().splitlines() if line.split()[0] not in only] if only else []
+    means = [line for line in (PHOTO / 'means.txt').read_text().splitlines() if line.split()[0] not in (only or [s[0] for s in SURFACES])]
     for name, folder, way in SURFACES:
         if only and name not in only:
             continue

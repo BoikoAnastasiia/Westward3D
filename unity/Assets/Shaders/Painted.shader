@@ -374,13 +374,14 @@ Shader "Westward/Painted"
                     paint *= lerp(1, d.r * 2, _Strength);
                     paint *= lerp(half3(0.93, 0.95, 1.02), half3(1.07, 1.03, 0.95), patch);
                     #if defined(_DEEP)
-                        paint *= lerp(1, thread, 0.55) * lerp(1, fold4.b, 0.75) * lerp(0.84, 1.13, fold4.a);
-                        half stain = smoothstep(0.72, 0.86, fold4.a + (d.r - 0.5) * 0.25) * (1 - smoothstep(0.9, 1.06, fold4.a) * 0.55); paint *= lerp(half3(1, 1, 1), half3(0.66, 0.53, 0.38), stain * _Aged);
+                        paint *= lerp(1, thread, 0.7) * lerp(1, fold4.b, 0.75) * lerp(1, lerp(0.84, 1.13, fold4.a), saturate(_Deepness * 1.2));
+                        if (!front && _Worn > 0) paint *= half3(0.45, 0.36, 0.28); // inside a coat it is dark, the sky does not shine there
+                                half stain = smoothstep(0.72, 0.86, fold4.a + (d.r - 0.5) * 0.25) * (1 - smoothstep(0.9, 1.06, fold4.a) * 0.55); paint *= lerp(half3(1, 1, 1), half3(0.66, 0.53, 0.38), stain * _Aged);
                     #endif
                     #if defined(_SURFACE_HAIR)
                         // Which way the hairs run here, for their gloss. Every lock has its own tone.
                         float2 ux = ddx(i.uv), uy = ddy(i.uv); float3 run = (ux.x * py - uy.x * px) * sign(ux.x * uy.y - ux.y * uy.x); strand = dot(run, run) > 1e-16 ? normalize(run) : strand;
-                        if (i.uv.y > -1) { float lock1 = floor(i.uv.x / 0.037); paint *= i.uv.x > 400 ? 0.55 + 0.5 * Tex(float2(i.uv.x * 2.1, i.uv.y * 0.3)).r + 0.4 * Tex(float2(i.uv.x * 0.5 + 0.3, i.uv.y * 0.15)).r : 0.8 + 0.4 * frac(sin(lock1 * 12.9898) * 43758.5); paint *= lerp(0.62, 1.12, saturate(i.uv.y / 0.17)); }
+                        if (i.uv.y > -1) { float lock1 = floor(i.uv.x / 0.037); paint *= i.uv.x > 400 ? 0.3 + 0.5 * Tex(float2(i.uv.x * 2.1, i.uv.y * 0.3)).r + 0.4 * Tex(float2(i.uv.x * 0.5 + 0.3, i.uv.y * 0.15)).r + 0.5 * smoothstep(0.3, 0.7, Tex(float2(i.uv.x * 7.3, i.uv.y * 0.5)).r) : 0.8 + 0.4 * frac(sin(lock1 * 12.9898) * 43758.5); paint *= lerp(0.62, 1.12, saturate(i.uv.y / 0.17)); }
                     #else
                         if (_Worn > 0)
                         {

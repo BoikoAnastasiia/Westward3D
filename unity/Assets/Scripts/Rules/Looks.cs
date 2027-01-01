@@ -84,5 +84,7 @@ namespace Westward.Rules
         public bool Tough, Guard, Pouch, Unarmed;
         /// <summary>A dress instead of trousers and a waistcoat: zero is none, every other number is its own colour. Head is bonnet, straw, apron or bare.</summary>
         public int Dress; public string Head = "";
+        /// <summary>What a man of the town wears: zero is the same as our people. 1–4 a long suit, white shirt and a dark necktie, 5–8 a printed shirt and a cloth waistcoat. Head bowler is a round hat.</summary>
+        public int Suit;
     }
 }

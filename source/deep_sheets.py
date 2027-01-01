@@ -69,17 +69,75 @@ def deep(name, h, mask, steep, dark, sizes=(4, 14)):
     write(name, px)
 
 
-def folds():
-    """Ткань, которую носили: мягкие волны, заломы и мелкая помятость."""
-    wave = noise(1, 1, 5)
-    bend = noise(2, 1, 4) * 26, noise(3, 1, 4) * 26
-    where = np.clip(noise(4, 1, 3) * 0.6 + 0.6, 0, 1)
-    h = wave * 0.5
-    for i, (turn, s) in enumerate(((0.3, 7), (1.3, 6), (-0.8, 6), (0.9, 8))):  # длинные заломы, не петли
-        r = warp(noise(10 + i, 2, 9, s, turn), *bend)
-        h += line(r, 0.34) * np.clip(noise(20 + i, 1, 4) * 0.8 + 0.1, 0, 1) * 0.8
-    h += noise(30, 5, 16, 3, 0.6) * where * 0.09 + noise(31, 12, 40) * 0.035
-    deep('DeepFolds', h, even(noise(5, 1, 4) + noise(6, 4, 30) * 0.5 - h * 0.35), 11, 0.75)
+def weave(name, h, tone, steep):
+    """Плетение вблизи: серая картинка нитей и её наклон. Цвет даёт сама одежда. Среднюю яркость пишем в means.txt."""
+    g = np.clip(0.5 + tone, 0.05, 0.95)
+    write(name, np.stack([g, g, g, np.ones_like(g)], -1))
+    sx, sy = ((np.roll(h, 1, k) - np.roll(h, -1, k)) * steep for k in (1, 0))
+    long = np.sqrt(sx ** 2 + sy ** 2 + 1)
+    write(name + '_bumps', np.stack([sx / long * 0.5 + 0.5, sy / long * 0.5 + 0.5, 0.5 / long + 0.5, np.ones_like(g)], -1))
+    mean = float(np.mean(((g + 0.055) / 1.055) ** 2.4))
+    path = OUT / 'means.txt'
+    lines = [s for s in path.read_text().splitlines() if s.split()[0] != name] + [f'{name} ' + ' '.join([f'{mean:.4f}'] * 3)]
+    path.write_text('\n'.join(lines) + '\n')
+
+
+def plain(threads, slub, seed):
+    """Простое плетение: нить над нитью. Нити разной толщины, как у домашней ткани."""
+    u = (X + noise(seed, 1, 6) * 0.0006) * threads
+    v = (Y + noise(seed + 1, 1, 6) * 0.0006) * threads
+    over = (np.floor(u) + np.floor(v)) % 2
+    a, b = np.abs(np.sin(np.pi * u)), np.abs(np.sin(np.pi * v))
+    h = np.where(over > 0, a * (0.55 + 0.45 * b), b * (0.55 + 0.45 * a))
+    along = np.where(over > 0, noise(seed + 2, 20, threads, 0.06), noise(seed + 3, 20, threads, 16))  # утолщения идут вдоль своей нити
+    return h, (h - h.mean()) * 0.26 + along * slub
+
+
+def cotton():
+    h, tone = plain(128, 0.014, 101)
+    weave('Cotton', h, tone, 0.7)
+
+
+def duck():
+    """Парусина: толстые нити, заметные утолщения."""
+    h, tone = plain(80, 0.07, 111)
+    weave('Duck', h, tone, 1.0)
+
+
+def wool():
+    """Сукно: косое плетение почти скрыто ворсом, среди волокон светлые и тёмные."""
+    twill = np.sin(2 * np.pi * (X * 96 + Y * 96 + noise(121, 2, 8) * 0.12))
+    fuzz = noise(122, 60, 260, 2.5, 0.5) + noise(123, 60, 260, 2.5, -0.9)
+    weave('Wool', twill * 0.12 + fuzz * 0.16, twill * 0.03 + fuzz * 0.05 + np.clip(noise(124, 50, 160) - 1.9, 0, 1) * 0.16, 0.5)
+
+
+def easy():
+    """Чистая ношеная одежда: широкие пологие волны. Заломов нет."""
+    deep('DeepSoft', noise(131, 1, 4) * 0.8 + noise(132, 2, 6, 3, 0.4) * 0.35, even(noise(133, 1, 5)), 7, 0.25, (20, 50))
+
+
+def prints():
+    """Рисунки для платьев, маска в зелёном: цветочки, клетка, полоска."""
+    rng = np.random.default_rng(141)
+    mask = np.zeros((N, N))
+    cells = 6
+    for cy in range(cells):
+        for cx in range(cells):
+            x0, y0 = (cx + 0.5 + 0.5 * (cy % 2) + rng.uniform(-0.08, 0.08)) / cells, (cy + 0.5 + rng.uniform(-0.08, 0.08)) / cells
+            dx, dy = (X - x0 + 0.5) % 1 - 0.5, (Y - y0 + 0.5) % 1 - 0.5
+            turn = rng.uniform(0, 6.28)
+            dx, dy = (dx * np.cos(turn) + dy * np.sin(turn)) * cells, (-dx * np.sin(turn) + dy * np.cos(turn)) * cells
+            r, a = np.hypot(dx, dy), np.arctan2(dy, dx)
+            petal = 0.13 * (0.62 + 0.38 * np.cos(a * 5))
+            flower = np.clip((petal - r) * 60, 0, 1) * np.clip((r - 0.03) * 90, 0, 1)
+            stem = np.clip((0.012 - np.abs(dx - 0.25 * (dy + 0.1) ** 2)) * 130, 0, 1) * ((dy < -0.1) & (dy > -0.34))
+            leaf = np.clip((0.05 - np.hypot((dx - 0.07) * 0.6, (dy + 0.24) * 1.5)) * 60, 0, 1)
+            mask = np.maximum(mask, np.maximum(flower, np.maximum(stem, leaf) * 0.7))
+    band = lambda t, n: np.clip((np.sin(2 * np.pi * t * n)) * 9 + 0.5, 0, 1)
+    thin = lambda t, n, w: np.clip((w - np.abs((t * n) % 1 - 0.5)) * 60, 0, 1)
+    thread = 0.5 + plain(256, 0.03, 142)[1] * 0.5
+    for name, m in (('PrintFlowers', mask * 0.8), ('PrintCheck', (band(X, 16) + band(Y, 16)) * 0.33), ('PrintStripe', np.maximum(thin(Y, 16, 0.1) * 0.62, thin(Y + 0.012, 16, 0.02) * 0.5))):
+        write(name, np.stack([thread, m, m * 0, m * 0 + 1], -1))
 
 
 def hide():
@@ -88,6 +146,16 @@ def hide():
     h = noise(43, 1, 5) * 0.35 + veins * 0.35 + line(noise(44, 10, 26, 2.5, 0.5), 0.12) * 0.28 + noise(45, 40, 170) * 0.09
     scar = line(noise(46, 2, 5, 5, 0.9), 0.025) * (noise(47, 2, 6) > 0.9)
     deep('DeepHide', h - scar * 0.5, even(noise(48, 1, 5) + noise(49, 6, 40) * 0.6 + veins * 0.5), 7, 0.85)
+
+
+def boot():
+    """Кожа сапог: мелкие поры, поперечные заломы у щиколотки, вытертые гребни, царапины."""
+    grain = line(warp(noise(151, 50, 110), noise(152, 10, 40) * 3, noise(153, 10, 40) * 3), 0.16)
+    crease = line(warp(noise(154, 4, 13, 4), noise(155, 2, 8) * 8, noise(156, 2, 8) * 8), 0.07) * np.clip(noise(157, 1, 5) + 0.7, 0, 1)
+    scar = line(noise(158, 3, 9, 7, 0.7), 0.02) * (noise(159, 2, 8) > 0.8)
+    ridge = soft(crease, 7) * 1.6 - crease
+    h = -grain * 0.16 + ridge * 0.5 - scar * 0.35 + noise(160, 2, 9) * 0.12
+    deep('DeepBoot', h, even(ridge * 1.3 + noise(161, 2, 9) * 0.7 + noise(162, 20, 90) * 0.35), 7, 1.3, (3, 9))
 
 
 def paint():
@@ -147,6 +215,6 @@ def kerchief():
     write('Kerchief', np.stack([v, g, v, np.ones_like(g)], -1))
 
 
-for make in (folds, hide, paint, moss, coat, kerchief):
+for make in (hide, boot, paint, moss, coat, kerchief, cotton, duck, wool, easy, prints):
     if len(sys.argv) < 2 or '--' not in sys.argv or make.__name__ in sys.argv:
         make()

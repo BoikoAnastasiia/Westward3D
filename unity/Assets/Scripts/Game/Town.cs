@@ -356,10 +356,10 @@ for (int y = 0; y < 3; y++) for (int i = 0; i < 14; i++) stone.Box(Matrix4x4.Tra
         /// <summary>People who stroll from door to door, sellers at the stalls, the smith and an old man on the bench. Women wear dresses, every one her own.</summary>
         void Folk(LookTables looks, Person owner)
         {
-            var seen = new List<Looks>(); int dressed = 0; string[] wears = { "bonnet", "straw", "apron", "straw", "bare", "bonnet" };
+            var seen = new List<Looks>(); int dressed = 0, dapper = 0; int[] suits = { 1, 5, 2, 8, 3, 6, 4, 7 }; string[] wears = { "bonnet", "straw", "apron", "straw", "bare", "bonnet" };
             Walker One(string name, string from, bool woman, Vector3 at, float turn, bool tough = false)
             {
-                var l = Looks.Roll(looks, rnd, from, woman, seen); seen.Add(l); var o = new Outfit { Unarmed = true, Tough = tough }; if (woman) { o.Dress = 1 + dressed; o.Head = wears[dressed++ % wears.Length]; }
+                var l = Looks.Roll(looks, rnd, from, woman, seen); seen.Add(l); var o = new Outfit { Unarmed = true, Tough = tough }; if (woman) { o.Dress = 1 + dressed; o.Head = wears[dressed++ % wears.Length]; } else if (!tough) { o.Suit = suits[dapper++ % suits.Length]; if (o.Suit is 1 or 3 or 6) o.Head = "bowler"; }
                 var w = Walker.Make(transform, new Person { Name = name, Looks = l, Outfit = o }, at, paths); w.Chosen = true; w.transform.localRotation = Quaternion.Euler(0, turn, 0); w.GetComponentInChildren<BoxCollider>().enabled = false; return w;
             }
             // Our man came to trade: he stands by the well until we go home.
