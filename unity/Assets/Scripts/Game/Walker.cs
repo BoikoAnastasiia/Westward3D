@@ -27,7 +27,7 @@ namespace Westward
         public Rest Rest { get; private set; }
 
         readonly Queue<Vector3> way = new Queue<Vector3>();
-        class Chore { public Vector3 At; public float Near, Far; public bool Axe; public int Hits; public Action Hit, Done; }
+        class Chore { public Vector3 At; public float Near, Far; public string Tool; public int Hits; public Action Hit, Done; }
         readonly List<Chore> chores = new List<Chore>();
         Vector3[] beyond; // the end of the way outside the yard
         Vector3 unload;
@@ -155,6 +155,11 @@ namespace Westward
         /// <summary>Rests from the very beginning, without the walk there.</summary>
         public void StartResting(Rest r) { GetUp(); Rest = r; r.By = this; wait = UnityEngine.Random.Range(40f, 70f); Lay(); transform.localPosition = Grounded(r.At); transform.localRotation = Quaternion.Euler(0, r.Turn, 0); figure.Bones.Take(RestPose(), 1, 0); }
 
+        /// <summary>Where his face and his chest are now: he may stand, sit or lie.</summary>
+        public Vector3 Face1 => figure.Bones.Head.position + figure.Bones.Head.up * 0.1f;
+        public Vector3 Chest1 => figure.Bones.Chest.position;
+        public bool Lies => Rest != null && Rest.Kind == Rest.Way.Lie && !Walks;
+
         void Lay() { idle = 0; Relaxed(true); }
 
         Stance RestPose() => Rest.Kind switch
@@ -176,9 +181,9 @@ namespace Westward
         }
         Vector3 edge;
 
-        public void Do(Vector3 at, float near, float far, bool withAxe, int times, Action hit, Action whenDone)
+        public void Do(Vector3 at, float near, float far, string tool, int times, Action hit, Action whenDone)
         {
-            chores.Add(new Chore { At = at, Near = near, Far = far, Axe = withAxe, Hits = times, Hit = hit, Done = whenDone });
+            chores.Add(new Chore { At = at, Near = near, Far = far, Tool = tool, Hits = times, Hit = hit, Done = whenDone });
             if (chores.Count == 1) Next();
         }
 
@@ -186,7 +191,7 @@ namespace Westward
         {
             hits = 0; swing = 0; GetUp(); way.Clear();
             if (chores.Count == 0) { Hold(null); return; }
-            Hold(chores[0].Axe ? axe : hammer);
+            Hold(chores[0].Tool == "axe" ? axe : chores[0].Tool == "hammer" ? hammer : null);
             Walk(chores[0].At, chores[0].Near, chores[0].Far);
         }
 
@@ -195,14 +200,14 @@ namespace Westward
             var c = chores[0];
             var to = c.At - transform.localPosition; to.y = 0;
             transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(to), 14 * Time.deltaTime);
-            float was = swing; swing += Time.deltaTime * (c.Axe ? 0.82f : 1.6f);
-            float k = swing % 1; Set(c.Axe ? Stance.Chop(k, figure.Build) : Stance.Nail(k, figure.Build), hits == 0 && swing < 0.5f ? 14 : 45);
+            float was = swing; swing += Time.deltaTime * (c.Tool == "axe" ? 0.82f : c.Tool == "hammer" ? 1.6f : 0.9f);
+            float k = swing % 1; Set(c.Tool == "axe" ? Stance.Chop(k, figure.Build) : c.Tool == "hammer" ? Stance.Nail(k, figure.Build) : Stance.Pick(k, figure.Build), hits == 0 && swing < 0.5f ? 14 : 45);
             if ((int)swing == (int)was) return;
             c.Hit();
             if (++hits < c.Hits) return;
             chores.RemoveAt(0);
             c.Done();
-            if (c.Axe) pause = 1.4f;
+            if (c.Tool == "axe" && c.Far > 1.5f) pause = 1.4f;
             Next();
         }
 

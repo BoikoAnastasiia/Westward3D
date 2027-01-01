@@ -13,8 +13,8 @@ namespace Westward
             new Vector3(18.5f, 0, -14.5f), new Vector3(15, 0, -25), new Vector3(9, 0, -46), new Vector3(6, 0, -62));
         static readonly List<Vector3>[] paths =
         {
-            Shapes.Smooth(new Vector3(9, 0, 1), new Vector3(12, 0, 8), new Vector3(12, 0, 22), new Vector3(13.6f, 0, 27)),
-            Shapes.Smooth(new Vector3(0, 0, -6), new Vector3(0.6f, 0, -16), new Vector3(-1, 0, -30), new Vector3(2, 0, -62)),
+            Shapes.Smooth(new Vector3(-1.4f, 0, -5.2f), new Vector3(4.4f, 0, -2.9f), new Vector3(9.8f, 0, 1), new Vector3(12, 0, 8), new Vector3(12, 0, 22), new Vector3(13.6f, 0, 27)),
+            Shapes.Smooth(new Vector3(-9, 0, -1.9f), new Vector3(-4.2f, 0, -2.6f), new Vector3(-0.8f, 0, -6.4f), new Vector3(0.2f, 0, -11), new Vector3(0.6f, 0, -16), new Vector3(-1, 0, -30), new Vector3(2, 0, -62)),
             Shapes.Smooth(new Vector3(-8, 0, -1.6f), new Vector3(-19, 0, -2.2f), new Vector3(-40, 0, -4), new Vector3(-76, 0, -1)),
         };
 
@@ -30,13 +30,14 @@ namespace Westward
             return Mathf.Sqrt(best);
         }
 
-        public static float ToStream(float x, float z) => Mathf.Min(Far(Stream, x, z), Mathf.Sqrt((x - pond.x) * (x - pond.x) + (z - pond.z) * (z - pond.z)) + 0.9f);
+        /// <summary>The bank is uneven: here it comes nearer, there it goes back.</summary>
+        public static float ToStream(float x, float z) => (Mathf.PerlinNoise(x * 0.23f + 17, z * 0.23f + 51) - 0.5f) * 1.5f + (Mathf.PerlinNoise(x * 0.9f + 7, z * 0.9f + 3) - 0.5f) * 0.4f + Mathf.Min(Far(Stream, x, z), Mathf.Sqrt((x - pond.x) * (x - pond.x) + (z - pond.z) * (z - pond.z)) + 0.9f);
         public static float ToPath(float x, float z) => Mathf.Min(Far(paths[0], x, z), Mathf.Min(Far(paths[1], x, z), Far(paths[2], x, z)));
 
         /// <summary>Below zero inside the trodden yard and around the house.</summary>
         public static float ToYard(float x, float z)
         {
-            float yard = Mathf.Sqrt((x - 0.5f) * (x - 0.5f) + (z + 2) * (z + 2) * 1.5f) - 11.5f;
+            float yard = Mathf.Sqrt((x - 0.5f) * (x - 0.5f) + (z + 1) * (z + 1) * 1.7f) - 7.6f + (Mathf.PerlinNoise(x * 0.23f + 31, z * 0.23f + 11) - 0.5f) * 6;
             float hx = Mathf.Max(0, Mathf.Abs(x) - 9), hz = Mathf.Max(0, Mathf.Abs(z - 12.5f) - 6.5f);
             return Mathf.Min(yard, Mathf.Sqrt(hx * hx + hz * hz) - 0.9f);
         }
@@ -84,10 +85,11 @@ namespace Westward
             Water(parent);
         }
 
+        /// <summary>A band along the stream and a round of the spring. Where the water ends, the ground itself decides, see Water.shader.</summary>
         static void Water(Transform parent)
         {
-            var v = new List<Vector3>(); var c = new List<Color>(); var uv = new List<Vector2>(); var t = new List<int>();
-            float along = 0;
+            var v = new List<Vector3>(); var flow = new List<Vector4>(); var uv = new List<Vector2>(); var t = new List<int>();
+            float along = 0; const float wide = 3.7f;
             for (int i = 0; i < Stream.Count; i++)
             {
                 if (i > 0) along += (Stream[i] - Stream[i - 1]).magnitude;
@@ -95,23 +97,22 @@ namespace Westward
                 for (int s = 0; s < 5; s++)
                 {
                     float side = s / 2f - 1;
-                    v.Add(Stream[i] + new Vector3(f.z, 0, -f.x) * (side * 2.7f) + Vector3.up * -0.3f);
-                    c.Add(new Color(1, 1, 1, (side + 1) / 2)); uv.Add(new Vector2(along, side * 2.7f));
+                    v.Add(Stream[i] + new Vector3(f.z, 0, -f.x) * (side * wide) + Vector3.up * -0.3f); flow.Add(new Vector4(f.x, f.z, 1 - side * side * 0.6f, 0)); uv.Add(new Vector2(along, -side * wide));
                 }
                 if (i > 0) for (int s = 0; s < 4; s++) { int k = (i - 1) * 5 + s; t.AddRange(new[] { k, k + 5, k + 1, k + 1, k + 5, k + 6 }); }
             }
             int mid = v.Count;
-            v.Add(pond + Vector3.up * -0.25f); c.Add(new Color(1, 1, 1, 0.5f)); uv.Add(Vector2.zero);
+            v.Add(pond + Vector3.up * -0.25f); flow.Add(new Vector4(1, 0, 0.08f, 0)); uv.Add(Vector2.zero);
             for (int i = 0; i <= 20; i++)
             {
-                float a = i * Mathf.PI / 10; var at = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 1.9f;
-                v.Add(pond + at + Vector3.up * -0.25f); c.Add(new Color(1, 1, 1, 1)); uv.Add(new Vector2(at.x, at.z));
+                float a = i * Mathf.PI / 10; var at = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 2.9f;
+                v.Add(pond + at + Vector3.up * -0.25f); flow.Add(new Vector4(1, 0, 0.08f, 0)); uv.Add(new Vector2(at.x, at.z));
                 if (i > 0) t.AddRange(new[] { mid, mid + i + 1, mid + i });
             }
             var mesh = new Mesh { name = "Вода" };
-            mesh.SetVertices(v); mesh.SetColors(c); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0);
+            mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetUVs(1, flow); mesh.SetTriangles(t, 0);
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
-            Shapes.Put("Вода", parent, mesh, Kind.Water);
+            Shapes.Put("Вода", parent, mesh, Kind.Water).GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
     }
 }

@@ -4,6 +4,9 @@ using UnityEngine;
 
 namespace Westward
 {
+    /// <summary>The cells of the sheet Sprigs, in the order of source/plants_atlas.py.</summary>
+    public enum Sprig { Fir, Pine, Juniper, Aspen, Cottonwood, Sage, Ceanothus, Rabbitbrush, Poppy, Lupine, Yarrow, Paintbrush, Clarkia, DryGrass, Datura, Monardella }
+
     /// <summary>Collects many small parts into one mesh. The colour is in the vertices, the pattern lies in metres.</summary>
     public class Sculpt
     {
@@ -191,6 +194,23 @@ namespace Westward
             float k = R(0.82f, 1.15f); Color a = Tone(Paint(dark), k), b = Tone(Paint(light), k); a.a = swayRoot; b.a = swayTip; var m = Color.Lerp(a, b, 0.45f); normal.Normalize();
             var u = new Vector2(R(0, 9), R(0, 9)); Vector2 U(Vector3 p) => u + new Vector2(p.x + p.y, p.z);
             Tri(root, mid - side, mid + side, normal, normal, normal, a, m, m, U(root), U(mid - side), U(mid + side)); Tri(mid - side, tip, mid + side, normal, normal, normal, m, b, m, U(mid - side), U(tip), U(mid + side));
+        }
+
+        /// <summary>A painted plant or branch from the sheet Sprigs, grows from the root and bends down by droop. Dark at the root, light at the tip.</summary>
+        public Sculpt Card(Sprig what, Vector3 root, Vector3 along, Vector3 side, float length, float width, Vector3 normal, float dark = 0.55f, float light = 1, float swayRoot = 0, float swayTip = 0.3f, float droop = 0, int steps = 2)
+        {
+            along.Normalize(); side = Vector3.ProjectOnPlane(side, along).normalized; normal.Normalize();
+            float u0 = (int)what % 4 / 4f, v0 = (3 - (int)what / 4) / 4f, tone = R(0.86f, 1.12f), warm = R(0.94f, 1.06f); bool flip = R(0, 1) > 0.5f; int first = v.Count;
+            for (int i = 0; i <= steps; i++)
+                for (int s = 0; s < 2; s++)
+                {
+                    float k = i / (float)steps; var out1 = side * (s - 0.5f);
+                    v.Add(root + along * length * k + out1 * width + Vector3.down * droop * length * k * k); n.Add((normal + out1 * 0.9f).normalized);
+                    float shade = Mathf.Lerp(dark, light, k) * tone; c.Add(new Color(shade * warm, shade, shade / warm, Mathf.Lerp(swayRoot, swayTip, k)));
+                    uv.Add(new Vector2(u0 + (flip ? 1 - s : s) / 4f, v0 + k / 4f));
+                }
+            for (int i = 0; i < steps; i++) { int a = first + i * 2; t.Add(a); t.Add(a + 2); t.Add(a + 1); t.Add(a + 1); t.Add(a + 2); t.Add(a + 3); }
+            return this;
         }
 
         /// <summary>Unity turns very short vectors into zero, small parts need them.</summary>

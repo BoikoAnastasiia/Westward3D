@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Westward
 {
-    /// <summary>Firs with hanging branches, golden aspens, bushes and grass. A few shapes are shared by the whole forest.</summary>
+    /// <summary>Trees, bushes, flowers and grass. Branches are painted cards, see source/plants_atlas.py. A few shapes are shared by the whole forest.</summary>
     public static class Plants
     {
         static readonly Dictionary<string, Mesh> made = new Dictionary<string, Mesh>();
@@ -14,106 +14,72 @@ namespace Westward
             return m;
         }
 
-        public static Transform Fir(Transform parent, Vector3 at, float size, int look)
-        {
-            var g = Shapes.Group("Ель", parent, at, look * 67); g.localScale = Vector3.one * size;
-            look %= 4;
-            Shapes.Put("Ствол", g, Once("firTrunk", () => new Sculpt(Kind.Bark).Round(Matrix4x4.identity, "#6B4A33", 9, new Vector2(0.42f, -0.3f), new Vector2(0.27f, 0.35f), new Vector2(0.2f, 2.5f), new Vector2(0.04f, 6.6f)).ToMesh("Ствол")), Kind.Bark);
-            Shapes.Put("Ветки", g, Once("fir" + look, () =>
-            {
-                var s = new Sculpt(Kind.Leaf, 10 + look);
-                const int tiers = 13;
-                for (int k = 0; k < tiers; k++)
-                {
-                    float q = k / (float)(tiers - 1), y = Mathf.Lerp(1.15f, 6.5f, Mathf.Pow(q, 0.92f)), reach = Mathf.Lerp(2.15f, 0.22f, Mathf.Pow(q, 0.85f)); int n = 12 - k / 2;
-                    float turn = s.R(0, 6);
-                    for (int i = 0; i < n; i++)
-                    {
-                        float a = turn + i * 2 * Mathf.PI / n + s.R(-0.15f, 0.15f), len = reach * s.R(0.78f, 1.1f);
-                        var outward = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var side = new Vector3(-outward.z, 0, outward.x);
-                        var root = Vector3.up * (y + s.R(0, 0.12f)); var tip = root + outward * len + Vector3.down * len * s.R(0.42f, 0.62f);
-                        var soft = outward + Vector3.up * 0.75f;
-                        string dark = s.Pick("#24402F", "#2B4630"), light = s.Pick("#55744A", "#658049", "#4A6A45");
-                        s.Leaf(root, tip, len * 0.1f, len * 0.04f, soft, dark, light, 0.05f, 0.35f);
-                        // Many thin side twigs make the feathery paw.
-                        for (int f = 0; f < 14; f++)
-                            foreach (int d in new[] { -1, 1 })
-                            {
-                                var from = Vector3.Lerp(root, tip, 0.1f + f * 0.063f); float w = Mathf.Sin((f + 3f) / 16.5f * Mathf.PI);
-                                s.Needle(from, from + (outward * s.R(0.75f, 1.05f) + side * (d * s.R(0.85f, 1.1f))) * (len * 0.33f * w) + Vector3.down * (len * s.R(0.1f, 0.24f)), len * 0.045f, soft + side * (d * 0.35f), dark, light, 0.1f, 0.4f);
-                            }
-                    }
-                }
-                s.Leaf(Vector3.up * 6.3f, Vector3.up * 7.2f + Vector3.right * 0.01f, 0.22f, 0, Vector3.up, "#4B6B3C", "#7D9A52", 0.2f, 0.4f, 0.2f);
-                return s.ToMesh("Ветки");
-            }), Kind.Leaf);
-            return g;
-        }
-
-        static void Crown(Sculpt s, Vector3 at, float radius, int leaves, float size, float sway, string[] dark, string[] light)
-        {
-            for (int i = 0; i < leaves; i++)
-            {
-                float z = s.R(-0.75f, 1), a = s.R(0, 6.283f), k = Mathf.Sqrt(1 - z * z);
-                var dir = new Vector3(k * Mathf.Cos(a), z * 0.85f, k * Mathf.Sin(a)); var p = at + dir * radius * s.R(0.6f, 1.05f);
-                var way = Vector3.Cross(dir, new Vector3(s.R(-1, 1), s.R(-1, 1), s.R(-1, 1))).normalized * size + dir * size * 0.35f + Vector3.down * size * 0.25f;
-                bool low = z < s.R(-0.4f, 0.35f);
-                s.Leaf(p - way / 2, p + way / 2, size * 0.8f, size * 0.12f, dir + Vector3.up * 0.4f, s.Pick(low ? dark : light), s.Pick(low ? dark : light), sway, sway, 0.5f);
-            }
-        }
-
-        public static Transform Aspen(Transform parent, Vector3 at, float size, int look)
-        {
-            var g = Shapes.Group("Осина", parent, at, look * 83); g.localScale = Vector3.one * size;
-            look %= 3;
-            Shapes.Put("Ствол", g, Once("aspenTrunk", () =>
-            {
-                var s = new Sculpt(Kind.Bark, 7);
-                Vector3 Bend(Vector3 p) => p + new Vector3(Mathf.Sin(p.y * 0.7f) * 0.12f, 0, Mathf.Sin(p.y * 0.5f + 1) * 0.1f);
-                s.Round(Matrix4x4.identity, "#D9D2C0", 9, 1, false, Bend, 0, 360, new Vector2(0.3f, -0.3f), new Vector2(0.17f, 0.3f), new Vector2(0.15f, 1.5f), new Vector2(0.13f, 3), new Vector2(0.03f, 5.6f));
-                for (int i = 0; i < 16; i++)
-                {
-                    float y = s.R(0.2f, 3.6f), a = s.R(0, 360); var c = Bend(new Vector3(0, y, 0)); float r = Mathf.Lerp(0.165f, 0.12f, y / 4);
-                    s.Box(Matrix4x4.TRS(c, Quaternion.Euler(0, a, 0), Vector3.one) * Sculpt.At(0, 0, r - 0.02f), new Vector3(s.R(0.08f, 0.2f), s.R(0.03f, 0.08f), 0.05f), "#4A4038", 0.01f, 0);
-                }
-                return s.ToMesh("Ствол осины");
-            }), Kind.Bark);
-            Shapes.Put("Листья", g, Once("aspen" + look, () =>
-            {
-                var s = new Sculpt(Kind.Leaf, 40 + look);
-                var dark = new[] { "#B07A26", "#A8741F", "#B98A2E" }; var light = new[] { "#E3B23E", "#EDC352", "#D9A233" };
-                Crown(s, new Vector3(0.1f, 5.4f, 0), 0.85f, 380, 0.19f, 0.5f, dark, light);
-                for (int i = 0; i < 9; i++) { float a = i * 2.4f + s.R(-0.3f, 0.3f); Crown(s, new Vector3(Mathf.Cos(a) * s.R(0.4f, 0.95f), s.R(2.9f, 5.2f), Mathf.Sin(a) * s.R(0.4f, 0.95f)), s.R(0.6f, 0.9f), 230, 0.18f, 0.5f, dark, light); }
-                return s.ToMesh("Листья");
-            }), Kind.Leaf);
-            return g;
-        }
-
         static void Limb(Sculpt s, Vector3 from, Vector3 to, float thick, float thin, string hex, int sides = 7) =>
             s.Round(Matrix4x4.TRS(from, Quaternion.FromToRotation(Vector3.up, to - from), Vector3.one), hex, sides, new Vector2(thick, 0), new Vector2((thick + thin) * 0.52f, (to - from).magnitude * 0.5f), new Vector2(thin, (to - from).magnitude));
 
-        /// <summary>One tree made of limbs and a crown, turned and shared like the others.</summary>
+        /// <summary>One tree made of limbs and painted branches, turned and shared like the others.</summary>
         static Transform Tree(string name, Transform parent, Vector3 at, float size, int look, int kinds, System.Action<Sculpt, Sculpt> make)
         {
             var g = Shapes.Group(name, parent, at, look * 71); g.localScale = Vector3.one * size; string id = name + look % kinds; int seed = 90 + look % kinds;
             if (!made.TryGetValue(id, out var bark) || !bark)
             {
-                var wood = new Sculpt(Kind.Bark, seed); var leaves = new Sculpt(Kind.Leaf, seed + 50); make(wood, leaves);
+                var wood = new Sculpt(Kind.Bark, seed); var leaves = new Sculpt(Kind.Sprig, seed + 50); make(wood, leaves);
                 made[id] = wood.ToMesh("Ствол"); made[id + "+"] = leaves.ToMesh("Крона");
             }
-            Shapes.Put("Ствол", g, made[id], Kind.Bark); if (made[id + "+"].vertexCount > 0) Shapes.Put("Крона", g, made[id + "+"], Kind.Leaf);
+            Shapes.Put("Ствол", g, made[id], Kind.Bark); if (made[id + "+"].vertexCount > 0) Shapes.Put("Крона", g, made[id + "+"], Kind.Sprig);
             return g;
         }
 
-        /// <summary>A tuft of long needles looking out to all sides.</summary>
-        static void Tuft(Sculpt s, Vector3 at, float size, int needles, string dark, string light)
+        static Vector3 Way(float a, float up = 0) => new Vector3(Mathf.Cos(a), up, Mathf.Sin(a));
+
+        /// <summary>A cloud of branches around a point: dark inside and below, light on top.</summary>
+        static void Cloud(Sculpt s, Sprig what, Vector3 at, float radius, int count, float size, float wide, float sway)
         {
-            for (int i = 0; i < needles; i++)
+            for (int i = 0; i < count; i++)
             {
-                float z = s.R(-0.5f, 1), a = s.R(0, 6.283f), k = Mathf.Sqrt(1 - z * z); var dir = new Vector3(k * Mathf.Cos(a), z, k * Mathf.Sin(a));
-                s.Needle(at + dir * size * 0.1f, at + dir * size * s.R(0.7f, 1.1f), size * 0.11f, dir + Vector3.up * 0.6f, dark, light, 0.1f, 0.35f);
+                float z = 1 - 1.6f * (i + 0.5f) / count, a = i * 2.4f + s.R(-0.3f, 0.3f), k = Mathf.Sqrt(1 - z * z); var dir = new Vector3(k * Mathf.Cos(a), z * 0.85f, k * Mathf.Sin(a));
+                var along = dir + Vector3.up * s.R(0.1f, 0.5f) + new Vector3(s.R(-0.3f, 0.3f), 0, s.R(-0.3f, 0.3f)); float lit = Mathf.Lerp(0.66f, 1.08f, Mathf.InverseLerp(-0.6f, 0.7f, z));
+                s.Card(what, at + dir * radius * 0.15f, along, new Vector3(s.R(-1, 1), s.R(-0.5f, 0.5f), s.R(-1, 1)), radius * size * s.R(0.85f, 1.15f), radius * size * wide, dir + Vector3.up * 0.45f, lit * 0.5f, lit, sway * 0.3f, sway, s.R(0.05f, 0.2f));
             }
         }
+
+        /// <summary>A white fir: tier over tier of feathery paws, the lower ones hang.</summary>
+        public static Transform Fir(Transform parent, Vector3 at, float size, int look) => Tree("Ель", parent, at, size, look, 4, (wood, leaf) =>
+        {
+            wood.Round(Matrix4x4.identity, "#6B4A33", 9, new Vector2(0.42f, -0.3f), new Vector2(0.27f, 0.35f), new Vector2(0.2f, 2.5f), new Vector2(0.03f, 6.7f));
+            const int tiers = 19; float thin = leaf.R(0.85f, 1.05f);
+            for (int k = 0; k < tiers; k++)
+            {
+                float q = k / (tiers - 1f), y = Mathf.Lerp(0.85f, 6.35f, Mathf.Pow(q, 0.93f)), reach = Mathf.Lerp(2.2f, 0.42f, Mathf.Pow(q, 0.8f)) * thin; int n = 9 - k / 4; float turn = k * 1.1f + leaf.R(0, 1);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = turn + i * 2 * Mathf.PI / n + leaf.R(-0.2f, 0.2f), len = reach * leaf.R(0.72f, 1.14f); var out1 = Way(a); var side = new Vector3(-out1.z, leaf.R(-0.5f, 0.5f), out1.x);
+                    var along = out1 + Vector3.up * Mathf.Lerp(-0.12f, 0.75f, q * q); float lit = leaf.R(0.85f, 1.15f) * Mathf.Lerp(0.85f, 1.1f, q); var root = Vector3.up * (y + leaf.R(-0.08f, 0.08f));
+                    leaf.Card(Sprig.Fir, root, along, side, len, len * 0.72f, out1 + Vector3.up * 0.7f, lit * 0.3f, lit, 0.02f, 0.3f, Mathf.Lerp(0.42f, 0.1f, q), 3);
+                    // A smaller paw hangs under the big one and hides the gap between the tiers.
+                    leaf.Card(Sprig.Fir, root + out1 * len * 0.12f, along + Vector3.down * 0.35f, side + Vector3.up * leaf.R(-0.9f, 0.9f), len * 0.78f, len * 0.5f, out1 + Vector3.up * 0.3f, lit * 0.25f, lit * 0.72f, 0.02f, 0.3f, 0.35f);
+                }
+            }
+            for (int i = 0; i < 3; i++) leaf.Card(Sprig.Fir, Vector3.up * 6.05f, Vector3.up, Way(i * 1.05f), 1.15f, 0.5f, Way(i * 2f) + Vector3.up, 0.7f, 1.15f, 0.1f, 0.3f);
+        });
+
+        /// <summary>A golden aspen: a white trunk with dark eyes, thin limbs, leaves that tremble.</summary>
+        public static Transform Aspen(Transform parent, Vector3 at, float size, int look) => Tree("Осина", parent, at, size, look, 3, (wood, leaf) =>
+        {
+            Vector3 Bend(Vector3 p) => p + new Vector3(Mathf.Sin(p.y * 0.7f) * 0.12f, 0, Mathf.Sin(p.y * 0.5f + 1) * 0.1f);
+            wood.Round(Matrix4x4.identity, "#D9D2C0", 9, 1, false, Bend, 0, 360, new Vector2(0.3f, -0.3f), new Vector2(0.17f, 0.3f), new Vector2(0.15f, 1.5f), new Vector2(0.12f, 3), new Vector2(0.03f, 5.9f));
+            for (int i = 0; i < 20; i++)
+            {
+                float y = wood.R(0.2f, 3.8f), a = wood.R(0, 360), r = Mathf.Lerp(0.165f, 0.115f, y / 4);
+                wood.Box(Matrix4x4.TRS(Bend(new Vector3(0, y, 0)), Quaternion.Euler(0, a, 0), Vector3.one) * Sculpt.At(0, 0, r - 0.02f), new Vector3(wood.R(0.08f, 0.2f), wood.R(0.03f, 0.08f), 0.05f), "#4A4038", 0.01f, 0);
+            }
+            for (int i = 0; i < 13; i++)
+            {
+                float y = Mathf.Lerp(2.3f, 5.5f, i / 12f); var way = Way(i * 2.4f + wood.R(-0.3f, 0.3f)); float len = Mathf.Lerp(1.25f, 0.45f, i / 12f) * wood.R(0.8f, 1.15f); var from = Bend(new Vector3(0, y, 0)); var tip = from + way * len + Vector3.up * len * 0.6f;
+                Limb(wood, from, tip, 0.045f, 0.012f, "#C9C0AC", 5); Cloud(leaf, Sprig.Aspen, Vector3.Lerp(from, tip, 0.85f), 0.62f, 9, 1.35f, 0.95f, 0.55f);
+            }
+            Cloud(leaf, Sprig.Aspen, Bend(new Vector3(0, 5.8f, 0)), 0.6f, 9, 1.35f, 0.95f, 0.55f);
+        });
 
         /// <summary>A yellow pine: a tall red trunk, bare below, flat clouds of long needles above.</summary>
         public static Transform Pine(Transform parent, Vector3 at, float size, int look) => Tree("Сосна", parent, at, size, look, 3, (wood, leaf) =>
@@ -121,13 +87,17 @@ namespace Westward
             float bend = wood.R(-0.35f, 0.35f); Vector3 On(float y) => new Vector3(bend * y * y / 50, y, bend * Mathf.Sin(y * 0.5f) * 0.4f);
             wood.Round(Matrix4x4.identity, "#9A5B3A", 10, 1, false, p => p + new Vector3(bend * p.y * p.y / 50, 0, bend * Mathf.Sin(p.y * 0.5f) * 0.4f), 0, 360, new Vector2(0.48f, -0.3f), new Vector2(0.31f, 0.35f), new Vector2(0.27f, 2.4f), new Vector2(0.18f, 5.2f), new Vector2(0.05f, 8.4f));
             Limb(wood, On(1.9f), On(1.9f) + new Vector3(0.7f, 0.15f, 0.25f), 0.07f, 0.03f, "#7E6450", 5); Limb(wood, On(2.7f), On(2.7f) + new Vector3(-0.55f, 0.05f, 0.5f), 0.06f, 0.02f, "#7E6450", 5);
-            for (int i = 0; i < 17; i++)
+            for (int i = 0; i < 19; i++)
             {
-                float q = i / 16f, y = Mathf.Lerp(3.5f, 8.1f, q), a = i * 2.4f + wood.R(-0.3f, 0.3f), len = Mathf.Lerp(2.1f, 0.5f, q * q) * wood.R(0.75f, 1.1f); var way = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var tip = On(y) + way * len + Vector3.up * len * 0.22f;
+                float q = i / 18f, y = Mathf.Lerp(3.3f, 8.1f, q), a = i * 2.4f + wood.R(-0.3f, 0.3f), len = Mathf.Lerp(2.2f, 0.55f, q * q) * wood.R(0.75f, 1.1f); var way = Way(a); var tip = On(y) + way * len + Vector3.up * len * 0.22f;
                 Limb(wood, On(y), tip, 0.08f * (1.2f - q), 0.025f, "#8A5A40", 5);
-                for (int t = 0; t < 11; t++) Tuft(leaf, Vector3.Lerp(On(y), tip, leaf.R(0.45f, 1.05f)) + new Vector3(leaf.R(-0.42f, 0.42f), leaf.R(-0.08f, 0.25f), leaf.R(-0.42f, 0.42f)), 0.34f, 20, leaf.Pick("#3B5230", "#435A32"), leaf.Pick("#7C8F4C", "#8B9A55", "#6E8548"));
+                for (int t = 0; t < 4; t++)
+                {
+                    var root = Vector3.Lerp(On(y), tip, 0.4f + t * 0.17f); float spread = (t % 2 == 0 ? 1 : -1) * leaf.R(0.3f, 1.0f); var go = Way(a + (t == 3 ? 0 : spread)) + Vector3.up * leaf.R(0.25f, 0.7f);
+                    for (int c = 0; c < 2; c++) leaf.Card(Sprig.Pine, root, go, new Vector3(-go.z, c == 0 ? 0.3f : 2f, go.x), leaf.R(1.15f, 1.45f), 1.15f, go + Vector3.up * 0.8f, 0.5f, Mathf.Lerp(0.85f, 1.15f, q), 0.05f, 0.3f, 0.08f);
+                }
             }
-            for (int t = 0; t < 8; t++) Tuft(leaf, On(8.3f) + new Vector3(leaf.R(-0.25f, 0.25f), leaf.R(-0.2f, 0.35f), leaf.R(-0.25f, 0.25f)), 0.34f, 20, "#435A32", "#8B9A55");
+            for (int i = 0; i < 6; i++) leaf.Card(Sprig.Pine, On(7.9f), Way(i * 1.05f, 1.3f), Way(i * 1.05f + 1.57f), 1.2f, 1.1f, Way(i * 1.05f, 1), 0.6f, 1.15f, 0.05f, 0.3f);
         });
 
         /// <summary>A juniper: low, twisted, with several trunks and a dense grey-green crown.</summary>
@@ -135,9 +105,9 @@ namespace Westward
         {
             for (int i = 0; i < 4; i++)
             {
-                float a = i * 1.57f + wood.R(-0.5f, 0.5f); var way = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var knee = way * 0.35f + Vector3.up * wood.R(0.55f, 0.9f); var top = way * wood.R(0.55f, 0.95f) + new Vector3(wood.R(-0.3f, 0.3f), wood.R(1.4f, 2.3f), wood.R(-0.3f, 0.3f));
+                float a = i * 1.57f + wood.R(-0.5f, 0.5f); var way = Way(a); var knee = way * 0.35f + Vector3.up * wood.R(0.55f, 0.9f); var top = way * wood.R(0.55f, 0.95f) + new Vector3(wood.R(-0.3f, 0.3f), wood.R(1.4f, 2.3f), wood.R(-0.3f, 0.3f));
                 Limb(wood, way * 0.08f - Vector3.up * 0.2f, knee, 0.17f, 0.11f, "#8E7B69"); Limb(wood, knee, top, 0.11f, 0.05f, "#8E7B69");
-                for (int k = 0; k < 2; k++) Crown(leaf, top + new Vector3(leaf.R(-0.35f, 0.35f), leaf.R(-0.3f, 0.45f), leaf.R(-0.35f, 0.35f)), leaf.R(0.6f, 0.85f), 420, 0.13f, 0.2f, new[] { "#3E5138", "#465A3C", "#39492F" }, new[] { "#7C8C60", "#8C9A6E", "#6D8058" });
+                for (int k = 0; k < 2; k++) Cloud(leaf, Sprig.Juniper, top + new Vector3(leaf.R(-0.35f, 0.35f), leaf.R(-0.4f, 0.35f), leaf.R(-0.35f, 0.35f)), leaf.R(0.7f, 0.95f), 14, 1.2f, 1.05f, 0.2f);
             }
         });
 
@@ -145,13 +115,13 @@ namespace Westward
         public static Transform Cottonwood(Transform parent, Vector3 at, float size, int look) => Tree("Тополь", parent, at, size, look, 2, (wood, leaf) =>
         {
             wood.Round(Matrix4x4.identity, "#8B7B66", 11, new Vector2(0.62f, -0.3f), new Vector2(0.4f, 0.4f), new Vector2(0.34f, 2.1f), new Vector2(0.22f, 2.7f));
-            for (int i = 0; i < 6; i++)
+            for (int i = 0; i < 7; i++)
             {
-                float a = i * 1.047f + wood.R(-0.3f, 0.3f); var way = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)); var from = Vector3.up * wood.R(1.9f, 2.5f); var fork = from + way * wood.R(0.8f, 1.2f) + Vector3.up * wood.R(1.2f, 1.9f); var top = fork + way * wood.R(0.3f, 1.1f) + Vector3.up * wood.R(0.9f, 1.8f);
+                float a = i * 0.9f + wood.R(-0.3f, 0.3f); var way = Way(a); var from = Vector3.up * wood.R(1.9f, 2.5f); var fork = from + way * wood.R(0.8f, 1.2f) + Vector3.up * wood.R(1.2f, 1.9f); var top = fork + way * wood.R(0.3f, 1.1f) + Vector3.up * wood.R(0.9f, 1.8f);
                 Limb(wood, from, fork, 0.2f, 0.11f, "#8B7B66"); Limb(wood, fork, top, 0.11f, 0.04f, "#8B7B66"); Limb(wood, fork, fork + new Vector3(way.z, 0.5f, -way.x) * 0.9f, 0.08f, 0.03f, "#8B7B66", 5);
-                var dark = new[] { "#5B6E33", "#66763A", "#52632F" }; var light = new[] { "#A3AE52", "#B9B858", "#93A34C" };
-                Crown(leaf, top, leaf.R(1, 1.3f), 420, 0.2f, 0.45f, dark, light); Crown(leaf, fork + way * 0.4f + Vector3.up * 0.3f, leaf.R(0.8f, 1.1f), 300, 0.2f, 0.45f, dark, light);
+                Cloud(leaf, Sprig.Cottonwood, top, leaf.R(0.95f, 1.2f), 17, 1.15f, 1, 0.45f); Cloud(leaf, Sprig.Cottonwood, fork + way * 0.5f + Vector3.up * 0.3f, leaf.R(0.8f, 1f), 13, 1.15f, 1, 0.45f);
             }
+            Cloud(leaf, Sprig.Cottonwood, Vector3.up * 5.4f, 1.1f, 16, 1.15f, 1, 0.45f);
         });
 
         /// <summary>A dead tree: grey, bare, with broken branches.</summary>
@@ -165,29 +135,32 @@ namespace Westward
             }
         });
 
-        public static void Bush(Transform parent, Vector3 at, float size, int look)
+        static readonly Sprig[] bushes = { Sprig.Sage, Sprig.Ceanothus, Sprig.Rabbitbrush };
+
+        /// <summary>Sagebrush, blue ceanothus and yellow rabbitbrush: a round heap of twigs growing from one root.</summary>
+        public static GameObject Bush(Transform parent, Vector3 at, float size, int look)
         {
-            look %= 9; bool sage = look % 3 == 0, gold = look % 3 == 1;
+            look %= 9; var what = bushes[look % 3];
             var go = Shapes.Put("Куст", parent, Once("bush" + look, () =>
             {
-                var s = new Sculpt(Kind.Leaf, 60 + look);
-                if (sage) // dry sagebrush: many thin twigs
-                    for (int i = 0; i < 90; i++)
+                var s = new Sculpt(Kind.Sprig, 60 + look); float tall = what == Sprig.Ceanothus ? 1.05f : 0.92f;
+                for (int ring = 0; ring < 3; ring++)
+                    for (int i = 0, n = new[] { 3, 6, 8 }[ring]; i < n; i++)
                     {
-                        float a = s.R(0, 6.283f), lean = s.R(0.1f, 1); var tip = new Vector3(Mathf.Cos(a) * lean * 0.62f, s.R(0.45f, 0.85f) * (1.15f - lean * 0.5f), Mathf.Sin(a) * lean * 0.62f);
-                        s.Leaf(tip * s.R(0.05f, 0.5f), tip, 0.09f, 0.01f, tip + Vector3.up * 0.5f, "#6F6448", s.Pick("#A2A07A", "#B0A985", "#8F936B"), 0, 0.2f);
+                        float a = i * 6.283f / n + ring * 0.5f + s.R(-0.2f, 0.2f), lean = ring * 0.42f + s.R(0, 0.12f); var out1 = Way(a);
+                        s.Card(what, out1 * ring * 0.07f + Vector3.down * 0.04f, Vector3.up + out1 * lean, new Vector3(-out1.z, 0, out1.x) + out1 * s.R(-0.5f, 0.5f), tall * s.R(0.85f, 1.1f) * (1 - ring * 0.06f), tall * 0.95f, out1 * (0.3f + ring * 0.3f) + Vector3.up, 0.42f, 1.1f - ring * 0.08f, 0, 0.22f, ring * 0.08f);
                     }
-                else if (gold) // rabbitbrush: green twigs under yellow caps
-                    for (int i = 0; i < 70; i++)
-                    {
-                        float a = s.R(0, 6.283f), lean = Mathf.Sqrt(s.R(0, 1)); var tip = new Vector3(Mathf.Cos(a) * lean * 0.6f, s.R(0.5f, 0.72f) * (1.2f - lean * 0.45f), Mathf.Sin(a) * lean * 0.6f);
-                        s.Leaf(tip * 0.12f, tip, 0.06f, 0.01f, tip + Vector3.up * 0.5f, "#5E6B3C", "#93A05E", 0, 0.2f);
-                        for (int f = 0; f < 5; f++) { var way = new Vector3(s.R(-1, 1), s.R(0.4f, 1), s.R(-1, 1)).normalized * 0.075f; s.Leaf(tip, tip + way, 0.05f, 0.005f, Vector3.up + way, "#B98522", s.Pick("#E8BE3C", "#F0CC52", "#D9A82E"), 0.2f, 0.25f); }
-                    }
-                else for (int i = 0; i < 4; i++) Crown(s, new Vector3(s.R(-0.35f, 0.35f), s.R(0.2f, 0.4f), s.R(-0.35f, 0.35f)), 0.42f, 80, 0.2f, 0.15f, new[] { "#566233", "#4C5A30" }, new[] { "#8A9148", "#9BA052", "#7B8440" });
                 return s.ToMesh("Куст");
-            }), Kind.Leaf);
+            }), Kind.Sprig);
             go.transform.localPosition = at; go.transform.localScale = Vector3.one * size; go.transform.localRotation = Quaternion.Euler(0, look * 50 + at.x * 40, 0);
+            return go;
+        }
+
+        /// <summary>A flower or a herb: crossed pictures, seen from all sides.</summary>
+        public static void Flower(Sculpt s, Sprig what, Vector3 at, float size, int cards = 3)
+        {
+            float turn = s.R(0, 3.14f);
+            for (int i = 0; i < cards; i++) { var side = Way(turn + i * 3.1416f / cards); s.Card(what, at + Vector3.down * 0.02f, Vector3.up + new Vector3(-side.z, 0, side.x) * s.R(-0.28f, 0.28f), side, size, size, Vector3.up + new Vector3(-side.z, 0, side.x) * 0.3f, 0.55f, 1.15f, 0, 0.5f); }
         }
 
         /// <summary>Thin short blades all over the green places. They are cut into squares, so only what is seen is drawn.</summary>

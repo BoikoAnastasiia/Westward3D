@@ -52,7 +52,7 @@ namespace Westward
             // The hired men are free in the morning: one lies in the grass, one cuts a stick on the log.
             walkers[1].StartResting(yard.Rests.Find(r => r.Kind == Rest.Way.Lie)); walkers[2].StartResting(yard.Rests[0]);
             foreach (var (id, part) in yard.Broken) part.Place.Title = ranch.RepairOf(id).name;
-            Hud.Build(ranch, yard.Places, EndDay, by => Eye.Turn += by, Press, Fit, () => showAll = showAll > 0 ? 0 : 6);
+            Hud.Build(ranch, yard.Places, EndDay, by => Eye.Turn += by, Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan);
             flag = Shapes.Ring(yard.transform, Vector3.zero, 0.3f, "#FFD66B"); flag.SetActive(false);
             Hud.Say("Тяни мышкой за землю, чтобы осмотреться. Держи Option — светится всё, с чем можно что-то сделать");
             Choose(ranch.Owner);
@@ -65,9 +65,11 @@ namespace Westward
 
         void Update()
         {
-            float hour = 8 + (ranch.Numbers.HoursInDay - ranch.People[0].HoursLeft);
-            SetSun(Mathf.MoveTowards(sunHour, hour, Time.deltaTime * 2));
+            // The day is over when everybody is done: the sun goes by the hours of all together.
+            float left = 0; foreach (var p in ranch.People) left += p.HoursLeft;
+            if (!night) SetSun(Mathf.MoveTowards(sunHour, 8 + ranch.Numbers.HoursInDay - left / ranch.People.Count, Time.deltaTime * 2));
             if ((puff -= Time.deltaTime) < 0) { puff = 0.45f; Bits.Smoke(yard.transform, new Vector3(5.4f, 8.3f, 14.3f)); }
+            chosen.Mark(!Eye.Follow); // beside him it is clear who is chosen
             if (fitting || Eye.Follow == chosen.transform) chosen.Face(Eye.transform.position);
             var mouse = Mouse.current;
             Place now = null; Walker man = null; Vector3? ground = null;
@@ -118,17 +120,20 @@ namespace Westward
 
         void LateUpdate() => Hud.PlaceLabels(cam, hot ? hot : open, Eye.Follow);
 
-        void SetSun(float hour)
+        void SetSun(float hour) { sunHour = hour; SetLight((hour - 8) / 12, 0); }
+
+        /// <summary>day goes from the morning 0 to the sunset 1, dark from the sunset 0 to the middle of the night 1.</summary>
+        void SetLight(float day, float dark)
         {
-            sunHour = hour;
-            float t = (hour - 8) / 12;
-            Sun.transform.rotation = Quaternion.Euler(Mathf.Lerp(43, 12, t * t), Mathf.Lerp(-45, 62, t), 0);
-            Sun.color = Color.Lerp(Shapes.Hex("#FFE2BC"), Shapes.Hex("#FF9450"), t * t); Sun.intensity = Mathf.Lerp(2.5f, 1.7f, t);
+            float e = day * day; bool moon = dark > 0.5f; float low = Mathf.Clamp01(dark * 2), high = Mathf.Clamp01(dark * 2 - 1);
+            Sun.transform.rotation = moon ? Quaternion.Euler(38, -60, 0) : Quaternion.Euler(Mathf.Lerp(Mathf.Lerp(43, 12, e), 3, low), Mathf.Lerp(-45, 62, day), 0);
+            Sun.color = moon ? Shapes.Hex("#8FB0F0") : Color.Lerp(Color.Lerp(Shapes.Hex("#FFE2BC"), Shapes.Hex("#FF9450"), e), Shapes.Hex("#FF5A2E"), low); Sun.intensity = moon ? high * 0.75f : Mathf.Lerp(2.5f, 1.7f, day) * (1 - low * low);
             // The sky, the light from it and the haze change together.
-            Color Sky(string day, string evening) => Color.Lerp(Shapes.Hex(day), Shapes.Hex(evening), t * t).linear;
-            Shader.SetGlobalColor("_SkyTop", Sky("#7FA3C4", "#6A7296")); Shader.SetGlobalColor("_SkyLow", Sky("#DCD8CB", "#D8AE96")); Shader.SetGlobalColor("_SkyWarm", Sky("#F6E3BC", "#FFB26E"));
-            RenderSettings.ambientSkyColor = Color.Lerp(new Color(0.48f, 0.53f, 0.63f), new Color(0.5f, 0.48f, 0.66f), t); RenderSettings.ambientEquatorColor = Color.Lerp(new Color(0.4f, 0.4f, 0.43f), new Color(0.5f, 0.4f, 0.42f), t);
-            RenderSettings.ambientGroundColor = new Color(0.3f, 0.23f, 0.18f);
+            Color Sky(string morning, string evening, string night1) => Color.Lerp(Color.Lerp(Shapes.Hex(morning), Shapes.Hex(evening), e), Shapes.Hex(night1), dark).linear;
+            Shader.SetGlobalColor("_SkyTop", Sky("#7FA3C4", "#6A7296", "#141D3A")); Shader.SetGlobalColor("_SkyLow", Sky("#DCD8CB", "#D8AE96", "#2C3A5E")); Shader.SetGlobalColor("_SkyWarm", Sky("#F6E3BC", "#FFB26E", "#4A5E8C"));
+            Color Around(float r, float g, float b, float r1, float g1, float b1, float n) => Color.Lerp(Color.Lerp(new Color(r, g, b), new Color(r1, g1, b1), day), new Color(n * 0.55f, n * 0.72f, n * 1.2f), dark);
+            RenderSettings.ambientSkyColor = Around(0.48f, 0.53f, 0.63f, 0.5f, 0.48f, 0.66f, 0.3f); RenderSettings.ambientEquatorColor = Around(0.4f, 0.4f, 0.43f, 0.5f, 0.4f, 0.42f, 0.24f); RenderSettings.ambientGroundColor = Around(0.3f, 0.23f, 0.18f, 0.3f, 0.23f, 0.18f, 0.14f);
+            Shader.SetGlobalFloat("_Dark", dark); yard.Dark(dark);
         }
 
         /// <summary>The first press chooses a man, the second one brings the eye to him and then back.</summary>
@@ -140,7 +145,13 @@ namespace Westward
             if (near && same) Eye.ResetView(); else if (near || same) Near();
         }
 
-        void Near() { if (!Eye.Follow) { Eye.Distance = 4.2f; Eye.Tilt = 8; } Eye.Follow = chosen.transform; }
+        void Near()
+        {
+            Eye.Follow = chosen.transform; Eye.Distance = 4.2f; Eye.Tilt = 8;
+            if (!chosen.Lies) return;
+            // A lying man is looked at from above and from the side of his feet, so that the face is seen and the grass does not hide him.
+            Eye.Distance = 3.6f; Eye.Tilt = 40; float side = Mathf.DeltaAngle(chosen.transform.eulerAngles.y, Eye.Turn) < 0 ? -1 : 1; Eye.Turn = Eye.Turn + Mathf.DeltaAngle(Eye.Turn, chosen.transform.eulerAngles.y + 180 - side * 35);
+        }
 
         void Choose(Person who)
         {
@@ -185,13 +196,23 @@ namespace Westward
             Eye.Follow = chosen.transform; Eye.Distance = 6.5f; Eye.Tilt = 18;
         }
 
+        PlanView plan;
+
+        /// <summary>The frames of all future buildings over the real yard, seen from above.</summary>
+        void ShowPlan()
+        {
+            Close(); if (fitting) return;
+            bool on = plan == null; Eye.High = on; if (on) plan = new PlanView(yard.transform, yard); else { plan.Remove(); plan = null; }
+            Hud.ShowPlan(on ? plan.Names : null); Eye.ResetView(); if (on) { Eye.Look = new Vector3(-2, 0, -12); Eye.Turn = 0; Eye.Tilt = 62; Eye.Distance = 122; }
+        }
+
         void Redraw()
         {
             string name = chosen.Who.Name;
             Hud.Refresh(ranch, chosen.Who);
             yard.ShowWood(ranch.Stock.wood);
             foreach (var p in yard.Places)
-                if (p.GetComponent<TreeSpot>() is TreeSpot t && t) p.Title = t.By != null ? t.By + " сейчас срубит" : $"{name} срубит: +{ranch.Numbers.TreeWood} дерева, {ranch.Numbers.TreeHours} ч";
+                if (p.GetComponent<TreeSpot>() is TreeSpot t && t) { var w = ranch.Numbers.Plants[t.Number]; p.Title = t.IsHerb ? t.By != null ? t.By + " сейчас соберёт" : $"{name} соберёт: {w.name.ToLower()} +{w.give}" : t.By != null ? t.By + " сейчас срубит" : $"{name} срубит: +{w.give} {(w.give == 1 ? "дерево" : "дерева")}{(w.hours > 0 ? $", {w.hours} ч" : "")}"; }
             yard.ShowWell(ranch.WellGrowing ? 1 + ranch.Numbers.WellDays - ranch.WellDaysLeft : 0, ranch.WellBuilt);
             if (open) Show(open);
         }
@@ -252,15 +273,16 @@ namespace Westward
             var tree = p.GetComponent<TreeSpot>(); var man = chosen; var who = man.Who; var at = p.transform.localPosition;
             if (tree.By != null || !ChosenIsHere()) return;
             var no = ranch.CheckTree(who, tree.Number);
-            if (no == Refusal.NoHours) Hud.Say($"{who.Name} сегодня не успеет, осталось {who.HoursLeft} ч. {Others(ranch.Numbers.TreeHours)}");
+            if (no == Refusal.NoHours) Hud.Say($"{who.Name} сегодня не успеет, осталось {who.HoursLeft} ч. {Others(ranch.Numbers.Plants[tree.Number].hours)}");
             if (no != Refusal.None) return;
             ranch.StartTree(who, tree.Number);
             tree.By = who.Name;
-            man.Do(at, 1.35f, 1.8f, true, 5, () => tree.Hit(man.transform.position), () =>
+            bool big = tree.IsTree; var plant = ranch.Numbers.Plants[tree.Number];
+            man.Do(at, big ? 1.35f : 0.75f, big ? 1.8f : 1.2f, tree.IsHerb ? "hands" : "axe", big ? 5 : tree.IsHerb ? 1 : 2, () => tree.Hit(man.transform.position), () =>
             {
                 ranch.Fell(tree.Number);
                 tree.Fell(man.transform.position);
-                Hud.Gained(who, "wood", ranch.Numbers.TreeWood);
+                Hud.Gained(who, plant.item, plant.give);
                 Redraw();
             });
             Redraw();
@@ -275,7 +297,7 @@ namespace Westward
             ranch.MendFence();
             var at = p.transform.localPosition; fence.By = who.Name;
             Close();
-            man.Do(at, 0.8f, 1.25f, false, 3, () => Bits.Throw(yard.transform, at + Vector3.up * 0.9f, 3, "#B9854F", 0.07f), fence.Mend);
+            man.Do(at, 0.8f, 1.25f, "hammer", 3, () => Bits.Throw(yard.transform, at + Vector3.up * 0.9f, 3, "#B9854F", 0.07f), fence.Mend);
             Redraw();
         }
 
@@ -287,7 +309,7 @@ namespace Westward
             if (!Free(who)) { Hud.Say(who.Name + " ещё не вернулся"); return; }
             ranch.StartRepair(p.Repair); Close();
             var at = yard.transform.InverseTransformPoint(p.Centre); at.y = 0; bool now = ranch.RepairDaysLeft(p.Repair) == 0;
-            man.Do(at, 0, 0.1f, false, 4, () => Bits.Throw(yard.transform, man.transform.position + man.transform.forward * 0.6f + Vector3.up * 0.9f, 3, "#B8674A", 0.06f), () => { if (now) part.Mend(); });
+            man.Do(at, 0, 0.1f, "hammer", 4, () => Bits.Throw(yard.transform, man.transform.position + man.transform.forward * 0.6f + Vector3.up * 0.9f, 3, "#B8674A", 0.06f), () => { if (now) part.Mend(); });
             Redraw();
         }
 
@@ -312,23 +334,31 @@ namespace Westward
 
         void EndDay() { if (!night) StartCoroutine(NightFalls()); }
 
+        /// <summary>The sun sets, the lamp burns under the stars, the sun comes up: about five seconds, a press of the mouse makes it quick.</summary>
         IEnumerator NightFalls()
         {
-            night = true;
-            Close();
-            Hud.Dusk(true);
-            yield return new WaitForSeconds(0.6f);
+            night = true; Close(); if (fitting) Fit("open"); if (Eye.Follow) Eye.ResetView();
+            bool quick = false; float from = (sunHour - 8) / 12;
+            IEnumerator Over(float seconds, System.Action<float> show)
+            {
+                for (float t = 0; t < seconds; t += Time.deltaTime * (quick ? 6 : 1)) { show(Mathf.SmoothStep(0, 1, t / seconds)); yield return null; if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) quick = true; }
+                show(1);
+            }
+            yield return Over(1.3f * (1.2f - from), k => SetLight(Mathf.Lerp(from, 1, k), 0));
+            yield return Over(1.5f, k => SetLight(1, k));
+            Hud.Dusk(true); yield return Over(0.35f, k => { });
             int number = ranch.Day;
-            foreach (var w in walkers) w.GoHomeNow();
+            foreach (var w in walkers) { w.GoHomeNow(); w.gameObject.SetActive(false); }
             var report = ranch.EndDay();
-            for (int i = 0; i < ranch.Growing.Length; i++) yard.Firewood[i].GetComponent<TreeSpot>().Grow(1 - ranch.Growing[i] / (float)ranch.Numbers.TreeDays);
+            for (int i = 0; i < ranch.Growing.Length; i++) yard.Firewood[i].GetComponent<TreeSpot>().Grow(1 - ranch.Growing[i] / (float)ranch.Numbers.Plants[i].grow_days);
             foreach (var haul in report.Late) Back(haul);
             foreach (string id in report.Mended) { yard.Broken[id].Mend(); Hud.Say("Готово: " + ranch.RepairOf(id).name.ToLower()); }
+            Hud.Dusk(false); yield return Over(1.1f, k => { });
+            foreach (var w in walkers) w.gameObject.SetActive(true);
+            yield return Over(1.5f, k => SetLight(1 - k, 1 - k));
             SetSun(8);
             Redraw();
             Hud.DayDone(number, report);
-            Hud.Dusk(false);
-            yield return new WaitForSeconds(0.4f);
             night = false;
         }
     }

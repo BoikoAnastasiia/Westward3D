@@ -38,9 +38,9 @@ namespace Westward
                 m.SetFloat("_Strength", strength); m.SetFloat("_Wrap", wrap); m.SetFloat("_Relief", relief); m.SetFloat("_Rough", rough); m.SetFloat("_Metal", metal); m.SetFloat("_Through", kind == Kind.Leaf ? 0.55f : 0); m.SetFloat("_Glow", glow); m.SetFloat("_Sway", sway);
                 m.SetFloat("_Cull", bothSides ? 0 : 2);
                 m.SetColor("_Mortar", Shapes.Hex(mortar)); m.SetFloat("_Foot", foot);
-                int surface = kind == Kind.Ground ? 1 : kind == Kind.Water ? 2 : kind == Kind.Face ? 3 : 0;
+                int surface = kind == Kind.Ground ? 1 : kind == Kind.Face ? 3 : 0;
                 m.SetFloat("_Surface", surface);
-                if (surface > 0) m.EnableKeyword(surface == 1 ? "_SURFACE_GROUND" : surface == 2 ? "_SURFACE_WATER" : "_SURFACE_FACE");
+                if (surface > 0) m.EnableKeyword(surface == 1 ? "_SURFACE_GROUND" : "_SURFACE_FACE");
                 Save(m, "Assets/Resources/Look/" + kind + ".mat");
             }
             Save(new Material(Shader.Find("Westward/Smoke")), "Assets/Resources/Look/Smoke.mat");
@@ -59,7 +59,9 @@ namespace Westward
             Look(Kind.Metal, "Brush", 1.5f, 1.5f, 0.5f, 0.1f, 0.002f, 0.36f, 0.75f);
             Look(Kind.Glow, "Brush", 2, 2, 0.2f, 0.5f, glow: 0.7f);
             Look(Kind.Ground, "Brush", 2, 2, 1, 0.08f);
-            Look(Kind.Water, "Brush", 2, 2, 1, 0.3f, rough: 0.16f);
+            var water = new Material(Shader.Find("Westward/Water")); water.SetTexture("_Ripples", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Ripples_bumps.png")); Save(water, "Assets/Resources/Look/Water.mat");
+            Look(Kind.Sprig, "Brush", 1, 1, 1, 0.34f, 0, 0.72f, sway: 1, bothSides: true); var sprig = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Sprig.mat");
+            sprig.SetTexture("_Photo", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sprigs.png")); sprig.SetFloat("_Through", 0.5f); sprig.SetFloat("_Mask", 1); sprig.EnableKeyword("_SPRIG"); EditorUtility.SetDirty(sprig);
             // Photos of real surfaces, Poly Haven, CC0. Made smaller by source/photo_assets.py.
             var means = new System.Collections.Generic.Dictionary<string, Vector4>();
             foreach (var line in File.ReadAllLines("Assets/Photo/means.txt")) { var w = line.Split(' '); float F(int i) => float.Parse(w[i], System.Globalization.CultureInfo.InvariantCulture); means[w[0]] = new Vector4(F(1), F(2), F(3), 1); }

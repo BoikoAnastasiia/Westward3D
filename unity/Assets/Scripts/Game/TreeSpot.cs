@@ -2,12 +2,13 @@ using UnityEngine;
 
 namespace Westward
 {
-    /// <summary>A tree by the yard: it shakes, falls, leaves a stump, and a young one grows on the spot.</summary>
+    /// <summary>A tree, a bush or a herb by the yard: it is cut or gathered, and a new one grows on the spot.</summary>
     public class TreeSpot : MonoBehaviour
     {
         public int Number;
         /// <summary>Who is already going to fell it.</summary>
         public string By;
+        public bool IsTree = true, IsHerb;
         Transform tree;
         GameObject stump;
         float shake, fall = -1, grown = 1;
@@ -35,9 +36,32 @@ namespace Westward
             return p;
         }
 
+        /// <summary>A bush to cut or a herb to pick. They go at once and leave only a few twigs.</summary>
+        public static Place Small(Transform parent, int number, string id, Vector3 at)
+        {
+            bool herb = id != "bush"; var g = Shapes.Group(herb ? "Трава на сбор" : "Куст у двора", parent, at, number * 77);
+            var s = g.gameObject.AddComponent<TreeSpot>(); s.Number = number; s.IsTree = false; s.IsHerb = herb; s.tree = Shapes.Group("Растение", g, Vector3.zero);
+            if (herb)
+            {
+                var what = id == "yarrow" ? Sprig.Yarrow : id == "herbs" ? Sprig.Monardella : Sprig.Datura; var leaf = new Sculpt(Kind.Sprig, 300 + number); float size = what == Sprig.Datura ? 1.05f : 0.85f;
+                for (int i = 0; i < 5; i++) Plants.Flower(leaf, what, i == 0 ? Vector3.zero : Quaternion.Euler(0, i * 90 + 20, 0) * Vector3.forward * 0.34f, size * leaf.R(0.75f, 1.05f), i == 0 ? 4 : 3);
+                leaf.Put("Трава", s.tree); s.stump = Shapes.Group("Пусто", g, Vector3.zero).gameObject;
+            }
+            else
+            {
+                Plants.Bush(s.tree, Vector3.zero, 1.35f + number % 3 * 0.15f, number * 4 % 9); var twigs = new Sculpt(Kind.Bark, number);
+                for (int i = 0; i < 7; i++) twigs.Round(Sculpt.At(0, 0, 0, twigs.R(-28, 28), i * 51, twigs.R(-28, 28)), "#8A735C", 5, new Vector2(0.03f, 0), new Vector2(0.022f, twigs.R(0.1f, 0.22f)), new Vector2(0, 0.23f));
+                s.stump = twigs.Put("Прутья", g);
+            }
+            s.stump.SetActive(false);
+            var p = Place.Add(g, "", new Vector3(0, herb ? 0.45f : 0.6f, 0), herb ? new Vector3(1.2f, 0.9f, 1.2f) : new Vector3(1.6f, 1.2f, 1.6f)); p.Named = false; p.LabelHeight = herb ? 1.15f : 1.6f; p.Parts = new[] { s.tree };
+            return p;
+        }
+
         public void Hit(Vector3 from)
         {
             shake = 1;
+            if (!IsTree) { Bits.Throw(transform.parent, transform.position + Vector3.up * 0.45f, IsHerb ? 2 : 6, IsHerb ? "#8FA06A" : "#A3966E", 0.06f); return; }
             Bits.Throw(transform.parent, transform.position + (from - transform.position).normalized * 0.35f + Vector3.up * 0.9f, 7, "#C79E68", 0.09f);
         }
 
@@ -57,7 +81,7 @@ namespace Westward
             stump.SetActive(!whole);
             tree.gameObject.SetActive(whole || part >= 0.3f);
             tree.localScale = Vector3.one * (whole ? 1 : part * 0.45f);
-            tree.localPosition = whole ? Vector3.zero : new Vector3(0.7f, 0, 0.3f);
+            tree.localPosition = whole || !IsTree ? Vector3.zero : new Vector3(0.7f, 0, 0.3f);
             tree.localRotation = Quaternion.identity;
             foreach (var c in GetComponents<Collider>()) c.enabled = whole;
         }
@@ -67,6 +91,7 @@ namespace Westward
             if (shake > 0) { shake -= Time.deltaTime * 3; tree.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 45) * Mathf.Max(0, shake) * 1.3f, 0, 0); }
             if (fall < 0) return;
             float was = fall; fall += Time.deltaTime;
+            if (!IsTree) { tree.localScale = Vector3.one * Mathf.Clamp01(1 - fall * 4); if (fall > 0.25f) Grow(0); return; }
             float t = Mathf.Clamp01(fall / 1.1f), angle = 88 * t * t * t;
             if (fall > 1.1f) angle = 88 - Mathf.Abs(Mathf.Sin((fall - 1.1f) * 9)) * 5 * Mathf.Max(0, 1 - (fall - 1.1f) * 2.5f);
             tree.localRotation = Quaternion.AngleAxis(angle, axis);

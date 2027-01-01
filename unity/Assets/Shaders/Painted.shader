@@ -26,6 +26,7 @@ Shader "Westward/Painted"
         _Foot ("Earthy foot", Range(0, 1)) = 1
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
         _Surface ("Surface", Float) = 0
+        _Mask ("Cut by the picture", Float) = 0
     }
     SubShader
     {
@@ -34,8 +35,8 @@ Shader "Westward/Painted"
 
         HLSLINCLUDE
         #pragma target 3.5
-        #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_WATER _SURFACE_FACE
-        #pragma shader_feature_local _ _PHOTO _ROCK
+        #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_FACE
+        #pragma shader_feature_local _ _PHOTO _ROCK _SPRIG
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
@@ -45,7 +46,7 @@ Shader "Westward/Painted"
         TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
         TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss); TEXTURE2D(_Sand); TEXTURE2D(_SandBumps);
         CBUFFER_START(UnityPerMaterial)
-            float4 _Tile, _Mean, _Corner; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface;
+            float4 _Tile, _Mean, _Corner; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface, _Mask;
         CBUFFER_END
 
         struct Input
@@ -73,7 +74,7 @@ Shader "Westward/Painted"
         float Dent(inout float3 p, inout float3 n, float3 belongs)
         {
             float near = 0;
-            #if !defined(_SURFACE_GROUND) && !defined(_SURFACE_WATER) && !defined(_SURFACE_FACE)
+            #if !defined(_SURFACE_GROUND) && !defined(_SURFACE_FACE)
             // All layers of the clothes move the same way, straight to the spine: none of them comes through another.
             float3 spine = _Press[9].xyz - _Press[8].xyz, o = p - _Press[8].xyz; o -= spine * dot(o, spine) / max(1e-4, dot(spine, spine));
             o = normalize(lerp(n, normalize(o + 1e-5), step(0.5, belongs.x))); float face = dot(n, o) < 0 ? -1 : 1;
@@ -105,7 +106,7 @@ Shader "Westward/Painted"
             o.clip = TransformWorldToHClip(o.world);
             o.normal = n;
             o.uv = v.uv; o.color = v.color; o.land = v.land;
-            #if !defined(_SURFACE_GROUND) && !defined(_SURFACE_WATER)
+            #if !defined(_SURFACE_GROUND)
                 o.land.w = near;
             #endif
             return o;
@@ -113,12 +114,20 @@ Shader "Westward/Painted"
 
         half4 Tex(float2 uv) { return SAMPLE_TEXTURE2D(_Detail, sampler_Detail, uv); }
         half3 S(half r, half g, half b) { return pow(half3(r, g, b) / 255, 2.2); }
+        /// Nothing is drawn between the leaves.
+        void Cut(float2 uv)
+        {
+            #if defined(_SPRIG)
+                clip(SAMPLE_TEXTURE2D(_Photo, sampler_Photo, uv).a - 0.45);
+            #endif
+        }
         ENDHLSL
 
         Pass
         {
             Name "Forward"
             Tags { "LightMode" = "UniversalForward" }
+            AlphaToMask [_Mask]
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
@@ -148,7 +157,7 @@ Shader "Westward/Painted"
             {
                 half3 n = SafeNormalize(i.normal);
                 if (!front && _Surface > 0.5) n = -n;
-                half3 paint; half rough = _Rough, hollow = 1;
+                half3 paint; half rough = _Rough, hollow = 1, cover = 1;
                 float3 px = ddx(i.world), py = ddy(i.world);
                 #if defined(_SURFACE_GROUND)
                     // land: distance to a path, to the stream, to the edge of the yard, thickness of the grass
@@ -192,26 +201,20 @@ Shader "Westward/Painted"
                         half dust = smoothstep(0.47, 0.6, Tex(i.world.xz / 5.3 + 0.4).r * 0.5 + Tex(i.world.zx / 17).r * 0.35 + fine * 0.15 + dirt * 0.05) * (1 - green) * 0.85; float2 ps = i.world.xz / 2.9;
                         half3 sand = SAMPLE_TEXTURE2D(_Sand, sampler_Photo, ps).rgb / half3(0.16, 0.13, 0.095) * _Mean.rgb; earth = lerp(earth, sand, dust); m = lerp(m, (SAMPLE_TEXTURE2D(_SandBumps, sampler_Bumps, ps).xy * 2 - 1) * 0.8, dust); arm = lerp(arm, half3(1, 0.9, 0), dust);
                         half3 under = lerp(S(184, 148, 108), S(208, 172, 130), big * 0.6 + mid * 0.4); under = lerp(under, S(118, 122, 62), green * 0.95); under *= lerp(1, 1.22, path);
-                        under = lerp(under, S(176, 122, 86), smoothstep(0.5, 0.68, Tex(i.world.xz / 41 + 0.7).r) * 0.5 * (1 - green)); under *= 1 - 0.22 * path * smoothstep(-1.5, 2.5, i.land.z) * (1 - smoothstep(0.08, 0.28, rut));
+                        under = lerp(under, S(176, 122, 86), smoothstep(0.5, 0.68, Tex(i.world.xz / 41 + 0.7).r) * 0.5 * (1 - green)); float deep = path * (1 - smoothstep(0.1, 0.3, rut)) * smoothstep(0.2, 0.5, mid + 0.1); under *= 1 - 0.4 * deep;
                         earth = lerp(earth, earth / _Mean.rgb * under, _Tint) * lerp(0.78, 1.14, smoothstep(0.35, 0.65, mid)) * lerp(0.7, 1.1, arm.r);
                         paint = lerp(paint, earth, dry0); rough = lerp(rough, max(0.6, arm.g), dry0);
                         half3 flat2 = SafeNormalize(i.normal), dented = normalize(flat2 + half3(m.x + m2.y * 0.5, 0, m.y - m2.x * 0.5) * 1.1); n = normalize(lerp(n, dented, dry0));
+                        n = Bump(i.world, n, -deep, -deep - ddx(deep), -deep - ddy(deep), 0.07);
                     #endif
-                #elif defined(_SURFACE_WATER)
-                    float2 flow = float2(i.uv.x - _Time.y * 0.55, i.uv.y);
-                    half a = Tex(flow * float2(0.16, 0.42)).r, b = Tex(flow * float2(0.31, 0.7) + float2(_Time.y * 0.05, 0.37)).r;
-                    half side = abs(i.color.a * 2 - 1);
-                    paint = lerp(S(34, 104, 116), S(104, 164, 150), smoothstep(0.25, 0.95, side + (a - 0.5) * 0.5));
-                    half ripple = smoothstep(0.58, 0.72, a * 0.55 + b * 0.5);
-                    paint = lerp(paint, S(176, 214, 204), ripple * 0.55);
-                    paint = lerp(paint, S(226, 236, 222), smoothstep(0.78, 0.98, side + (b - 0.5) * 0.7 + (a - 0.5) * 0.4) * 0.5);
-                    float2 w = i.world.xz; float t = _Time.y;
-                    half2 wave = half2(Tex(w / 2.3 + float2(t * 0.09, t * 0.05)).r, Tex(w / 1.9 - float2(t * 0.07, t * 0.1)).r) + half2(Tex(w / 0.8 + t * 0.12).r, Tex(w / 0.9 - t * 0.11).r) * 0.6 - 0.8;
-                    n = normalize(half3(wave.x * 0.34, 1, wave.y * 0.34));
                 #elif defined(_SURFACE_FACE)
                     // the face is a picture, the vertex colour turns it to the skin of this person
                     half4 d = Tex(i.uv); paint = d.rgb * i.color.rgb;
                     n = Bump(i.world, n, d.g, Tex(i.uv + ddx(i.uv)).g, Tex(i.uv + ddy(i.uv)).g, _Relief);
+                #elif defined(_SPRIG)
+                    // Painted branches, leaves and flowers: the sheet gives the shape and the colour.
+                    half4 leaf = SAMPLE_TEXTURE2D(_Photo, sampler_Photo, i.uv); clip(leaf.a - 0.2); cover = saturate((leaf.a - 0.5) / max(fwidth(leaf.a), 0.001) + 0.5);
+                    paint = leaf.rgb * i.color.rgb * lerp(0.86, 1.14, Tex(i.world.xz / 9).r); hollow = lerp(0.6, 1, saturate(i.color.g));
                 #elif defined(_ROCK)
                     // The stone lies over the rock from three sides by its place in the world, red layers go through all rocks at the same height.
                     half3 w = pow(abs(n), 4); w /= w.x + w.y + w.z; float3 p = i.world / _Tile.x; float2 sx = p.zy, sy = p.xz, sz = p.xy;
@@ -272,15 +275,10 @@ Shader "Westward/Painted"
                 half rr = rough * rough, nh = saturate(dot(n, halfway)), lh = saturate(dot(sun.direction, halfway)), q = nh * nh * (rr * rr - 1) + 1.0001;
                 half3 gloss = base * min(rr * rr / (q * q * max(0.1, lh * lh) * (rough * 4 + 2)), 24) * saturate(facing) * shade;
                 c += sun.color * gloss;
-                #if defined(_SURFACE_WATER)
-                    float3 back = reflect(-eye, n); back.y = abs(back.y);
-                    c = lerp(c, Air(back, sun.direction) * (0.75 + 0.25 * shade), 0.1 + 0.75 * pow(1 - saturate(dot(n, eye)), 3));
-                #else
-                    half bright = saturate(dot(paint, half3(0.6, 0.8, 0.6)) * 4 + 0.15); // black hair must not turn blue
-                    c += _SkyTop.rgb * bright * (base * (1 - rough) * 1.2 + rim * (1 - rough * 0.6) * 0.16 * saturate(1 - _Through * 3)) * ao;
-                #endif
+                half bright = saturate(dot(paint, half3(0.6, 0.8, 0.6)) * 4 + 0.15); // black hair must not turn blue
+                c += _SkyTop.rgb * bright * (base * (1 - rough) * 1.2 + rim * (1 - rough * 0.6) * 0.16 * saturate(1 - _Through * 3)) * ao;
                 c += paint * _Glow;
-                return half4(Haze(c, i.world, sun.direction), 1);
+                return half4(Haze(c + paint * Lamp(i.world, n), i.world, sun.direction), cover);
             }
             ENDHLSL
         }
@@ -294,7 +292,8 @@ Shader "Westward/Painted"
             #pragma vertex VertShadow
             #pragma fragment FragNone
             float3 _LightDirection;
-            float4 VertShadow(Input v) : SV_POSITION
+            struct Cast { float4 clip : SV_POSITION; float2 uv : TEXCOORD0; };
+            Cast VertShadow(Input v)
             {
                 float3 p = Wind(TransformObjectToWorld(v.position.xyz), v.color.a);
                 float4 c = TransformWorldToHClip(ApplyShadowBias(p, TransformObjectToWorldNormal(v.normal), _LightDirection));
@@ -303,9 +302,9 @@ Shader "Westward/Painted"
                 #else
                     c.z = max(c.z, UNITY_NEAR_CLIP_VALUE);
                 #endif
-                return c;
+                Cast o; o.clip = c; o.uv = v.uv; return o;
             }
-            half4 FragNone() : SV_Target { return 0; }
+            half4 FragNone(Cast i) : SV_Target { Cut(i.uv); return 0; }
             ENDHLSL
         }
 
@@ -318,7 +317,7 @@ Shader "Westward/Painted"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment FragMask
-            half4 FragMask(Drawn i) : SV_Target { return half4(1, 0, 0, 1); }
+            half4 FragMask(Drawn i) : SV_Target { Cut(i.uv); return half4(1, 0, 0, 1); }
             ENDHLSL
         }
 
@@ -330,7 +329,7 @@ Shader "Westward/Painted"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment FragDepth
-            half4 FragDepth(Drawn i) : SV_Target { return i.clip.z; }
+            half4 FragDepth(Drawn i) : SV_Target { Cut(i.uv); return i.clip.z; }
             ENDHLSL
         }
 
@@ -341,7 +340,7 @@ Shader "Westward/Painted"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment FragNormal
-            half4 FragNormal(Drawn i) : SV_Target { return half4(PackNormalWSToTexture(SafeNormalize(i.normal)), 0); }
+            half4 FragNormal(Drawn i) : SV_Target { Cut(i.uv); return half4(PackNormalWSToTexture(SafeNormalize(i.normal)), 0); }
             ENDHLSL
         }
     }

@@ -170,6 +170,17 @@ public class RanchDayTests
         Assert.AreEqual((0, 10, 12), (d.Owner.HoursLeft, d.People[1].HoursLeft, d.People[2].HoursLeft));
     }
 
+    [Test] public void BushesAndHerbsAreTakenWithoutHours()
+    {
+        var d = New(); int Nth(string id) => d.Numbers.Plants.FindIndex(p => p.id == id);
+        Assert.AreEqual((12, 12, 22), (d.Numbers.Trees, Nth("bush"), Nth("yarrow")));
+        d.Owner.HoursLeft = 0;
+        foreach (var id in new[] { "bush", "yarrow", "herbs", "jimsonweed" }) { d.StartTree(d.Owner, Nth(id)); d.Fell(Nth(id)); Assert.AreEqual(Refusal.Busy, d.CheckTree(d.Owner, Nth(id))); }
+        Assert.AreEqual((1, 1, 1, 1, 0), (d.Stock.wood, d.Stock.yarrow, d.Stock.herbs, d.Stock.jimsonweed, d.Owner.HoursLeft));
+        for (int i = 0; i < 5; i++) d.EndDay();
+        Assert.AreEqual((Refusal.Busy, Refusal.None), (d.CheckTree(d.Owner, Nth("bush")), d.CheckTree(d.Owner, Nth("yarrow"))));
+    }
+
     [Test] public void OwnerAwayCannotFell()
     {
         var d = New();

@@ -2,6 +2,13 @@
 #ifndef WESTWARD_AIR
 #define WESTWARD_AIR
 half4 _SkyTop, _SkyLow, _SkyWarm;
+/// The lamp by the door, only at night: place and power.
+float4 _LampAt;
+half3 Lamp(float3 world, half3 n)
+{
+    float3 to = _LampAt.xyz - world; float far2 = dot(to, to);
+    return half3(1, 0.52, 0.2) * _LampAt.w * saturate(dot(n, to) / sqrt(far2 + 1e-3) * 0.7 + 0.3) / (1 + far2 * 0.22) * saturate(1 - far2 / 400);
+}
 
 float Hash(float2 p) { p = frac(p * float2(123.34, 345.45)); p += dot(p, p + 34.345); return frac(p.x * p.y); }
 float Puff(float2 p)

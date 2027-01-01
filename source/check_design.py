@@ -211,6 +211,11 @@ def validate_resources(rules, ranch, data):
     trees = ranch['trees']
     for key in ('count','wood','hours','grow_days'):
         number(trees[key],[1,100],'Деревья у двора')
+    for w in ranch['wild']:
+        require(w['item'] in items or w['item'] == 'wood', f"Что даёт: {w['name']}")
+        for key in ('give','count','grow_days'):
+            number(w[key],[1,100],w['name'])
+        number(w['hours'],[0,12],w['name'])
     known, seen = {x['name'] for g in read('goods')['groups'].values() if g.get('decor') for x in g['items']}, set()
     for place in (p for p in trips.values() if isinstance(p,dict)):
         for row in place['loot']:

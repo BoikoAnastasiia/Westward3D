@@ -22,10 +22,10 @@ namespace Westward
         readonly Dictionary<Place, Label> labels = new Dictionary<Place, Label>();
 
         static readonly Dictionary<string, string> Names = new Dictionary<string, string>
-            { ["food"] = "Еда", ["meat"] = "Мясо", ["water"] = "Вода", ["wood"] = "Дерево", ["board"] = "Доски", ["nails"] = "Гвозди", ["clay"] = "Глина", ["stone"] = "Камень", ["hide"] = "Шкуры", ["find"] = "Для дома" };
+            { ["food"] = "Еда", ["meat"] = "Мясо", ["water"] = "Вода", ["wood"] = "Дерево", ["board"] = "Доски", ["nails"] = "Гвозди", ["clay"] = "Глина", ["stone"] = "Камень", ["hide"] = "Шкуры", ["find"] = "Для дома", ["yarrow"] = "Тысячелистник", ["herbs"] = "Мята", ["jimsonweed"] = "Дурман" };
 
         static IEnumerable<(string icon, int n)> Parts(Goods g) =>
-            new[] { ("food", g.food), ("water", g.water), ("wood", g.wood), ("board", g.board), ("nails", g.nails), ("clay", g.clay), ("stone", g.stone), ("hide", g.hide) };
+            new[] { ("food", g.food), ("water", g.water), ("wood", g.wood), ("board", g.board), ("nails", g.nails), ("clay", g.clay), ("stone", g.stone), ("hide", g.hide), ("yarrow", g.yarrow), ("herbs", g.herbs), ("jimsonweed", g.jimsonweed) };
 
         static Icon Picture(string item) => new Icon(item == "meat" ? "food" : item);
 
@@ -51,7 +51,7 @@ namespace Westward
             foreach (var c in e.Children()) Untouchable(c);
         }
 
-        public void Build(RanchDay ranch, List<Place> places, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit, Action showAll)
+        public void Build(RanchDay ranch, List<Place> places, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit, Action showAll, Action plan)
         {
             this.fit = fit;
             root = GetComponent<UIDocument>().rootVisualElement;
@@ -72,7 +72,7 @@ namespace Westward
                 var one = Row(strip, "stock");
                 one.Add(new Icon(icon));
                 Put(one, new Label(Names[icon]), "stock-name");
-                stock[icon] = Put(one, new Label(), "stock-number");
+                stock[icon] = Put(one, new Label(), "stock-number"); one.name = "stock-" + icon;
             }
             news = Put(root, new VisualElement(), "news");
 
@@ -104,6 +104,7 @@ namespace Westward
             Click(corner, "", "small", showAll).Add(new Icon("eye"));
             var l1 = Click(corner, "", "small", () => turn(45)); l1.Add(new Icon("left")); l1.name = "turn";
             Click(corner, "", "small", () => turn(-45)).Add(new Icon("right"));
+            Click(corner, "План", "end fit", plan).name = "plan";
             Click(corner, "Примерка", "end fit", () => fit("open")).name = "fit";
             Click(corner, "Завершить день", "end", endDay).name = "end";
             fitting = Put(root, new VisualElement(), "fitting"); fitting.style.display = DisplayStyle.None;
@@ -137,6 +138,8 @@ namespace Westward
             foreach (var (icon, n) in Parts(r.Stock))
             {
                 stock[icon].text = n.ToString();
+                // Herbs take their place in the strip when the first bunch is picked.
+                if (icon == "yarrow" || icon == "herbs" || icon == "jimsonweed") stock[icon].parent.style.display = n > 0 ? DisplayStyle.Flex : DisplayStyle.None;
                 stock[icon].EnableInClassList("low", (icon == "food" || icon == "water") && n < r.People.Count);
             }
             foreach (var (who, card) in cards)
@@ -197,8 +200,22 @@ namespace Westward
             return root.panel.Pick(p) != null;
         }
 
+        readonly List<(Vector3 at, Label label)> planned = new List<(Vector3, Label)>();
+        Label legend;
+
+        /// <summary>Names of the future buildings over their frames. Nothing takes them away.</summary>
+        public void ShowPlan(List<(Vector3 at, string name, bool free)> all)
+        {
+            foreach (var (_, label) in planned) label.RemoveFromHierarchy(); planned.Clear(); legend?.RemoveFromHierarchy(); legend = null;
+            if (all == null) return;
+            foreach (var (at, name, free) in all) { var l = new Label(name); root.Insert(0, l); foreach (var c in new[] { "label", free ? "label-plan" : "label-plan-busy" }) l.AddToClassList(c); l.pickingMode = PickingMode.Ignore; planned.Add((at, l)); }
+            legend = Put(root, new Label("Зелёное — уже помещается. Рыжее — мешает лес, ручей или скалы"), "legend"); legend.pickingMode = PickingMode.Ignore;
+        }
+
         public void PlaceLabels(Camera cam, Place hot, bool near)
         {
+            foreach (var (at, label) in planned) { var q = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, cam); label.style.left = q.x; label.style.top = q.y; }
+            if (planned.Count > 0) near = true;
             foreach (var (place, label) in labels)
             {
                 var at = place.Centre + Vector3.up * place.LabelHeight;
@@ -232,6 +249,13 @@ namespace Westward
         {
             var c = root.Q<VisualElement>(name).worldBound.center * (Screen.width / root.worldBound.width);
             return new Vector2(c.x, Screen.height - c.y);
+        }
+
+        /// <summary>The same press without the mouse: macOS gives the mouse only to the window in front, and the checks run in several windows.</summary>
+        public void Press(string name)
+        {
+            var e = root.Q<VisualElement>(name);
+            if (e is Button) { using var go = NavigationSubmitEvent.GetPooled(); go.target = e; e.SendEvent(go); } else { using var click = ClickEvent.GetPooled(); click.target = e; e.SendEvent(click); }
         }
 
         public void ClosePanel() { panel.style.display = DisplayStyle.None; anchor = null; }

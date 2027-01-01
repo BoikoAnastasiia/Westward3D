@@ -53,6 +53,7 @@ Material:
     - _Foot: 0
     - _Glow: 0
     - _Grime: 0
+    - _Mask: 0
     - _Metal: 0
     - _Relief: 0.003
     - _Rough: 0.52

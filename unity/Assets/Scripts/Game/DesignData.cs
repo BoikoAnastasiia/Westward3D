@@ -11,7 +11,10 @@ namespace Westward
     /// </summary>
     public static class DesignData
     {
-        [Serializable] class File { public Water water; public Clock clock; public Errands errands; public Trips trips; public Trees trees; public Home home; }
+        [Serializable] class File { public Water water; public Clock clock; public Errands errands; public Trips trips; public Trees trees; public Home home; public List<Wild> wild; public Plot plot; }
+        [Serializable] public class Plot { public int width, height; public Areas areas; }
+        /// <summary>Left, top, width and height of every place on the site plan.</summary>
+        [Serializable] public class Areas { public int[] house, west, east, clinic, yard, garden, coop, store, stable, spring, court, gate, paddock, breeding; }
         [Serializable] class Home { public List<Repair> repairs; public Repair window; public int[] windows; }
         [Serializable] class Clock { public int start, end; }
         [Serializable] class Water { public Sources sources; }
@@ -25,6 +28,8 @@ namespace Westward
 
         public static LookTables Looks() => JsonUtility.FromJson<LookTables>(Resources.Load<TextAsset>("looks").text);
 
+        public static Areas SitePlan() => JsonUtility.FromJson<File>(Resources.Load<TextAsset>("ranch").text).plot.areas;
+
         public static RanchNumbers Load() => Parse(Resources.Load<TextAsset>("ranch").text);
 
         public static RanchNumbers Parse(string json)
@@ -33,6 +38,8 @@ namespace Westward
             var well = f.water.sources.well;
             var n = new RanchNumbers { HoursInDay = f.clock.end - f.clock.start, WellPerDay = well.per_day, WellDays = well.days, WellCost = well.cost,
                 Trees = f.trees.count, TreeWood = f.trees.wood, TreeHours = f.trees.hours, TreeDays = f.trees.grow_days, Repairs = f.home.repairs };
+            f.wild.Insert(0, new Wild { id = "tree", name = "Дерево", item = "wood", give = n.TreeWood, count = n.Trees, hours = n.TreeHours, grow_days = n.TreeDays });
+            foreach (var w in f.wild) for (int i = 0; i < w.count; i++) n.Plants.Add(w);
             foreach (int i in f.home.windows) n.Repairs.Add(new Repair { id = "window_" + i, name = f.home.window.name, days = f.home.window.days, cost = f.home.window.cost });
             // The owner's walk is 5 water an hour, so two walks equal one errand of a hired man.
             var water = new Job { Id = "water", Name = f.errands.water.name, Hours = f.errands.water.hours };

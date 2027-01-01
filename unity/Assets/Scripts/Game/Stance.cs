@@ -203,6 +203,16 @@ namespace Westward
             return p;
         }
 
+        /// <summary>On one knee: both hands go down to the plant and come up with it.</summary>
+        public static Stance Pick(float k, Build b)
+        {
+            float up = k < 0.55f ? 0 : Mathf.SmoothStep(0, 1, (k - 0.55f) / 0.45f); var p = Nail(0.999f, b);
+            p.Torso = V(20 - up * 10, 0, 0); p.Chest = V(18 - up * 12, 0, 0); p.Neck = V(10, 0, 0); p.Head = V(12, 0, 0);
+            p.ArmL = p.ArmL.To(Bone.Root, V(-0.1f, 0.3f + up * 0.42f, 0.6f - up * 0.14f), V(-1, -0.3f, -0.2f), V(0.3f, -0.6f, 0.6f), V(0.8f, -0.3f, 0), 34);
+            p.ArmR = p.ArmR.To(Bone.Root, V(0.1f, 0.28f + up * 0.46f, 0.6f - up * 0.14f), V(1, -0.3f, -0.2f), V(-0.3f, -0.6f, 0.6f), V(-0.8f, -0.3f, 0), 44);
+            return p;
+        }
+
         // --- Rest ------------------------------------------------------------------------------
 
         static Stance Sit(float seat, Build b)

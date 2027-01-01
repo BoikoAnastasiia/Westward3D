@@ -627,6 +627,14 @@ class DesignTests(unittest.TestCase):
         # Felling everything helps once, after that the trips still bring more wood.
         self.assertLess(t['count']*t['wood']/t['grow_days'],2*design.read('ranch')['trips']['forest']['loot'][0]['count'])
 
+    def test_bushes_and_herbs_by_the_yard(self):
+        r = design.read('ranch'); wild = {w['id']: w for w in r['wild']}
+        self.assertEqual(set(wild), {'bush', 'yarrow', 'herbs', 'jimsonweed'})
+        self.assertEqual((wild['bush']['item'], wild['bush']['give']), ('wood', 1))
+        for w in wild.values():  # дерево выгоднее куста, сбор у дома не заменяет вылазку
+            self.assertLess(w['count']*w['give']/w['grow_days'], r['trees']['count']*r['trees']['wood']/r['trees']['grow_days'])
+            self.assertLessEqual(w['count']*w['give']/w['grow_days'], 1)
+
     def test_trip_chances(self):
         from collections import Counter
         r, rng = design.read('ranch'), Random(5)

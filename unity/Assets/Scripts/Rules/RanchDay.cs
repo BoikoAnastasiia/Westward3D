@@ -8,12 +8,13 @@ namespace Westward.Rules
     [Serializable]
     public class Goods
     {
-        public int food, water, wood, board, nails, clay, stone, hide;
+        public int food, water, wood, board, nails, clay, stone, hide, yarrow, herbs, jimsonweed;
 
         public void Add(Goods other)
         {
             food += other.food; water += other.water; wood += other.wood; board += other.board; nails += other.nails;
             clay += other.clay; stone += other.stone; hide += other.hide;
+            yarrow += other.yarrow; herbs += other.herbs; jimsonweed += other.jimsonweed;
         }
 
         public void Add(string item, int n)
@@ -28,18 +29,23 @@ namespace Westward.Rules
                 case "clay": clay += n; break;
                 case "stone": stone += n; break;
                 case "hide": hide += n; break;
+                case "yarrow": yarrow += n; break;
+                case "herbs": herbs += n; break;
+                case "jimsonweed": jimsonweed += n; break;
                 default: throw new ArgumentException(item);
             }
         }
 
         public bool Covers(Goods need) => food >= need.food && water >= need.water && wood >= need.wood && board >= need.board && nails >= need.nails
-            && clay >= need.clay && stone >= need.stone && hide >= need.hide;
+            && clay >= need.clay && stone >= need.stone && hide >= need.hide
+            && yarrow >= need.yarrow && herbs >= need.herbs && jimsonweed >= need.jimsonweed;
 
         public void Take(Goods need)
         {
             if (!Covers(need)) throw new InvalidOperationException("Не хватает материалов");
             food -= need.food; water -= need.water; wood -= need.wood; board -= need.board; nails -= need.nails;
             clay -= need.clay; stone -= need.stone; hide -= need.hide;
+            yarrow -= need.yarrow; herbs -= need.herbs; jimsonweed -= need.jimsonweed;
         }
     }
 
@@ -73,7 +79,12 @@ namespace Westward.Rules
         public Goods WellCost = new Goods();
         public List<Repair> Repairs = new List<Repair>();
         public List<Job> Jobs = new List<Job>();
+        /// <summary>Everything that grows by the yard, one entry for each plant. The trees come first.</summary>
+        public List<Wild> Plants = new List<Wild>();
     }
+
+    /// <summary>A sort of plant by the yard: what it gives, how long it takes and when it grows back.</summary>
+    [Serializable] public class Wild { public string id, name, item; public int give, count, hours, grow_days; }
 
     /// <summary>One broken part of the house. No days means that it is done at once.</summary>
     [Serializable] public class Repair { public string id, name; public int days; public Goods cost = new Goods(); }
@@ -106,7 +117,7 @@ namespace Westward.Rules
         public readonly List<Person> People = new List<Person>();
         public readonly Goods Stock = new Goods();
         public readonly List<Find> Found = new List<Find>();
-        /// <summary>Trees by the yard: days until each is grown, 0 is a tree that can be felled.</summary>
+        /// <summary>Trees, bushes and herbs by the yard: days until each is grown, 0 is ready.</summary>
         public readonly int[] Growing;
         readonly HashSet<int> beingCut = new HashSet<int>();
         public Person Owner => People[0];
@@ -118,7 +129,7 @@ namespace Westward.Rules
 
         public RanchDay(RanchNumbers numbers, Random random, params string[] names)
         {
-            Numbers = numbers; dice = random; Growing = new int[numbers.Trees];
+            Numbers = numbers; dice = random; Growing = new int[numbers.Plants.Count];
             foreach (var name in names)
                 People.Add(new Person { Name = name, IsOwner = People.Count == 0, HoursLeft = numbers.HoursInDay });
         }
@@ -159,22 +170,22 @@ namespace Westward.Rules
         }
 
         public Refusal CheckTree(Person who, int tree) => who.Doing != null || Growing[tree] > 0 || beingCut.Contains(tree) ? Refusal.Busy
-            : Numbers.TreeHours > who.HoursLeft ? Refusal.NoHours : Refusal.None;
+            : Numbers.Plants[tree].hours > who.HoursLeft ? Refusal.NoHours : Refusal.None;
 
-        /// <summary>Anybody at home can do it. The hours go at once, the wood comes with <see cref="Fell"/>.</summary>
+        /// <summary>Anybody at home can do it. The hours go at once, the wood or the herb comes with <see cref="Fell"/>.</summary>
         public void StartTree(Person who, int tree)
         {
             var no = CheckTree(who, tree);
             if (no != Refusal.None) throw new InvalidOperationException(no.ToString());
-            who.HoursLeft -= Numbers.TreeHours;
+            who.HoursLeft -= Numbers.Plants[tree].hours;
             beingCut.Add(tree);
         }
 
         public void Fell(int tree)
         {
             if (!beingCut.Remove(tree)) return;
-            Growing[tree] = Numbers.TreeDays;
-            Stock.wood += Numbers.TreeWood;
+            var plant = Numbers.Plants[tree]; Growing[tree] = plant.grow_days;
+            Stock.Add(plant.item, plant.give);
         }
 
         public bool CanMendFence => Stock.wood >= Numbers.FenceWood;

@@ -181,6 +181,12 @@
     "hours": {"coop": 1, "stable": 2, "clean": 3, "water": 2, "hunt": 8}
   },
   "trees": {"status": "draft", "count": 12, "wood": 5, "hours": 2, "grow_days": 10},
+  "wild": [
+    {"id": "bush", "name": "Куст", "item": "wood", "give": 1, "count": 10, "hours": 0, "grow_days": 10},
+    {"id": "yarrow", "name": "Тысячелистник", "item": "yarrow", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
+    {"id": "herbs", "name": "Горная мята", "item": "herbs", "give": 1, "count": 3, "hours": 0, "grow_days": 5},
+    {"id": "jimsonweed", "name": "Дурман", "item": "jimsonweed", "give": 1, "count": 3, "hours": 0, "grow_days": 5}
+  ],
   "trips": {
     "status": "draft", "hours": 8, "bonus_days": 3,
     "forest": {"name": "Лес", "loot": [

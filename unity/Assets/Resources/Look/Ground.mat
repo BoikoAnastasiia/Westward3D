@@ -55,6 +55,7 @@ Material:
     - _Foot: 1
     - _Glow: 0
     - _Grime: 0
+    - _Mask: 0
     - _Metal: 0
     - _Relief: 1
     - _Rough: 1

@@ -1,7 +1,7 @@
 .root {
     -unity-text-generator: standard; /* the advanced one sometimes throws letters of a system font all over the screen */ flex-grow: 1; font-size: 14px; color: #f3e4c6; }
 .row { flex-direction: row; align-items: center; }
-.icon { width: 19px; height: 19px; flex-shrink: 0; }
+.icon { width: 26px; height: 26px; flex-shrink: 0; }
 .strip { position: absolute; left: 0; right: 0; top: 0; height: 36px; flex-direction: row; align-items: center; justify-content: center; background-color: rgba(43, 30, 21, 0.94); border-bottom-width: 2px; border-color: #8a6238; }
 .day { position: absolute; left: 16px; top: 0; bottom: 0; -unity-text-align: middle-left; font-size: 16px; color: #f4c95d; }
 .stock { margin-left: 13px; margin-right: 13px; }
@@ -44,7 +44,7 @@
 .soft { font-size: 12px; color: #c9b48e; }
 .loot { margin-top: 2px; justify-content: center; align-items: flex-start; }
 .drop { align-items: center; width: 58px; }
-.drop > .icon { width: 24px; height: 24px; }
+.drop > .icon { width: 30px; height: 30px; }
 .drop-name { font-size: 11px; padding: 0; margin: 2px 0 0 0; white-space: nowrap; }
 .drop-chance { font-size: 12px; padding: 0; margin: 0; color: #f4c95d; }
 .men { margin-top: 5px; justify-content: center; }
@@ -65,5 +65,9 @@
 .ask { font-size: 12px; padding: 0; margin: 4px 0 0 0; -unity-text-align: middle-center; }
 .ask.low { color: #ff8f6b; }
 .time { margin-left: 12px; }
-.time > .icon { width: 15px; height: 15px; }
+.time > .icon { width: 20px; height: 20px; }
+.button > .icon { width: 19px; height: 19px; }
 .time > .soft { margin-left: 3px; margin-right: 0; }
+.label-plan { background-color: rgba(62, 92, 48, 0.92); translate: -50% -50%; -unity-text-align: middle-center; font-size: 13px; }
+.label-plan-busy { background-color: rgba(168, 84, 34, 0.94); translate: -50% -50%; -unity-text-align: middle-center; font-size: 13px; }
+.legend { position: absolute; left: 14px; top: 54px; padding: 6px 12px; border-radius: 8px; background-color: rgba(43, 30, 21, 0.92); font-size: 14px; }
