@@ -58,6 +58,10 @@
       {"item": "dust", "name": "Щепотка золотого песка", "en": "Gold dust", "cents": 80},
       {"item": "nugget", "name": "Самородок", "en": "Gold nugget", "cents": 1955}
     ]},
+    {"id": "books", "name": "Книжная и писчая лавка", "en": "Whitlock Books", "note": "", "wares": [
+      {"item": "book", "name": "Книга", "en": "Book", "cents": 285},
+      {"item": "writing_set", "name": "Набор для письма", "en": "Writing set", "cents": 135}
+    ]},
     {"id": "church", "name": "Церковь", "en": "Church", "note": "Church fair, handmade", "wares": [
       {"item": "candles", "name": "Восковые свечи", "en": "Beeswax candles", "cents": 24},
       {"item": "wreath", "name": "Венок из сухих цветов", "en": "Dried flower wreath", "cents": 45},

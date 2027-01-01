@@ -9,7 +9,7 @@ namespace Westward
     public class Beast
     {
         /// <summary>What is the same for all animals of a kind.</summary>
-        class Model { public Vector3[] P, N; public int[] T; public string[] Names; public Vector3[] Rest; public Color32[][] Coats; public readonly Dictionary<int, Mesh> Skins = new Dictionary<int, Mesh>(); public Vector4[] Place; public Vector2[] Way; public float[] Flow; public BoneWeight[] W; }
+        class Model { public Vector3[] P, N; public int[] T; public string[] Names; public Vector3[] Rest; public Color32[][] Coats; public readonly Dictionary<int, Mesh> Skins = new Dictionary<int, Mesh>(); public Vector4[] Place; public Vector2[] Way; public float[] Flow; public BoneWeight[] W; public float[,] Half; public readonly Dictionary<int, Mesh> Tips = new Dictionary<int, Mesh>(); }
         static readonly Dictionary<string, Model> models = new Dictionary<string, Model>();
 
         readonly Model model; readonly Transform[] bones; readonly Transform root;
@@ -29,6 +29,44 @@ namespace Westward
             Skin = new GameObject("Шкура").AddComponent<SkinnedMeshRenderer>(); Skin.transform.SetParent(root, false); Skin.sharedMesh = mesh; Skin.bones = bones; Skin.sharedMaterial = Shapes.Look(kind); var box = mesh.bounds; box.Expand(box.size.magnitude * 0.3f); Skin.localBounds = box;
             float size = mesh.bounds.size.magnitude; Coarse.Add(root, new List<SkinnedMeshRenderer> { Skin }, Mathf.Max(5, size * 5.5f), size * 0.012f, size * 0.014f, size * 0.004f);
         }
+
+        /// <summary>Soft fur for near eyes: thin layers over the skin, every next one keeps only the longer hairs. Seen closer than so many metres.</summary>
+        public void Fluffy(float length, int layers, float metres, Func<string, float> longer)
+        {
+            int key = 0; foreach (var q in model.Skins) if (q.Value == Skin.sharedMesh) key = q.Key; if (!model.Tips.TryGetValue(key, out var mesh) || !mesh)
+            {
+                var from = Skin.sharedMesh; int n = model.P.Length; var p = new Vector3[n * layers]; var nn = new Vector3[n * layers]; var c = new Color[n * layers]; var u = new Vector2[n * layers]; var at = new Vector4[n * layers]; var w = new BoneWeight[n * layers]; var t = new int[model.T.Length * layers]; var col = from.colors; var own = Array.ConvertAll(model.Names, b => longer(b));
+                for (int l = 0; l < layers; l++)
+                {
+                    float k = (l + 1f) / layers; int o = l * n;
+                    for (int i = 0; i < n; i++)
+                    {
+                        // The hairs stand at the root and lie back to the tail at the tip.
+                        var b = model.W[i]; float len = length * (own[b.boneIndex0] * b.weight0 + own[b.boneIndex1] * b.weight1 + own[b.boneIndex2] * b.weight2 + own[b.boneIndex3] * b.weight3) * (1 - model.Place[i].w); var d = model.N[i]; var way = Vector3.Lerp(Vector3.back, Vector3.down, model.Flow[i]) + Vector3.down * 0.25f; way -= d * Vector3.Dot(way, d);
+                        p[o + i] = model.P[i] + (d * k + way * (0.9f * k * k)) * len; nn[o + i] = d; c[o + i] = col[i]; u[o + i] = model.Way[i] + Vector2.right * (10 * (l + 1)); at[o + i] = model.Place[i]; w[o + i] = b;
+                    }
+                    for (int i = 0; i < model.T.Length; i++) t[l * model.T.Length + i] = o + model.T[i];
+                }
+                mesh = new Mesh { name = from.name + " мех", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; mesh.vertices = p; mesh.normals = nn; mesh.colors = c; mesh.uv = u; mesh.SetUVs(1, at); mesh.boneWeights = w; mesh.bindposes = from.bindposes; mesh.triangles = t; mesh.RecalculateBounds(); model.Tips[key] = mesh;
+            }
+            var r = new GameObject("Мех").AddComponent<SkinnedMeshRenderer>(); r.transform.SetParent(root, false); r.sharedMesh = mesh; r.bones = bones; r.localBounds = Skin.localBounds; r.sharedMaterial = Shapes.Look(Kind.Tips); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; root.GetComponent<Coarse>().Close(r, metres);
+        }
+
+        const float Cell = 0.015f;
+        /// <summary>How far the neck and the body reach to the side at this height and length, 0 where there is nothing.</summary>
+        public float Side(float y, float z)
+        {
+            if (model.Half == null)
+            {
+                model.Half = new float[160, 190]; int a = Id("Body"), b = Id("Neck"); for (int i = 0; i < model.P.Length; i++) { var p = model.P[i]; if (model.W[i].boneIndex0 != a && model.W[i].boneIndex0 != b) continue; int r = Mathf.FloorToInt(p.y / Cell), k = Mathf.FloorToInt((p.z + 1.3f) / Cell); if (r >= 0 && r < 160 && k >= 0 && k < 190) model.Half[r, k] = Mathf.Max(model.Half[r, k], p.x + 0.001f); }
+            }
+            int r0 = Mathf.FloorToInt(y / Cell), k0 = Mathf.FloorToInt((z + 1.3f) / Cell); float sum = 0; int many = 0; for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) { int r = r0 + i, q = k0 + k; if (r < 0 || r > 159 || q < 0 || q > 189 || model.Half[r, q] <= 0) continue; sum += model.Half[r, q]; many++; }
+            return many == 0 ? 0 : sum / many;
+        }
+        /// <summary>The height of the back or of the crest of the neck.</summary>
+        public float Top(float z) { for (float y = 159 * Cell; y > 0; y -= Cell) if (Side(y, z) > 0) return y - Cell * 0.5f; return 0; }
+        /// <summary>The most forward point: the tip of the nose.</summary>
+        public Vector3 Nose { get { var best = model.P[0]; foreach (var p in model.P) if (p.z > best.z) best = p; return best; } }
 
         int Id(string bone) { int i = Array.IndexOf(model.Names, bone); if (i < 0) throw new ArgumentException("No bone " + bone); return i; }
         public Transform Bone(string name) => bones[Id(name)];
@@ -50,8 +88,9 @@ namespace Westward
             Vector3 V() => new Vector3(f.ReadSingle(), f.ReadSingle(), f.ReadSingle()); T[] All<T>(int n, Func<T> one) { var a = new T[n]; for (int i = 0; i < n; i++) a[i] = one(); return a; }
             m = new Model { Names = new string[bones], Rest = new Vector3[bones] }; for (int i = 0; i < bones; i++) { m.Names[i] = System.Text.Encoding.UTF8.GetString(f.ReadBytes(f.ReadByte())); m.Rest[i] = V(); }
             m.P = All(points, V); m.N = All(points, V); var flow = All(points, () => new Vector2(f.ReadSingle(), f.ReadSingle())); var id = All(points * 4, f.ReadInt32); var w = All(points * 4, f.ReadSingle); m.T = All(corners, f.ReadInt32); m.Coats = All(coats, () => All(points, () => new Color32(f.ReadByte(), f.ReadByte(), f.ReadByte(), 255)));
+            float fine = name == "cat" ? 1.9f : 1; // a cat has finer hair than a horse
             m.Flow = new float[points]; m.Place = new Vector4[points]; m.Way = new Vector2[points]; m.W = new BoneWeight[points];
-            for (int i = 0; i < points; i++) { int k = i * 4; m.Flow[i] = flow[i].x; m.Place[i] = new Vector4(m.P[i].x, m.P[i].y, m.P[i].z, flow[i].y); m.Way[i] = new Vector2(m.N[i].x, m.N[i].y); m.W[i] = new BoneWeight { boneIndex0 = id[k], boneIndex1 = id[k + 1], boneIndex2 = id[k + 2], boneIndex3 = id[k + 3], weight0 = w[k], weight1 = w[k + 1], weight2 = w[k + 2], weight3 = w[k + 3] }; }
+            for (int i = 0; i < points; i++) { int k = i * 4; m.Flow[i] = flow[i].x; m.Place[i] = new Vector4(m.P[i].x * fine, m.P[i].y * fine, m.P[i].z * fine, flow[i].y); m.Way[i] = new Vector2(m.N[i].x, m.N[i].y); m.W[i] = new BoneWeight { boneIndex0 = id[k], boneIndex1 = id[k + 1], boneIndex2 = id[k + 2], boneIndex3 = id[k + 3], weight0 = w[k], weight1 = w[k + 1], weight2 = w[k + 2], weight3 = w[k + 3] }; }
             return models[name] = m;
         }
     }

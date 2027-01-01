@@ -464,7 +464,7 @@ namespace Westward
             w.Box(Sculpt.At(0, 0.48f, 0.02f, -7, 0, 0), new Vector3(0.66f, 0.04f, 0.98f), P(), 0.01f); w.Put("Короб", on);
             for (int i = 0; i < 3; i++) iron.Box(Sculpt.At(0, 0.23f, 0.84f, i * 60, 0, 0), new Vector3(0.035f, 0.42f, 0.04f), "#6B4A3A", 0.005f);
             iron.Round(Sculpt.At(0, 0.23f, 0.84f, 0, 0, 90), "#4E4039", 24, 1, true, null, 0, 360, new Vector2(0.2f, -0.03f), new Vector2(0.23f, -0.03f), new Vector2(0.23f, 0.03f), new Vector2(0.2f, 0.03f), new Vector2(0.2f, -0.03f)); iron.Put("Колесо тачки", on);
-            var sack = new Sculpt(Kind.Cloth, 90); foreach (var (x, z, a) in new[] { (-0.1f, -0.18f, 12), (0.08f, 0.24f, -20) }) sack.Round(Sculpt.At(x - 0.3f, 0.72f + z * 0.1f, z, 0, a, 0) * Sculpt.At(0, 0, 0, 0, 0, -90), sack.Pick("#B7A17A", "#A8926C"), 14, 0.72f, false, null, 0, 360, new Vector2(0, 0), new Vector2(0.15f, 0.04f), new Vector2(0.2f, 0.2f), new Vector2(0.19f, 0.42f), new Vector2(0.06f, 0.54f), new Vector2(0.1f, 0.62f), new Vector2(0, 0.62f)); sack.Put("Мешки", on);
+            var sack = new Sculpt(Kind.Burlap, 90); foreach (var (x, z, a) in new[] { (-0.1f, -0.18f, 12), (0.08f, 0.24f, -20) }) Town.Bag(sack, Sculpt.At(x - 0.3f, 0.74f + z * 0.1f, z, 0, a, 0) * Sculpt.At(0, 0, 0, 0, 0, -90), 0.6f, sack.Pick("#B7A17A", "#A8926C")); sack.Put("Мешки", on);
         }
 
         internal static void Wheel(Transform on, Vector3 at, float lean)

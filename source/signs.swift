@@ -15,6 +15,7 @@ let all = [
     Sign(id: "bank", top: "", main: "BANK", low: "OF CAMPO", board: 0x2B2A28, paint: 0xD9B45C, shade: 0x6B5320, wide: 820, ends: "$"),
     Sign(id: "market", top: "", main: "MARKET", low: "VEGETABLES  ·  EGGS  ·  BERRIES", board: 0xEFE2C2, paint: 0xA33A2C, shade: 0xD9B77A, wide: 900),
     Sign(id: "town", top: "", main: "CAMPO", low: "FOUNDED IN 1868", board: 0xD9CBA8, paint: 0x3A2A20, shade: 0xF2E8CC, wide: 820),
+    Sign(id: "books", top: "", main: "WHITLOCK BOOKS", low: "PAPER  ·  INK  ·  QUILLS", board: 0x6E2F2A, paint: 0xF0DDB0, shade: 0x2E1410),
 ]
 func colour(_ h: UInt32, _ k: CGFloat = 1, _ a: CGFloat = 1) -> NSColor { NSColor(srgbRed: min(1, CGFloat(h >> 16 & 255) / 255 * k), green: min(1, CGFloat(h >> 8 & 255) / 255 * k), blue: min(1, CGFloat(h & 255) / 255 * k), alpha: a) }
 struct Dice: RandomNumberGenerator { var s: UInt64; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return s ^ (s >> 29) } }

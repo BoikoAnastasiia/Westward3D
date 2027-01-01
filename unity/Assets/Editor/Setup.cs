@@ -65,7 +65,12 @@ namespace Westward
             var sign = new Material(Shader.Find("Universal Render Pipeline/Lit")); sign.SetFloat("_AlphaClip", 1); sign.SetFloat("_Cutoff", 0.5f); sign.EnableKeyword("_ALPHATEST_ON"); sign.SetFloat("_Smoothness", 0.1f); sign.renderQueue = 2450; Save(sign, "Assets/Resources/Look/Sign.mat");
             // Animals: the hair and the feathers are laid by the place on the body at rest, so they move with the skin.
             foreach (var (kind, sheet, tile, much, deep) in new[] { (Kind.Fur, "Fur", 0.3f, 0.75f, 0.0035f), (Kind.Feather, "Feathers", 0.16f, 0.9f, 0.003f) }) { Look(kind, sheet, tile, tile, much, 0.24f, deep, 0.66f, foot: 0); var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/" + kind + ".mat"); m.EnableKeyword("_FUR"); EditorUtility.SetDirty(m); }
-            Look(Kind.Peel, "Peel", 0.34f, 0.34f, 0.7f, 0.22f, 0.0016f, 0.42f, foot: 0);
+            // The tips of the fur: thin layers that only the eye sees, no shadow and no depth of their own.
+            Look(Kind.Tips, "Fur", 0.3f, 0.3f, 0.75f, 0.3f, 0.0035f, 0.74f, foot: 0); { var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Tips.mat"); m.EnableKeyword("_TIPS"); foreach (string pass in new[] { "ShadowCaster", "DepthOnly", "DepthNormals", "Mask" }) m.SetShaderPassEnabled(pass, false); EditorUtility.SetDirty(m); }
+            // Sacks of coarse threads and baked clay with soot and lichen.
+            Look(Kind.Burlap, "Burlap", 0.26f, 0.26f, 1, 0.14f, 0.0032f, 0.92f, bothSides: true, foot: 0.4f, mortar: "#6E5232");
+            Look(Kind.Clay, "Clay", 1.15f, 1.15f, 1.05f, 0.1f, 0.006f, 0.84f, foot: 0, mortar: "#8C8A68");
+            Look(Kind.Peel, "Peel", 0.34f, 0.34f, 0.9f, 0.22f, 0.0016f, 0.42f, foot: 0);
             Look(Kind.Marble, "Stone", 1.5f, 1.5f, 0.8f, 0.15f, 0.03f, 0.5f, foot: 0.3f, mortar: "#CFC8BA");
             Look(Kind.Sprig, "Brush", 1, 1, 1, 0.34f, 0, 0.72f, sway: 1, bothSides: true); var sprig = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Sprig.mat");
             sprig.SetTexture("_Photo", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sprigs.png")); sprig.SetFloat("_Through", 0.5f); sprig.SetFloat("_Mask", 1); sprig.EnableKeyword("_SPRIG"); EditorUtility.SetDirty(sprig);

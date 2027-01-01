@@ -34,7 +34,10 @@ namespace Westward
         {
             for (int i = 0; i < 5; i++)
             {
-                var g = Shapes.Group("Кошка " + i, transform, Vector3.zero); g.localScale = Vector3.one * Size; var beast = new Beast(g, "cat", Kind.Fur, i);
+                var g = Shapes.Group("Кошка " + i, transform, Vector3.zero); g.localScale = Vector3.one * Size; var beast = new Beast(g, "cat", Kind.Fur, i); beast.Fluffy(0.0105f, 8, 11, b => b == "Head" ? 0.5f : b.StartsWith("Paw") || b.StartsWith("Foot") ? 0.3f : b.StartsWith("Fore") || b.StartsWith("Shin") ? 0.55f : b.StartsWith("Tail") ? 1.35f : b == "Neck" || b == "Chest" ? 1.25f : 1);
+                // Whiskers.
+                var hair = new Sculpt(Kind.Plain, 400 + i); var nose = beast.Nose - beast.Rest("Head"); foreach (int s in new[] { -1, 1 }) for (int k = 0; k < 4; k++) { var a = nose + new Vector3(s * 0.011f, -0.004f - k % 2 * 0.004f, -0.006f - k * 0.0015f); var b = a + new Vector3(s * 0.05f, 0.012f - k * 0.009f, 0.004f - k * 0.008f); hair.Box(Matrix4x4.TRS((a + b) / 2, Quaternion.LookRotation(b - a), Vector3.one), new Vector3(0.0007f, 0.0007f, (b - a).magnitude), "#EFEAE0", 0, 0); } hair.Put("Усы", beast.Bone("Head"));
+               
                 if (rest == null) { rest = new Vector3[Names.Length]; for (int k = 0; k < rest.Length; k++) rest[k] = beast.Rest(Names[k]); }
                 var cat = new Cat { T = g, Bones = System.Array.ConvertAll(Names, beast.Bone), Wait = R(1, 7), Yaw = R(0, 360), Seed = R(0, 50), Seat = 1, Calm = R(8, 20) }; cats.Add(cat);
                 if (i % 2 == 1 && roofs.Count > 0) { cat.Roof = roofs[rnd.Next(roofs.Count)]; cat.At = Gentle(cat.Roof, null); } else cat.At = Free(new Vector3(R(-15, 15), 0, R(-18, 4)), 4);

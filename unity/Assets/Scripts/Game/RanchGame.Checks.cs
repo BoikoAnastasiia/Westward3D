@@ -198,7 +198,7 @@ namespace Westward
                     if (mine.Count == 0) return (Vector2.zero, 0); var mid = Vector2.zero; foreach (var q in mine) mid += q / mine.Count; var best = mine[0]; foreach (var q in mine) if ((q - mid).sqrMagnitude < (best - mid).sqrMagnitude) best = q; return (best, mine.Count * step * step);
                 }
                 IEnumerator Visit(string id) { var (at, seen) = Seen(id); yield return Tap(at); yield return new WaitForSeconds(0.4f); Debug.Log($"SHOTS press on {id}: opens {(open ? open.Title : "nothing")}, right {open == T(id)}, seen {seen} points"); }
-                foreach (string id in new[] { "mason", "smith", "bank", "saloon", "grocery", "chemist", "guns", "tanner", "church" }) { yield return Visit(id); Close(); yield return null; }
+                foreach (string id in new[] { "books", "mason", "smith", "bank", "saloon", "grocery", "chemist", "guns", "tanner", "church" }) { yield return Visit(id); Close(); yield return null; }
                 yield return Visit("carpenter"); yield return new WaitForSeconds(0.4f); yield return Shot("shop"); int wasWood = ranch.Stock.wood;
                 yield return TapOn("tab-sell"); yield return new WaitForSeconds(0.2f); yield return TapOn("ware-wood"); yield return new WaitForSeconds(0.2f); yield return TapOn("more"); yield return new WaitForSeconds(0.2f); yield return Shot("shop-sell"); yield return TapOn("deal"); int asked = ranch.Stock.wood; yield return TapOn("deal"); yield return new WaitForSeconds(0.3f); Debug.Log($"SHOTS sells wood: {wasWood} -> after the first press {asked} -> after the second {ranch.Stock.wood}, money {ranch.Cents}"); Close();
                 // The gun shop: the numbers of a rifle next to the revolver of Eli, then next to the rifle that lies on the ranch.
@@ -251,7 +251,7 @@ namespace Westward
             if (Part("-ride"))
             {
                 // As the player sees it: the eye flies around the town, near and far, for half a minute. Every late frame is written down.
-                var pipe = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline; Visit(true); yield return new WaitForSecondsRealtime(3); Eye.Follow = null;
+                var pipe = (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset)UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline; Visit(true); if (Part("-dusk")) SetSun(20); yield return new WaitForSecondsRealtime(3); Eye.Follow = null;
                 var way = new (Vector3 at, float turn, float tilt, float far)[] { (new Vector3(-15, 0, -5), 20, 24, 6), (new Vector3(-3, 0, -9), 60, 20, 9), (new Vector3(12, 0, -12), -60, 16, 6), (new Vector3(8, 0, 5), 20, 18, 12), (new Vector3(0, 0, -8), 0, 30, 24), (new Vector3(1.4f, 0, 0), 0, 40, 77) };
                 float begin = Time.realtimeSinceStartup, scale = pipe.renderScale; int frames = 0, late = 0, gc = System.GC.CollectionCount(0), step = -1, part = 0; float partBegin = begin;
                 while (Time.realtimeSinceStartup - begin < 30)
@@ -275,6 +275,8 @@ namespace Westward
                 foreach (var m in town.GetComponentsInChildren<Transform>().Where(t => t.name == "Лошадь" && !t.GetComponentInParent<Cart>()).Take(2)) { yield return See("horse", Place1(m) + Vector3.up * 1.15f, m.eulerAngles.y + 250, 12, 4.6f); yield return See("horse-head", m.Find("Body/Neck/Head").position - zero + new Vector3(0, -0.15f, 0), m.eulerAngles.y + 215, 8, 1.9f); }
                 foreach (var c in town.GetComponentsInChildren<Cart>().Take(4)) { c.enabled = false; var m = c.Team.GetChild(0); yield return See("cart", Place1(m) + Vector3.up * 1.1f, m.eulerAngles.y + 245, 14, 5); c.enabled = true; }
                 yield return See("market", new Vector3(0, 0.9f, -6), 0, 28, 5.5f); for (int i = -1; i <= 1; i++) yield return See("food" + i, new Vector3(i * 4.2f, 0.95f, -6.2f), 0, 42, 2.6f); yield return See("well", new Vector3(-3.4f, 0.3f, -14.6f), 20, 50, 4); yield return See("square", new Vector3(0, 0, -7), 0, 40, 26); yield return See("whole", new Vector3(1.4f, 0, 0), 0, 40, 77);
+                yield return See("smithy", new Vector3(-10.3f, 2, 8.5f), -5, 16, 13); yield return See("books", new Vector3(-30.9f, 2.2f, 10.2f), -30, 24, 11); yield return See("books-near", new Vector3(-31.3f, 1.2f, 10.6f), -26, 12, 5); yield return See("roofs", new Vector3(-21, 5, 9), -10, 32, 10); yield return See("bell", new Vector3(0, 8.8f, 12), 12, 4, 7); yield return See("sacks", new Vector3(24, 0.7f, -3.8f), 46, 14, 6);
+                SetSun(18.5f); yield return See("dusk-whole", new Vector3(1.4f, 0, 0), 0, 40, 77); SetSun(20); yield return See("night-whole", new Vector3(1.4f, 0, 0), 0, 40, 77); yield return See("night-square", new Vector3(0, 1, -4), 0, 24, 26); yield return See("night-street", new Vector3(-14, 1.6f, 4), -20, 14, 14); SetSun(8);
                 foreach (var b in new[] { town.Wings }) { int near = 0; var all = b.Places(); for (int i = 0; i < all.Count; i++) for (int k = 0; k < i; k++) if ((all[i] - all[k]).magnitude < 0.8f) near++; Debug.Log($"SHOTS zoo birds: {all.Count}, pairs too near {near}"); }
                 Application.Quit(); yield break;
             }
@@ -423,6 +425,10 @@ namespace Westward
                 for (int i = 0; i < 6; i++) { men.Add((Body(sizes[i], ages[i], false, i), new Outfit())); women.Add((Body(sizes[i], ages[i], true, i), new Outfit { Unarmed = true, Dress = i + 1, Head = heads[i] })); hired.Add((Body(sizes[i], ages[i], true, i), new Outfit())); }
                 yield return new WaitForSecondsRealtime(3); // the light of the yard is not ready in the first moment
                 yield return Turned("men", men); yield return Turned("women", women); yield return Turned("hired-women", hired);
+                // Faces near, and the stout man from all sides.
+                for (int k = 0; k < 2; k++) { var line = k == 0 ? women : men; for (int i = 0; i < 6; i++) One(line[i].Item1, line[i].Item2, new Vector3((i - 2.5f) * 0.9f, 0, -4)).transform.localRotation = Quaternion.Euler(0, 180, 0); yield return Shot(k == 0 ? "faces-women" : "faces-men", new Vector3(0, 1.52f, -4), 0, 3, 3.1f); Clear(); }
+                for (int i = 0; i < 4; i++) One(men[5].Item1, men[5].Item2, new Vector3((i - 1.5f) * 1.25f, 0, -4)).transform.localRotation = Quaternion.Euler(0, new[] { 180, 130, 90, 15 }[i], 0); yield return Shot("stout", new Vector3(0, 0.95f, -4), 0, 5, 4.9f); Clear();
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-few") >= 0) { Application.Quit(); yield break; }
                 // The people of the town just as they are.
                 town.gameObject.SetActive(true); yield return null; var folk = new System.Collections.Generic.List<(Looks, Outfit)>(); foreach (var w in town.GetComponentsInChildren<Walker>()) if (!w.Who.IsOwner) folk.Add((w.Who.Looks, w.Who.Outfit)); town.gameObject.SetActive(false);
                 for (int k = 0; k < folk.Count; k += 7) yield return Turned("town-" + k, folk.GetRange(k, Mathf.Min(7, folk.Count - k)));

@@ -21,6 +21,7 @@ namespace Westward
         static Plot PlotOf(string id) => id switch
         {
             "mason" => new Plot { W = 7.6f, H = 3.5f, Rise = 2.1f, Colour = "#B4603F", Trim = "#E4DCCB", Front = Front.Gable, Porch = Porch.None, Walls = Kind.Brick, Tiles = true },
+            "books" => new Plot { W = 6.8f, H = 4.1f, Deep = 6.2f, Rise = 1.2f, Colour = "#4B6A55", Trim = "#E6D9B8", Front = Front.Cornice, Porch = Porch.None, Shingles = new[] { "#6E5139", "#7A6650", "#66594A" } },
             "smith" => new Plot { W = 8, H = 3.5f, Rise = 2.1f, Colour = "#6B5440", Trim = "#4B3A2C", Front = Front.Barn, Porch = Porch.None, Upright = true },
             "saloon" => new Plot { W = 10, H = 6.4f, Deep = 8, Colour = "#A8503A", Trim = "#EAD9B4", Front = Front.Cornice, Porch = Porch.Balcony },
             "grocery" => new Plot { W = 7.8f, H = 3.9f, Deep = 6.5f, Colour = "#8FA07C", Trim = "#EFE2C2", Front = Front.Stepped, Porch = Porch.Stripes, Eave = 2.8f },
@@ -35,7 +36,7 @@ namespace Westward
         {
             var b = PlotOf(shop.id); Plot1(at, turn, b.W, b.Porch == Porch.None ? -1 : -2.5f, b.Deep + 0.4f); float w = b.W, h = b.H, deep = b.Deep, top = b.Top; string colour = b.Colour, trim = b.Trim;
             var g = Shapes.Group(shop.name, transform, at, turn); int seed = shop.id.Length * 31 + shop.id[0];
-            var wood = new Sculpt(Kind.Wood, seed); var wall = new Sculpt(b.Walls, seed + 1); var dark = new Sculpt(Kind.Plain, seed + 2); var cloth = new Sculpt(Kind.Cloth, seed + 3);
+            var wood = new Sculpt(Kind.Wood, seed); var wall = new Sculpt(b.Walls, seed + 1); var dark = new Sculpt(Kind.Plain, seed + 2); var cloth = new Sculpt(Kind.Cloth, seed + 3); var lit = new Sculpt(Kind.Glow, seed + 9);
             bool gable = b.Front == Front.Gable || b.Front == Front.Barn, barn = b.Front == Front.Barn, tall = b.Porch == Porch.Balcony, boards = b.Walls == Kind.Wood;
             // How wide the front is at this height: a gable grows narrow to its top.
             float Wide(float y) => y <= h || !gable ? w : w * Mathf.Clamp01(1 - (y - h) / b.Rise);
@@ -85,8 +86,8 @@ namespace Westward
                         float k = (r + 0.35f) / rows;
                         for (float z = over - wood.R(0, 0.25f), one; z < over + long1; z += one)
                         {
-                            one = wood.R(0.26f, 0.46f); if (wood.R(0, 1) < 0.025f) continue; float at1 = z + one / 2, slip = wood.R(-0.05f, 0.03f); string c = wood.R(0, 1) < 0.06f ? "#A08A62" : wood.R(0, 1) < 0.05f ? "#6B6650" : wood.Pick(b.Shingles);
-                            wood.Box(Sculpt.At(s * half * (1 - k) - s * slip, h - 0.1f + high * k + 0.05f + slip * 0.3f + Sag(at1, k) + wood.R(0, 0.02f), at1, wood.R(-2, 2), 0, -s * (slope - 5) + wood.R(-2, 2)), new Vector3(0.58f + wood.R(-0.05f, 0.07f), 0.045f, one - 0.015f), c, 0.014f, 0, Vector3.right);
+                            one = wood.R(0.26f, 0.46f); if (wood.R(0, 1) < 0.025f) continue; float at1 = z + one / 2, slip = wood.R(-0.07f, 0.04f); string c = Weather(wood, b.Shingles, at1, k, s, seed);
+                            wood.Box(Sculpt.At(s * half * (1 - k) - s * slip, h - 0.1f + high * k + 0.05f + slip * 0.3f + Sag(at1, k) + wood.R(0, 0.03f), at1, wood.R(-2.5f, 2.5f), wood.R(-3, 3), -s * (slope - 5) + wood.R(-2, 3)), new Vector3(0.58f + wood.R(-0.05f, 0.07f), 0.045f, one - 0.015f), c, 0.014f, 0, Vector3.right);
                         }
                     }
                     if (gable) wood.Box(Sculpt.At(s * (w / 4 + 0.15f), h + b.Rise / 2 - 0.03f, -0.72f, 0, 0, -s * slope), new Vector3(run + 0.1f, 0.24f, 0.09f), trim, 0, -1, Vector3.right);
@@ -124,6 +125,7 @@ namespace Westward
             void Window(float x, float y, float ww, float hh, bool arch = false)
             {
                 dark.Box(Sculpt.At(x, y, -0.15f), new Vector3(ww, hh, 0.03f), "#33424A"); foreach (int s in new[] { -1, 1 }) { wood.Box(Sculpt.At(x + s * ww / 2, y, -0.18f), new Vector3(0.1f, hh + 0.2f, 0.12f), trim); wood.Box(Sculpt.At(x, y + s * hh / 2, -0.18f), new Vector3(ww + 0.25f, 0.1f, s < 0 ? 0.2f : 0.12f), trim); }
+                if (dark.R(0, 1) < 0.75f) lit.Box(Sculpt.At(x, y, -0.152f), new Vector3(ww - 0.06f, hh - 0.06f, 0.032f), dark.Pick("#E8A04A", "#F0B45C", "#D98E3E"), 0, 0);
                 for (float u = -ww / 2 + 0.6f; u < ww / 2 - 0.3f; u += 0.6f) wood.Box(Sculpt.At(x + u, y, -0.17f), new Vector3(0.05f, hh, 0.05f), trim); wood.Box(Sculpt.At(x, y + hh * 0.18f, -0.17f), new Vector3(ww, 0.05f, 0.05f), trim);
                 if (arch) for (int i = 0; i < 9; i++) { float a = Mathf.PI * i / 8; wood.Box(Sculpt.At(x + Mathf.Cos(a) * ww * 0.53f, y + hh / 2 + 0.05f + Mathf.Sin(a) * 0.42f, -0.2f, 0, 0, a * Mathf.Rad2Deg), new Vector3(0.2f, ww * 0.24f, 0.16f), trim, 0.01f); dark.Box(Sculpt.At(x, y + hh / 2 + 0.04f + 0.04f * i, -0.15f), new Vector3(ww * Mathf.Sqrt(1 - Mathf.Pow(i / 9f, 2)), 0.05f, 0.03f), "#33424A"); }
             }
@@ -148,7 +150,7 @@ namespace Westward
                 dark.Box(Sculpt.At(0, 1.32f, -0.14f), new Vector3(1.15f, 2.15f, 0.06f), "#2A1E18"); foreach (int s in new[] { -1, 1 }) wood.Box(Sculpt.At(s * 0.64f, 1.35f, -0.18f), new Vector3(0.14f, 2.3f, 0.14f), trim); wood.Box(Sculpt.At(0, 2.48f, -0.18f), new Vector3(1.5f, 0.16f, 0.16f), trim);
                 if (tall) { for (int i = 0; i < 5; i++) wood.Box(Sculpt.At(-0.43f + i * 0.215f, 1.32f, -0.15f), new Vector3(0.21f, 2.1f, 0.05f), wood.Pick("#6B432A", "#75492D", "#5F3C27"), 0.004f, -1, Vector3.up); foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 5; i++) wood.Box(Sculpt.At(s * 0.3f, 0.95f + i * 0.2f, -0.24f, 24), new Vector3(0.5f, 0.17f, 0.03f), "#8B5A34", 0, -1, Vector3.right); }
                 else { bool stone = b.Walls == Kind.Brick; wood.Box(Sculpt.At(0, 1.32f, -0.17f), new Vector3(1.05f, 2.1f, 0.06f), stone ? "#4E3222" : trim); if (stone) foreach (int s in new[] { -1, 1 }) foreach (float y in new[] { 0.75f, 1.75f }) wood.Box(Sculpt.At(s * 0.25f, y, -0.205f), new Vector3(0.36f, 0.8f, 0.03f), "#6B4630"); else wood.Box(Sculpt.At(0, 1.75f, -0.205f), new Vector3(0.6f, 0.75f, 0.03f), colour); }
-                float side = w / 4 + 0.35f; bool shopWindow = shop.id == "grocery" || shop.id == "guns"; if (shop.id == "bank") { side = 3.45f; foreach (int s in new[] { -1, 1 }) Window(s * side, 5.2f, 0.7f, 1.1f, true); }
+                float side = w / 4 + 0.35f; bool shopWindow = shop.id == "grocery" || shop.id == "guns" || shop.id == "books"; if (shop.id == "bank") { side = 3.45f; foreach (int s in new[] { -1, 1 }) Window(s * side, 5.2f, 0.7f, 1.1f, true); }
                 foreach (int s in new[] { -1, 1 }) if (shop.id == "mason" || shop.id == "bank") Window(s * side, shop.id == "bank" ? 1.9f : 1.75f, shop.id == "bank" ? 0.7f : 1, shop.id == "bank" ? 1.1f : 1.3f, true); else Window(s * side, shopWindow ? 1.5f : 1.65f, w / 2 - (shopWindow ? 1.45f : 1.75f), shopWindow ? 1.7f : 1.3f);
                 if (shop.id == "chemist") { foreach (int s in new[] { -1, 1 }) Window(s * 1.5f, 4.1f, 0.85f, 1.2f); for (int i = 0; i < 12; i++) wood.Box(Sculpt.At(Mathf.Sin(i * 0.5236f) * 0.42f, h + 1.15f + Mathf.Cos(i * 0.5236f) * 0.42f, -0.12f, 0, 0, -i * 30), new Vector3(0.24f, 0.1f, 0.12f), trim); dark.Round(Sculpt.At(0, h + 1.15f, -0.07f, -90), "#33424A", 16, new Vector2(0.4f, 0), new Vector2(0, 0.02f)); }
                 
@@ -163,14 +165,14 @@ namespace Westward
             bool edge = shop.id == "chemist", bank = shop.id == "bank"; float wide = bank ? 3.5f : tall ? 5.6f : edge ? 4.2f : Mathf.Min(w * 0.66f, 4.9f), up1 = wide * High(shop.id), sign = bank ? 4.93f : tall ? 7.15f : edge ? eave + 0.22f + up1 / 2 : barn ? 3.1f + up1 / 2 : gable ? 3.1f : h + 0.5f, front = bank ? -1.8f : edge ? -out1 - 0.1f : gable && !barn ? -0.3f : -0.2f;
             wood.Box(Sculpt.At(0, sign, front), new Vector3(wide + 0.12f, up1 + 0.1f, 0.08f), "#4B3A2C", 0, -1, Vector3.right); Painted(shop.id, g, new Vector3(0, sign, front - 0.048f), wide); if (edge) foreach (int s in new[] { -1, 1 }) wood.Box(Sculpt.At(s * wide * 0.4f, sign - 0.1f, front + 0.35f, 40), new Vector3(0.07f, 0.07f, 0.95f), "#4B3A2C");
             // The thing itself hangs over the street, for those who cannot read.
-            if (shop.id == "guns" || shop.id == "tanner" || shop.id == "chemist")
+            if (shop.id == "guns" || shop.id == "tanner" || shop.id == "chemist" || shop.id == "books")
             {
-                float x = shop.id == "chemist" ? w / 2 - 0.35f : -w / 2 + 0.35f, y = eave + 1.5f; wood.Box(Sculpt.At(x, y, -1.75f), new Vector3(0.1f, 0.1f, 3.5f), trim); wood.Box(Sculpt.At(x, y - 0.35f, -0.45f, 45), new Vector3(0.08f, 1, 0.08f), trim);
-                var swing = Shapes.Group("Качается", g, new Vector3(x, y - 0.05f, -2.95f), 90); var s1 = new Sculpt(Kind.Plain, seed + 7); foreach (int s in new[] { -1, 1 }) s1.Box(Sculpt.At(s * 0.16f, -0.12f, 0), new Vector3(0.025f, 0.26f, 0.025f), "#4B4B4B"); Token(s1, shop.id); s1.Put("Знак", swing); swings.Add(swing);
+                bool low = b.Porch == Porch.None; float x = shop.id == "chemist" ? w / 2 - 0.35f : -w / 2 + 0.35f, y = low ? 4.1f : eave + 1.5f, reach = low ? 1.5f : 3.5f; wood.Box(Sculpt.At(x, y, -reach / 2), new Vector3(0.1f, 0.1f, reach), trim); wood.Box(Sculpt.At(x, y - 0.35f, -0.45f, 45), new Vector3(0.08f, 1, 0.08f), trim);
+                var swing = Shapes.Group("Качается", g, new Vector3(x, y - 0.05f, low ? -0.95f : -2.95f), 90); var s1 = new Sculpt(Kind.Plain, seed + 7); foreach (int s in new[] { -1, 1 }) s1.Box(Sculpt.At(s * 0.16f, -0.12f, 0), new Vector3(0.025f, 0.26f, 0.025f), "#4B4B4B"); Token(s1, shop.id); s1.Put("Знак", swing); swings.Add(swing);
             }
             wood.Put("Дом", g); wall.Put("Стены", g); dark.Put("Тень", g); if (!cloth.Empty) cloth.Put("Навес", g);
             Wares(shop.id, g, w, h);
-            var lamp = Shapes.Group("Фонарь", g, new Vector3(0, 2.4f, -1.3f)).gameObject.AddComponent<Light>(); lamp.type = LightType.Point; lamp.range = 9; lamp.color = Shapes.Hex("#FFB45E"); lamp.intensity = 0; lamps.Add(lamp);
+            if (!lit.Empty) nights.Add(lit.Put("Свет в окнах", g));
             float peak = b.Peak; Register(shop, Place.Add(g, shop.name, new Vector3(0, peak / 2, deep / 2 - 0.6f), new Vector3(w + 0.6f, peak, deep + 2.8f)), peak / 2 + 0.5f);
             var middle = Quaternion.Euler(0, turn, 0) * new Vector3(0, 0, deep / 2 - 0.9f) + at; if (Mathf.Abs(turn) > 45) paths.ShutRound(middle, 5.2f); else paths.ShutBox(middle, w / 2, deep / 2 + 1.3f);
         }
@@ -178,16 +180,16 @@ namespace Westward
         /// <summary>A roof of round clay tiles, wave after wave: this is what the mason sells, and what our house may look like one day.</summary>
         static void Tiled(Transform g, Plot b)
         {
-            var clay = new Sculpt(Kind.Plain, 61); var edge = new Sculpt(Kind.Marble, 62); float over = -0.55f, long1 = b.Deep + 0.85f, half = b.W / 2 + 0.45f, high = b.Rise + 0.12f, run = Mathf.Sqrt(half * half + high * high); const float wave = 0.3f; int rows = Mathf.RoundToInt(run / 0.42f), cols = Mathf.RoundToInt(long1 / wave) * 6;
+            var clay = new Sculpt(Kind.Clay, 61); var edge = new Sculpt(Kind.Marble, 62); float over = -0.55f, long1 = b.Deep + 0.85f, half = b.W / 2 + 0.45f, high = b.Rise + 0.12f, run = Mathf.Sqrt(half * half + high * high); const float wave = 0.3f; int rows = Mathf.RoundToInt(run / 0.42f), cols = Mathf.RoundToInt(long1 / wave) * 6;
             var up = new Vector3(high, half, 0) / run;
             foreach (int s in new[] { -1, 1 })
                 for (int r = 0; r < rows; r++)
                 {
                     int row = r; // every row lies over the one below
-                    clay.Net(Matrix4x4.identity, "#B85C3A", 2, cols, false, (i, k) => { float u = (row + i * 0.56f) / rows, a = k / 6f * Mathf.PI * 2, lift = 0.075f * Mathf.Cos(a) + (2 - i) * 0.035f + 0.07f; return new Vector3(s * (half * (1 - u) + up.x * lift), b.H - 0.12f + high * u + up.y * lift, s < 0 ? over + k / 6f * wave : over + long1 - k / 6f * wave); },
-                        (q, c) => { int tile = Mathf.FloorToInt((q.z - over) / wave + 0.5f); float n = Mathf.PerlinNoise(tile * 3.7f + 11, row * 5.3f + s * 9 + 40), deep = Mathf.Cos((q.z - over) / wave * Mathf.PI * 2) * 0.5f + 0.5f; c = Color.Lerp(c, Shapes.Hex(n > 0.62f ? "#D98A5A" : n < 0.36f ? "#8E3E28" : "#C26A44").linear, 0.7f); c = Sculpt.Tone(c, Mathf.Lerp(0.5f, 1.12f, deep)); c.a = 0; return c; });
+                    clay.Net(Matrix4x4.identity, "#B85C3A", 2, cols, false, (i, k) => { float u = (row + i * 0.56f) / rows, a = k / 6f * Mathf.PI * 2, t1 = Mathf.Floor(k / 6f + 0.5f), odd = Mathf.PerlinNoise(t1 * 7.3f + 3, row * 9.1f + s * 5 + 30) - 0.5f, lift = 0.075f * Mathf.Cos(a) + (2 - i) * (0.035f + odd * 0.05f) + 0.07f - 0.05f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(k / (float)cols)) * u; u += odd * (i == 0 ? 0.045f : 0.012f) * (row > 0 ? 1 : 0.3f); return new Vector3(s * (half * (1 - u) + up.x * lift), b.H - 0.12f + high * u + up.y * lift, s < 0 ? over + k / 6f * wave : over + long1 - k / 6f * wave); },
+                        (q, c) => { int tile = Mathf.FloorToInt((q.z - over) / wave + 0.5f); float n = Mathf.PerlinNoise(tile * 3.7f + 11, row * 5.3f + s * 9 + 40), deep = Mathf.Cos((q.z - over) / wave * Mathf.PI * 2) * 0.5f + 0.5f; c = Color.Lerp(c, Shapes.Hex(n > 0.66f ? "#B06E4C" : n > 0.56f ? "#A65C40" : n < 0.3f ? "#643629" : n < 0.4f ? "#80402D" : "#964C35").linear, 0.85f); float soot = Mathf.PerlinNoise(q.z * 0.55f + s * 20 + 50, row * 0.33f + 9), moss = Mathf.PerlinNoise(q.z * 0.8f + s * 11 + 80, row * 0.5f + 70); c = Sculpt.Tone(c, Mathf.Lerp(0.62f, 1.1f, Mathf.InverseLerp(0.25f, 0.65f, soot))); c = Color.Lerp(c, Shapes.Hex("#6E6E42").linear, Mathf.Clamp01(moss * 3.2f - 1.9f) * 0.65f); c = Sculpt.Tone(c, Mathf.Lerp(0.5f, 1.12f, deep)); c.a = 0; return c; });
                 }
-            for (float z = over; z < over + long1 - 0.1f; z += 0.42f) clay.Round(Sculpt.At(0, b.H + high + 0.02f, z, 90), clay.Pick("#B85C3A", "#C26A44", "#A24D31"), 10, 0.9f, false, null, 0, 360, new Vector2(0.15f, 0), new Vector2(0.19f, 0.46f), new Vector2(0, 0.46f));
+            for (float z = over; z < over + long1 - 0.1f; z += 0.42f) clay.Round(Sculpt.At(0, b.H + high + 0.02f, z, 90), clay.Pick("#A3553A", "#B4694A", "#85402C", "#8E4A34"), 10, 0.9f, false, null, 0, 360, new Vector2(0.15f, 0), new Vector2(0.19f, 0.46f), new Vector2(0, 0.46f));
             clay.Put("Черепица", g);
             // White stone at the corners, under the roof and around the door.
             foreach (int s in new[] { -1, 1 })
@@ -208,7 +210,7 @@ namespace Westward
             for (float y = 4; y < 7; y += 0.3f) foreach (float z in new[] { 0f, 9 }) wood.Box(Sculpt.At(0, y, z, z > 0 ? -5 : 5), new Vector3(6 * (1 - (y - 4) / 3.1f), 0.33f, 0.07f), wood.Pick(white), 0.003f, -1, Vector3.right);
             foreach (int s in new[] { -1, 1 })
             {
-                for (int r = 0; r < 13; r++) { float k = (r + 0.35f) / 13; for (float z = -0.45f - wood.R(0, 0.2f), one; z < 9.3f; z += one) { one = wood.R(0.28f, 0.46f); wood.Box(Sculpt.At(s * 3.4f * (1 - k), 3.75f + 3.45f * k + 0.05f, z + one / 2, wood.R(-2, 2), 0, -s * 40 + wood.R(-2, 2)), new Vector3(0.62f, 0.045f, one - 0.015f), wood.R(0, 1) < 0.05f ? "#6B6650" : wood.Pick(roof), 0.012f, 0, Vector3.right); } }
+                for (int r = 0; r < 13; r++) { float k = (r + 0.35f) / 13; for (float z = -0.45f - wood.R(0, 0.2f), one; z < 9.3f; z += one) { one = wood.R(0.28f, 0.46f); wood.Box(Sculpt.At(s * 3.4f * (1 - k), 3.75f + 3.45f * k + 0.05f, z + one / 2, wood.R(-2.5f, 2.5f), wood.R(-3, 3), -s * 40 + wood.R(-2, 3)), new Vector3(0.62f, 0.045f, one - 0.015f), Weather(wood, roof, z, k, s, 7), 0.016f, 0, Vector3.right); } }
                 foreach (float z in new[] { -0.55f, 9.4f }) wood.Box(Sculpt.At(s * 1.72f, 5.4f, z, 0, 0, -s * 45), new Vector3(4.95f, 0.24f, 0.09f), trim, 0, -1, Vector3.right); wood.Box(Sculpt.At(s * 3.02f, 2, -0.03f), new Vector3(0.2f, 4, 0.2f), trim); wood.Box(Sculpt.At(s * 0.13f, 7.25f, 4.4f, 0, 0, -s * 42), new Vector3(0.34f, 0.05f, 9.8f), "#55493E", 0, -1, Vector3.forward);
                 // Tall windows with pointed tops and coloured glass.
                 foreach (float z in new[] { 2f, 4.5f, 7 }) Lancet(Sculpt.At(s * 3.05f, 2.1f, z, 0, s > 0 ? -90 : 90)); Lancet(Sculpt.At(s * 2.05f, 2, -0.06f));
@@ -228,11 +230,15 @@ namespace Westward
                 var side = Matrix4x4.Translate(new Vector3(0, 0, tz)) * Matrix4x4.Rotate(Quaternion.Euler(0, q * 90, 0)); wood.Box(side * Sculpt.At(0, floor1 + 0.62f, -1.02f), new Vector3(1.9f, 0.08f, 0.1f), trim); for (int i = -3; i <= 3; i++) wood.Box(side * Sculpt.At(i * 0.25f, floor1 + 0.36f, -1.02f), new Vector3(0.07f, 0.5f, 0.07f), trim);
                 foreach (int s in new[] { -1, 1 }) wood.Box(side * Sculpt.At(s * 0.6f, top1 - 0.32f, -1.02f, 0, 0, s * 42), new Vector3(0.12f, 0.95f, 0.1f), trim); wood.Box(side * Sculpt.At(0, top1 - 0.06f, -1.02f), new Vector3(2.3f, 0.2f, 0.18f), trim);
                 // The spire is covered with small shakes too.
-                for (int r = 0; r < 15; r++) { float k = (r + 0.3f) / 15, wide = 2.9f * (1 - k); int n = Mathf.Max(1, Mathf.RoundToInt(wide / 0.34f)); for (int i = 0; i < n; i++) wood.Box(side * Sculpt.At((i + 0.5f) / n * wide - wide / 2, top1 + 0.1f + 4.4f * k, -1.45f * (1 - k) + wood.R(-0.01f, 0.01f), 19), new Vector3(wide / n - 0.015f, 0.46f, 0.045f), wood.Pick("#55656A", "#4B5A60", "#647478", "#5C6C6E"), 0.01f, 0, Vector3.up); }
+                for (int r = 0; r < 15; r++) { float k = (r + 0.3f) / 15, wide = 2.9f * (1 - k); int n = Mathf.Max(1, Mathf.RoundToInt(wide / 0.34f)); for (int i = 0; i < n; i++) wood.Box(side * Sculpt.At((i + 0.5f) / n * wide - wide / 2, top1 + 0.1f + 4.4f * k, -1.45f * (1 - k) + wood.R(-0.015f, 0.015f), 19, 0, wood.R(-3, 3)), new Vector3(wide / n - 0.015f, 0.46f, 0.045f), Weather(wood, new[] { "#55656A", "#4B5A60", "#647478", "#5C6C6E" }, i * 0.5f + q * 9, k, 1, 3), 0.014f, 0, Vector3.up); }
             }
             wood.Box(Sculpt.At(0, top1 + 0.06f, tz), new Vector3(2.95f, 0.14f, 2.95f), trim); wood.Box(Sculpt.At(0, top1 + 5, tz), new Vector3(0.1f, 1.3f, 0.1f), trim); wood.Box(Sculpt.At(0, top1 + 5.25f, tz), new Vector3(0.66f, 0.1f, 0.1f), trim);
-            wood.Post(Sculpt.At(0, top1 - 0.35f, tz, 0, 0, 90), 0.07f, 2, "#6E5139"); bell = Shapes.Group("Колокол", g, new Vector3(0, top1 - 0.38f, tz)); var brass = new Sculpt(Kind.Metal, 205);
-            brass.Round(Sculpt.At(0, -1.02f, 0), "#B98A3E", 20, new Vector2(0.44f, 0), new Vector2(0.47f, 0.05f), new Vector2(0.38f, 0.18f), new Vector2(0.3f, 0.45f), new Vector2(0.26f, 0.68f), new Vector2(0.15f, 0.8f), new Vector2(0, 0.83f)); brass.Box(Sculpt.At(0, -0.1f, 0), new Vector3(0.1f, 0.24f, 0.1f), "#8A6A30"); brass.Round(Sculpt.At(0, -1.12f, 0), "#5A4A36", 8, new Vector2(0, 0), new Vector2(0.07f, 0.05f), new Vector2(0.07f, 0.1f), new Vector2(0.02f, 0.16f), new Vector2(0.02f, 0.9f)); brass.Put("Колокол", bell);
+            wood.Post(Sculpt.At(0, top1 - 0.35f, tz, 0, 0, 90), 0.07f, 2, "#6E5139"); bell = Shapes.Group("Колокол", g, new Vector3(0, top1 - 0.3f, tz)); var brass = new Sculpt(Kind.Metal, 205);
+            // A big polished bell on a wooden yoke: a wide lip, three raised belts, a crown with loops. The clapper swings late.
+            Vector2[] shape = { new Vector2(0.56f, 0.02f), new Vector2(0.66f, 0), new Vector2(0.675f, 0.05f), new Vector2(0.6f, 0.15f), new Vector2(0.52f, 0.28f), new Vector2(0.455f, 0.46f), new Vector2(0.42f, 0.66f), new Vector2(0.395f, 0.84f), new Vector2(0.34f, 0.96f), new Vector2(0.22f, 1.03f), new Vector2(0.1f, 1.05f), new Vector2(0, 1.05f) };
+            brass.Round(Sculpt.At(0, -1.3f, 0), "#F2BC52", 32, shape); brass.Round(Sculpt.At(0, -1.3f, 0), "#7A5A26", 24, new Vector2(0, 0.95f), new Vector2(0.3f, 0.9f), new Vector2(0.38f, 0.6f), new Vector2(0.48f, 0.25f), new Vector2(0.58f, 0.03f)); foreach (var (y, r, t1) in new[] { (0.1f, 0.635f, 0.018f), (0.33f, 0.5f, 0.014f), (0.37f, 0.488f, 0.011f), (0.8f, 0.402f, 0.014f), (0.84f, 0.397f, 0.011f) }) brass.Net(Sculpt.At(0, -1.3f + y, 0), "#FFD982", 32, 6, true, (i, k) => { float a = i / 32f * 2 * Mathf.PI, q = -k / 6f * 2 * Mathf.PI, w = r + t1 * Mathf.Cos(q); return new Vector3(Mathf.Sin(a) * w, t1 * Mathf.Sin(q), Mathf.Cos(a) * w); });
+            for (int i = 0; i < 4; i++) brass.Box(Sculpt.At(0, -0.2f, 0, 0, i * 45) * Sculpt.At(0.07f, 0, 0), new Vector3(0.04f, 0.18f, 0.04f), "#D9A040", 0, 0.01f); brass.Put("Колокол", bell); var yoke = new Sculpt(Kind.Wood, 209); yoke.Box(Sculpt.At(0, -0.07f, 0), new Vector3(1.05f, 0.17f, 0.17f), "#5B4634", 0, 0.03f); foreach (int s in new[] { -1, 1 }) yoke.Box(Sculpt.At(s * 0.36f, 0.05f, 0), new Vector3(0.24f, 0.12f, 0.13f), "#66503C", 0, 0.03f); yoke.Put("Ярмо", bell);
+            clapper = Shapes.Group("Язык", bell, new Vector3(0, -0.4f, 0)); var tongue = new Sculpt(Kind.Metal, 210); tongue.Round(Sculpt.At(0, -1.06f, 0), "#3A332C", 10, new Vector2(0, 0), new Vector2(0.06f, 0.03f), new Vector2(0.095f, 0.12f), new Vector2(0.07f, 0.21f), new Vector2(0.025f, 0.28f), new Vector2(0.02f, 1.06f)); tongue.Put("Язык", clapper);
             // The door under a small roof, three steps and lamps.
             foreach (int s in new[] { -1, 1 }) { for (int i = 0; i < 3; i++) wood.Box(Sculpt.At(s * (0.11f + i * 0.2f), 1.5f, tz - 1.16f), new Vector3(0.19f, 2.3f - i * 0.06f, 0.06f), wood.Pick("#7A3B2A", "#84432F", "#713425"), 0.004f, -1, Vector3.up); wood.Box(Sculpt.At(s * 0.68f, 1.5f, tz - 1.17f), new Vector3(0.14f, 2.45f, 0.14f), trim); wood.Box(Sculpt.At(s * 0.5f, 3.02f, tz - 1.55f, 0, 0, -s * 32), new Vector3(1.25f, 0.06f, 0.95f), "#55656A"); wood.Box(Sculpt.At(s * 0.8f, 2.65f, tz - 1.45f, 45), new Vector3(0.08f, 0.9f, 0.08f), trim); dark.Box(Sculpt.At(s * 0.06f, 1.5f, tz - 1.21f), new Vector3(0.03f, 0.2f, 0.04f), "#D9B45C"); }
             for (int i = 0; i < 3; i++) wood.Box(Sculpt.At(0, 0.22f - i * 0.16f, tz - 1.4f - i * 0.34f), new Vector3(2 + i * 0.2f, 0.16f, 0.42f), wood.Pick("#9A7A55", "#8B6A48"), 0.005f, -1, Vector3.right); wood.Round(Sculpt.At(0, 5.6f, tz - 1.13f, -90), trim, 20, new Vector2(0.52f, 0), new Vector2(0.52f, 0.06f), new Vector2(0.4f, 0.06f)); for (int i = 0; i < 6; i++) dark.Box(Sculpt.At(Mathf.Sin(i * 1.047f) * 0.2f, 5.6f + Mathf.Cos(i * 1.047f) * 0.2f, tz - 1.17f, 0, 0, -i * 60), new Vector3(0.22f, 0.36f, 0.03f), i % 2 == 0 ? "#3F6B73" : "#C7893A", 0, 0);
@@ -261,6 +267,13 @@ namespace Westward
         }
 
         /// <summary>A big carved thing instead of a word: a revolver, a boot, a mortar with a pestle. It hangs from the zero point.</summary>
+        /// <summary>The colour of one shake: years of sun and rain go in patches over the roof, moss sits low, here and there is a new pale board.</summary>
+        static string Weather(Sculpt s, string[] tones, float z, float up, int side, int seed)
+        {
+            float old = Mathf.PerlinNoise(z * 0.42f + seed * 3.1f + side * 17 + 40, up * 2.6f + seed), moss = Mathf.PerlinNoise(z * 0.9f + seed * 5.3f + side * 29 + 90, up * 4 + 11) - up * 0.16f;
+            var c = Shapes.Hex(s.R(0, 1) < 0.025f ? "#A08A66" : s.R(0, 1) < 0.05f ? "#4A3E32" : s.Pick(tones)); c = Sculpt.Tone(c, Mathf.Lerp(0.72f, 1.08f, Mathf.InverseLerp(0.25f, 0.72f, old)) * s.R(0.92f, 1.07f)); c = Color.Lerp(c, Shapes.Hex("#66693F"), Mathf.Clamp01(moss * 4 - 2.15f) * s.R(0.35f, 0.8f)); return "#" + ColorUtility.ToHtmlStringRGB(c);
+        }
+
         static void Token(Sculpt s, string id)
         {
             switch (id)
@@ -271,6 +284,10 @@ namespace Westward
                 case "tanner":
                     s.Round(Sculpt.At(0.06f, -1.02f, 0), "#9C5A2E", 14, 0.72f, false, null, 0, 360, new Vector2(0.17f, 0), new Vector2(0.15f, 0.14f), new Vector2(0.14f, 0.28f), new Vector2(0.19f, 0.55f), new Vector2(0.21f, 0.8f), new Vector2(0.22f, 0.82f), new Vector2(0.17f, 0.82f)); s.Round(Sculpt.At(0.12f, -0.98f, 0, 0, 0, 90), "#8A4A26", 12, 0.85f, false, null, 0, 360, new Vector2(0, -0.06f), new Vector2(0.13f, 0.02f), new Vector2(0.14f, 0.2f), new Vector2(0.115f, 0.38f), new Vector2(0.06f, 0.52f), new Vector2(0, 0.55f));
                     s.Box(Sculpt.At(-0.14f, -1.12f, 0), new Vector3(0.56f, 0.04f, 0.2f), "#2E1C17", 0, 0.01f); s.Box(Sculpt.At(0.12f, -1.15f, 0), new Vector3(0.16f, 0.1f, 0.19f), "#2E1C17", 0, 0.01f); s.Round(Sculpt.At(0.06f, -0.34f, 0), "#D9B45C", 14, 0.72f, false, null, 0, 360, new Vector2(0.225f, 0), new Vector2(0.235f, 0.06f), new Vector2(0.225f, 0.12f)); break;
+                case "books":
+                    // An open book and a white quill.
+                    foreach (int q in new[] { -1, 1 }) { var leaf1 = Sculpt.At(q * 0.19f, -0.52f, 0, 0, 0, q * 14); s.Box(leaf1, new Vector3(0.4f, 0.52f, 0.05f), "#7E2F28", 0, 0.01f); foreach (int z in new[] { -1, 1 }) { s.Box(leaf1 * Sculpt.At(0, 0.012f, z * 0.03f), new Vector3(0.35f, 0.47f, 0.03f), "#EFE4C6", 0, 0.01f); for (int i = 0; i < 6; i++) s.Box(leaf1 * Sculpt.At(0, 0.17f - i * 0.065f, z * 0.0465f), new Vector3(i == 5 ? 0.14f : 0.26f, 0.014f, 0.002f), "#5A4A3A", 0, 0); } }
+                    s.Round(Sculpt.At(0.06f, -1.12f, 0, 0, 0, -24), "#D9CFB8", 6, new Vector2(0.004f, 0), new Vector2(0.012f, 0.1f), new Vector2(0.008f, 1.02f), new Vector2(0, 1.04f)); s.Net(Sculpt.At(0.06f, -1.12f, 0, 0, 0, -24), "#F6F1E4", 12, 8, true, (r, k) => { float u = r / 12f, a = k / 8f * 2 * Mathf.PI, w = 0.1f * Mathf.Pow(Mathf.Sin(Mathf.PI * Mathf.Pow(u, 0.7f)), 0.7f); return new Vector3(Mathf.Sin(a) * w * (Mathf.Sin(a) > 0 ? 1.15f : 0.7f) + 0.05f * u * u, 0.24f + u * 0.84f, Mathf.Cos(a) * 0.014f); }); break;
                 default:
                     s.Round(Sculpt.At(0, -1.08f, 0), "#D0A23F", 18, new Vector2(0.24f, 0), new Vector2(0.25f, 0.06f), new Vector2(0.11f, 0.12f), new Vector2(0.1f, 0.18f), new Vector2(0.24f, 0.3f), new Vector2(0.31f, 0.55f), new Vector2(0.35f, 0.62f), new Vector2(0.35f, 0.68f), new Vector2(0.28f, 0.66f), new Vector2(0.2f, 0.45f)); s.Round(Sculpt.At(0.02f, -0.66f, 0, 0, 0, -32), "#E8C268", 10, new Vector2(0.08f, 0), new Vector2(0.09f, 0.08f), new Vector2(0.045f, 0.2f), new Vector2(0.045f, 0.52f), new Vector2(0.08f, 0.6f), new Vector2(0, 0.68f)); foreach (int q in new[] { -1, 1 }) s.Box(Sculpt.At(q * 0.24f, -0.33f, 0, 0, 0, q * 22), new Vector3(0.02f, 0.3f, 0.02f), "#4B4B4B"); break;
             }
@@ -296,7 +313,7 @@ namespace Westward
                 for (int r = 0; r < 3; r++) { soil.Net(m * Sculpt.At(0, 0, (r - 1) * 1.05f), "#5A3A26", 20, 6, false, (i, k) => { float q = k / 6f * Mathf.PI, u = (i / 20f - 0.5f) * 4; return new Vector3(u, Mathf.Sin(q) * (0.17f + 0.04f * Mathf.Sin(u * 7 + r)) - 0.04f, -Mathf.Cos(q) * 0.36f); }); for (int i = 0; i < (corn ? 9 : 7); i++) { var at = new Vector3((i + 0.5f) / (corn ? 9 : 7) * 3.7f - 1.85f, 0.12f, (r - 1) * 1.05f); if (corn) for (int k = 0; k < 7; k++) { float a = k * 2.4f, y = 0.1f + k * 0.17f; leaf.Leaf(m.MultiplyPoint3x4(at + Vector3.up * y), m.MultiplyPoint3x4(at + new Vector3(Mathf.Cos(a) * 0.34f, y + 0.24f, Mathf.Sin(a) * 0.34f)), 0.07f, 0.02f, Vector3.up, "#4F6B2E", "#8FA64C", 0.1f, 0.4f); } else for (int k = 0; k < 11; k++) { float a = k * 2.4f, far = 0.1f + k * 0.014f; leaf.Leaf(m.MultiplyPoint3x4(at), m.MultiplyPoint3x4(at + new Vector3(Mathf.Cos(a) * far, 0.24f - k * 0.014f, Mathf.Sin(a) * far)), 0.17f, 0.03f, Vector3.up, "#5E7F4A", "#A9BE78", 0, 0.05f); } } }
             }
             // Old rail fences at the back.
-            foreach (var (a, b) in new[] { (new Vector3(-28.5f, 0, 21.4f), new Vector3(-20.6f, 0, 21.8f)), (new Vector3(5.4f, 0, 23), new Vector3(16.8f, 0, 21.6f)), (new Vector3(18.6f, 0, 21.4f), new Vector3(28.5f, 0, 21.8f)), (new Vector3(28.5f, 0, 21.8f), new Vector3(30, 0, 9.5f)), (new Vector3(-28.5f, 0, 21.4f), new Vector3(-30, 0, 7.5f)) })
+            foreach (var (a, b) in new[] { (new Vector3(-28.5f, 0, 21.4f), new Vector3(-20.6f, 0, 21.8f)), (new Vector3(5.4f, 0, 23), new Vector3(16.8f, 0, 21.6f)), (new Vector3(18.6f, 0, 21.4f), new Vector3(28.5f, 0, 21.8f)), (new Vector3(28.5f, 0, 21.8f), new Vector3(30, 0, 9.5f)), (new Vector3(-28.5f, 0, 21.4f), new Vector3(-38.5f, 0, 20.4f)) })
             {
                 int n = Mathf.RoundToInt((b - a).magnitude / 2); for (int i = 0; i <= n; i++) { var p = Vector3.Lerp(a, b, (float)i / n); p.y = High(p.x, p.z); wood.Post(Matrix4x4.TRS(p + Vector3.up * 0.5f, Quaternion.Euler(wood.R(-4, 4), 0, wood.R(-4, 4)), Vector3.one), 0.07f, 1.15f, wood.Pick(old)); if (i == n) break; var q = Vector3.Lerp(a, b, (i + 1f) / n); q.y = High(q.x, q.z); foreach (float y in new[] { 0.45f, 0.85f }) wood.Box(Matrix4x4.TRS((p + q) / 2 + Vector3.up * (y + wood.R(-0.04f, 0.04f)), Quaternion.LookRotation(q - p) * Quaternion.Euler(wood.R(-2, 2), 0, 0), Vector3.one), new Vector3(0.05f, 0.12f, (q - p).magnitude + 0.25f), wood.Pick(old), 0.01f, -1, Vector3.forward); }
             }

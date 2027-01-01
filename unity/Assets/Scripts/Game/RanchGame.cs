@@ -125,7 +125,9 @@ namespace Westward
 
         void LateUpdate() => Hud.PlaceLabels(cam, hot ? hot : open, Eye.Follow);
 
-        void SetSun(float hour) { sunHour = hour; SetLight((hour - 8) / 12, 0); }
+        void SetSun(float hour) { sunHour = hour; SetLight((hour - 8) / 12, Dusk(hour)); }
+        /// <summary>After half past five it gets dark little by little: the lamps of the town are lit, but one still sees well.</summary>
+        static float Dusk(float hour) => 0.27f * Mathf.SmoothStep(0, 1, (hour - 17.5f) / 2.5f);
 
         /// <summary>day goes from the morning 0 to the sunset 1, dark from the sunset 0 to the middle of the night 1.</summary>
         void SetLight(float day, float dark)
@@ -369,14 +371,14 @@ namespace Westward
         IEnumerator NightFalls()
         {
             night = true; Close(); if (fitting) Fit("open"); if (Eye.Follow) Eye.ResetView();
-            bool quick = false; float from = (sunHour - 8) / 12;
+            bool quick = false; float from = (sunHour - 8) / 12, dusk = Dusk(sunHour);
             IEnumerator Over(float seconds, System.Action<float> show)
             {
                 for (float t = 0; t < seconds; t += Time.deltaTime * (quick ? 6 : 1)) { show(Mathf.SmoothStep(0, 1, t / seconds)); yield return null; if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) quick = true; }
                 show(1);
             }
-            yield return Over(1.3f * (1.2f - from), k => SetLight(Mathf.Lerp(from, 1, k), 0));
-            yield return Over(1.5f, k => SetLight(1, k));
+            yield return Over(1.3f * (1.2f - from), k => SetLight(Mathf.Lerp(from, 1, k), dusk));
+            yield return Over(1.5f, k => SetLight(1, Mathf.Lerp(dusk, 1, k)));
             Hud.Dusk(true); yield return Over(0.35f, k => { });
             int number = ranch.Day;
             foreach (var w in walkers) { w.GoHomeNow(); w.gameObject.SetActive(false); }

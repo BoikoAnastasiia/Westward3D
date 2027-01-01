@@ -10,7 +10,9 @@ namespace Westward
     /// </summary>
     public class Coarse : MonoBehaviour
     {
-        readonly List<Renderer> near = new List<Renderer>(), far = new List<Renderer>(); Transform eye; float away; bool coarse;
+        readonly List<Renderer> near = new List<Renderer>(), far = new List<Renderer>(); Transform eye; float away, close; bool coarse, seen; Renderer fluffy;
+        /// <summary>This one is drawn only right before the eye. Once it is drawn far away at the very start: then the video card has it ready and the picture does not stop later.</summary>
+        public void Close(Renderer r, float metres) { fluffy = r; close = metres; }
         /// <summary>For the checks: always the fine shape.</summary>
         public static bool Off;
 
@@ -60,7 +62,8 @@ namespace Westward
         void Update()
         {
             if (!eye) { if (!Camera.main) return; eye = Camera.main.transform; }
-            float d = (eye.position - transform.position).sqrMagnitude; bool want = !Off && d > away * away * (coarse ? 0.9f : 1); if (want == coarse) return;
+            float d = (eye.position - transform.position).sqrMagnitude; if (fluffy) { seen |= fluffy.isVisible; bool on = !seen || d < close * close * (fluffy.enabled ? 1.1f : 1); if (on != fluffy.enabled) fluffy.enabled = on; }
+            bool want = !Off && d > away * away * (coarse ? 0.9f : 1); if (want == coarse) return;
             coarse = want; foreach (var r in near) if (r) r.enabled = !coarse; foreach (var r in far) if (r) r.enabled = coarse;
         }
     }

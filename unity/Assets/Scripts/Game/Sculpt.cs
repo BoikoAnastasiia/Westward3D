@@ -18,6 +18,8 @@ namespace Westward
         readonly System.Random rnd;
         /// <summary>Where the next brick box lies in its wall, so the pattern goes on from box to box.</summary>
         public Vector3 Origin;
+        /// <summary>Gives every point of a turned thing its own colour: spots, stripes, a pale side.</summary>
+        public Func<Vector3, Color, Color> Shade;
         public bool Empty => ToMesh("").vertexCount == 0;
 
         public Sculpt(Kind kind, int seed = 1) { this.kind = kind; rnd = new System.Random(seed); }
@@ -113,6 +115,7 @@ namespace Westward
                 var q = new Vector3(Mathf.Sin(a) * profile[ring].x, profile[ring].y, Mathf.Cos(a) * profile[ring].x * flat);
                 return warp != null ? warp(q) : q;
             }
+            Color C(int ring, int i) => Shade != null ? Shade(P(ring, i), col) : col;
             float up = 0;
             for (int r = 0; r < profile.Length - 1; r++)
             {
@@ -127,8 +130,8 @@ namespace Westward
                 for (int i = 0; i < sides; i++)
                 {
                     Vector3 a = m.MultiplyPoint3x4(P(r, i)), b = m.MultiplyPoint3x4(P(r + 1, i)), d = m.MultiplyPoint3x4(P(r + 1, i + 1)), e = m.MultiplyPoint3x4(P(r, i + 1));
-                    if (profile[r + 1].x > 0) Tri(a, d, b, Normal(r, i), Normal(r + 1, i + 1), Normal(r + 1, i), col, col, col, U(r, i), U(r + 1, i + 1), U(r + 1, i));
-                    if (profile[r].x > 0) Tri(a, e, d, Normal(r, i), Normal(r, i + 1), Normal(r + 1, i + 1), col, col, col, U(r, i), U(r, i + 1), U(r + 1, i + 1));
+                    if (profile[r + 1].x > 0) Tri(a, d, b, Normal(r, i), Normal(r + 1, i + 1), Normal(r + 1, i), C(r, i), C(r + 1, i + 1), C(r + 1, i), U(r, i), U(r + 1, i + 1), U(r + 1, i));
+                    if (profile[r].x > 0) Tri(a, e, d, Normal(r, i), Normal(r, i + 1), Normal(r + 1, i + 1), C(r, i), C(r, i + 1), C(r + 1, i + 1), U(r, i), U(r, i + 1), U(r + 1, i + 1));
                     if (profile[r].x <= 0 && profile[r + 1].x <= 0) break;
                 }
                 up += len;
@@ -243,6 +246,19 @@ namespace Westward
                     int a = first + r * (sides + 1) + i, b = a + sides + 1;
                     t.Add(a); t.Add(b + 1); t.Add(b); t.Add(a); t.Add(a + 1); t.Add(b + 1);
                 }
+            return this;
+        }
+
+        /// <summary>A lock of long hair along a path. The picture of the hair cuts it into single hairs at the tip, see Cut in Painted.shader.</summary>
+        public Sculpt Lock(Vector3[] path, Vector3[] outward, float width, string hex, int number, float thinner = 0.45f)
+        {
+            var col = Paint(hex); int last = path.Length - 1, first = v.Count;
+            for (int i = 0; i <= last; i++)
+            {
+                float s = i / (float)last; var along = One(path[Mathf.Min(i + 1, last)] - path[Mathf.Max(i - 1, 0)]); var side = One(Vector3.Cross(along, outward[i])); var normal = One(Vector3.Cross(side, along)); float half = width * 0.5f * (1 - thinner * s) * Mathf.Min(1, 0.5f + s * 4);
+                for (int k = -1; k <= 1; k++) { v.Add(path[i] + side * (k * half) + normal * (k == 0 ? half * 0.3f : 0)); n.Add(One(normal + side * (k * 0.3f))); c.Add(col); uv.Add(new Vector2(number * 0.037f + (k + 1) * 0.012f, 0.3f * s)); }
+            }
+            for (int i = 0; i < last; i++) for (int k = 0; k < 2; k++) { int a = first + i * 3 + k, b = a + 3; t.Add(a); t.Add(b + 1); t.Add(b); t.Add(a); t.Add(a + 1); t.Add(b + 1); }
             return this;
         }
 

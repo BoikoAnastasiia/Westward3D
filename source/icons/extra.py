@@ -83,4 +83,44 @@ def wreath():
     clump(H, plain('#5A3A18', '#A87830', 0.9, 18, 0.03, light=0)); return 0, 10, 0, False
 
 
-ALL = {f.__name__: f for f in (nugget, dust, candles, quilt, wreath)}
+def book():
+    """Толстая книга в потёртой коже: золотые узоры, уголки, лента-закладка."""
+    k0 = mark(); W, H, T = 1.5, 2.1, 0.5
+    lea = metal('#4E1712', '#8E3226', 0.5, 3, 0, 0.35, 0.02, lit='#C8684A', ao=0.4); m = Mat('cover'); n = m.noise(4, 6, 0.65); lea = m.done(m.ramp(n, (0.28, '#4A1610'), (0.72, '#96382A')), 0.5, bump=((m.noise(26, 4), 0.014), (n, 0.02)), light=0.45, lit='#D0785A', ao=0.4)
+    gold = metal('#8A5A18', '#F0C45C', 0.25, 5, 0, 0.5, 0.004, lit='#FFF0B8')
+    m = Mat('pages'); z = m.xyz()[1]; lines = m.math('SINE', m.mul(z, 190)); paper = m.done(m.mix(m.mul(m.step(lines, 0.1, 0.9), 0.35), '#E8D8AC', '#A88A58'), 0.9, bump=((lines, 0.01), (m.noise(6, 4), 0.02)), light=0, ao=0.3, sss=0.1)
+    for y in (-T / 2, T / 2): block((W, 0.07, H), lea, (0, y, 0), bevel=0.03)
+    a = np.linspace(-math.pi / 2, math.pi / 2, 24); R = T / 2 + 0.035; P = np.stack([np.stack([-W / 2 - 0.15 * np.cos(a) + 0.02, R * np.sin(a), np.full(24, h)], 1) for h in np.linspace(-H / 2, H / 2, 40)]); sheet(P, lea, thick=0.05)
+    for h in (-0.72, -0.34, 0.34, 0.72): tube([(-W / 2 - 0.16 * math.cos(q) + 0.01, R * math.sin(q), h) for q in a], 0.035, lea, 10, 24)
+    block((W - 0.1, T - 0.04, H - 0.12), paper, (-0.03, 0, 0), bevel=0.01)
+    y = -T / 2 - 0.045; q = np.linspace(0, tau, 80)
+    for w, h, r in ((W - 0.2, H - 0.2, 0.016), (W - 0.32, H - 0.32, 0.01)): tube([(-w / 2, y, -h / 2), (w / 2, y, -h / 2), (w / 2, y, h / 2), (-w / 2, y, h / 2), (-w / 2, y, -h / 2)], r, gold, 8, 4, smooth=False)
+    for s, r in ((0.36, 0.02), (0.28, 0.012)): tube(np.c_[s * np.cos(q), np.full(80, y), s * 1.25 * np.sin(q)], r, gold, 8, smooth=False)
+    for i in range(8): e = i * tau / 8; tube([(0.05 * math.cos(e), y, 0.06 * math.sin(e)), (0.16 * math.cos(e + 0.35), y - 0.005, 0.2 * math.sin(e + 0.35)), (0.24 * math.cos(e), y, 0.3 * math.sin(e))], [0.022, 0.03, 0.008], gold, 8, 16)
+    ball(gold, (0, y, 0), (0.06, 0.03, 0.06), 3)
+    for sx in (-1, 1):
+        for sz in (-1, 1): plate([(sx * W / 2, sz * H / 2), (sx * (W / 2 - 0.3), sz * H / 2), (sx * (W / 2 - 0.12), sz * (H / 2 - 0.12)), (sx * W / 2, sz * (H / 2 - 0.3))][::sx * sz], 0.05, gold, 0.012, y=y)
+    for h in (-0.53, 0, 0.53): tube([(-W / 2 - 0.185 * math.cos(q) + 0.01, (R + 0.02) * math.sin(q), h) for q in a], 0.012, gold, 8, 24)
+    rib = plain('#1E3A5A', '#4E7EA8', 0.6, 6, 0.01, light=0.2, sheen=0.3); x = np.array([[0.25, 0, -H / 2 + 0.05], [0.27, -0.05, -H / 2 - 0.16], [0.35, -0.12, -H / 2 - 0.34], [0.33, -0.1, -H / 2 - 0.5]]); c = spline(x, 30); sheet(np.stack([c + (d, 0, 0) for d in np.linspace(-0.07, 0.07, 6)], 1), rib, thick=0.012)
+    group(k0, place((0, 0, 0), (4, 0, 24))); return 8, 14
+
+
+def writing_set():
+    """Чернильница, белое перо и исписанный лист с сургучом."""
+    k0 = mark(); m = Mat('paper'); n = m.noise(3, 5); paper = m.done(m.ramp(n, (0.25, '#CDB27A'), (0.7, '#F2E4BE')), 0.9, bump=((m.noise(14, 4), 0.01),), light=0.1, ao=0.25, shade='#8A6A3A'); ink = plain('#1A1410', '#3A2A20', 0.8, light=0, ao=0)
+    u, v = np.meshgrid(np.linspace(-1, 1, 40), np.linspace(-1, 1, 50)); roll = np.clip(v - 0.72, 0, 1) ** 1.5 * 1.6 + np.clip(-v - 0.78, 0, 1) ** 1.5 * 1.4; sheet(np.stack([u * 0.98 + 0.03 * np.sin(v * 9), v * 1.05, 0.03 + roll + 0.02 * np.sin(u * 3 + v * 2)], -1), paper, thick=0.02)
+    r = random.Random(5)
+    for i in range(7):
+        y = 0.62 - i * 0.19; e = 0.75 if i % 3 != 2 else 0.1; x = np.linspace(-0.78, e, 70); tube(np.c_[x, y + 0.035 * np.sin(x * 46 + i) * (0.5 + 0.5 * np.sin(x * 11 + i * 2)) + 0.012 * np.sin(x * 23), np.full(70, 0.062)], 0.011, ink, 6, smooth=False)
+    wax = plain('#6E120E', '#C43A2A', 0.3, 5, 0.01, light=0.3, lit='#FF9A7A', ao=0.3); boulder(wax, (0.2, 0.2, 0.05), (0.62, -0.72, 0.08), 8, 3, 0.85, 0.97, 0.03); lathe([(0, 0.03), (0.1, 0.03), (0.12, 0.05), (0.14, 0.03)], wax, (0.62, -0.72, 0.1), 32)
+    group(k0, place((0, 0, 0), (0, 0, -14)))
+    k1 = mark(); gl = plain('#0E1A2A', '#2E4A66', 0.08, 2, 0.002, light=0.3, lit='#B8D4EA', ao=0.3, coat=0.6); brass = metal('#8A5A18', '#F0C45C', 0.25, 5, 0, 0.5, lit='#FFF0B8')
+    lathe([(0, 0), (0.44, 0), (0.5, 0.05), (0.52, 0.2), (0.46, 0.42), (0.28, 0.58), (0.2, 0.64), (0.2, 0.76), (0.25, 0.8), (0.25, 0.86), (0.17, 0.86), (0.15, 0.6), (0, 0.6)], gl, n=0, shape=lambda a, z, r: 1 + 0.045 * np.cos(a * 8) * (z < 0.5)); lathe([(0.2, 0.66), (0.235, 0.67), (0.235, 0.73), (0.2, 0.74)], brass); group(k1, place((-0.42, 0.22, 0.05), (0, 0, 0)))
+    k2 = mark(); white = plain('#C8BFA8', '#FFFBF0', 0.8, 5, 0.01, (1, 1, 1), light=0.2, ao=0.25, shade='#8A8296', sss=0.1); quill = plain('#B09A68', '#F0E2B8', 0.45, light=0.2); path = spline(np.array([(0, 0, 0), (0.06, 0, 0.7), (0.24, 0, 1.45), (0.62, 0, 2.25)]), 60); tube(path, [0.035, 0.034, 0.026, 0.008], quill, 10); L = []
+    for s in (-1, 1):
+        for i in range(70):
+            t = 0.3 + 0.69 * i / 69; b = path[int(t * 59)]; f = math.sin(math.pi * ((i + 3) / 74) ** 0.62) ** 0.75; gap = 0.45 if (i + (9 if s > 0 else 0)) % 23 == 0 else 1; ln = (0.36 if s > 0 else 0.25) * f * gap + 0.03; d = np.array((s * 0.8, 0, 0.62)); L.append(([b, b + d * ln * 0.5 + (0, -0.02, 0), b + d * ln + (0, 0.015 * s, 0.05)], [0.02, 0.02, 0.006]))
+    tubes(L, white, 6, 8); group(k2, place((-0.42, 0.22, 0.55), (0, 8, -12))); return 24, 16
+
+
+ALL = {f.__name__: f for f in (nugget, dust, candles, quilt, wreath, book, writing_set)}

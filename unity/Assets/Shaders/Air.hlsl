@@ -4,8 +4,21 @@
 half4 _SkyTop, _SkyLow, _SkyWarm;
 /// The lamp by the door, only at night: place and power.
 float4 _LampAt;
+/// The street lamps of the town: places, how many of them and how bright they burn.
+float4 _Lanterns[32]; float _LanternCount, _LanternPower;
 half3 Lamp(float3 world, half3 n)
 {
+    if (world.z > 300)
+    {
+        half sum = 0;
+        if (_LanternPower > 0.01)
+            for (int i = 0; i < (int)_LanternCount; i++)
+            {
+                float3 way = _Lanterns[i].xyz - world; float d2 = dot(way, way); if (d2 > 110) continue;
+                sum += _Lanterns[i].w * saturate(dot(n, way) * rsqrt(d2 + 1e-3) * 0.75 + 0.25) / (1 + d2 * 0.16) * saturate(1 - d2 / 110);
+            }
+        return half3(1, 0.56, 0.24) * sum * _LanternPower;
+    }
     float3 to = _LampAt.xyz - world; float far2 = dot(to, to);
     return half3(1, 0.52, 0.2) * _LampAt.w * saturate(dot(n, to) / sqrt(far2 + 1e-3) * 0.7 + 0.3) / (1 + far2 * 0.22) * saturate(1 - far2 / 400);
 }

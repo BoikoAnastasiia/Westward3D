@@ -114,7 +114,7 @@ namespace Westward
                 m.Net(Sculpt.At(x, 0.765f, 0), "#6F7478", 12, 6, true, (r, i) => { float a = (r / 12f - 0.5f) * Mathf.PI, q = i * Mathf.PI / 3; return new Vector3(0.006f * Mathf.Cos(q), Mathf.Cos(a) * 0.13f + 0.006f * Mathf.Sin(q), Mathf.Sin(a) * 0.135f); });
                 m.Put("Ведро", buckets.transform);
             }
-            var bag = new Sculpt(Kind.Cloth, 10);
+            var bag = new Sculpt(Kind.Burlap, 10);
             var form = new Form(4, (y, a) => 0.014f * Mathf.Sin(a * 0.07f + y * 14), new Ring(-0.3f, 0, 0), new Ring(-0.28f, 0.13f, 0.1f), new Ring(-0.12f, 0.2f, 0.16f), new Ring(0.06f, 0.18f, 0.14f), new Ring(0.2f, 0.08f, 0.07f), new Ring(0.25f, 0.045f, 0.04f), new Ring(0.32f, 0.08f, 0.07f), new Ring(0.33f, 0, 0));
             form.Whole(bag, "#B99A6B", 18); form.Patch(bag, "#7A5A3C", 0.235f, 0.262f, 0, 360, 0.008f);
             sack = bag.Put("Мешок", bones.Chest, new Vector3(0.09f, 0.13f, -0.27f)); sack.transform.localRotation = Quaternion.Euler(-16, 0, -14);

@@ -38,7 +38,10 @@ Shader "Westward/Painted"
         HLSLINCLUDE
         #pragma target 3.5
         #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_FACE _SURFACE_HAIR
-        #pragma shader_feature_local _ _PHOTO _ROCK _FUR _SPRIG
+        #pragma shader_feature_local _ _PHOTO _ROCK _FUR _SPRIG _TIPS
+        #if defined(_TIPS)
+            #define _FUR 1
+        #endif
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
@@ -251,10 +254,11 @@ Shader "Westward/Painted"
                             float ring = min(length((g - float2(0, 594.2)) * float2(1, 1.18)) - 9.6, length(g - float2(-3.4, 585.4)) - 3.9) + (mid - 0.5) * 2.2 + (fine - 0.5) * 1.2;
                             if (ring < 0.6)
                             {
-                                float2 cu = g / 3.1, cx = ddx(cu), cy = ddy(cu); half4 st = SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu); half sunk = smoothstep(0.5, -1.1, ring), on = saturate(1 - st.g) * smoothstep(0.15, 0.4, sunk * 1.1 - (0.6 - st.r) * 0.7);
+                                // Worn and sunk: the rows bend, some stones are gone, clay lies between and over them.
+                                float2 cu = (g + float2(sin(g.y * 0.83 + sin(g.x * 0.47) * 1.3), sin(g.x * 0.71 + sin(g.y * 0.53 + 2) * 1.4)) * 0.16) / 2.5, cx = ddx(cu), cy = ddy(cu); half gone = smoothstep(0.55, 0.63, Tex(g / 5.7 + 0.47).r * 0.6 + grain * 0.4), muddy = smoothstep(0.42, 0.62, Tex(g.yx / 7.9 + 0.21).r * 0.65 + fine * 0.35); half4 st = SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu); half sunk = smoothstep(0.5, -1.1, ring), on = saturate(1 - st.g) * smoothstep(0.15, 0.4, sunk * 1.1 - (0.6 - st.r) * 0.7 - gone * 0.9);
                                 half3 sn = Bump(i.world, half3(0, 1, 0), st.r - st.g * 0.3, SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu + cx).r - SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu + cx).g * 0.3, SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu + cy).r - SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu + cy).g * 0.3, 0.16); sn.y = max(sn.y, 0.45);
-                                half3 rock1 = lerp(S(150, 136, 120), S(182, 158, 130), big * 0.5 + st.r * 0.5) * (0.42 + st.r * 1.15); rock1 = lerp(rock1, S(150, 104, 76), smoothstep(0.55, 0.75, fine) * 0.4);
-                                paint = lerp(lerp(paint, paint * 0.72, sunk * st.g), rock1, on); rough = lerp(rough, 0.6, on); n = normalize(lerp(n, sn, on)); pool *= 1 - sunk;
+                                half3 rock1 = lerp(S(96, 88, 80), S(140, 124, 106), saturate((st.r - 0.3) * 2.2)) * (0.5 + st.r * 1.1) * (0.72 + grain * 0.6); rock1 = lerp(rock1, S(126, 84, 58) * (0.7 + grain * 0.5), 0.1 + muddy * 0.5);
+                                paint = lerp(lerp(paint, paint * 0.72, sunk * st.g), rock1, on); rough = lerp(rough, 0.82, on); n = normalize(lerp(n, sn, on * (1 - muddy * 0.45))); pool *= 1 - sunk;
                             }
                             n = normalize(lerp(n, half3(0.012 * sin(g.x * 9 + _Time.y * 1.7), 1, 0.012 * sin(g.y * 11 - _Time.y * 1.3)), pool));
                         }
@@ -280,12 +284,22 @@ Shader "Westward/Painted"
                     rough = clamp(arm.g, 0.5, 1); hollow = arm.r;
                 #elif defined(_FUR)
                     // land: the place on the resting body and the gloss, uv: the normal there, alpha: a leg, where the hair runs down.
+                    #if defined(_TIPS)
+                        // One of the thin layers over the skin, its number is hidden in uv.x. Every cell is one hair of its own length, thinner to the tip.
+                        float layer = floor((i.uv.x + 5) / 10); i.uv.x -= layer * 10; layer /= 8; float3 grid = i.land.xyz * 300, cell3 = floor(grid), inside = frac(grid) - 0.5; float seed = Hash(cell3.xy * 0.71 + cell3.z * 17.31), tuft = Tex(i.land.xy * 1.9 + i.land.z * 2.3).r;
+                        clip(0.12 + seed * 1.05 + (tuft - 0.5) * 0.8 - layer - dot(inside, inside) * layer * 0.9);
+                    #endif
                     half3 w = half3(abs(i.uv.x), abs(i.uv.y), 0); w.z = sqrt(saturate(1 - dot(w, w))); w = w * w * w; w /= w.x + w.y + w.z; float3 spot = i.land.xyz / _Tile.x; half gl = i.land.w;
                     float2 f1 = lerp(spot.zy, spot.yz, step(0.5, i.color.a)), f2 = spot.zx + 0.37, f3 = spot.yx + 0.71; float2 d1x = ddx(f1), d1y = ddy(f1), d2x = ddx(f2), d2y = ddy(f2), d3x = ddx(f3), d3y = ddy(f3);
                     #define HAIR(a, b) (Tex(f1 + d1##a * b).r * w.x + Tex(f2 + d2##a * b).r * w.y + Tex(f3 + d3##a * b).r * w.z)
                     half hair = HAIR(x, 0), hx = HAIR(x, 1), hy = HAIR(y, 1); half keep = 1 - smoothstep(0.1, 0.45, gl);
                     n = Bump(i.world, n, hair, hx, hy, _Relief * keep);
-                    paint = i.color.rgb * lerp(1, 0.25 + hair * 1.5, _Strength * keep); rough = lerp(_Rough, 0.1, gl);
+                    // Finer hairs between the long ones, and big soft patches: no coat is of one tone.
+                    half thin1 = Tex(f1 * 2.7).r * w.x + Tex(f2 * 2.7).r * w.y + Tex(f3 * 2.7).r * w.z, patch2 = Tex(f1 / 4.3 + 0.2).r * w.x + Tex(f2 / 4.3 + 0.6).r * w.y + Tex(f3 / 4.3).r * w.z; hair = hair * 0.62 + thin1 * 0.38;
+                    paint = i.color.rgb * lerp(1, 0.25 + hair * 1.5, _Strength * keep) * lerp(1, lerp(0.76, 1.2, smoothstep(0.36, 0.64, patch2)), keep); rough = lerp(_Rough, 0.1, gl);
+                    #if defined(_TIPS)
+                        paint *= lerp(0.62, 1.32, layer) * (0.82 + 0.36 * seed);
+                    #endif
                 #elif defined(_PHOTO)
                     float2 uv = i.uv / _Tile.xy; half3 arm = SAMPLE_TEXTURE2D(_Gloss, sampler_Gloss, uv).rgb; half3 photo = SAMPLE_TEXTURE2D(_Photo, sampler_Photo, uv).rgb;
                     half3 smooth1 = n; n = Turned(i.world, n, uv, Normals(uv, _Relief));

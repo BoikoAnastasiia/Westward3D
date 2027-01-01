@@ -11,3 +11,4 @@ unity/*.csproj
 unity/*.sln
 unity/*.slnx
 unity/.vscode/
+__pycache__/

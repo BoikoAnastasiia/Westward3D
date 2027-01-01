@@ -33,15 +33,61 @@ namespace Westward
             Vector3 Over(string name, float z, float a, float above) { const int n = 36; var far = Ring(name + z.ToString("0.00"), new Vector3(0, 1.11f, z), Vector3.forward, n, 0.04f); float k = a / (2 * Mathf.PI) * n; int i = Mathf.FloorToInt(k); float reach = Mathf.Lerp(far[((i % n) + n) % n], far[(((i + 1) % n) + n) % n], k - i) + above; return new Vector3(Mathf.Cos(a) * reach, 1.11f + Mathf.Sin(a) * reach, z); }
             if (saddle)
             {
-                cloth.Net(Matrix4x4.identity, new[] { "#9A3B32", "#4E6E8C", "#8C6A3A" }[look % 3], 8, 18, false, (r, k) => Over("back", -0.34f + r * 0.08f, Mathf.Lerp(-0.15f, Mathf.PI + 0.15f, k / 18f), 0.014f)); Belt(0.08f, 0.035f, "#4A2F1E");
-                tack.Net(Matrix4x4.identity, "#6B4023", 8, 14, false, (r, k) => { float a = Mathf.Lerp(0.45f, Mathf.PI - 0.45f, k / 14f), u = r / 8f; return Over("back", -0.26f + u * 0.48f, a, 0.03f + 0.09f * Mathf.Pow(Mathf.Abs(u - 0.45f) * 1.9f, 3) * Mathf.Sin(a)); }); tack.Post(Sculpt.At(0, 1.525f, 0.17f), 0.025f, 0.12f, "#4A2F1E"); foreach (int s in new[] { -1, 1 }) tack.Box(Sculpt.At(s * 0.33f, 0.98f, 0.02f), new Vector3(0.02f, 0.5f, 0.06f), "#4A2F1E");
+                // A woven blanket with stripes, over it the skirts, the seat with a high back and a horn, wide leathers and wooden stirrups.
+                string wool = new[] { "#8E3A30", "#3F5E78", "#7C6138" }[look % 3]; var pale = Shapes.Hex("#D9C79C").linear; var night = Shapes.Hex("#2E2622").linear;
+                cloth.Net(Matrix4x4.identity, wool, 34, 20, false, (r, k) => Over("back", -0.37f + r * 0.02f, Mathf.Lerp(-0.12f, Mathf.PI + 0.12f, k / 20f), 0.013f + 0.003f * Mathf.Sin(k * 1.9f + r * 0.4f)), (p, c) => { float q = Mathf.Abs(p.z + 0.03f); var t = q > 0.31f ? night : q > 0.27f ? pale : q > 0.25f ? c : q > 0.235f ? pale : q > 0.215f ? night : c; t.a = 0; return t; });
+                Belt(0.1f, 0.04f, "#4A2F1E");
+                tack.Net(Matrix4x4.identity, "#54331F", 16, 18, false, (r, k) => { float u = r / 16f * 2 - 1, low = 0.3f + 0.34f * Mathf.Pow(Mathf.Abs(u), 5); return Over("back", -0.03f + u * 0.29f, Mathf.Lerp(low, Mathf.PI - low, k / 18f), 0.024f); });
+                tack.Net(Matrix4x4.identity, "#74472A", 20, 18, false, (r, k) =>
+                {
+                    float u = Mathf.Clamp01((r - 1) / 18f), a = Mathf.Lerp(0.62f, Mathf.PI - 0.62f, k / 18f), high = Mathf.Pow(Mathf.Sin(a), 7); bool rim = r == 0 || r == 20 || k == 0 || k == 18;
+                    return Over("back", -0.25f + u * 0.45f, a, rim ? 0.02f : 0.042f + high * (0.13f * Mathf.Exp(-Mathf.Pow((u - 0.05f) / 0.1f, 2)) + 0.095f * Mathf.Exp(-Mathf.Pow((u - 0.93f) / 0.09f, 2)) + 0.012f));
+                });
+                float top = Over("back", 0.17f, Mathf.PI / 2, 0).y; tack.Round(Sculpt.At(0, top + 0.1f, 0.18f, 14), "#4A2F1E", 12, new Vector2(0.03f, 0), new Vector2(0.021f, 0.05f), new Vector2(0.022f, 0.075f), new Vector2(0.042f, 0.088f), new Vector2(0.042f, 0.1f), new Vector2(0, 0.108f));
+                var bow = new Sculpt(Kind.Wood, 19); foreach (int s in new[] { -1, 1 })
+                {
+                    var hang = new float[13]; for (int r = 0; r <= 12; r++) hang[r] = Mathf.Max(r == 0 ? 0 : hang[r - 1], skin.Side(1.31f - r * 0.038f, 0.02f) + 0.036f); float low = hang[12] + 0.012f;
+                    tack.Net(Matrix4x4.identity, "#63391F", 12, 4, false, (r, k) => { float u = r / 12f, half = u < 0.82f ? Mathf.Lerp(0.05f, 0.085f, u) : Mathf.Lerp(0.085f, 0.018f, (u - 0.82f) / 0.18f); return new Vector3(s * (hang[r] + 0.008f * Mathf.Sin(u * 7)), 1.31f - u * 0.456f, 0.02f + s * (k / 2f - 1) * half); });
+                    tack.Box(Sculpt.At(s * low, 0.83f, 0.02f), new Vector3(0.008f, 0.1f, 0.032f), "#4A2F1E", 0, 0);
+                    bow.Net(Sculpt.At(s * low, 0.715f, 0.02f), "#7A5230", 24, 6, true, (r, k) => { float a = r / 24f * 2 * Mathf.PI, q = k / 6f * 2 * Mathf.PI, w = 1 + 0.1f * Mathf.Cos(q); return new Vector3(Mathf.Sin(a) * 0.07f * w, Mathf.Max(-0.07f, Mathf.Cos(a) * 0.085f) * w, 0.026f * Mathf.Sin(q) * (Mathf.Cos(a) < -0.5f ? 1.5f : 1)); });
+                }
+                bow.Put("Стремена", body);
             }
             if (harness)
             {
                 Belt(0.1f, 0.03f, "#3A2418"); Belt(-0.5f, 0.025f, "#3A2418"); foreach (int s in new[] { -1, 1 }) tack.Box(Sculpt.At(s * 0.3f, 1.12f, -0.1f), new Vector3(0.018f, 0.04f, 1.2f), "#3A2418", 0, 0);
                 tack.Net(Matrix4x4.Translate(new Vector3(0, 1.2f, 0.58f)) * Matrix4x4.Rotate(Quaternion.Euler(-28, 0, 0)), "#5B3823", 14, 7, true, (r, k) => { float a = r / 14f * 2 * Mathf.PI, q = k / 7f * 2 * Mathf.PI, w = 1 + 0.15f * Mathf.Cos(q); return new Vector3(Mathf.Sin(a) * 0.22f * w, Mathf.Cos(a) * 0.35f * w, 0.055f * Mathf.Sin(q)); });
             }
+            Hair(skin, look);
             if (!tack.Empty) tack.Put("Упряжь", body); if (!cloth.Empty) cloth.Put("Попона", body);
+        }
+
+        /// <summary>The mane falls to the right side of the neck, a tuft lies on the forehead, the tail hangs from its bone: all of single locks.</summary>
+        void Hair(Beast skin, int look)
+        {
+            string hex = new[] { "#2A1F19", "#DCC79A", "#2A1F19", "#6A655E", "#7A4A2E" }[look % 5]; var r = new System.Random(look * 17 + 3); float R(float a, float b) => a + (float)r.NextDouble() * (b - a); int number = look * 200;
+            var mane = new Sculpt(Kind.Hair, 21); var from = skin.Rest("Neck"); const int many = 210, steps = 7; var path = new Vector3[steps + 1]; var outward = new Vector3[steps + 1];
+            for (int i = 0; i < many; i++)
+            {
+                float t = (i + R(-0.4f, 0.4f)) / (many - 1), z0 = Mathf.Lerp(0.37f, 0.87f, t), y0 = skin.Top(z0) + 0.006f, len = R(0.2f, 0.4f) * (0.75f + 0.5f * Mathf.Sin(Mathf.Clamp01(t) * 2.6f)), drift = R(-0.05f, 0.05f), lift = R(0.005f, 0.02f), wave = R(0, 6), old = 0; int s = i % 9 == 4 ? -1 : 1; if (s < 0) len *= 0.5f;
+                for (int k = 0; k <= steps; k++)
+                {
+                    float u = k / (float)steps, y = y0 - len * Mathf.Pow(u, 1.25f), z = z0 + drift * u + 0.008f * Mathf.Sin(u * 6 + wave), x = k == 0 ? 0 : Mathf.Max(old - 0.004f, skin.Side(y, z) + lift * Mathf.Min(1, u * 3)); old = x;
+                    path[k] = new Vector3(s * x, y + (k == 1 ? 0.012f : 0), z) - from; outward[k] = new Vector3(s * Mathf.Min(1, u * 2.5f), 1 - u, 0);
+                }
+                mane.Lock(path, outward, R(0.022f, 0.038f), hex, number++, 0.85f);
+            }
+            mane.Put("Грива", neck);
+            var fore = new Sculpt(Kind.Hair, 22); from = skin.Rest("Head"); for (int i = 0; i < 24; i++) { float side = R(-0.034f, 0.034f), len = R(0.6f, 1); for (int k = 0; k <= steps; k++) { float u = k / (float)steps * len; path[k] = new Vector3(side * (1 + u * 0.7f), Mathf.Lerp(1.972f, 1.735f, u) + 0.02f * Mathf.Sin(u * 3), Mathf.Lerp(0.915f, 1.148f, Mathf.Pow(u, 0.72f)) + 0.016f) - from; outward[k] = new Vector3(side * 6, 0.6f, 0.8f); } fore.Lock(path, outward, R(0.016f, 0.026f), hex, number++, 0.85f); }
+            fore.Put("Чёлка", head);
+            var brush = new Sculpt(Kind.Hair, 23); from = skin.Rest("Tail"); const int long1 = 10; path = new Vector3[long1 + 1]; outward = new Vector3[long1 + 1];
+            for (int i = 0; i < 150; i++)
+            {
+                float d = Mathf.Pow(i / 149f, 0.9f), a = R(-2.3f, 2.3f), end = R(0.3f, 0.66f), wide = R(0.02f, 0.1f), wave = R(0, 6); var root = d < 0.35f ? Vector3.Lerp(new Vector3(0, 1.395f, -0.79f), new Vector3(0, 1.285f, -0.915f), d / 0.35f) : Vector3.Lerp(new Vector3(0, 1.285f, -0.915f), new Vector3(0, 0.95f, -0.965f), (d - 0.35f) / 0.65f); var away = new Vector3(Mathf.Sin(a), 0.1f, -Mathf.Cos(a));
+                for (int k = 0; k <= long1; k++) { float u = k / (float)long1, y = Mathf.Lerp(root.y + 0.03f, end, u), swell = 0.036f + wide * Mathf.Sin(Mathf.Min(1, u * 1.25f) * 2.4f), z = Mathf.Lerp(root.z, -0.985f, Mathf.SmoothStep(0, 1, u * 3.2f)); path[k] = new Vector3(away.x * swell + 0.008f * Mathf.Sin(u * 7 + wave), y, z + away.z * swell * 0.8f) - from; outward[k] = away; }
+                brush.Lock(path, outward, R(0.026f, 0.044f), hex, number++, 0.8f);
+            }
+            brush.Put("Хвост", tail);
         }
 
         /// <summary>gone is the way in metres, going from 0 standing to 1 walking.</summary>
@@ -80,7 +126,7 @@ namespace Westward
 
         void Body(bool big)
         {
-            var w = new Sculpt(Kind.Wood, big ? 301 : 302); var iron = new Sculpt(Kind.Metal, 303); var sack = new Sculpt(Kind.Cloth, 304); string P() => big ? w.Pick("#6B7F86", "#5E7279", "#738890") : w.Pick("#A37B50", "#8F6B47", "#9A7A55");
+            var w = new Sculpt(Kind.Wood, big ? 301 : 302); var iron = new Sculpt(Kind.Metal, 303); var sack = new Sculpt(big ? Kind.Cloth : Kind.Burlap, 304); string P() => big ? w.Pick("#6B7F86", "#5E7279", "#738890") : w.Pick("#A37B50", "#8F6B47", "#9A7A55");
             void Wheel(float x, float z, float r)
             {
                 var g = Shapes.Group("Колесо", box, new Vector3(x, r, z)); var s = new Sculpt(Kind.Wood, 305); var m = new Sculpt(Kind.Metal, 306); string red = big ? "#9A4632" : "#8B6A48";
@@ -91,7 +137,7 @@ namespace Westward
             {
                 foreach (int s in new[] { -1, 1 }) { Wheel(s * 0.72f, 0, 0.58f); w.Box(Sculpt.At(s * 0.38f, 0.82f, 1.75f, 3), new Vector3(0.06f, 0.07f, 3.4f), "#8B6A48"); for (int i = 0; i < 2; i++) w.Box(Sculpt.At(s * (0.56f + i * 0.02f), 0.95f + i * 0.19f, -0.1f), new Vector3(0.035f, 0.17f, 1.75f), P(), 0.005f); foreach (float z in new[] { -0.9f, -0.1f, 0.7f }) w.Box(Sculpt.At(s * 0.6f, 1, z), new Vector3(0.05f, 0.46f, 0.06f), "#6E5139"); }
                 w.Box(Sculpt.At(0, 0.58f, 0), new Vector3(1.4f, 0.09f, 0.09f), "#6E5139"); for (int i = 0; i < 6; i++) w.Box(Sculpt.At(-0.46f + i * 0.185f, 0.82f, -0.1f), new Vector3(0.18f, 0.04f, 1.75f), P(), 0.004f); w.Box(Sculpt.At(0, 1.02f, 0.78f), new Vector3(1.15f, 0.35f, 0.035f), P()); w.Box(Sculpt.At(0, 1.2f, 0.5f), new Vector3(1.24f, 0.05f, 0.36f), "#8B6A48");
-                foreach (var (x, z, a) in new[] { (-0.24f, -0.55f, 20f), (0.25f, -0.35f, -30), (0.05f, -0.75f, 70) }) sack.Round(Sculpt.At(x, 0.84f, z, 0, a, 6), sack.Pick("#B99F6E", "#A68C5C"), 12, 0.8f, false, null, 0, 360, new Vector2(0, 0), new Vector2(0.24f, 0.02f), new Vector2(0.28f, 0.2f), new Vector2(0.23f, 0.42f), new Vector2(0.08f, 0.52f), new Vector2(0.13f, 0.6f), new Vector2(0, 0.58f));
+                foreach (var (x, z, a) in new[] { (-0.26f, -0.56f, 20f), (0.25f, -0.33f, -30), (0.07f, -0.8f, 70) }) Town.Bag(sack, Sculpt.At(x, 0.84f, z, sack.R(-7, 7), a, sack.R(-7, 7)), 0.78f, sack.Pick("#B59A6A", "#A68C5C", "#BFA67A"));
             }
             else
             {

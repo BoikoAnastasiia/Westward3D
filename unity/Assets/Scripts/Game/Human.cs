@@ -53,6 +53,14 @@ namespace Westward
             Set("jaw_wide", (l.Jaw - 1) * 5 * man + Any(0.3f)); Set("chin_long", Any(0.45f)); Set("chin_out", Any(0.7f)); Set("cheekbones", Any(0.9f)); Set("cheeks", Any(0.8f));
             Set("eyes_big", Any(0.8f)); Set("eye_bags", l.Age == "old" ? 0.6f + Some(0.6f) : Some(0.4f)); Set("mouth_wide", Any(0.8f)); Set("lips", Any(0.55f));
             Set("head_square", Some(0.6f) * man); Set("head_round", Some(0.5f)); Set("head_long", Some(0.5f)); Set("head_fat", 0); Set("brow", 0);
+            if (l.Woman)
+            {
+                // Every woman has her own breast, and it does not ask how stout she is. Dice of its own, so the faces stay as they were.
+                float bust = (float)new System.Random(l.Face * 31 + 7).NextDouble() * 2 - 1; Set("bust_big", Mathf.Max(0, bust) * 1.1f); Set("bust_small", Mathf.Max(0, -bust));
+                // A softer face: a narrow jaw, a short chin, a small nose, no heavy brow. On a stout one the cheeks are full already.
+                void Less(string name, float k, float most = 9) { int i = Array.IndexOf(head.sliders, name); w[i] = Mathf.Min(w[i] - k, most); }
+                Less("jaw_wide", 0.55f, 0.1f); Less("chin_long", 0.3f, 0.1f); Less("chin_out", 0.2f, 0.3f); Less("nose_long", 0.25f); Less("nose_deep", 0.25f); Less("nose_wide", 0.3f, 0.3f); Less("nose_hump", 0.2f, 0.4f); Less("brow", 0.5f); Less("cheeks", full * 0.9f, 0.4f); Set("smile", l.Age == "old" ? 0.25f : 0.55f); Less("eyes_big", -0.25f); Less("lips", -0.2f);
+            }
             return w;
         }
 
@@ -208,7 +216,7 @@ namespace Westward
             for (int r = 0; r <= rows; r++) for (int i = 0; i <= sides; i++)
                 {
                     Vector3 dx = at[r, (i + 1) % sides] - at[r, (i + sides - 1) % sides], dy = at[Mathf.Min(r + 1, rows), i] - at[Mathf.Max(r - 1, 0), i]; var n = Vector3.Cross(dy, dx).normalized; float k = Mathf.Clamp01((Down(r) - 0.05f) / (top - low - 0.05f)), a = i * 2 * Mathf.PI / sides, s = Mathf.Sin(a), fold = Pleat(i % sides, k); bool band = r <= belt;
-                    heap.P.Add(at[r, i]); heap.N.Add(n); heap.U.Add(new Vector2(a * 0.3f, at[r, i].y)); bool over = apron && (band || Mathf.Cos(a) > 0.55f && k < 0.78f); var tone = over ? white : band ? cloth * 0.7f : cloth; if (!band) tone *= Mathf.Lerp(0.55f, 1.06f, fold * 0.5f + 0.5f); if (k > 0.9f && k < 0.96f) tone *= 0.72f; tone = Color.Lerp(tone, Dust, Mathf.InverseLerp(0.8f, 1, k) * 0.35f); tone.a = 0; heap.C.Add(tone);
+                    heap.P.Add(at[r, i]); heap.N.Add(n); heap.U.Add(new Vector2(at[r, i].y, a * 0.3f)); bool over = apron && (band || Mathf.Cos(a) > 0.55f && k < 0.78f); var tone = over ? white : band ? cloth * 0.7f : cloth; if (!band) tone *= Mathf.Lerp(0.55f, 1.06f, fold * 0.5f + 0.5f); if (k > 0.9f && k < 0.96f) tone *= 0.72f; tone = Color.Lerp(tone, Dust, Mathf.InverseLerp(0.8f, 1, k) * 0.35f); tone.a = 0; heap.C.Add(tone);
                     float legs = Mathf.SmoothStep(0, 1, k * 1.9f), left = Mathf.SmoothStep(0, 1, 0.5f - s * 0.9f), shin = Mathf.InverseLerp(0.55f, 1, k) * 0.45f; // the left leg is at -x
                     if (place[legL].x > 0) left = 1 - left; float l = legs * left, q = legs * (1 - left);
                     // Only four bones: below the knee the shins take over from the hips.
