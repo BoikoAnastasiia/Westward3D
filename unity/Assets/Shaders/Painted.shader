@@ -9,7 +9,6 @@ Shader "Westward/Painted"
         [NoScaleOffset] _Gloss ("Its shade, roughness and metal", 2D) = "white" {}
         [NoScaleOffset] _Sand ("Dust over the ground", 2D) = "gray" {}
         [NoScaleOffset] _SandBumps ("Its normals", 2D) = "bump" {}
-        [NoScaleOffset] _Cobbles ("Cobbles of the market", 2D) = "gray" {}
         [NoScaleOffset] _Deep ("Folds, cracks or moss: slope, shade, mask", 2D) = "gray" {}
         _DeepTile ("Metres in one tile of them, shift", Vector) = (1, 1, 0, 0)
         _Deepness ("How deep they are", Range(0, 2)) = 1
@@ -54,7 +53,7 @@ Shader "Westward/Painted"
         #include "Air.hlsl"
 
         TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
-        TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss); TEXTURE2D(_Sand); TEXTURE2D(_SandBumps); TEXTURE2D(_Cobbles); TEXTURE2D(_Deep);
+        TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss); TEXTURE2D(_Sand); TEXTURE2D(_SandBumps); TEXTURE2D(_Deep);
         CBUFFER_START(UnityPerMaterial)
             float4 _Tile, _Mean, _Corner, _DeepTile; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface, _Mask, _Worn, _Deepness, _Aged;
         CBUFFER_END
@@ -140,7 +139,7 @@ Shader "Westward/Painted"
         void Hole(float3 world)
         {
             #if defined(_SURFACE_GROUND)
-                float2 d = world.xz - float2(-3.4, 585.4); clip(dot(d, d) - 0.72);
+                float2 d = world.xz - float2(14.2, 587.5); clip(dot(d, d) - 0.72);
             #endif
         }
         void Cut(float2 uv)
@@ -255,24 +254,14 @@ Shader "Westward/Painted"
                             // The street of the town: red clay, cut by many wheels and hoofs. The low places are still wet after the rain.
                             float middle = abs(i.land.x), wander = (mid - 0.5) * 1.6; half road = 1 - smoothstep(2.9, 5.1, middle + wander + (fine - 0.5)), low = Tex(g / 9.7 + 0.31).r * 0.6 + Tex(g.yx / 4.1).r * 0.4;
                             half3 clay = lerp(S(140, 94, 66), S(178, 128, 92), big * 0.5 + mid * 0.5) * lerp(0.8, 1.15, fine); clay = lerp(clay, clay * dot(e1 + e2, half3(0.5, 0.5, 0.5)) / dot(_Mean.rgb, half3(1, 1, 1)), 0.7) * lerp(0.75, 1.1, arm.r);
-                            float w1 = middle + drift * 1.3, r1 = abs(w1 - 0.66 - drift2), r2 = abs(w1 - 1.72 + drift2 * 1.6), r3 = abs(w1 - 2.75 - drift * 1.4);
-                            float cut = max(max(1 - smoothstep(0.05, 0.23, r1), 0.85 * (1 - smoothstep(0.04, 0.2, r2))), 0.55 * (1 - smoothstep(0.03, 0.17, r3))) * road * smoothstep(0.3, 0.5, worn + 0.06);
-                            float lip = (smoothstep(0.17, 0.27, r1) * (1 - smoothstep(0.27, 0.42, r1)) + 0.8 * smoothstep(0.15, 0.24, r2) * (1 - smoothstep(0.24, 0.38, r2))) * road;
+                            float w1 = middle + drift * 1.3, r1 = abs(w1 - 0.66 - drift2), r2 = abs(w1 - 1.72 + drift2 * 1.6);
+                            float cut = max(max(1 - smoothstep(0.05, 0.23, r1), 0.4 * (1 - smoothstep(0.04, 0.2, r2)) * smoothstep(0.48, 0.6, big)), 0) * road * smoothstep(0.3, 0.5, worn + 0.06);
+                            float lip = (smoothstep(0.17, 0.27, r1) * (1 - smoothstep(0.27, 0.42, r1)) ) * road;
                             float2 hoof = g * 2.3, cell = floor(hoof), off = frac(hoof) - 0.5 - (float2(Hash(cell), Hash(cell + 7)) - 0.5) * 0.5; float dent = step(0.4, Hash(cell + 3)) * (1 - smoothstep(0.1, 0.24, length(off * float2(1, 1.3)))) * road;
                             half wetc = road * smoothstep(0.46, 0.56, low + cut * 0.1); float low1 = cut * 0.62 + smoothstep(0.5, 0.64, low) * 0.5 * road + dent * 0.18 + (fine - 0.5) * 0.3;
                             paint = lerp(paint, clay, 1 - green * 0.75); paint *= 1 - 0.32 * cut - 0.18 * dent; paint *= 1 + 0.2 * lip; paint = lerp(paint, S(88, 56, 40) * (0.7 + fine * 0.6), wetc * 0.85); rough = lerp(rough, 0.5, wetc);
                             float h1 = lip * 0.3 - low1; half3 steep = Bump(i.world, n, h1, h1 + ddx(h1), h1 + ddy(h1), 0.04); steep.y = max(steep.y, 0.84); n = normalize(steep); // a steep spot would mirror the blue sky
                             pool = smoothstep(0.66, 0.76, low1 - (fine - 0.5) * 0.22) * smoothstep(0.47, 0.54, low) * wetc; paint = lerp(paint, S(74, 50, 36), pool); rough = lerp(rough, 0.1, pool);
-                            // The market stands on cobbles, they end in separate stones sunk into the earth.
-                            float ring = min(length((g - float2(0, 594.2)) * float2(1, 1.18)) - 9.6, length(g - float2(-3.4, 585.4)) - 3.9) + (mid - 0.5) * 2.2 + (fine - 0.5) * 1.2;
-                            if (ring < 0.6)
-                            {
-                                // Worn and sunk: the rows bend, some stones are gone, clay lies between and over them.
-                                float2 cu = (g + float2(sin(g.y * 0.83 + sin(g.x * 0.47) * 1.3), sin(g.x * 0.71 + sin(g.y * 0.53 + 2) * 1.4)) * 0.16) / 2.5, cx = ddx(cu), cy = ddy(cu); half gone = smoothstep(0.55, 0.63, Tex(g / 5.7 + 0.47).r * 0.6 + grain * 0.4), muddy = smoothstep(0.42, 0.62, Tex(g.yx / 7.9 + 0.21).r * 0.65 + fine * 0.35); half4 st = SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu); half sunk = smoothstep(0.5, -1.1, ring), on = saturate(1 - st.g) * smoothstep(0.15, 0.4, sunk * 1.1 - (0.6 - st.r) * 0.7 - gone * 0.9);
-                                half3 sn = Bump(i.world, half3(0, 1, 0), st.r - st.g * 0.3, SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu + cx).r - SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu + cx).g * 0.3, SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu + cy).r - SAMPLE_TEXTURE2D(_Cobbles, sampler_Photo, cu + cy).g * 0.3, 0.16); sn.y = max(sn.y, 0.45);
-                                half3 rock1 = lerp(S(96, 88, 80), S(140, 124, 106), saturate((st.r - 0.3) * 2.2)) * (0.5 + st.r * 1.1) * (0.72 + grain * 0.6); rock1 = lerp(rock1, S(126, 84, 58) * (0.7 + grain * 0.5), 0.1 + muddy * 0.5);
-                                paint = lerp(lerp(paint, paint * 0.72, sunk * st.g), rock1, on); rough = lerp(rough, 0.82, on); n = normalize(lerp(n, sn, on * (1 - muddy * 0.45))); pool *= 1 - sunk;
-                            }
                             n = normalize(lerp(n, half3(0.012 * sin(g.x * 9 + _Time.y * 1.7), 1, 0.012 * sin(g.y * 11 - _Time.y * 1.3)), pool));
                         }
                     #endif

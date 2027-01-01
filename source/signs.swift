@@ -16,6 +16,14 @@ let all = [
     Sign(id: "market", top: "", main: "MARKET", low: "VEGETABLES  ·  EGGS  ·  BERRIES", board: 0xEFE2C2, paint: 0xA33A2C, shade: 0xD9B77A, wide: 900),
     Sign(id: "town", top: "", main: "CAMPO", low: "FOUNDED IN 1868", board: 0xD9CBA8, paint: 0x3A2A20, shade: 0xF2E8CC, wide: 820),
     Sign(id: "books", top: "", main: "WHITLOCK BOOKS", low: "PAPER  ·  INK  ·  QUILLS", board: 0x6E2F2A, paint: 0xF0DDB0, shade: 0x2E1410),
+    Sign(id: "hotel", top: "", main: "COLEMAN HOTEL", low: "ROOMS  ·  MEALS  ·  STAGE OFFICE", board: 0x3A2A20, paint: 0xEAD9B4, shade: 0x7A2F24, tall: 230),
+    Sign(id: "post", top: "", main: "POST OFFICE", low: "LETTERS  ·  PARCELS  ·  TELEGRAPH", board: 0xEDE3CC, paint: 0x2E4358, shade: 0xB8A47C, wide: 900),
+    Sign(id: "sweets", top: "", main: "SWEETS", low: "CANDY  ·  PIES  ·  LEMONADE", board: 0xF2E8D2, paint: 0xA8394A, shade: 0xE2B8A4, wide: 820),
+    Sign(id: "doctor", top: "", main: "DOCTOR", low: "TEETH PULLED WITHOUT PAIN", board: 0x55707C, paint: 0xF2EAD6, shade: 0x2E4048, wide: 820),
+    Sign(id: "sheriff", top: "", main: "SHERIFF", low: "CAMPO JAIL", board: 0x2E2A26, paint: 0xE0C070, shade: 0x6B5320, wide: 820, ends: "★"),
+    Sign(id: "school", top: "", main: "SCHOOL", low: "CAMPO  ·  1872", board: 0xEFE6D2, paint: 0x3A2A20, shade: 0xC9B48E, wide: 760),
+    Sign(id: "station", top: "", main: "CAMPO", low: "SOUTHERN PACIFIC  ·  TICKETS", board: 0xE7D9B6, paint: 0x3A2A20, shade: 0xB4905C, tall: 200),
+    Sign(id: "closed", top: "", main: "CLOSED", low: "WE WILL OPEN SOON!", board: 0xEFE2C2, paint: 0x8E2F22, shade: 0xD9B77A, wide: 560, tall: 310),
 ]
 func colour(_ h: UInt32, _ k: CGFloat = 1, _ a: CGFloat = 1) -> NSColor { NSColor(srgbRed: min(1, CGFloat(h >> 16 & 255) / 255 * k), green: min(1, CGFloat(h >> 8 & 255) / 255 * k), blue: min(1, CGFloat(h & 255) / 255 * k), alpha: a) }
 struct Dice: RandomNumberGenerator { var s: UInt64; mutating func next() -> UInt64 { s = s &* 6364136223846793005 &+ 1442695040888963407; return s ^ (s >> 29) } }

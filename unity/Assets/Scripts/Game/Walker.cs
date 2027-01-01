@@ -25,6 +25,8 @@ namespace Westward
         void OnDisable() => All.Remove(this);
         public Vector3 Home;
         public Paths Paths;
+        /// <summary>In the town: where the next step leads if a cart is in the way. The same place means to wait.</summary>
+        public Func<Vector3, Vector3, Vector3> Around;
         /// <summary>Asks the yard for a free place to rest.</summary>
         public Func<Walker, Rest> FindRest;
         public bool Chosen;
@@ -279,7 +281,13 @@ namespace Westward
                 else if (Rest != null) Lay();
                 return;
             }
-            transform.localPosition = Grounded(transform.localPosition + to.normalized * move);
+            var next = transform.localPosition + to.normalized * move;
+            if (Around != null)
+            {
+                var free = Around(transform.localPosition, next); if (free == transform.localPosition) { speed = 0; Set(Stance.Stand(Time.time, own, figure.Build), 8); return; }
+                next = free;
+            }
+            transform.localPosition = Grounded(next);
             transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(to), 6 * Time.deltaTime);
             float fast = Mathf.InverseLerp(Hurry, Fast, speed), size = Who.Looks.Height * 1.05f, stride = Stance.Stride(speed) * size; step += move / stride;
             var p = Stance.Walk(step, fast, stride / size, buckets.activeSelf, figure.Build);
@@ -287,7 +295,7 @@ namespace Westward
             Set(p, 34);
         }
 
-        static Vector3 Grounded(Vector3 p) => new Vector3(p.x, Land.Height(p.x, p.z), p.z);
+        Vector3 Grounded(Vector3 p) => new Vector3(p.x, Paths.Ground(p.x, p.z), p.z);
 
         void Set(Stance p, float speed) { now = p; figure.Bones.Take(p, speed, Time.deltaTime); }
     }

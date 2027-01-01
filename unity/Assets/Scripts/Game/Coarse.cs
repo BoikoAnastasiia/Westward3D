@@ -10,7 +10,7 @@ namespace Westward
     /// </summary>
     public class Coarse : MonoBehaviour
     {
-        readonly List<Renderer> near = new List<Renderer>(), far = new List<Renderer>(); Transform eye; float away, close; bool coarse, seen; Renderer fluffy;
+        readonly List<Renderer> near = new List<Renderer>(), far = new List<Renderer>(), bits = new List<Renderer>(); Renderer whole; bool tiny; const float Crowd = 42; Transform eye; float away, close; bool coarse, seen; Renderer fluffy;
         /// <summary>This one is drawn only right before the eye. Once it is drawn far away at the very start: then the video card has it ready and the picture does not stop later.</summary>
         public void Close(Renderer r, float metres) { fluffy = r; close = metres; }
         /// <summary>For the checks: always the fine shape.</summary>
@@ -23,9 +23,11 @@ namespace Westward
             foreach (var r in fine)
             {
                 // Hair and faces are cut by a picture, they stay as they are.
-                if (r.sharedMaterial == Shapes.Look(Kind.Hair) || r.sharedMaterial.name.Contains("Face")) { r.shadowCastingMode = ShadowCastingMode.Off; continue; }
+                if (r.sharedMaterial == Shapes.Look(Kind.Hair) || r.sharedMaterial.name.Contains("Face")) { r.shadowCastingMode = ShadowCastingMode.Off; c.bits.Add(r); continue; }
                 c.near.Add(r); var f = Copy(r, Shrink(new[] { r.sharedMesh }, grain, 0), r.sharedMaterial, r.name + " вдали"); f.enabled = false; f.shadowCastingMode = ShadowCastingMode.Off; c.far.Add(f); r.shadowCastingMode = ShadowCastingMode.Off;
             }
+            // From the far end of the street a person is one simple figure: ten parts of each of forty people took a third of the time of the picture.
+            if (fine.Count > 1) { c.whole = Copy(fine[0], Shrink(fine.ConvertAll(r => r.sharedMesh).ToArray(), grain * 1.6f, 0), Shapes.Look(Kind.Plain), "Фигура вдали"); c.whole.enabled = false; c.whole.shadowCastingMode = ShadowCastingMode.Off; }
             var s = Copy(fine[0], Shrink(fine.ConvertAll(r => r.sharedMesh).ToArray(), shade, thinner), Shapes.Look(Kind.Plain), "Тень"); s.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
         }
 
@@ -63,8 +65,8 @@ namespace Westward
         {
             if (!eye) { if (!Camera.main) return; eye = Camera.main.transform; }
             float d = (eye.position - transform.position).sqrMagnitude; if (fluffy) { seen |= fluffy.isVisible; bool on = !seen || d < close * close * (fluffy.enabled ? 1.1f : 1); if (on != fluffy.enabled) fluffy.enabled = on; }
-            bool want = !Off && d > away * away * (coarse ? 0.9f : 1); if (want == coarse) return;
-            coarse = want; foreach (var r in near) if (r) r.enabled = !coarse; foreach (var r in far) if (r) r.enabled = coarse;
+            bool want = !Off && d > away * away * (coarse ? 0.9f : 1), small = want && whole && d > Crowd * Crowd * (tiny ? 0.9f : 1); if (want == coarse && small == tiny) return;
+            coarse = want; tiny = small; if (whole) whole.enabled = tiny; foreach (var r in near) if (r) r.enabled = !coarse; foreach (var r in far) if (r) r.enabled = coarse && !tiny; foreach (var r in bits) if (r) r.enabled = !tiny;
         }
     }
 }

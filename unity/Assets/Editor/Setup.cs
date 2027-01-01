@@ -92,7 +92,7 @@ namespace Westward
                 var m = new Material(Made(Kind.Planks)); Photo(m, thing, 1, 1, 0, 1, 1, 0.5f);
                 Save(m, "Assets/Resources/Look/Thing" + thing + ".mat");
             }
-            var ground = Made(Kind.Ground); ground.SetTexture("_Cobbles", AssetDatabase.LoadAssetAtPath<Texture2D>(Textures.Folder + "Cobbles.png")); ground.SetTexture("_Sand", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand.jpg")); ground.SetTexture("_SandBumps", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand_bumps.jpg"));
+            var ground = Made(Kind.Ground); ground.SetTexture("_Sand", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand.jpg")); ground.SetTexture("_SandBumps", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand_bumps.jpg"));
             var rock = new Material(Made(Kind.Planks)); Photo(rock, "Rubble", 5.5f, 5.5f, 0.9f, 1.6f, 1, 0); rock.DisableKeyword("_PHOTO"); rock.EnableKeyword("_ROCK"); Save(rock, "Assets/Resources/Look/ThingCliff.mat");
             var vein = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/ThingCliff.mat")); vein.SetFloat("_Grime", 1); vein.SetFloat("_Tint", 1); vein.SetVector("_Tile", new Vector4(1.7f, 1.7f, 0, 0)); vein.SetFloat("_Glow", 0.05f); Save(vein, "Assets/Resources/Look/ThingVein.mat");
             foreach (var (kind, much) in new[] { (Kind.Leather, 1f), (Kind.Cloth, 0.45f), (Kind.Soaked, 0.35f) }) { var m = Made(kind); m.SetFloat("_Worn", much); EditorUtility.SetDirty(m); }

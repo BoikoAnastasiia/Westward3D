@@ -29,7 +29,7 @@ namespace Westward
         void Fit() { width = Screen.width; height = Screen.height; scale = Most; pipe.renderScale = scale; }
 
         /// <summary>Close to the ground the eye sees a small place: shadows are drawn only there and come out finer.</summary>
-        public static float Shade(float eye) => Mathf.Clamp(28 + eye * 1.5f, 34, 95);
+        public static float Shade(float eye) => eye > 88 ? Mathf.Min(eye * 1.45f, 190) : Mathf.Clamp(28 + eye * 1.5f, 34, 95);
         Transform eye; float shade = 95;
         void LateUpdate()
         {

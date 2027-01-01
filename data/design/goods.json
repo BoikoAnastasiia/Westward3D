@@ -57,7 +57,13 @@
   "medkit": 2150,
   "bandage": 31,
   "meat": 56,
-  "eggs": 17
+  "eggs": 17,
+  "bacon": 118,
+  "canned_peaches": 74,
+  "canned_beans": 58,
+  "sardines": 63,
+  "jam": 96,
+  "pickles": 52
  },
  "groups": {
   "gear": {

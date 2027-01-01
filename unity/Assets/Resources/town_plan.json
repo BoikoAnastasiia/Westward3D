@@ -1,0 +1,453 @@
+{
+ "houses": [
+  {
+   "id": "home2",
+   "x": -56.45,
+   "z": 9.5,
+   "wide": 7.5,
+   "deep": 9,
+   "kind": "home"
+  },
+  {
+   "id": "home3",
+   "x": -46.7,
+   "z": 9.5,
+   "wide": 7,
+   "deep": 9,
+   "kind": "home"
+  },
+  {
+   "id": "smith",
+   "x": -35.75,
+   "z": 9.5,
+   "wide": 8.5,
+   "deep": 9,
+   "kind": "open"
+  },
+  {
+   "id": "carpenter",
+   "x": -27.75,
+   "z": 9.5,
+   "wide": 7.5,
+   "deep": 9,
+   "kind": "open"
+  },
+  {
+   "id": "mason",
+   "x": -20.5,
+   "z": 9.5,
+   "wide": 7,
+   "deep": 9,
+   "kind": "open"
+  },
+  {
+   "id": "grocery",
+   "x": -10.05,
+   "z": 9.5,
+   "wide": 7.5,
+   "deep": 9,
+   "kind": "open"
+  },
+  {
+   "id": "hotel",
+   "x": -0.3,
+   "z": 9.5,
+   "wide": 12,
+   "deep": 9,
+   "kind": "later"
+  },
+  {
+   "id": "saloon",
+   "x": 10.2,
+   "z": 9.5,
+   "wide": 9,
+   "deep": 9,
+   "kind": "open"
+  },
+  {
+   "id": "bank",
+   "x": 21.9,
+   "z": 9.5,
+   "wide": 8,
+   "deep": 9,
+   "kind": "open"
+  },
+  {
+   "id": "chemist",
+   "x": 29.15,
+   "z": 9.5,
+   "wide": 6.5,
+   "deep": 9,
+   "kind": "open"
+  },
+  {
+   "id": "guns",
+   "x": 35.65,
+   "z": 9.5,
+   "wide": 6.5,
+   "deep": 9,
+   "kind": "open"
+  },
+  {
+   "id": "home4",
+   "x": 45.85,
+   "z": 9.5,
+   "wide": 7.5,
+   "deep": 9,
+   "kind": "home"
+  },
+  {
+   "id": "home1",
+   "x": 55.85,
+   "z": 9.5,
+   "wide": 7.5,
+   "deep": 9,
+   "kind": "home"
+  },
+  {
+   "id": "home1",
+   "x": -64.5,
+   "z": 35,
+   "wide": 7,
+   "deep": 8,
+   "kind": "home"
+  },
+  {
+   "id": "home4",
+   "x": -54.25,
+   "z": 35,
+   "wide": 7.5,
+   "deep": 8,
+   "kind": "home"
+  },
+  {
+   "id": "ruin",
+   "x": -40.5,
+   "z": 35,
+   "wide": 8,
+   "deep": 7,
+   "kind": "ruin"
+  },
+  {
+   "id": "tanner",
+   "x": -26.75,
+   "z": 35,
+   "wide": 7.5,
+   "deep": 7,
+   "kind": "open"
+  },
+  {
+   "id": "books",
+   "x": -19.5,
+   "z": 35,
+   "wide": 7,
+   "deep": 7,
+   "kind": "later"
+  },
+  {
+   "id": "post",
+   "x": -12.75,
+   "z": 35,
+   "wide": 6.5,
+   "deep": 7,
+   "kind": "later"
+  },
+  {
+   "id": "church",
+   "x": 0.0,
+   "z": 35,
+   "wide": 9,
+   "deep": 13,
+   "kind": "open"
+  },
+  {
+   "id": "sweets",
+   "x": 12.75,
+   "z": 35,
+   "wide": 6.5,
+   "deep": 7,
+   "kind": "later"
+  },
+  {
+   "id": "doctor",
+   "x": 19.5,
+   "z": 35,
+   "wide": 7,
+   "deep": 7,
+   "kind": "later"
+  },
+  {
+   "id": "sheriff",
+   "x": 26.5,
+   "z": 35,
+   "wide": 7,
+   "deep": 7,
+   "kind": "later"
+  },
+  {
+   "id": "home3",
+   "x": 37.25,
+   "z": 35,
+   "wide": 7.5,
+   "deep": 7,
+   "kind": "home"
+  },
+  {
+   "id": "home2",
+   "x": 47.5,
+   "z": 35,
+   "wide": 7,
+   "deep": 7,
+   "kind": "home"
+  },
+  {
+   "id": "home1",
+   "x": 57.75,
+   "z": 35,
+   "wide": 7.5,
+   "deep": 7,
+   "kind": "home"
+  },
+  {
+   "id": "home2",
+   "x": 68.0,
+   "z": 35,
+   "wide": 7,
+   "deep": 7,
+   "kind": "home"
+  },
+  {
+   "id": "hut1",
+   "x": -58.75,
+   "z": 54.5,
+   "wide": 6.5,
+   "deep": 6,
+   "kind": "home"
+  },
+  {
+   "id": "hut2",
+   "x": -47.5,
+   "z": 54.5,
+   "wide": 6,
+   "deep": 6,
+   "kind": "home"
+  },
+  {
+   "id": "hut3",
+   "x": -35.25,
+   "z": 54.5,
+   "wide": 6.5,
+   "deep": 6,
+   "kind": "home"
+  },
+  {
+   "id": "hut1",
+   "x": -24.0,
+   "z": 54.5,
+   "wide": 6,
+   "deep": 6,
+   "kind": "home"
+  },
+  {
+   "id": "hut2",
+   "x": -11.75,
+   "z": 54.5,
+   "wide": 6.5,
+   "deep": 6,
+   "kind": "home"
+  },
+  {
+   "id": "hut3",
+   "x": 1.5,
+   "z": 54.5,
+   "wide": 6,
+   "deep": 6,
+   "kind": "home"
+  },
+  {
+   "id": "school",
+   "x": 14.0,
+   "z": 54.5,
+   "wide": 8,
+   "deep": 9,
+   "kind": "later"
+  },
+  {
+   "id": "hut1",
+   "x": 27.25,
+   "z": 54.5,
+   "wide": 6.5,
+   "deep": 6,
+   "kind": "home"
+  },
+  {
+   "id": "hut3",
+   "x": 38.5,
+   "z": 54.5,
+   "wide": 6,
+   "deep": 6,
+   "kind": "home"
+  },
+  {
+   "id": "hut2",
+   "x": 49.75,
+   "z": 54.5,
+   "wide": 6.5,
+   "deep": 6,
+   "kind": "home"
+  },
+  {
+   "id": "hut1",
+   "x": 61.0,
+   "z": 54.5,
+   "wide": 6,
+   "deep": 6,
+   "kind": "home"
+  }
+ ],
+ "near": [
+  {
+   "id": "hay",
+   "x": -57,
+   "z": -17.5,
+   "wide": 8,
+   "deep": 8,
+   "kind": "yard"
+  },
+  {
+   "id": "stable",
+   "x": -43,
+   "z": -17.5,
+   "wide": 13,
+   "deep": 9,
+   "kind": "yard"
+  },
+  {
+   "id": "paddock",
+   "x": -29.5,
+   "z": -17,
+   "wide": 11,
+   "deep": 9,
+   "kind": "yard"
+  },
+  {
+   "id": "market",
+   "x": -6.5,
+   "z": -14,
+   "wide": 30,
+   "deep": 11,
+   "kind": "open"
+  },
+  {
+   "id": "well",
+   "x": 14.2,
+   "z": -12.5,
+   "wide": 3,
+   "deep": 3,
+   "kind": "yard"
+  },
+  {
+   "id": "station",
+   "x": 30,
+   "z": -17,
+   "wide": 15,
+   "deep": 6,
+   "kind": "later"
+  },
+  {
+   "id": "tank",
+   "x": 44,
+   "z": -18.5,
+   "wide": 4,
+   "deep": 4,
+   "kind": "yard"
+  },
+  {
+   "id": "depot",
+   "x": 54,
+   "z": -17.5,
+   "wide": 10,
+   "deep": 7,
+   "kind": "yard"
+  }
+ ],
+ "streets": [
+  {
+   "z": 0,
+   "wide": 15
+  },
+  {
+   "z": 29,
+   "wide": 6
+  },
+  {
+   "z": 50,
+   "wide": 4.6
+  }
+ ],
+ "lanes": [
+  {
+   "x": -41.6,
+   "wide": 3,
+   "a": 7,
+   "b": 29
+  },
+  {
+   "x": -15.4,
+   "wide": 3,
+   "a": 7,
+   "b": 29
+  },
+  {
+   "x": 16.3,
+   "wide": 3,
+   "a": 7,
+   "b": 29
+  },
+  {
+   "x": 40.5,
+   "wide": 3,
+   "a": 7,
+   "b": 29
+  },
+  {
+   "x": -7,
+   "wide": 3,
+   "a": 29,
+   "b": 50
+  },
+  {
+   "x": 31.8,
+   "wide": 3,
+   "a": 29,
+   "b": 50
+  }
+ ],
+ "rise": [
+  {
+   "z": 21.5,
+   "y": 0
+  },
+  {
+   "z": 26,
+   "y": 3
+  },
+  {
+   "z": 43,
+   "y": 3
+  },
+  {
+   "z": 48,
+   "y": 5.6
+  },
+  {
+   "z": 64,
+   "y": 5.6
+  },
+  {
+   "z": 90,
+   "y": 11
+  }
+ ],
+ "track": -25.5
+}

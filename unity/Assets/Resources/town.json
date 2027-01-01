@@ -12,7 +12,18 @@
       {"item": "pumpkin", "name": "Тыква", "en": "Pumpkin", "cents": 153, "portions": 5},
       {"item": "berries", "name": "Ягоды", "en": "Berries", "cents": 34, "portions": 1},
       {"item": "mushrooms", "name": "Съедобные грибы", "en": "Edible mushrooms", "cents": 51, "portions": 1},
-      {"item": "eggs", "name": "Яйца, 5 штук", "en": "Eggs, 5 pieces", "cents": 17, "portions": 1}
+      {"item": "eggs", "name": "Яйца, 5 штук", "en": "Eggs, 5 pieces", "cents": 17, "portions": 1},
+      {"item": "onion", "name": "Лук", "en": "Onions", "cents": 118, "portions": 1},
+      {"item": "cabbage", "name": "Капуста", "en": "Cabbage", "cents": 123, "portions": 3},
+      {"item": "beet", "name": "Свёкла", "en": "Beets", "cents": 104, "portions": 3},
+      {"item": "meat", "name": "Мясо", "en": "Meat", "cents": 56, "portions": 1},
+      {"item": "chicken", "name": "Тушка курицы", "en": "Chicken", "cents": 48, "portions": 2},
+      {"item": "bacon", "name": "Бекон", "en": "Bacon", "cents": 118, "portions": 2},
+      {"item": "canned_peaches", "name": "Персики в банке", "en": "Canned peaches", "cents": 74, "portions": 1},
+      {"item": "canned_beans", "name": "Фасоль в банке", "en": "Canned beans", "cents": 58, "portions": 1},
+      {"item": "sardines", "name": "Сардины", "en": "Sardines", "cents": 63, "portions": 1},
+      {"item": "jam", "name": "Ягодное варенье", "en": "Berry jam", "cents": 96, "portions": 2},
+      {"item": "pickles", "name": "Солёные огурцы", "en": "Pickles", "cents": 52, "portions": 1}
     ]},
     {"id": "grocery", "name": "Продовольственная лавка", "en": "Gaskill Brothers", "note": "", "wares": [
       {"item": "food", "name": "Еда", "en": "Food", "cents": 50}
@@ -58,7 +69,7 @@
       {"item": "dust", "name": "Щепотка золотого песка", "en": "Gold dust", "cents": 80},
       {"item": "nugget", "name": "Самородок", "en": "Gold nugget", "cents": 1955}
     ]},
-    {"id": "books", "name": "Книжная и писчая лавка", "en": "Whitlock Books", "note": "", "wares": [
+    {"id": "books", "name": "Книжная и писчая лавка", "en": "Whitlock Books", "note": "", "closed": true, "wares": [
       {"item": "book", "name": "Книга", "en": "Book", "cents": 285},
       {"item": "writing_set", "name": "Набор для письма", "en": "Writing set", "cents": 135}
     ]},

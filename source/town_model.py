@@ -70,19 +70,27 @@ def label(text, x, z, y, size, turn):
 
 turns = [float(a) for a in sys.argv[sys.argv.index('--') + 1:]] if '--' in sys.argv else [0, 30, -30]
 # земля со ступенями холма
-zs = [-60, 20] + [20 + i for i in range(1, 60)] + [120]
+zs = [-60, 20] + [20 + i for i in range(1, 75)] + [120]
 grid = [(x, z, plan.height(z)) for z in zs for x in (-140, 140)]
 solid('земля', grid, [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(len(zs) - 1)], '#B5AE78')
 for z, wide in plan.STREETS:
     a, b = z - wide / 2, z + wide / 2
     steps = [a + (b - a) * i / 8 for i in range(9)]
     solid('дорога', [(x, s, plan.height(s) + 0.05) for s in steps for x in (-140, 140)], [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(8)], '#A9714A')
-solid('переулок', [(x, s, plan.height(s) + 0.06) for s in range(9, 32) for x in (-16.9, -13.9)], [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(22)], '#A9714A')
-solid('переулок', [(x, s, plan.height(s) + 0.06) for s in range(9, 32) for x in (14.8, 17.8)], [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(22)], '#A9714A')
+for x, wide, a, b in plan.LANES:
+    solid('переулок', [(x + d * wide / 2, s1, plan.height(s1) + 0.06) for s1 in range(a, b + 1) for d in (-1, 1)], [(i * 2, i * 2 + 1, i * 2 + 3, i * 2 + 2) for i in range(b - a)], '#A9714A')
 for i in range(-2, 3):
     box('колея', 0, plan.STREETS[0][0] + i * 1.9, 0.06, 280, 0.28, 0.02, '#8E5C3B')
 fronts, names = [], []
-for name, x, z, wide, deep, floors, porch, kind in plan.houses():
+for _, name, x, z, wide, deep, floors, porch, kind in plan.houses():
+    if kind == 'ruin':  # обугленный остов: низкие стены, печная труба, упавшие балки
+        y = plan.height(z)
+        box('гарь', x, z - 0.5, y - 0.9, wide + 1, deep + 1, 1, '#2A2624')
+        for a, b, w, d, t in ((x - wide / 2, z, 0.2, deep, 2.2), (x + wide / 2, z + 2, 0.2, deep - 2, 1.3), (x, z + deep, wide, 0.2, 1.7)):
+            box('стена', a, b, y, w, d, t, '#332C28')
+        box('труба', x + 1.5, z + deep - 1.4, y, 1.2, 1, 5.2, '#7A4A3A')
+        names.append((name, x, z, y + 6.4))
+        continue
     y, wall, tall, main = plan.height(z + 0.5), plan.COLOUR[kind], 3.5 * floors + 0.3, kind != 'home' and name not in ('Церковь', 'Школа')
     base = box(name, x, z, y - 1, wide - 0.08, deep, tall + 1, wall)
     box('стена', x, z + 0.06, y - 1, wide - 0.02, deep, tall + 0.9, '#8A6B4E')
@@ -120,9 +128,9 @@ for name, x, z, wide, deep, floors, porch, kind in plan.houses():
     if z < 20 or kind == 'home':  # изнанка: сарай, уборная, дрова
         box('сарай', x - wide * 0.2, z + deep + 0.1, y - 1, 2.6, 2.2, 3.2, '#7D6149')
         box('уборная', x + wide * 0.3, z + deep + 2, plan.height(z + deep + 2) - 0.5, 1.2, 1.2, 2.7, '#8A6B4E')
-for name, x, z, wide, deep, kind in plan.NEAR:
+for _, name, x, z, wide, deep, kind in plan.NEAR:
     c, near = plan.COLOUR[kind], z - deep / 2
-    if name in ('Конюшня', 'Станция'):
+    if name in ('Конюшня', 'Станция', 'Склад грузов', 'Сеновал'):
         tall = 3.2
         box(name, x, near, 0, wide, deep, tall, c)
         roof('крыша', x, near - 0.5, tall, wide, deep + 1, 1.5, '#6E5A48')
@@ -132,15 +140,16 @@ for name, x, z, wide, deep, kind in plan.NEAR:
         for a, b, w, d in ((x, near, wide, 0.12), (x, near + deep, wide, 0.12), (x - wide / 2, near, 0.12, deep), (x + wide / 2, near, 0.12, deep)):
             for h in (0.5, 1.1):
                 box('жердь', a, b, h, w, d, 0.12, '#8A6B4E')
-    elif name == 'Рынок':
-        for i, cloth in enumerate(('#B5533F', '#5E7F58', '#C9963F')):
-            at = x + (i - 1) * 5
+    elif name == 'Большой базар':
+        for i, cloth in enumerate(('#B5533F', '#5E7F58', '#C9963F', '#5B7A94', '#A9573C', '#CFC3A2') * 2):
+            at, near = x + (i % 6 - 2.5) * 5, z - deep / 2 + (i // 6) * 6.5
             box('прилавок', at, near + 0.6, 0, 3.6, 1.2, 1, '#8A6B4E')
             solid('тент', [(at - 2, near, 2.3), (at + 2, near, 2.3), (at + 2, near + 2.6, 2.9), (at - 2, near + 2.6, 2.9)], [(0, 1, 2, 3)], cloth)
     else:
-        box(name, x, near + 0.7, 0, 1.7, 1.7, 0.9, '#8B867C')
-        roof('крыша', x, near + 0.6, 2.2, 2.2, 1.9, 0.8, '#6E5A48')
-    names.append((name, x, z, {'Загон': 2, 'Колодец': 3.9, 'Рынок': 4}.get(name, 6)))
+        tall = 5 if name == 'Водокачка' else 0.9
+        box(name, x, near + 0.7, 0, 1.7, 1.7, tall, '#8B867C')
+        roof('крыша', x, near + 0.6, tall + 1.3, 2.2, 1.9, 0.8, '#6E5A48')
+    names.append((name, x, z, {'Загон': 2, 'Колодец': 3.9, 'Большой базар': 4}.get(name, 6)))
 for s in (-0.72, 0.72):
     box('рельс', 0, plan.TRACK + s, 0.16, 280, 0.1, 0.14, '#4E4A46')
 for i in range(-90, 90):
@@ -176,7 +185,7 @@ for i in range(46):  # люди
     bpy.ops.mesh.primitive_uv_sphere_add(segments=8, ring_count=6, radius=0.17, location=(x, z, y + 1.6))
     bpy.context.object.data.materials.append(look('#C99A78'))
 for i in range(60):  # деревья на холме и хижины вдали
-    x, z = rnd.uniform(-75, 75), rnd.uniform(62, 100)
+    x, z = rnd.uniform(-80, 80), rnd.uniform(66, 100)
     y = plan.height(z)
     if i < 14:
         box('хижина', x, z, y - 1, 4.5, 4, 3.4, '#8A6B4E')

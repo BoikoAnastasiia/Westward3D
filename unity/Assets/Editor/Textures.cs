@@ -165,17 +165,6 @@ namespace Westward
             c = new Canvas(17); c.Dabs(90, 90, 50, 0, 3, 0.36f, 0.62f, 0.5f); c.Threads(16, 0.34f); c.Dabs(1500, 16, 1.6f, 0, 0.1f, 0.3f, 0.75f, 0.4f); c.Dabs(1500, 16, 1.6f, Mathf.PI / 2, 0.1f, 0.3f, 0.75f, 0.4f); for (int i = 0; i < 7; i++) c.Drop(c.R(0, N), c.R(0, N), c.R(20, 60), c.R(0.05f, 0.16f)); c.Save("Burlap");
             // Baked clay: pores, scratches, dark runs of rain, lichen in the second colour.
             c = new Canvas(18); c.Dabs(300, 80, 40, 0, 3, 0.3f, 0.66f, 0.55f); c.Dabs(260, 120, 9, 0, 0.12f, 0.24f, 0.5f, 0.4f); c.Dabs(6000, 3, 2.2f, 0, 3, 0.2f, 0.82f, 0.5f); for (int i = 0; i < 20; i++) c.Crack(c.R(0, N), c.R(0, N), c.R(0, 6), (int)c.R(4, 16), 0.4f, 1.2f); for (int i = 0; i < 60; i++) { float x = c.R(0, N), y = c.R(0, N); for (int k = 0; k < 9; k++) c.Drop(x + c.R(-22, 22), y + c.R(-22, 22), c.R(3, 11), c.R(0.3f, 0.75f)); } c.Save("Clay");
-            // Cobbles: uneven stones, earth between them in the second colour.
-            c = new Canvas(14); const int cells = 11; var dots = new Vector2[cells * cells]; var tones = new float[cells * cells]; for (int i = 0; i < dots.Length; i++) { dots[i] = new Vector2(c.R(0.2f, 0.8f) + (i / cells % 2) * 0.5f, c.R(0.25f, 0.75f)); tones[i] = c.R(-1, 1); }
-            var grit = new Canvas(15); grit.Dabs(2600, 9, 5, 0, 3, 0.2f, 0.8f, 0.5f); grit.Dabs(5000, 3, 2, 0, 3, 0.2f, 0.85f, 0.5f);
-            for (int y = 0; y < N; y++)
-                for (int x = 0; x < N; x++)
-                {
-                    float px = x * cells / (float)N, py = y * cells / (float)N, d1 = 9, d2 = 9, tone = 0; int cx = Mathf.FloorToInt(px), cy = Mathf.FloorToInt(py);
-                    for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { int id = ((cy + j + cells) % cells) * cells + (cx + i + cells) % cells; float dx = cx + i + dots[id].x - px, dy = cy + j + dots[id].y - py, d = Mathf.Sqrt(dx * dx + dy * dy); if (d < d1) { d2 = d1; d1 = d; tone = tones[id]; } else if (d < d2) d2 = d; }
-                    float g = grit.V[y * N + x] - 0.5f, gap = d2 - d1 + g * 0.14f, dome = Mathf.Clamp01(gap / 0.42f); c.G[y * N + x] = 1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.05f, 0.17f, gap)); c.V[y * N + x] = 0.26f + 0.3f * Mathf.Sqrt(dome) + tone * 0.11f + g * 0.24f;
-                }
-            c.Save("Cobbles");
             // Brick: 4 by 8, every brick its own tone, crumbled corners.
             c = new Canvas(5); int bw = N / 4, bh = N / 8;
             c.Dabs(900, 18, 8, 0, 3, 0.36f, 0.62f, 0.5f);

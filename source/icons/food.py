@@ -237,4 +237,127 @@ def mushrooms():
     return 0, 12
 
 
-ALL = {f.__name__: f for f in (food, meat, eggs, flour, corn, beans, potato, tomato, carrot, pumpkin, berries, mushrooms)}
+def onion():
+    """Две золотистые луковицы и одна красная: тонкая шелуха с прожилками, сухая шейка."""
+    def skin(dark, mid, light, seed):
+        m = Mat('onion'); v = m.attr('v'); ln = m.math('ABSOLUTE', m.math('SINE', m.mul(v, 26 * math.pi))); n = m.noise(2.2, 5, move=(seed, 0, 0)); f = m.noise(9, 5, 0.6, stretch=(2, 2, 0.4)); col = m.ramp(m.add(m.mul(n, 0.7), m.mul(f, 0.3)), (0.3, dark), (0.5, mid), (0.74, light)); col = m.mix(m.mul(m.step(ln, 0.25, 0.0), 0.6), col, dark); return m.done(col, 0.28, bump=((ln, 0.012), (f, 0.006)), sss=0.15, sub='#FF9040', coat=0.35, light=0, ao=0.45)
+    th = np.linspace(0.04, math.pi, 90); R = np.sin(th) ** 0.9; z = 0.84 * np.cos(th); R = np.maximum(R * (1 - 0.22 * np.clip((z - 0.25) / 0.6, 0, 1) ** 2), 0.09); prof = [(0.05, 1.38), (0.1, 1.2), (0.09, 1.02)] + list(zip(R, z)); straw1 = plain('#9A6A30', '#E6C88C', 0.8, 9)
+    for k, (at, turn, s, tone) in enumerate((((-0.55, 0.4, 0.84), (4, -12, 20), 1.0, ('#8A4A12', '#C9822C', '#EDBE68')), ((0.72, 0.42, 0.78), (-6, 20, 90), 0.92, ('#4A0E28', '#8C2448', '#C76484')), ((0.05, -0.62, 0.7), (16, -34, 10), 0.84, ('#96521A', '#D69038', '#F4CC7C')))):
+        k0 = mark(); lathe(prof, skin(*tone, k), sides=180, shape=lambda a, z, r, k=k: 1 + 0.02 * np.sin(a * 3 + k) + 0.012 * np.sin(a * 11 + k * 2)); r = random.Random(k); tubes([([(0.05 * math.cos(a), 0.05 * math.sin(a), 1.3), (0.1 * math.cos(a), 0.1 * math.sin(a), 1.48), (0.2 * math.cos(a), 0.2 * math.sin(a), 1.6)], [0.022, 0.015, 0.004]) for a in (r.uniform(0, tau) for _ in range(12))], straw1, 4, 5)
+        tubes([([(0.03 * math.cos(a), 0.03 * math.sin(a), -0.82), (0.14 * math.cos(a), 0.14 * math.sin(a), -0.98), (0.22 * math.cos(a + 0.5), 0.22 * math.sin(a + 0.5), -1.04)], [0.012, 0.009, 0.003]) for a in (r.uniform(0, tau) for _ in range(40))], straw1, 4, 4); group(k0, place(at, turn, s))
+    return 0, 22
+
+
+def cabbage():
+    """Кочан: плотные листья с белыми жилками, наружные отогнуты."""
+    g = leafy('#4E7A3A', '#A9CC78', '#EEF4D0', 7, 0.45, sss=0.2, glow=0.06); k0 = mark(); core = ball(plain('#8FB45E', '#D4E6A4', 0.45, 3, sss=0.2), (0, 0, 0.95), (0.9, 0.88, 0.84)); warp(core, 0.05, 2, 4, 3)
+    wide = lambda t: np.sin(np.pi * np.clip(t * 0.86 + 0.07, 0, 1)) ** 0.5
+    def wrap(a0, lean, size, seed, out):
+        # лист лежит на шаре: снизу вверх, край волнистый
+        nu, nv = 60, 70; u = np.linspace(0, 1, nu)[:, None]; v = np.linspace(-1, 1, nv)[None]; w = wide(u) * 0.95; th = math.pi - 0.35 - u * lean; ph = a0 + v * w / np.maximum(np.sin(th), 0.35); curl = out * np.clip(u - 0.45, 0, 1) ** 2 * 2 + 0.12 * np.abs(v) ** 3 * out; R = size + curl + 0.035 * np.sin(v * 13 + seed) * np.abs(v) ** 2 + 0.03 * np.sin(u * 9 + seed) * np.abs(v); P = np.stack([R * np.sin(th) * np.cos(ph), R * np.sin(th) * np.sin(ph), 0.95 + 0.95 * R * np.cos(th)], -1)
+        m = Mat('wrap'); a, b = m.attr('cu'), m.attr('cv'); ab = m.math('ABSOLUTE', b); rib = m.step(ab, 0.09, 0.02); side = m.step(m.math('ABSOLUTE', m.math('SINE', m.mul(m.sub(m.mul(a, 1.3), m.mul(ab, 0.7)), 6 * math.pi))), 0.16, 0.0); vein = m.math('MAXIMUM', rib, m.mul(side, 0.6)); n = m.noise(3, 5, move=(seed, 0, 0)); col = m.ramp(n, (0.3, '#5E8C3E' if out > 0.25 else '#7FAA50'), (0.7, '#A6CC6C' if out > 0.25 else '#C6E08E')); col = m.mix(m.mul(vein, 0.75), col, '#F0F6D8'); mt = m.done(col, 0.42, bump=((vein, 0.05), (n, 0.02)), sss=0.2, sub='#C0E060', coat=0.15, light=0, ao=0.5, shade='#2C4A20')
+        sheet(P, mt, thick=0.03, attrs={'cu': np.broadcast_to(u, (nu, nv)).ravel(), 'cv': np.broadcast_to(v, (nu, nv)).ravel()})
+    for k, (a, lean, size, out) in enumerate(((-1.5, 2.5, 0.95, 0.02), (-2.6, 2.3, 0.98, 0.08), (-0.4, 2.35, 0.98, 0.08), (1.6, 2.4, 0.98, 0.05), (-2.0, 1.55, 1.04, 0.5), (-0.95, 1.5, 1.05, 0.55), (0.2, 1.7, 1.04, 0.5), (-3.2, 1.7, 1.04, 0.5), (1.4, 1.9, 1.04, 0.4))): wrap(a, lean, size, k * 1.7, out)
+    group(k0, place((0, 0, 0), (8, -6, 0))); return 0, 24
+
+
+def beet():
+    """Пучок свёклы с ботвой и половинка с кольцами."""
+    m = Mat('beet'); n = m.noise(2, 5); f = m.noise(12, 5, 0.65, stretch=(1, 1, 2.5)); col = m.ramp(m.add(m.mul(n, 0.6), m.mul(f, 0.4)), (0.3, '#3A0A1E'), (0.5, '#6E1638'), (0.74, '#A03A5A')); col = m.mix(m.mul(m.step(f, 0.6, 0.72), 0.35), col, '#7A5238'); skin = m.done(col, 0.5, bump=((f, 0.02), (n, 0.02)), sss=0.1, sub='#FF3060', light=0, ao=0.45)
+    th = np.linspace(0.15, 2.7, 70); prof = list(zip(np.sin(th) ** 0.9 * 0.98, 0.9 * np.cos(th))) + [(0.3, -0.98), (0.14, -1.2), (0.06, -1.5), (0.02, -1.85)]; stem = plain('#7A1232', '#C4385A', 0.35, 6, coat=0.3); lf = leafy('#2E5A26', '#6E9A44', '#B8325A', 7, 0.45)
+    for k, (at, turn, s) in enumerate((((-0.6, 0.35, 0.3), (-8, 14, 0), 0.82), ((0.45, 0.5, 0.25), (-4, -12, 50), 0.78))):
+        k0 = mark(); lathe(prof, skin, sides=140, shape=lambda a, z, r, k=k: 1 + 0.03 * np.sin(a * 2 + k) + 0.015 * np.sin(z * 22 + a)); r = random.Random(k)
+        for j in range(5):
+            a = j * tau / 5 + k; L = r.uniform(1.0, 1.25); o = (0.42 * math.cos(a), 0.42 * math.sin(a)); tube([(0.08 * math.cos(a), 0.08 * math.sin(a), 0.82), (0.16 * math.cos(a), 0.16 * math.sin(a), 1.25), (o[0], o[1], 1.55)], [0.07, 0.055, 0.04], stem, 10, 14); leaf(lf, L, L * 0.3, lambda t: np.sin(np.pi * t ** 0.75) ** 0.7, (o[0] * 0.95, o[1] * 0.95, 1.5), (0, -58, math.degrees(a)), 0.45, 0.25, wave=0.06, n=70, m=17, seed=j)
+        group(k0, place(at, turn, s))
+    k0 = mark(); low = [(0.0, 0.0)] + [(a, b) for a, b in prof if b < 0]; lathe(low, skin, sides=120); nr, na = 90, 160; R = np.linspace(0, 1, nr)[:, None]; A = np.linspace(0, tau, na, endpoint=False)[None]; P = np.stack([0.975 * R * np.cos(A), 0.975 * R * np.sin(A), 0.015 + 0.01 * np.sin(R * 40) * np.ones_like(A)], -1); c = Mat('rings'); u = c.attr('q'); nn = c.noise(5, 4); ring = c.math('ABSOLUTE', c.math('SINE', c.add(c.mul(u, 5 * math.pi), c.mul(nn, 0.9)))); col = c.mix(ring, '#C4406A', '#6A0E34'); col = c.mix(c.step(u, 0.94, 1.0), col, '#3A0A1E'); sheet(P, c.done(col, 0.2, bump=((ring, 0.01),), sss=0.2, sub='#FF2060', coat=0.5, light=0, ao=0.1), cv=True, attrs={'q': np.broadcast_to(R, (nr, na)).ravel()}); group(k0, place((0.1, -0.72, 0.1), (60, 0, 12), 0.74)); return 0, 20
+
+
+def chicken():
+    """Ощипанная тушка на доске, ножки вверх."""
+    from kit import wood
+    m = Mat('skin'); n = m.noise(2.2, 5); v = m.voro(26, feature='SMOOTH_F1'); col = m.ramp(n, (0.3, '#D08E5C'), (0.5, '#EDBE8C'), (0.75, '#FADFB6')); pores = m.step(v, 0.22, 0.05); col = m.mix(m.mul(pores, 0.25), col, '#C87A4E'); skin = m.done(col, 0.38, bump=((pores, 0.012), (n, 0.02)), sss=0.3, sub='#FF8050', coat=0.25, light=0, ao=0.5, shade='#7A3420'); bone = plain('#C8A070', '#FFF0D0', 0.4, 5)
+    k0 = mark(); body = ball(None, sub=7); c = get(body); x, y, z = c.T; w = 1 - 0.3 * np.clip(x, 0, 1) ** 2 - 0.25 * np.clip(-x, 0, 1); c = np.c_[x * 1.3, y * 0.95 * w, z * 0.78 * w + 0.16 * np.exp(-((y / 0.3) ** 2)) * np.clip(z, 0, 1)]; put(body, c); body.data.materials.append(skin)
+    for s in (-1, 1):
+        o = tube([(0.25, s * 0.78, 0.05), (0.68, s * 0.84, 0.36), (1.05, s * 0.66, 0.34)], [0.4, 0.43, 0.25], skin, 40, 40, round=1); warp(o, 0.03, 3, 3, 4)
+        o = tube([(1.0, s * 0.68, 0.34), (1.35, s * 0.5, 0.6), (1.68, s * 0.36, 0.86)], [0.25, 0.22, 0.1], skin, 36, 40, round=1); ball(bone, (1.74, s * 0.34 - 0.04, 0.92), 0.11); ball(bone, (1.76, s * 0.34 + 0.06, 0.88), 0.1)
+        o = tube([(-0.72, s * 0.66, 0.05), (-0.3, s * 0.98, -0.02), (0.1, s * 0.96, 0.12), (-0.2, s * 1.04, 0.3)], [0.2, 0.17, 0.14, 0.08], skin, 30, 40, round=1)
+    tw = plain('#B89A64', '#F0DEB0', 0.9, 9); tube([(1.45, -0.46, 0.66), (1.5, 0, 0.9), (1.45, 0.46, 0.66), (1.56, 0, 0.72)], 0.028, tw, 8, 60); group(k0, place((0, 0, 0.82), (0, 6, -38), 0.92))
+    block((3.1, 1.9, 0.16), wood('#5A3218', '#9A6230', '#D09A58'), (0, 0, -0.06), (0, 0, -20), 0.06); lf = leafy('#2A5020', '#6E9A40', '#B0C878', 5, 0.45)
+    for k in range(5): leaf(lf, 0.55, 0.2, None, (-0.75 + k * 0.07, -0.85 - k * 0.05, 0.06), (0, -14 - k * 6, 200 + k * 34), 0.3, 0.25, teeth=6, tooth=0.15, seed=k)
+    return -8, 34
+
+
+def bacon():
+    """Брусок копчёной грудинки и три ломтика."""
+    def meaty():
+        m = Mat('bacon'); x, y, z = m.xyz(); n = m.noise(1.6, 4, 0.55, stretch=(0.5, 1, 1)); f = m.noise(14, 5, stretch=(0.3, 1, 2)); q = m.add(z, m.mul(m.sub(n, 0.5), 0.5)); s = m.math('SINE', m.mul(q, 11.5)); fat = m.step(s, -0.05, 0.25); red = m.ramp(f, (0.3, '#6E1410'), (0.7, '#B8402C')); col = m.mix(fat, red, m.ramp(f, (0.3, '#EBC294'), (0.7, '#FFEBCC'))); return m.done(col, 0.32, bump=((f, 0.01), (fat, 0.02)), sss=0.2, sub='#FF6040', coat=0.35, light=0, ao=0.35)
+    meat1 = meaty(); rind = plain('#5A2812', '#A8602A', 0.5, 5, bump=0.03); k0 = mark(); block((1.9, 1.0, 0.95), meat1, (0, 0, 0), bevel=0.1, seg=5); o = block((1.93, 1.03, 0.12), rind, (0, 0, 0.47), bevel=0.05, seg=4); group(k0, place((0.1, 0.55, 0.62), (0, 0, 16)))
+    for k, (x, y, t) in enumerate(((-0.9, -0.35, 0), (-0.25, -0.62, 0.9), (0.45, -0.85, 1.9))):
+        nu, nv = 120, 30; u = np.linspace(-1, 1, nu)[:, None]; v = np.linspace(0, 1, nv)[None]; P = np.stack([np.broadcast_to(u * 1.0, (nu, nv)), 0.1 * np.sin(u * 5 + t) + 0.12 * (v - 0.5) * np.sin(u * 4 + t * 2), (v - 0.5) * 0.85 + 0.04 * np.sin(u * 7 + t)], -1); o = sheet(P, meat1, thick=0.06); o.matrix_world = place((x * 0.5, y - 0.12, 0.22 + k * 0.02), (-58, 0, 16 - k * 5), 0.95)
+    return 0, 30
+
+
+def tin(at, height, radius, label, title, small, seed=0, band='#F2E4C0', ink='#3A1A10', fruit=None):
+    k0 = mark(); steel = metal('#6E726E', '#C9CCC4', 0.28, wear=0.3, ao=0.25); R, H = radius, height
+    lathe([(0, 0.03), (R * 0.9, 0.03), (R * 0.93, 0), (R * 1.02, 0), (R * 1.02, 0.06), (R, 0.08), (R, H * 0.3), (R, H - 0.08), (R * 1.02, H - 0.06), (R * 1.02, H), (R * 0.95, H), (R * 0.92, H - 0.05), (R * 0.6, H - 0.05), (R * 0.56, H - 0.03), (R * 0.5, H - 0.05), (0, H - 0.05)], steel, sides=140); ball(metal('#55564E', '#9A9A90', 0.5), (0.05, 0, H - 0.05), (0.13, 0.13, 0.02))
+    m = Mat('paper'); z = m.xyz()[2]; n = m.noise(3, 6, 0.65, move=(seed, 0, 0)); f = m.noise(30, 3); dark, light = label; col = m.ramp(n, (0.3, dark), (0.7, light)); edge = m.math('MAXIMUM', m.step(z, H * 0.16, H * 0.15), m.step(z, H * 0.84, H * 0.85)); col = m.mix(edge, col, m.ramp(n, (0.3, '#C79A3C'), (0.7, '#EBCB74'))); mid = m.mul(m.step(z, H * 0.34, H * 0.345), m.step(z, H * 0.66, H * 0.655)); col = m.mix(m.mul(mid, 0.95), col, m.ramp(n, (0.3, '#DCC592'), (0.7, band))); col = m.mix(m.mul(m.step(n, 0.62, 0.74), 0.25), col, '#7A5A34'); lathe([(R * 1.008, H * 0.1), (R * 1.012, H * 0.5), (R * 1.008, H * 0.9)], m.done(col, 0.6, bump=((f, 0.003), (n, 0.006)), light=0, ao=0.3), sides=140)
+    pen = plain(ink, ink, 0.6, light=0); letters(title, pen, H * 0.17, (0, 0, H * 0.5), R * 1.02, squeeze=0.95); letters(small, plain('#F6E8C4', '#FFF6DC', 0.6, light=0), H * 0.085, (0, 0, H * 0.75), R * 1.02); group(k0, place(at, (0, 0, seed * 9 - 6))); return k0
+
+
+def canned_peaches():
+    """Жестянка персиков с этикеткой и половинки рядом."""
+    tin((0, 0.35, 0), 2.1, 0.86, ('#B8481C', '#E88A3C'), 'PEACHES', 'YELLOW CLING', 1); m = Mat('peach'); n = m.noise(2.4, 5); z = m.xyz()[2]; col = m.ramp(n, (0.3, '#E07A18'), (0.7, '#FFC04C')); flesh = m.done(col, 0.14, bump=((n, 0.02),), sss=0.35, sub='#FF9020', coat=0.7, coatr=0.05, light=0, ao=0.3, shade='#A04010'); pit = plain('#A82E14', '#D8602A', 0.25, 8, coat=0.5)
+    for at, turn, s in (((0.62, -0.78, 0.34), (30, -14, -20), 0.56), ((1.15, -0.2, 0.42), (150, 24, 30), 0.5)): k0 = mark(); lathe([(0, -0.8), (0.5, -0.72), (0.86, -0.42), (1, 0), (0.96, 0.07), (0.85, 0.09), (0.5, 0.08), (0.38, 0.02), (0.26, -0.14), (0, -0.2)], flesh, n=60, sides=90); lathe([(0.37, 0.025), (0.25, -0.13), (0, -0.185)], pit, n=20, sides=60); group(k0, place(at, turn, s))
+    return 0, 16
+
+
+def canned_beans():
+    """Две жестянки фасоли, россыпь зёрен."""
+    tin((-0.45, 0.45, 0), 1.9, 0.76, ('#2C4A34', '#56805A'), 'BEANS', 'BOSTON BAKED', 0); tin((0.72, 0.1, 0), 1.45, 0.66, ('#7A1C1C', '#B8403A'), 'BEANS', 'WITH PORK', 2); b = plain('#5A1A10', '#B0543A', 0.22, 5, coat=0.5); r = random.Random(5)
+    for k in range(13): boulder(b, (0.17, 0.11, 0.1), (r.uniform(-1.0, 0.7), r.uniform(-0.95, -0.55), 0.09 + 0.05 * (k % 2)), 5, k, 0.85, 0.95, 0.01, 2, (r.uniform(-20, 20), r.uniform(-20, 20), r.uniform(0, 180)), 4)
+    return 0, 16
+
+
+def sardines():
+    """Плоская жестянка с отогнутой крышкой, в масле лежат рыбки."""
+    steel = metal('#6E7274', '#D6D8D2', 0.25, wear=0.3, ao=0.25); a = np.linspace(0, tau, 160, endpoint=False); sq = lambda w, d, p=4.5: np.c_[w * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** (2 / p), d * np.sign(np.sin(a)) * np.abs(np.sin(a)) ** (2 / p)]; W, D = 1.45, 0.95
+    rows = [np.c_[sq(W * k, D * k), np.full(160, z)] for k, z in ((0.001, 0), (0.94, 0), (1, 0.05), (1, 0.5), (1.04, 0.52), (1.04, 0.57), (0.985, 0.57), (0.97, 0.52), (0.95, 0.1), (0.001, 0.1))]; sheet(np.stack(rows), steel, cv=True, sharp=0.6); m = Mat('oil'); sheet(np.stack([np.c_[sq(W * k, D * k), np.full(160, 0.34)] for k in (0.001, 0.5, 0.965)]), m.done(m.ramp(m.noise(3, 3), (0.3, '#A8741C'), (0.7, '#DDB04A')), 0.06, coat=0.8, coatr=0.03, light=0, ao=0.1), cv=True)
+    f = Mat('fish'); x, y, z = f.xyz(); n = f.noise(7, 5, stretch=(0.3, 1, 1)); v = f.voro(15, feature='F1'); col = f.ramp(f.add(z, f.mul(n, 0.12)), (0.30, '#F4EDD8'), (0.44, '#C9CDC8'), (0.52, '#5E7684'), (0.62, '#26384A')); skin = f.done(col, 0.18, bump=((v, 0.012),), metallic=0.25, coat=0.6, light=0, ao=0.4) if 'metallic' in Mat.done.__code__.co_varnames else f.done(col, 0.16, bump=((v, 0.012),), coat=0.7, light=0, ao=0.4)
+    for k in range(6): yy = -0.72 + k * 0.29; tube([(-1.25, yy, 0.38), (-0.9, yy, 0.41), (0, yy + 0.02, 0.43), (0.8, yy, 0.4), (1.25, yy, 0.37)], [0.1, 0.17, 0.19, 0.13, 0.05], skin, 30, 70, round=1, shape=None)
+    nu, nv = 70, 24; u = np.linspace(0, 1, nu)[:, None]; v = np.linspace(-1, 1, nv)[None]; ang = np.maximum(u - 0.25, 0) * 6.2; rad = 0.34; yy = np.where(u < 0.25, 0, 0) + 0; P = np.stack([np.broadcast_to(v * W * 0.97, (nu, nv)), D * 1.0 - 0.02 - rad * np.sin(ang) * (1 - 0.35 * u) * np.ones_like(v) + 0.0, 0.58 + np.minimum(u, 0.25) * 1.6 + rad * (1 - np.cos(ang)) * (1 - 0.35 * u) * np.ones_like(v)], -1); lid = Mat('lid'); n = lid.noise(3, 5); col = lid.ramp(n, (0.3, '#8E2A1C'), (0.7, '#CF5A34')); ed = lid.step(lid.math('ABSOLUTE', lid.attr('w')), 0.84, 0.86); sheet(P, lid.done(lid.mix(ed, col, '#E8C66C'), 0.35, coat=0.3, light=0, ao=0.3), thick=0.03, attrs={'w': np.broadcast_to(v, (nu, nv)).ravel()}); tube([(1.1, D - 0.1, 0.98), (1.75, D - 0.1, 1.0)], 0.05, steel, 12, 10); k0 = mark(); lathe([(0.13, -0.03), (0.2, 0), (0.13, 0.03), (0.13, -0.03)], steel); group(k0, place((1.8, D - 0.1, 1.0), (90, 0, 0)))
+    return -16, 40
+
+
+def jar(at, height, radius, inside, lid, label=None):
+    k0 = mark(); R, H = radius, height; inside(R * 0.95, H); lathe([(0, 0), (R * 0.92, 0), (R, 0.08), (R, H * 0.78), (R * 0.93, H * 0.88), (R * 0.8, H * 0.94), (R * 0.8, H)], glass('#E4EEE8', '#7E988E', 0.03, 0.6), sides=120, n=60)
+    if label: a = np.linspace(-0.62, 0.62, 50)[:, None]; z = np.linspace(H * 0.2, H * 0.62, 20)[None]; P = np.stack([R * 1.015 * np.sin(a) * np.ones_like(z), -R * 1.015 * np.cos(a) * np.ones_like(z), z * np.ones_like(a)], -1); sheet(P, plain('#D8C090', '#FAEECB', 0.7, 4, light=0), thick=0.01); letters(label, plain('#4A1A18', '#4A1A18', 0.7, light=0), H * 0.19, (0, 0, H * 0.41), R * 1.04)
+    lid(R, H); group(k0, place(at))
+
+
+def jam():
+    """Баночка ягодного варенья под тряпичной крышкой, ягоды и ложка."""
+    def inside(R, H):
+        m = Mat('jam'); n = m.noise(4, 5); v = m.voro(5, feature='SMOOTH_F1'); col = m.ramp(m.add(m.mul(n, 0.5), m.mul(v, 0.5)), (0.25, '#3E0412'), (0.5, '#8C0E24'), (0.8, '#D4304A')); lathe([(0, 0.06), (R * 0.95, 0.07), (R, 0.14), (R, H * 0.77), (R * 0.9, H * 0.85), (0, H * 0.85)], m.done(col, 0.12, bump=((v, 0.04),), coat=0.6, light=0, ao=0.1, sss=0.2, sub='#FF2040'), sides=100, n=60)
+    def lid(R, H):
+        m = Mat('check'); x, y, z = m.xyz(); a = m.step(m.math('SINE', m.mul(x, 17)), -0.1, 0.1); b = m.step(m.math('SINE', m.mul(y, 17)), -0.1, 0.1); col = m.mix(m.mul(m.add(a, b), 0.5), '#F6ECD6', '#B8241E'); cloth = m.done(col, 0.9, bump=((m.noise(60, 2), 0.006),), light=0, ao=0.4); w = lambda a, z, r: 1 + 0.07 * np.sin(a * 14) * np.clip((H * 0.95 - z) * 6, 0, 1); lathe([(0, H + 0.1), (R * 0.6, H + 0.09), (R * 0.8, H + 0.04), (R * 0.86, H - 0.02), (R * 0.85, H * 0.93), (R * 1.02, H * 0.84), (R * 1.16, H * 0.74)], cloth, sides=200, n=80, shape=w); lathe([(R * 0.86, H * 0.955), (R * 0.9, H * 0.935), (R * 0.86, H * 0.915)], plain('#8A6430', '#DDBE80', 0.9, 12), sides=100)
+    jar((0, 0.3, 0), 1.9, 0.84, inside, lid, 'JAM'); red = plain('#8A0A1C', '#E0304A', 0.16, 4, coat=0.7, sss=0.2, sub='#FF4060'); dark = plain('#1E0A26', '#5A2A60', 0.2, 4, coat=0.6)
+    for k, (x, y, s) in enumerate(((-0.95, -0.55, 0.2), (-0.62, -0.78, 0.22), (-1.15, -0.2, 0.18), (0.7, -0.75, 0.2), (1.02, -0.5, 0.21), (-0.3, -0.95, 0.17))): ball(red if k % 2 else dark, (x, y, s * 0.9), s); calyx((x, y, s * 1.7), 0.3, k)
+    return 0, 18
+
+
+def pickles():
+    """Банка солёных огурцов с укропом."""
+    m = Mat('cuke'); n = m.noise(3, 5); ln = m.math('SINE', m.mul(m.attr('v'), 14 * math.pi)); col = m.ramp(m.add(n, m.mul(ln, 0.12)), (0.3, '#3E5A1C'), (0.55, '#7E9636'), (0.8, '#C4CC6C')); skin = m.done(col, 0.25, bump=((m.voro(7, feature='SMOOTH_F1'), 0.04),), coat=0.5, light=0, ao=0.35, sss=0.15, sub='#C0E040')
+    def cuke(a, b, r, seed): a, b = np.array(a, float), np.array(b, float); mid = (a + b) / 2 + (0.05, -0.04, 0); o = tube([a, a + (b - a) * 0.1, mid, b - (b - a) * 0.1, b], [r * 0.45, r * 0.85, r, r * 0.85, r * 0.4], skin, 40, 60, round=1); warp(o, 0.03, 5, 3, seed)
+    def inside(R, H):
+        lathe([(0, 0.06), (R, 0.1), (R, H * 0.8), (0, H * 0.8)], liquid('#7E8A30', '#B8BE60', '#DCDC90', 0.1), sides=60) if False else None
+        for k in range(9): a = k * tau / 9; cuke((R * 0.72 * math.cos(a), R * 0.72 * math.sin(a), 0.14), (R * 0.7 * math.cos(a + 0.12), R * 0.7 * math.sin(a + 0.12), H * 0.8), 0.24, k)
+        ball(plain('#4A5A20', '#8A9A44', 0.5, 3), (0, 0, H * 0.42), (R * 0.6, R * 0.6, H * 0.36)); dill = plain('#2E4A14', '#7A9A3C', 0.6, 9, light=0); r = random.Random(2); L = []
+        for k in range(160): a = r.uniform(-2.9, -0.2); z = r.uniform(0.3, H * 0.8); q = R * 0.985; L.append(([(q * math.cos(a), q * math.sin(a), z), (q * math.cos(a + 0.05), q * math.sin(a + 0.05), z + 0.06), (q * math.cos(a + r.uniform(-0.1, 0.16)), q * math.sin(a + 0.1), z + 0.13)], [0.009, 0.008, 0.003]))
+        tubes(L, dill, 4, 4)
+    def lid(R, H): lathe([(0, H + 0.1), (R * 0.8, H + 0.1), (R * 0.88, H + 0.06), (R * 0.88, H - 0.1), (R * 0.82, H - 0.12)], metal('#7A5A24', '#D8B460', 0.3, wear=0.3), sides=120, shape=lambda a, z, r: 1 + 0.008 * np.sin(a * 40)); 
+    jar((0, 0.3, 0), 2.15, 0.9, inside, lid); cuke((-1.05, -0.75, 0.24), (0.1, -0.98, 0.26), 0.25, 20); k0 = mark(); cuke((0, 0, -0.5), (0, 0, 0.1), 0.25, 21); group(k0, place((0.75, -0.8, 0.26), (70, 0, 40))); return 0, 16
+
+
+ALL = {f.__name__: f for f in (food, meat, eggs, flour, corn, beans, potato, tomato, carrot, pumpkin, berries, mushrooms, onion, cabbage, beet, chicken, bacon, canned_peaches, canned_beans, sardines, jam, pickles)}

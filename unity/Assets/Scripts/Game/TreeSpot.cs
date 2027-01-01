@@ -128,7 +128,7 @@ namespace Westward
     /// <summary>Chips and dust that jump up, fall and vanish.</summary>
     public class Bits : MonoBehaviour
     {
-        Vector3 speed, spin; float life; bool rises;
+        Vector3 speed, spin; float life, big = 1; bool rises;
         static Mesh puff;
 
         public static void Throw(Transform parent, Vector3 at, int count, string hex, float size)
@@ -141,13 +141,13 @@ namespace Westward
             }
         }
 
-        public static void Smoke(Transform parent, Vector3 at)
+        public static void Smoke(Transform parent, Vector3 at, float size = 1)
         {
             if (!puff) puff = new Mesh { name = "Дым", vertices = new[] { new Vector3(-0.5f, -0.5f), new Vector3(-0.5f, 0.5f), new Vector3(0.5f, 0.5f), new Vector3(0.5f, -0.5f) }, triangles = new[] { 0, 1, 2, 0, 2, 3 }, bounds = new Bounds(Vector3.zero, Vector3.one * 2) };
             var go = Shapes.Put("Дым", parent, puff, Kind.Smoke);
             go.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var b = go.AddComponent<Bits>(); go.transform.localPosition = at; go.transform.localScale = Vector3.zero;
-            b.speed = new Vector3(0.5f + Random.Range(-0.1f, 0.1f), 0.85f, 0.15f); b.life = 5; b.rises = true;
+            b.speed = new Vector3(0.5f + Random.Range(-0.1f, 0.1f), 0.85f, 0.15f); b.life = 5; b.rises = true; b.big = size;
         }
 
         void Update()
@@ -155,7 +155,7 @@ namespace Westward
             life -= Time.deltaTime;
             if (life <= 0) { if (!rises) Destroy(GetComponent<MeshFilter>().sharedMesh); Destroy(gameObject); return; }
             transform.position += speed * Time.deltaTime; transform.Rotate(spin * Time.deltaTime);
-            if (rises) { transform.localScale = Vector3.one * (0.25f + (1 - life / 5) * 2.4f); return; }
+            if (rises) { transform.localScale = Vector3.one * ((0.25f + (1 - life / 5) * 2.4f) * big); return; }
             speed += Vector3.down * 11 * Time.deltaTime;
             if (transform.position.y < 0.04f) { transform.position = new Vector3(transform.position.x, 0.04f, transform.position.z); speed = Vector3.zero; spin = Vector3.zero; }
             if (life < 0.2f) transform.localScale = Vector3.one * life * 5;

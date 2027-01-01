@@ -1,74 +1,124 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 909" font-family="sans-serif" font-size="11" text-anchor="middle"><title>План Кампо</title>
-<rect width="936" height="909" fill="#DCD8B8"/>
-<rect x="0" y="490.5" width="936" height="135" fill="#B98A62"/>
-<rect x="0" y="274.5" width="936" height="63" fill="#B98A62"/>
-<text x="468" y="535.5" fill="#fff" font-size="18">Главная улица, 15 м</text><text x="72" y="310.5" fill="#fff" font-size="13">Верхняя улица</text>
-<path d="M0 787.5 H936" stroke="#4A4A4A" stroke-width="10" stroke-dasharray="4 8"/><path d="M0 783.5 H936 M0 791.5 H936" stroke="#333" stroke-width="1.6"/>
-<rect x="108" y="374" width="76" height="108" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
-<text x="146" y="432" fill="#2A1C12">Кузница</text>
-<rect x="184" y="374" width="68" height="108" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
-<text x="218" y="432" fill="#2A1C12">Плотник</text>
-<rect x="252" y="374" width="63" height="108" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
-<text x="284" y="432" fill="#2A1C12">Каменщик</text>
-<rect x="344" y="364" width="68" height="117" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
-<text x="378" y="427" fill="#2A1C12">Гаскиллы</text>
-<rect x="411" y="364" width="108" height="117" fill="#8FA6B8" stroke="#4A3526" stroke-width="2.4"/>
-<text x="465" y="427" fill="#2A1C12">Отель</text>
-<text x="465" y="440" fill="#2A1C12">и дилижансы</text>
-<text x="465" y="378" fill="#2A1C12" font-size="9">2 этажа</text>
-<rect x="519" y="364" width="81" height="117" fill="#D98E5F" stroke="#4A3526" stroke-width="2.4"/>
-<text x="560" y="427" fill="#2A1C12">Салун Джо</text>
-<text x="560" y="378" fill="#2A1C12" font-size="9">2 этажа</text>
-<rect x="629" y="374" width="72" height="108" fill="#D98E5F" stroke="#4A3526" stroke-width="2.4"/>
-<text x="665" y="432" fill="#2A1C12">Банк</text>
-<text x="665" y="388" fill="#2A1C12" font-size="9">2 этажа</text>
-<rect x="701" y="374" width="58" height="108" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
-<text x="730" y="432" fill="#2A1C12">Аптека</text>
-<rect x="760" y="374" width="58" height="108" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
-<text x="789" y="432" fill="#2A1C12">Оружие</text>
-<rect x="63" y="198" width="63" height="72" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
-<text x="94" y="238" fill="#2A1C12">Дом</text>
-<rect x="153" y="180" width="68" height="90" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
-<text x="187" y="229" fill="#2A1C12">Кожи Ортеги</text>
-<rect x="220" y="180" width="63" height="90" fill="#8FA6B8" stroke="#4A3526" stroke-width="2.4"/>
-<text x="252" y="229" fill="#2A1C12">Книги</text>
-<text x="252" y="194" fill="#2A1C12" font-size="9">2 этажа</text>
-<rect x="284" y="180" width="58" height="90" fill="#8FA6B8" stroke="#4A3526" stroke-width="1"/>
-<text x="313" y="229" fill="#2A1C12">Почта</text>
-<rect x="387" y="135" width="81" height="135" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
-<text x="428" y="206" fill="#2A1C12">Церковь</text>
-<rect x="513" y="180" width="58" height="90" fill="#8FA6B8" stroke="#4A3526" stroke-width="1"/>
-<text x="542" y="229" fill="#2A1C12">Сладости</text>
-<rect x="572" y="180" width="63" height="90" fill="#8FA6B8" stroke="#4A3526" stroke-width="2.4"/>
-<text x="603" y="229" fill="#2A1C12">Доктор</text>
-<text x="603" y="194" fill="#2A1C12" font-size="9">2 этажа</text>
-<rect x="634" y="180" width="63" height="90" fill="#8FA6B8" stroke="#4A3526" stroke-width="1"/>
-<text x="666" y="229" fill="#2A1C12">Шериф</text>
-<rect x="729" y="189" width="68" height="81" fill="#D8C79E" stroke="#4A3526" stroke-width="2.4"/>
-<text x="763" y="234" fill="#2A1C12">Дом</text>
-<text x="763" y="203" fill="#2A1C12" font-size="9">2 этажа</text>
-<rect x="824" y="198" width="63" height="72" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
-<text x="855" y="238" fill="#2A1C12">Дом</text>
-<rect x="144" y="45" width="58" height="63" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
-<text x="173" y="80" fill="#2A1C12">Дом</text>
-<rect x="284" y="45" width="54" height="63" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
-<text x="310" y="80" fill="#2A1C12">Дом</text>
-<rect x="590" y="9" width="72" height="99" fill="#8FA6B8" stroke="#4A3526" stroke-width="1"/>
-<text x="626" y="62" fill="#2A1C12">Школа</text>
-<rect x="734" y="45" width="58" height="63" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
-<text x="763" y="80" fill="#2A1C12">Дом</text>
-<rect x="158" y="684" width="117" height="81" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
-<text x="216" y="728" fill="#2A1C12">Конюшня</text>
-<rect x="279" y="680" width="99" height="81" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
-<text x="328" y="724" fill="#2A1C12">Загон</text>
-<rect x="392" y="662" width="135" height="27" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
-<text x="459" y="679" fill="#2A1C12">Рынок</text>
-<rect x="549" y="662" width="27" height="27" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
-<text x="562" y="679" fill="#2A1C12">Колодец</text>
-<rect x="608" y="693" width="153" height="54" fill="#8FA6B8" stroke="#4A3526" stroke-width="1"/>
-<text x="684" y="724" fill="#2A1C12">Станция</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1296 909" font-family="sans-serif" font-size="11" text-anchor="middle"><title>План Кампо</title>
+<rect width="1296" height="909" fill="#DCD8B8"/>
+<rect x="0" y="526.5" width="1296" height="135" fill="#B98A62"/>
+<rect x="0" y="306.0" width="1296" height="54" fill="#B98A62"/>
+<rect x="0" y="123.30000000000003" width="1296" height="41.4" fill="#B98A62"/>
+<rect x="260.09999999999997" y="333" width="27" height="198" fill="#B98A62"/>
+<rect x="495.90000000000003" y="333" width="27" height="198" fill="#B98A62"/>
+<rect x="781.1999999999999" y="333" width="27" height="198" fill="#B98A62"/>
+<rect x="999.0" y="333" width="27" height="198" fill="#B98A62"/>
+<rect x="571.5" y="144" width="27" height="189" fill="#B98A62"/>
+<rect x="920.6999999999999" y="144" width="27" height="189" fill="#B98A62"/>
+<text x="648" y="599.4" fill="#fff" font-size="18">Главная улица, 15 м</text>
+<text x="126" y="337.5" fill="#fff" font-size="13">Верхняя улица</text>
+<text x="126" y="148.5" fill="#fff" font-size="13">Дальняя улица</text>
+<path d="M0 823.5 H1296" stroke="#4A4A4A" stroke-width="10" stroke-dasharray="4 8"/><path d="M0 819.5 H1296 M0 827.5 H1296" stroke="#333" stroke-width="1.6"/>
+<rect x="106" y="428" width="68" height="81" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="140" y="472" fill="#2A1C12">Дом</text>
+<rect x="196" y="428" width="63" height="81" fill="#D8C79E" stroke="#4A3526" stroke-width="2.4"/>
+<text x="228" y="472" fill="#2A1C12">Дом</text>
+<text x="228" y="442" fill="#2A1C12" font-size="9">2 этажа</text>
+<rect x="288" y="428" width="76" height="81" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
+<text x="326" y="472" fill="#2A1C12">Кузница</text>
+<rect x="364" y="428" width="68" height="81" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
+<text x="398" y="472" fill="#2A1C12">Плотник</text>
+<rect x="432" y="428" width="63" height="81" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
+<text x="464" y="472" fill="#2A1C12">Каменщик</text>
+<rect x="524" y="428" width="68" height="81" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
+<text x="558" y="472" fill="#2A1C12">Гаскиллы</text>
+<rect x="591" y="428" width="108" height="81" fill="#8FA6B8" stroke="#4A3526" stroke-width="2.4"/>
+<text x="645" y="472" fill="#2A1C12">Отель и</text>
+<text x="645" y="485" fill="#2A1C12">дилижансы</text>
+<text x="645" y="442" fill="#2A1C12" font-size="9">2 этажа</text>
+<rect x="699" y="428" width="81" height="81" fill="#D98E5F" stroke="#4A3526" stroke-width="2.4"/>
+<text x="740" y="472" fill="#2A1C12">Салун Джо</text>
+<text x="740" y="442" fill="#2A1C12" font-size="9">2 этажа</text>
+<rect x="809" y="428" width="72" height="81" fill="#D98E5F" stroke="#4A3526" stroke-width="2.4"/>
+<text x="845" y="472" fill="#2A1C12">Банк</text>
+<text x="845" y="442" fill="#2A1C12" font-size="9">2 этажа</text>
+<rect x="881" y="428" width="58" height="81" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
+<text x="910" y="472" fill="#2A1C12">Аптека</text>
+<rect x="940" y="428" width="58" height="81" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
+<text x="969" y="472" fill="#2A1C12">Оружие</text>
+<rect x="1027" y="428" width="68" height="81" fill="#D8C79E" stroke="#4A3526" stroke-width="2.4"/>
+<text x="1061" y="472" fill="#2A1C12">Дом</text>
+<text x="1061" y="442" fill="#2A1C12" font-size="9">2 этажа</text>
+<rect x="1117" y="428" width="68" height="81" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="1151" y="472" fill="#2A1C12">Дом</text>
+<rect x="36" y="207" width="63" height="72" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="68" y="247" fill="#2A1C12">Дом</text>
+<rect x="126" y="207" width="68" height="72" fill="#D8C79E" stroke="#4A3526" stroke-width="2.4"/>
+<text x="160" y="247" fill="#2A1C12">Дом</text>
+<text x="160" y="221" fill="#2A1C12" font-size="9">2 этажа</text>
+<rect x="248" y="216" width="72" height="63" fill="#6B5F57" stroke="#4A3526" stroke-width="1"/>
+<text x="284" y="252" fill="#fff">Сгоревший</text>
+<text x="284" y="264" fill="#fff">дом</text>
+<rect x="374" y="216" width="68" height="63" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
+<text x="407" y="252" fill="#2A1C12">Кожи</text>
+<text x="407" y="264" fill="#2A1C12">Ортеги</text>
+<rect x="441" y="216" width="63" height="63" fill="#8FA6B8" stroke="#4A3526" stroke-width="2.4"/>
+<text x="472" y="252" fill="#2A1C12">Книги</text>
+<text x="472" y="230" fill="#2A1C12" font-size="9">2 этажа</text>
+<rect x="504" y="216" width="58" height="63" fill="#8FA6B8" stroke="#4A3526" stroke-width="1"/>
+<text x="533" y="252" fill="#2A1C12">Почта</text>
+<rect x="608" y="162" width="81" height="117" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
+<text x="648" y="224" fill="#2A1C12">Церковь</text>
+<rect x="734" y="216" width="58" height="63" fill="#8FA6B8" stroke="#4A3526" stroke-width="1"/>
+<text x="763" y="252" fill="#2A1C12">Сладости</text>
+<rect x="792" y="216" width="63" height="63" fill="#8FA6B8" stroke="#4A3526" stroke-width="2.4"/>
+<text x="824" y="252" fill="#2A1C12">Доктор</text>
+<text x="824" y="230" fill="#2A1C12" font-size="9">2 этажа</text>
+<rect x="855" y="216" width="63" height="63" fill="#8FA6B8" stroke="#4A3526" stroke-width="1"/>
+<text x="886" y="252" fill="#2A1C12">Шериф</text>
+<rect x="950" y="216" width="68" height="63" fill="#D8C79E" stroke="#4A3526" stroke-width="2.4"/>
+<text x="983" y="252" fill="#2A1C12">Дом</text>
+<text x="983" y="230" fill="#2A1C12" font-size="9">2 этажа</text>
+<rect x="1044" y="216" width="63" height="63" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="1076" y="252" fill="#2A1C12">Дом</text>
+<rect x="1134" y="216" width="68" height="63" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="1168" y="252" fill="#2A1C12">Дом</text>
+<rect x="1228" y="216" width="63" height="63" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="1260" y="252" fill="#2A1C12">Дом</text>
+<rect x="90" y="50" width="58" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="119" y="80" fill="#2A1C12">Дом</text>
+<rect x="194" y="50" width="54" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="220" y="80" fill="#2A1C12">Дом</text>
+<rect x="302" y="50" width="58" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="331" y="80" fill="#2A1C12">Дом</text>
+<rect x="405" y="50" width="54" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="432" y="80" fill="#2A1C12">Дом</text>
+<rect x="513" y="50" width="58" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="542" y="80" fill="#2A1C12">Дом</text>
+<rect x="634" y="50" width="54" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="662" y="80" fill="#2A1C12">Дом</text>
+<rect x="738" y="22" width="72" height="81" fill="#8FA6B8" stroke="#4A3526" stroke-width="1"/>
+<text x="774" y="67" fill="#2A1C12">Школа</text>
+<rect x="864" y="50" width="58" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="893" y="80" fill="#2A1C12">Дом</text>
+<rect x="968" y="50" width="54" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="994" y="80" fill="#2A1C12">Дом</text>
+<rect x="1066" y="50" width="58" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="1096" y="80" fill="#2A1C12">Дом</text>
+<rect x="1170" y="50" width="54" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
+<text x="1197" y="80" fill="#2A1C12">Дом</text>
+<rect x="99" y="716" width="72" height="72" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
+<text x="135" y="756" fill="#2A1C12">Сеновал</text>
+<rect x="202" y="711" width="117" height="81" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
+<text x="261" y="756" fill="#2A1C12">Конюшня</text>
+<rect x="333" y="706" width="99" height="81" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
+<text x="382" y="751" fill="#2A1C12">Загон</text>
+<rect x="454" y="670" width="270" height="99" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
+<text x="590" y="724" fill="#2A1C12">Большой базар</text>
+<rect x="762" y="693" width="27" height="27" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
+<text x="776" y="710" fill="#2A1C12">Колодец</text>
+<rect x="850" y="720" width="135" height="54" fill="#8FA6B8" stroke="#4A3526" stroke-width="1"/>
+<text x="918" y="751" fill="#2A1C12">Станция</text>
+<rect x="1026" y="742" width="36" height="36" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
+<text x="1044" y="764" fill="#2A1C12">Водокачка</text>
+<rect x="1089" y="720" width="90" height="63" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
+<text x="1134" y="756" fill="#2A1C12">Склад грузов</text>
 <rect x="20" y="880" width="16" height="16" fill="#D98E5F" stroke="#4A3526"/><text x="42" y="893" text-anchor="start" font-size="14" fill="#2A1C12">открыто сразу</text>
 <rect x="210" y="880" width="16" height="16" fill="#8FA6B8" stroke="#4A3526"/><text x="232" y="893" text-anchor="start" font-size="14" fill="#2A1C12">сначала закрыто</text>
 <rect x="400" y="880" width="16" height="16" fill="#D8C79E" stroke="#4A3526"/><text x="422" y="893" text-anchor="start" font-size="14" fill="#2A1C12">жильё</text>
 <rect x="590" y="880" width="16" height="16" fill="#A9B58A" stroke="#4A3526"/><text x="612" y="893" text-anchor="start" font-size="14" fill="#2A1C12">двор</text>
-<text x="828" y="893" font-size="14" fill="#2A1C12">камера смотрит отсюда ↑</text></svg>
+<text x="1176" y="893" font-size="14" fill="#2A1C12">камера смотрит отсюда ↑</text></svg>

@@ -27,7 +27,7 @@ namespace Westward
         [System.NonSerialized] public bool Town;
         public void ResetView()
         {
-            Follow = null; Turn = Town ? 0 : -28; Tilt = 40; Distance = Town ? 77 : 58; Look = Town ? Westward.Town.At + new Vector3(1.4f, 0, 0) : new Vector3(5.6f, 0, 2.8f);
+            Follow = null; Turn = Town ? 0 : -28; Tilt = Town ? 37 : 40; Distance = Town ? 118 : 58; Look = Town ? Westward.Town.At + new Vector3(0, 0, 13) : new Vector3(5.6f, 0, 2.8f);
         }
         /// <summary>In the yard and in the town the player turns the eye only a little to both sides of its usual place. The checks may set any turn. A battle will have no such limit.</summary>
         public const float Swing = 30;
@@ -38,7 +38,7 @@ namespace Westward
         void Free() { if (!Follow) return; Follow = null; Turn = Home + Mathf.Clamp(Mathf.DeltaAngle(Home, Turn), -Swing, Swing); Inside(); }
         /// <summary>The short way round, without full circles.</summary>
         void Inside() { turn = Turn + Mathf.DeltaAngle(Turn, turn); }
-        float Most => High ? 175 : Town ? 82 : 90;
+        float Most => High ? 175 : Town ? 124 : 90;
 
         void Update()
         {
@@ -83,7 +83,7 @@ namespace Westward
                 Look = aim; chest = Mathf.Max(0.25f, aim.y - Mathf.Max(0, Land.Height(aim.x, aim.z)));
             }
             Tilt = Mathf.Clamp(Tilt, Follow ? 2 : Town ? 16 : 12, 75); Distance = Mathf.Clamp(Distance, Follow ? 1.8f : 4, Most);
-            Look = Town ? Westward.Town.At + new Vector3(Mathf.Clamp(Look.x, -28, 28), 0, Mathf.Clamp(Look.z - Westward.Town.At.z, -16, 18)) : new Vector3(Mathf.Clamp(Look.x, -62, 46), 0, Mathf.Clamp(Look.z, -66, 44));
+            Look = Town ? Westward.Town.At + new Vector3(Mathf.Clamp(Look.x, -46, 46), 0, Mathf.Clamp(Look.z - Westward.Town.At.z, -22, 52)) : new Vector3(Mathf.Clamp(Look.x, -62, 46), 0, Mathf.Clamp(Look.z, -66, 44));
             float k = 1 - Mathf.Exp(-10 * dt);
             turn = Mathf.Lerp(turn, Turn, k); tilt = Mathf.Lerp(tilt, Tilt, k);
             distance = Mathf.Lerp(distance, Distance, k); look = Vector3.Lerp(look, Look, k);

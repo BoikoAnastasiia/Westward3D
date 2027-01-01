@@ -17,6 +17,7 @@ namespace Westward
 
         public Roof(Transform on, Transform house)
         {
+            float Lowest = Roof.Lowest + Mathf.Max(0, on.InverseTransformPoint(house.position).y); // a house on the hill starts higher
             foreach (var f in house.GetComponentsInChildren<MeshFilter>())
             {
                 if (!f.sharedMesh || !f.sharedMesh.isReadable || f.GetComponent<Renderer>().bounds.max.y < Lowest) continue;

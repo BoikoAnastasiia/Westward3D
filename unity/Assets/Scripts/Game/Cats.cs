@@ -25,7 +25,7 @@ namespace Westward
         public Vector3 Spot(int i) => cats[i % cats.Count].At;
         public bool Arched(out Vector3 at) { foreach (var c in cats) if (c.Arch > 0.9f) { at = (c.At + c.Foe.At) / 2; return true; } at = default; return false; }
         /// <summary>Brings two cats together, for the checks.</summary>
-        public void Meet() { var a = cats[0]; var b = cats[1]; foreach (var c in new[] { a, b }) { c.Roof = null; c.Mood = Mood.Sit; c.Calm = 0; c.Wait = 3; c.Way.Clear(); } a.At = Free(new Vector3(-3, 0, -10), 2); b.At = a.At + new Vector3(0.9f, 0, 0.2f); }
+        public void Meet() { var a = cats[0]; var b = cats[1]; foreach (var c in new[] { a, b }) { c.Roof = null; c.Mood = Mood.Sit; c.Calm = 0; c.Wait = 3; c.Way.Clear(); } a.At = Free(new Vector3(14, 0, -7), 2); b.At = a.At + new Vector3(0.9f, 0, 0.2f); }
 
         public static Cats Make(Transform on, List<Roof> roofs, Paths paths, Wings birds, int seed)
         {
@@ -42,14 +42,14 @@ namespace Westward
                
                 if (rest == null) { rest = new Vector3[Names.Length]; for (int k = 0; k < rest.Length; k++) rest[k] = beast.Rest(Names[k]); }
                 var cat = new Cat { T = g, Bones = System.Array.ConvertAll(Names, beast.Bone), Wait = R(1, 7), Yaw = R(0, 360), Seed = R(0, 50), Seat = 1, Calm = R(8, 20) }; cats.Add(cat);
-                if (i % 2 == 1 && roofs.Count > 0) { cat.Roof = roofs[rnd.Next(roofs.Count)]; cat.At = Gentle(cat.Roof, null); } else cat.At = Free(new Vector3(R(-15, 15), 0, R(-18, 4)), 4);
+                if (i % 2 == 1 && roofs.Count > 0) { cat.Roof = roofs[rnd.Next(roofs.Count)]; cat.At = Gentle(cat.Roof, null); } else cat.At = Free(new Vector3(R(-28, 30), 0, R(-18, 6)), 4);
             }
         }
 
         static readonly string[] Names = { "Hips", "Mid", "Chest", "Neck", "Head", "Tail0", "Tail1", "Tail2", "Tail3", "Tail4", "Tail5", "ArmL", "ForeL", "PawL", "ArmR", "ForeR", "PawR", "LegL", "ShinL", "FootL", "LegR", "ShinR", "FootR" };
         static Vector3[] rest;
 
-        Vector3 Free(Vector3 near, float wide) { for (int i = 0; i < 40; i++) { var p = near + new Vector3(R(-wide, wide), 0, R(-wide, wide)) * (i / 20f); p.y = 0; if (paths.Free(p)) return p; } return near; }
+        Vector3 Free(Vector3 near, float wide) { for (int i = 0; i < 40; i++) { var p = near + new Vector3(R(-wide, wide), 0, R(-wide, wide)) * (i / 20f); p.y = paths.Ground(p.x, p.z); if (paths.Free(p)) return p; } return near; }
         /// <summary>A spot on the roof where one can sit; with a start, one that can be reached on foot.</summary>
         Vector3 Gentle(Roof r, Vector3? from)
         {
@@ -68,7 +68,7 @@ namespace Westward
             {
                 if (what < 0.62f) { var to = Gentle(c.Roof, c.At); if (to != c.At) { c.Way.Clear(); c.Way.Enqueue(to); c.Mood = Mood.Walk; c.Wait = R(4, 14); } else c.Wait = R(2, 5); return; }
                 var out1 = c.At - c.Roof.Middle; out1.y = 0; out1 = out1.sqrMagnitude < 0.01f ? Vector3.back : out1.normalized;
-                for (float far = 0.5f; far < 9; far += 0.5f) { var p = c.At + out1 * far; p.y = 0; if (paths.Free(p) && !c.Roof.High(p.x, p.z, out _)) { if (far > 3.5f) break; Leap(c, p, null); return; } }
+                for (float far = 0.5f; far < 9; far += 0.5f) { var p = c.At + out1 * far; p.y = paths.Ground(p.x, p.z); if (paths.Free(p) && !c.Roof.High(p.x, p.z, out _)) { if (far > 3.5f) break; Leap(c, p, null); return; } }
                 c.Wait = R(1, 3); return;
             }
             if (what < 0.35f) { var other = cats[rnd.Next(cats.Count)]; if (other != c && other.Roof == null && other.Mood != Mood.Leap) { Go(c, other.At, false); return; } }
@@ -79,11 +79,11 @@ namespace Westward
                 for (int i = 0; i < 60; i++)
                 {
                     var p = roof.Spots[rnd.Next(roof.Spots.Count)]; if (p.y > roof.Peak * 0.8f || roof.Rough(p) > 2.9f && p.y > 4.5f) continue; var away = p - roof.Middle; away.y = 0; away.Normalize();
-                    for (float far = 0.5f; far <= 2; far += 0.5f) { var q = p + away * far; q.y = 0; if (!paths.Free(q) || roof.High(q.x, q.z, out _)) continue; float bad = p.y + far; if (bad < least) { least = bad; best = p; foot = q; } break; }
+                    for (float far = 0.5f; far <= 2; far += 0.5f) { var q = p + away * far; q.y = paths.Ground(q.x, q.z); if (!paths.Free(q) || roof.High(q.x, q.z, out _)) continue; float bad = p.y + far; if (bad < least) { least = bad; best = p; foot = q; } break; }
                 }
                 if (least < 7) { Go(c, foot, false); c.Goal = roof; c.To = best; c.Wait = 0; return; }
             }
-            Go(c, Free(new Vector3(R(-17, 17), 0, R(-20, 5)), 4), false); c.Goal = null;
+            Go(c, Free(c.At + new Vector3(R(-15, 15), 0, R(-9, 9)), 4), false); c.Goal = null;
         }
 
         void Update()
@@ -99,7 +99,7 @@ namespace Westward
                         if (c.Way.Count == 0) { if (c.Roof == null && c.Goal != null && c.Mood == Mood.Walk) Leap(c, c.To, c.Goal); else { c.Mood = Mood.Sit; c.Goal = null; c.Wait = Mathf.Max(c.Wait, 2); } break; }
                         var to = c.Way.Peek() - c.At; to.y = 0; float pace = c.Mood == Mood.Run ? 4.6f : c.Roof != null ? 0.75f : 0.95f, left = to.magnitude; if (left < pace * dt + 0.03f) { c.Way.Dequeue(); break; }
                         var step1 = to / left * pace * dt; if (c.Roof == null && paths.Free(c.At) && !paths.Free(c.At + step1)) { var ax = new Vector3(step1.x, 0, 0); var az = new Vector3(0, 0, step1.z); if (Mathf.Abs(step1.x) > 0.002f && paths.Free(c.At + ax)) step1 = ax; else if (Mathf.Abs(step1.z) > 0.002f && paths.Free(c.At + az)) step1 = az; else { c.Way.Clear(); break; } } // along a stone, not through it
-                        c.At += step1; if (c.Roof != null) { if (c.Roof.High(c.At.x, c.At.z, out float y)) c.At.y = Mathf.MoveTowards(c.At.y, y, 1.6f * dt); } else c.At.y = 0;
+                        c.At += step1; if (c.Roof != null) { if (c.Roof.High(c.At.x, c.At.z, out float y)) c.At.y = Mathf.MoveTowards(c.At.y, y, 1.6f * dt); } else c.At.y = paths.Ground(c.At.x, c.At.z);
                         want = Quaternion.LookRotation(to).eulerAngles.y; c.Step += dt * pace * (c.Mood == Mood.Run ? 5 : 9); if (c.Mood == Mood.Run) hop = Mathf.Abs(Mathf.Sin(c.Step)) * 0.05f;
                         if (c.Roof != null) birds.Scare(c.At, 1.7f); break;
                     case Mood.Leap:

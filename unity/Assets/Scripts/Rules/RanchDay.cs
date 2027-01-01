@@ -103,7 +103,7 @@ namespace Westward.Rules
     /// <summary>What a weapon can do. Made by source/arms.py from data/design/combat.json: the chance to hit and the damage for every cell of distance, nothing for a knife.</summary>
     [Serializable] public class Weapon { public string id, kind, name; public int level, damage, shots, strength; public int[] aim, hurt; public int Reach => aim.Length == 0 ? 1 : aim.Length; }
     [Serializable] public class Ware { public string item, name, en; public int cents; /* portions of food cooked from one, 0 is not for cooking */ public int portions; }
-    [Serializable] public class Shop { public string id, name, en, note; /* the bank only takes, it sells nothing */ public bool buys_only; public List<Ware> wares = new List<Ware>(); }
+    [Serializable] public class Shop { public string id, name, en, note; /* the bank only takes, it sells nothing */ public bool buys_only; /* stands in the town, opens later */ public bool closed; public List<Ware> wares = new List<Ware>(); }
     /// <summary>The town: every ware is traded only in its own shop.</summary>
     [Serializable] public class Market { public int sell_percent = 90, buy_percent = 110; public List<Shop> shops = new List<Shop>(); }
 

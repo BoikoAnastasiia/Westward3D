@@ -49,8 +49,8 @@ namespace Westward
             return Mathf.Clamp01(p + woods - dry + 0.04f);
         }
 
-        /// <summary>The town stands far to the north on flat ground, see Town.cs.</summary>
-        public static float Height(float x, float z) => z > 300 ? 0 : Height(x, z, ToStream(x, z));
+        /// <summary>The town stands far to the north on its own hill, see Town.cs.</summary>
+        public static float Height(float x, float z) => z > 300 ? Town.High(x - Town.At.x, z - Town.At.z) : Height(x, z, ToStream(x, z));
 
         static float Height(float x, float z, float stream)
         {

@@ -7,17 +7,26 @@ namespace Westward
     /// <summary>Finds the way over the yard around the house, the fences and the trees. One cell is half a metre.</summary>
     public class Paths
     {
-        const float Step = 0.5f, West = -66, South = -72;
-        const int W = 233, H = 217;
-        readonly bool[] shut = new bool[W * H];
+        const float Step = 0.5f;
+        readonly float West, South; readonly int W, H;
+        readonly bool[] shut;
         /// <summary>Cells next to something: one may pass, but better a little further away.</summary>
-        readonly bool[] tight = new bool[W * H];
+        readonly bool[] tight;
+        /// <summary>How high the earth is here: people, cats and carts stand on it.</summary>
+        public readonly Func<float, float, float> Ground;
 
-        static Vector3 At(int k) => new Vector3(West + k % W * Step, 0, South + k / W * Step);
-        static int Cell(Vector3 p) => Mathf.Clamp(Mathf.RoundToInt((p.z - South) / Step), 0, H - 1) * W + Mathf.Clamp(Mathf.RoundToInt((p.x - West) / Step), 0, W - 1);
+        /// <summary>The yard of the ranch by default, a town brings its own size and its own hills.</summary>
+        public Paths(float west = -66, float south = -72, float east = 50, float north = 36, Func<float, float, float> ground = null)
+        {
+            West = west; South = south; W = Mathf.RoundToInt((east - west) / Step) + 1; H = Mathf.RoundToInt((north - south) / Step) + 1; Ground = ground ?? Land.Height; shut = new bool[W * H]; tight = new bool[W * H];
+            if (cost.Length < W * H) { cost = new int[W * H]; prev = new int[W * H]; done = new bool[W * H]; }
+        }
+
+        Vector3 At(int k) => new Vector3(West + k % W * Step, 0, South + k / W * Step);
+        int Cell(Vector3 p) => Mathf.Clamp(Mathf.RoundToInt((p.z - South) / Step), 0, H - 1) * W + Mathf.Clamp(Mathf.RoundToInt((p.x - West) / Step), 0, W - 1);
         static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
-        static readonly int[] cost = new int[W * H], prev = new int[W * H]; static readonly bool[] done = new bool[W * H]; static readonly List<List<int>> waves = new List<List<int>>();
+        static int[] cost = new int[0], prev = new int[0]; static bool[] done = new bool[0]; static readonly List<List<int>> waves = new List<List<int>>();
 
         public bool Free(Vector3 p) => !shut[Cell(p)];
         public bool Knows(Vector3 p) => p.x >= West && p.x <= West + (W - 1) * Step && p.z >= South && p.z <= South + (H - 1) * Step;
@@ -63,7 +72,7 @@ namespace Westward
         public List<Vector3> Find(Vector3 from, Vector3 to, float atLeast, float atMost, Func<Vector3, bool> busy = null)
         {
             foreach (var old in waves) old?.Clear(); int used = 0; // the same lists every time: new ones made the picture stumble
-            for (int k = 0; k < cost.Length; k++) cost[k] = int.MaxValue;
+            for (int k = 0; k < shut.Length; k++) cost[k] = int.MaxValue;
             int Left(int k) => (int)(Mathf.Max(0, Flat(At(k), to) - atMost) * (9.8f / Step));
             void Reach(int k, int c, int by)
             {
