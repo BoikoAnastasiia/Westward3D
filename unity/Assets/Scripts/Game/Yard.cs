@@ -31,7 +31,7 @@ namespace Westward
             Paths.ShutRound(new Vector3(8.4f, 0, 6), 2);
             Paths.ShutBox(new Vector3(0, 0, 12.5f), 9, 6.5f); Paths.ShutBox(new Vector3(0, 0, 4.8f), 2.5f, 1.2f);
             Paths.ShutBox(new Vector3(-5.5f, 0, 4.9f), 1.2f, 0.5f); Paths.ShutBox(new Vector3(-7.6f, 0, 5), 1.4f, 0.65f); Paths.ShutRound(new Vector3(-10.2f, 0, 4.8f), 0.7f); Paths.ShutRound(new Vector3(-4.05f, 0, 4.7f), 0.3f); Paths.ShutBox(new Vector3(3.4f, 0, 4.9f), 0.8f, 0.45f); Paths.ShutBox(new Vector3(-11.3f, 0, 8.4f), 0.8f, 1.3f);
-            Paths.ShutBox(wellSite.localPosition, 1.4f, 1.4f); Paths.ShutBox(new Vector3(39, 0, 19), 4, 9);
+            Paths.ShutBox(wellSite.localPosition, 1.4f, 1.4f); Paths.Shut(p => p.x > 27 && Physics.CheckSphere(p + Vector3.up * (1 + Land.Height(p.x, p.z)), 0.45f, 1 << Rocks) ? 0 : 9, 0.1f);
             Paths.ShutRound(new Vector3(-21.4f, 0, 1.4f), 0.8f); Paths.ShutBox(new Vector3(-21.8f, 0, -5.6f), 1.4f, 0.4f); Paths.ShutBox(new Vector3(-2.2f, 0, -13), 0.6f, 0.7f);
             Paths.Shut(p => Land.ToStream(p.x, p.z), 2.9f);
             foreach (var p in Places) if (p.Named && p != Well) Paths.ShutRound(p.transform.localPosition, 0.4f);
@@ -143,7 +143,7 @@ namespace Westward
             new Vector3(12, 0, 2), new Vector3(12, 0, 22), new Vector3(14.5f, 0, 34), new Vector3(13, 0, 47));
 
         /// <summary>The road to the town. Nobody walks there: a press opens the town itself, see Town.cs.</summary>
-        void TownSign() { ToTown = Place.Add(Sign("Город", new Vector3(-3.3f, 0, -9.6f), new Vector3(-2.2f, 0, -18)), "Город", new Vector3(0, 1.1f, 0), new Vector3(2.4f, 2.4f, 2.4f)); ToTown.LabelHeight = 2.5f; Places.Add(ToTown); }
+        void TownSign() { ToTown = Place.Add(Sign("Джулиан", new Vector3(-3.3f, 0, -9.6f), new Vector3(-2.2f, 0, -18)), "Джулиан", new Vector3(0, 1.1f, 0), new Vector3(2.4f, 2.4f, 2.4f)); ToTown.LabelHeight = 2.5f; Places.Add(ToTown); }
         public Place ToTown { get; private set; }
 
         void WellSite()
@@ -219,7 +219,7 @@ namespace Westward
                 pebble.Rock(Matrix4x4.Translate(at), new Vector3(s, s * 0.6f, s * 0.8f), pebble.Pick("#6E665C", "#7D6F5E", "#625D58", "#7C5A46", "#504C49"), 0.18f, 3, 6);
             }
             pebble.Put("Дно", transform); stones.Put("Камни у ручья", transform); reeds.Put("Камыш", transform);
-            var creek = Register(Place.Add(Sign("Ручей", new Vector3(17.4f, 0, -7.6f), new Vector3(41, 0, -19)), "Мутная речка", body, size), 2.5f, "creek", false,
+            var creek = Register(Place.Add(Sign("Ручей", new Vector3(17.4f, 0, -7.6f), new Vector3(41, 0, -19)), "Ручей Коулмана", body, size), 2.5f, "creek", false,
                 new Vector3(12, 0, -6), new Vector3(24, 0, -11), new Vector3(38.6f, 0, -19.5f));
             creek.Also(new Vector3(24.8f, 0.3f, -19), new Vector3(7, 0.8f, 26)); creek.Also(new Vector3(36, 0.3f, -3), new Vector3(20, 0.8f, 6));
 
@@ -239,7 +239,7 @@ namespace Westward
             cliffs.Put("Скалы", transform);
             var hills = Register(Place.Add(Sign("Холмы", new Vector3(18.6f, 0, 10), new Vector3(26, 0, 13)), "Холмы", body, size), 2.5f, "hills", false,
                 new Vector3(13, 0, 6), new Vector3(24, 0, 7.2f), new Vector3(31, 0, 11));
-            hills.Also(new Vector3(23, 2.5f, 9), new Vector3(10, 5, 17));
+            hills.Also(new Vector3(23, 5, 9), new Vector3(10, 4, 17)); // higher than the white stone in the wall
         }
 
         void OldFence()
@@ -382,14 +382,13 @@ namespace Westward
         /// <summary>Everything that grows and is taken, in the order of RanchNumbers.Plants.</summary>
         public readonly List<Place> Firewood = new List<Place>();
 
-        /// <summary>Bushes to cut, then yarrow, mountain mint and jimsonweed to gather, then white stone to break out of the foot of the rocks. The same order as in ranch.json.</summary>
+        /// <summary>Bushes to cut, then yarrow, mountain mint and jimsonweed to gather, then white stone in the rocks, see Veins. The same order as in ranch.json.</summary>
         static readonly Dictionary<string, Vector3[]> wild = new Dictionary<string, Vector3[]>
         {
             ["bush"] = new[] { new Vector3(-11.6f, 0, -8.2f), new Vector3(-6.4f, 0, -10.6f), new Vector3(7.4f, 0, -11), new Vector3(11.2f, 0, -8.6f), new Vector3(14.6f, 0, -2.6f), new Vector3(-14.2f, 0, 4.4f), new Vector3(15.8f, 0, 14.6f), new Vector3(-12.6f, 0, 19.4f), new Vector3(7.6f, 0, 23.2f), new Vector3(-3.4f, 0, 23.6f) },
             ["yarrow"] = new[] { new Vector3(4.2f, 0, -9.4f), new Vector3(-13.4f, 0, -5.4f), new Vector3(10.6f, 0, -4.4f) },
             ["herbs"] = new[] { new Vector3(16.8f, 0, 22.6f), new Vector3(9.6f, 0, 27.6f), new Vector3(15.6f, 0, -7.6f) },
-            ["jimsonweed"] = new[] { new Vector3(-16.6f, 0, -6.8f), new Vector3(16.4f, 0, 17.8f), new Vector3(-12.2f, 0, 14.6f) },
-            ["marble"] = new[] { new Vector3(35.4f, 0, 12.4f), new Vector3(33.9f, 0, 16.6f), new Vector3(34.2f, 0, 21.4f), new Vector3(38.2f, 0, 8.6f), new Vector3(36.2f, 0, 26.6f) }
+            ["jimsonweed"] = new[] { new Vector3(-16.6f, 0, -6.8f), new Vector3(16.4f, 0, 17.8f), new Vector3(-12.2f, 0, 14.6f) }
         };
 
         /// <summary>Where bushes grow: nobody lies down there.</summary>
@@ -465,6 +464,9 @@ namespace Westward
         {
             foreach (var (at, what) in Grove(count)) { var p = TreeSpot.Make(transform, Firewood.Count, at, what); Places.Add(p); Firewood.Add(p); }
             foreach (var (id, all) in wild) foreach (var at in all) { thickets.Add(at); var p = TreeSpot.Small(transform, Firewood.Count, id, new Vector3(at.x, Land.Height(at.x, at.z), at.z)); Places.Add(p); Firewood.Add(p); }
+            // White stone shows in the walls of the rocks. The seed will belong to the map when maps become random.
+            var veins = Veins.Find(7, 5, new Rect(28, 4, 20, 32), 3.4f, new Vector3(-0.45f, 0, -1), at => Paths.Knows(at) && Land.ToStream(at.x, at.z) > 4);
+            for (int i = 0; i < veins.Count; i++) { var p = TreeSpot.Marble(transform, Firewood.Count, veins[i], i); Places.Add(p); Firewood.Add(p); }
         }
 
         readonly List<GameObject> logs = new List<GameObject>();

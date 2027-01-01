@@ -38,9 +38,9 @@ namespace Westward
                 m.SetFloat("_Strength", strength); m.SetFloat("_Wrap", wrap); m.SetFloat("_Relief", relief); m.SetFloat("_Rough", rough); m.SetFloat("_Metal", metal); m.SetFloat("_Through", kind == Kind.Leaf ? 0.55f : 0); m.SetFloat("_Glow", glow); m.SetFloat("_Sway", sway);
                 m.SetFloat("_Cull", bothSides ? 0 : 2);
                 m.SetColor("_Mortar", Shapes.Hex(mortar)); m.SetFloat("_Foot", foot);
-                int surface = kind == Kind.Ground ? 1 : kind == Kind.Face ? 3 : 0;
+                int surface = kind == Kind.Ground ? 1 : kind == Kind.Face ? 3 : kind == Kind.Hair ? 4 : 0;
                 m.SetFloat("_Surface", surface);
-                if (surface > 0) m.EnableKeyword(surface == 1 ? "_SURFACE_GROUND" : "_SURFACE_FACE");
+                if (surface > 0) m.EnableKeyword(surface == 1 ? "_SURFACE_GROUND" : surface == 3 ? "_SURFACE_FACE" : "_SURFACE_HAIR");
                 Save(m, "Assets/Resources/Look/" + kind + ".mat");
             }
             Save(new Material(Shader.Find("Westward/Smoke")), "Assets/Resources/Look/Smoke.mat");
@@ -50,12 +50,12 @@ namespace Westward
             Look(Kind.Stone, "Stone", 3.2f, 3.2f, 1, 0.08f, 0.03f, 0.72f);
             Look(Kind.Brick, "Brick", 2, 1.6f, 1, 0.08f, 0.022f, 0.8f);
             Look(Kind.Leaf, "Brush", 1.5f, 1.5f, 0.5f, 0.3f, 0.002f, 0.62f, sway: 1, bothSides: true);
-            Look(Kind.Cloth, "Cloth", 0.8f, 0.8f, 0.75f, 0.18f, 0.004f, 0.86f, bothSides: true, foot: 0);
+            Look(Kind.Cloth, "Cloth", 0.55f, 0.55f, 0.75f, 0.18f, 0.0026f, 0.86f, bothSides: true, foot: 0);
             Look(Kind.Soaked, "Drips", 0.8f, 0.8f, 0.9f, 0.16f, 0.0015f, 0.5f, bothSides: true, foot: 0, mortar: "#2F4A2A");
-            Look(Kind.Leather, "Leather", 0.6f, 0.6f, 0.9f, 0.12f, 0.003f, 0.52f, bothSides: true, foot: 0);
+            Look(Kind.Leather, "Leather", 0.34f, 0.34f, 0.8f, 0.12f, 0.0022f, 0.58f, bothSides: true, foot: 0);
             Look(Kind.Skin, "Brush", 0.6f, 0.6f, 0.16f, 0.3f, 0.001f, 0.55f, foot: 0);
             Look(Kind.Face, "Brush", 1, 1, 1, 0.3f, 0.0018f, 0.52f, foot: 0);
-            Look(Kind.Hair, "Bark", 0.3f, 0.16f, 0.75f, 0.24f, 0.003f, 0.5f, bothSides: true, foot: 0);
+            Look(Kind.Hair, "Hair", 0.066f, 0.6f, 1.15f, 0.3f, 0.0004f, 0.62f, bothSides: true, foot: 0); // along: the width of a lock
             Look(Kind.Metal, "Brush", 1.5f, 1.5f, 0.5f, 0.1f, 0.002f, 0.36f, 0.75f);
             Look(Kind.Glow, "Brush", 2, 2, 0.2f, 0.5f, glow: 0.7f);
             Look(Kind.Ground, "Brush", 2, 2, 1, 0.08f);
@@ -88,6 +88,9 @@ namespace Westward
             }
             var ground = Made(Kind.Ground); ground.SetTexture("_Sand", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand.jpg")); ground.SetTexture("_SandBumps", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand_bumps.jpg"));
             var rock = new Material(Made(Kind.Planks)); Photo(rock, "Rubble", 5.5f, 5.5f, 0.9f, 1.6f, 1, 0); rock.DisableKeyword("_PHOTO"); rock.EnableKeyword("_ROCK"); Save(rock, "Assets/Resources/Look/ThingCliff.mat");
+            var vein = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/ThingCliff.mat")); vein.SetFloat("_Grime", 1); vein.SetFloat("_Tint", 1); vein.SetVector("_Tile", new Vector4(1.7f, 1.7f, 0, 0)); vein.SetFloat("_Glow", 0.05f); Save(vein, "Assets/Resources/Look/ThingVein.mat");
+            foreach (var (kind, much) in new[] { (Kind.Leather, 1f), (Kind.Cloth, 0.45f), (Kind.Soaked, 0.35f) }) { var m = Made(kind); m.SetFloat("_Worn", much); EditorUtility.SetDirty(m); }
+            Made(Kind.Hair).SetColor("_Mortar", Color.white); Made(Kind.Hair).SetFloat("_Glow", 0);
             Save(new Material(Shader.Find("Westward/Outline")), "Assets/Resources/Look/Outline.mat");
             Save(new Material(Shader.Find("Westward/Sky")), "Assets/Resources/Look/Sky.mat");
             var panel = ScriptableObject.CreateInstance<PanelSettings>();

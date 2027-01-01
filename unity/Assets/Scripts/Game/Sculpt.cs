@@ -234,7 +234,7 @@ namespace Westward
                     var normal = Vector3.Cross(dx, dy);
                     if (normal.sqrMagnitude < 1e-20f) normal = r == 0 ? -Lid(1) : r == rows ? Lid(rows - 1) : Vector3.up;
                     v.Add(m.MultiplyPoint3x4(p[r, i])); n.Add(One(turn.MultiplyVector(One(normal))));
-                    var shade = paint != null ? paint(p[r, i], col) : col; shade.a = 0; c.Add(shade);
+                    var shade = paint != null ? paint(p[r, i], col) : col; if (paint == null) shade.a = 0; c.Add(shade);
                     uv.Add(new Vector2(p[r, i].y + lap, i * wide + side));
                 }
             for (int r = 0; r < rows; r++)

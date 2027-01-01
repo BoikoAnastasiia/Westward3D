@@ -271,7 +271,7 @@ namespace Westward
         {
             if (anchor != place) panel.style.visibility = Visibility.Hidden;
             anchor = place;
-            panel.Clear();
+            panel.Clear(); panel.RemoveFromClassList("shop");
             panel.style.display = DisplayStyle.Flex;
             var row = Row(panel, "head");
             Put(row, new Label(title), "title");
@@ -302,20 +302,46 @@ namespace Westward
             }
         }
 
-        /// <summary>One shop: what it has, what we have, a button to buy and a button to sell. Before a sale it asks once more.</summary>
+        // The window of a shop is drawn anew after every deal, so what was chosen lives here.
+        bool sells; string picked; int many = 1; Place counter;
+
+        /// <summary>One shop: a table of goods with two tabs. A press takes a thing, below are its number and one button. Before a sale it asks once more.</summary>
         public void ShowShop(RanchDay r, Place place, Action<Ware, int> trade)
         {
-            OpenPanel(place, place.Shop.name, place.Shop.note);
-            foreach (var w in place.Shop.wares)
+            if (counter != place || anchor != place) { sells = false; picked = null; many = 1; counter = place; }
+            OpenPanel(place, place.Shop.name, place.Shop.note); panel.AddToClassList("shop");
+            void Again() => ShowShop(r, place, trade);
+            var tabs = Row(panel, "tabs"); foreach (var (text, name, on) in new[] { ("Купить", "tab-buy", false), ("Продать", "tab-sell", true) }) Click(tabs, text, sells == on ? "tab tab-on" : "tab", () => { sells = on; picked = null; many = 1; Again(); }).name = name;
+            // To buy: all that is on the shelves here. To sell: all that lies on the ranch, what this shop does not take is pale.
+            var here = place.Shop.wares; var all = sells ? here.Concat(r.Market.shops.Where(s => s != place.Shop).SelectMany(s => s.wares)).Where(w => r.Owned(w.item) > 0).ToList() : here;
+            var table = Put(panel, new VisualElement(), "table"); var tip = new VisualElement();
+            for (int i = 0; i < Mathf.Max(8 * 4, (all.Count + 7) / 8 * 8); i++)
             {
-                int own = r.Owned(w.item); var row = Row(panel, "ware"); row.Add(Picture(w.item)); Put(row, new Label(w.name), "ware-name"); Put(row, new Label(own > 0 ? "есть " + own : ""), "ware-own");
-                Button Deal(string text, bool can, string name, Action act) { var b = Click(row, text, can ? "deal" : "deal faded", () => { if (can) act(); }); b.name = name + "-" + w.item; return b; }
-                Deal("Купить " + Money(r.PriceToBuy(w)), r.CanBuy(w), "buy", () => trade(w, 1));
-                Button sell = null; bool sure = false;
-                sell = Deal("Продать " + Money(r.PriceToSell(w)), own > 0, "sell", () => { if (sure) { trade(w, -1); return; } sure = true; sell.text = "Точно продать?"; sell.AddToClassList("sure"); });
-                sell.AddToClassList("deal-sell");
-                if (own > 1) { Button all = null; bool really = false; all = Deal("Всё " + Money(r.PriceToSell(w) * own), true, "all", () => { if (really) { trade(w, -own); return; } really = true; all.text = "Точно всё?"; all.AddToClassList("sure"); }); all.AddToClassList("deal-sell"); all.AddToClassList("deal-all"); }
+                if (i >= all.Count) { Put(table, new VisualElement(), "cell-empty"); continue; }
+                var w = all[i]; bool mine = here.Contains(w); int own = r.Owned(w.item); var cell = Click(table, "", "ware" + (w.item == picked ? " ware-on" : "") + (mine ? "" : " ware-far") + (!sells && !r.CanBuy(w) ? " ware-dear" : ""), () => { if (!mine) return; picked = w.item; many = 1; Again(); }); cell.name = "ware-" + w.item; cell.Add(Picture(w.item));
+                Put(cell, new Label(sells ? own.ToString() : Money(r.PriceToBuy(w))), sells ? "ware-own" : "ware-price");
+                cell.RegisterCallback<PointerEnterEvent>(_ =>
+                {
+                    tip.Clear(); Put(tip, new Label(w.name), "tip-name"); void Line(string a, string b) { var l = Row(tip, "tip-line"); Put(l, new Label(a), "soft"); Put(l, new Label(b), "tip-number"); }
+                    if (mine) { Line("Купить", Money(r.PriceToBuy(w))); Line("Продать", Money(r.PriceToSell(w))); } else Line("Берёт", r.Market.shops.Find(s => s.wares.Contains(w)).name);
+                    Line("У нас", own.ToString()); tip.style.display = DisplayStyle.Flex; Untouchable(tip);
+                    tip.style.left = Mathf.Clamp(cell.layout.x - 40, 0, 300); if (cell.layout.y > 60) { tip.style.bottom = table.layout.height - cell.layout.y + 4; tip.style.top = StyleKeyword.Auto; } else { tip.style.top = cell.layout.yMax + 4; tip.style.bottom = StyleKeyword.Auto; }
+                });
+                cell.RegisterCallback<PointerLeaveEvent>(_ => tip.style.display = DisplayStyle.None);
             }
+            Put(table, tip, "tip"); tip.style.display = DisplayStyle.None;
+            var deal = Row(panel, "deal"); var take = here.Find(w => w.item == picked); int have = take != null ? r.Owned(take.item) : 0;
+            if (take == null || sells && have == 0) { picked = null; Put(deal, new Label(all.Count == 0 ? "На ранчо пока нечего продать" : "Выбери товар"), "soft"); return; }
+            int most = sells ? have : Mathf.Max(1, r.Cents / r.PriceToBuy(take)); many = Mathf.Clamp(many, 1, most); bool can = sells || r.CanBuy(take); Button go = null; bool sure = false;
+            deal.Add(Picture(take.item)); Put(deal, new Label(take.name), "deal-name");
+            void Count(string text, string name, int to) => Click(deal, text, to == many || to < 1 || to > most ? "count faded" : "count", () => { many = Mathf.Clamp(to, 1, most); Again(); }).name = name;
+            Count("−", "less", many - 1); Put(deal, new Label(many.ToString()), "deal-many"); Count("+", "more", many + 1); Count(sells ? "все" : "макс.", "most", most);
+            go = Click(deal, (sells ? "Продать " : "Купить ") + Money((sells ? r.PriceToSell(take) : r.PriceToBuy(take)) * many), "go" + (sells ? " go-sell" : "") + (can ? "" : " faded"), () =>
+            {
+                if (!can) return; if (!sells) { trade(take, many); return; }
+                if (!sure) { sure = true; go.text = "Точно продать?"; go.AddToClassList("sure"); return; }
+                int n = many; many = 1; trade(take, -n);
+            }); go.name = "deal";
         }
 
         void Needs(Goods have, Goods need)

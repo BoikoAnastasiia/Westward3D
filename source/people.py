@@ -658,7 +658,7 @@ def make_belt():
         rows.append(relaxed_ring(around(t, WAIST + .02 + z, o, c), 4))
     v, f = net(rows, True)
     front = rows[2][0]
-    return loose('belt', v, f), box('buckle', front + (0, -.004, 0), (.056, .008, .05))
+    return loose('belt', v, f), box('buckle', front + (0, -.004, 0), (.04, .008, .036))
 
 
 def box(name, at, size):
@@ -1153,6 +1153,126 @@ def studs_on(name, o):
     return joined(name, parts)
 
 
+def make_vest_bits():
+    """Two patch pockets with flaps and a row of buttons: a plain vest looks like a toy."""
+    t, sheets, studs = tree(VEST), [], []
+
+    def patch(x0, x1, z0, z1, lift, corner=.012):
+        rows = []
+        for i in range(9):
+            k, row = i / 8, []
+            z = z0 + (z1 - z0) * k
+            cut_in = corner * max(0, 1 - k * 8 * .5) if corner else 0
+            for j in range(11):
+                u = j / 10
+                x = x0 + cut_in + (x1 - x0 - 2 * cut_in) * u
+                hit, nn, _, _ = t.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))
+                if hit is None:
+                    return
+                rim = i in (0, 8) or j in (0, 10)
+                row.append(np.array(hit) + np.array((0, -1, 0)) * (-.001 if rim else lift + .0012 * math.sin(u * 3.1) * math.sin(k * 3.1)))
+            rows.append(row)
+        sheets.append(net(rows))
+
+    for s in (-1, 1):
+        for x, z, w, h in ((.098, 1.185, .07, .078),):
+            a, b = sorted((s * (x - w / 2), s * (x + w / 2)))
+            patch(a, b, z - h / 2, z + h / 2, .0045)
+            patch(a - .003, b + .003, z + h / 2 - .022, z + h / 2 + .006, .0085, 0)
+            hit, nn, _, _ = t.ray_cast(Vector(((a + b) / 2, -1, z + h / 2 - .012)), Vector((0, 1, 0)))
+            studs.append(stud(np.array(hit) + (0, -.0085, 0), (0, -1, 0), .0052, .003))
+    for z in np.linspace(WAIST + .05, 1.3, 5):  # his left edge
+        for x in np.arange(.02, .12, .003):
+            hit, nn, _, _ = t.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))
+            if hit is not None and hit.y < -.02:
+                hit, nn, _, _ = t.ray_cast(Vector((x + .012, -1, z)), Vector((0, 1, 0)))
+                studs.append(stud(np.array(hit), (0, -1, 0), .0062, .0035))
+                break
+    return joined('vest_pockets', sheets), joined('vest_buttons', studs)
+
+
+VEST_POCKETS, VEST_BUTTONS = make_vest_bits()
+HIP = -97  # where the revolver hangs, degrees from the front: his right side
+
+
+def make_holster():
+    """A gun belt that hangs lower on the right, cartridges behind, a holster with a six-shooter, its butt looks back."""
+    t, c = tree(TROUSERS), np.array((0, float(J0[0, 1]), 0))
+    low = lambda a: WAIST - .03 - .034 * (.5 + .5 * math.cos(math.radians(a - HIP)))
+    rows = [relaxed_ring(around(t, lambda a, h=h: low(a) + h, o, c[:2]), 4) for h, o in ((-.021, .003), (-.021, .0135), (0, .0155), (.021, .0135), (.021, .003))]
+    leather, brass, steel, grip = [net(rows, True)], [], [], []
+
+    def spot(turn, z):
+        a = math.radians(turn)
+        way = np.array((math.sin(a), -math.cos(a), 0))
+        hit = t.ray_cast(Vector(c + way + (0, 0, z)), Vector(-way))[0]
+        return np.array(hit), way, np.array((math.cos(a), math.sin(a), 0))
+
+    for turn in list(range(122, 158, 5)) + list(range(206, 232, 5)):  # cartridges
+        at, out, side = spot(turn, low(turn))
+        at = at + out * .0195
+        ring = lambda r, z: [at + side * math.cos(q) * r + out * math.sin(q) * r + (0, 0, z) for q in [i * math.tau / 10 for i in range(10)]]
+        brass.append(net([ring(r, z) for r, z in ((.0005, .026), (.0062, .026), (.0062, .023), (.0055, .0225), (.0055, -.016), (.003, -.024), (.0005, -.026))][::-1], True))
+        leather.append(net([ring(.0074, z) for z in (-.011, .011)], True))
+    # the buckle of the gun belt
+    at, out, side = spot(4, low(4))
+    at = at + out * .017
+    for a, b, h, w in ((-.02, .02, .021, .004), (-.02, .02, -.021, .004)):
+        brass.append(net([[at + side * x + (0, 0, h + z) + out * o for z, o in ((-w, -.002), (w, -.002), (w, .003), (-w, .003))] for x in (a, b)], True))
+    for x in (-.021, .021, 0):
+        brass.append(net([[at + side * (x + z) + (0, 0, h) + out * o for z, o in ((-.003, -.002), (.003, -.002), (.003, .003), (-.003, .003))] for h in (-.024, .024)], True))
+
+    at, out, fore = spot(HIP, low(HIP))
+    below = spot(HIP, low(HIP) - .2)[0]
+    down = below + out * .004 - at
+    down = down / np.linalg.norm(down)
+    out = np.cross(fore, down)
+    out = out if out @ spot(HIP, low(HIP))[1] > 0 else -out
+    at = at + out * .012
+
+    def point(f, s, o):  # forward, down, out, metres from the middle of the belt
+        return at + fore * f + down * s + out * o
+
+    def tube(line, n=20, power=.75):  # f, s, o, half width, half depth, tilt of the rim
+        rows = []
+        for f, s, o, w, d, tilt in line:
+            ring = []
+            for i in range(n):
+                q = i * math.tau / n
+                x, y = (np.sign(v) * abs(v) ** power for v in (math.cos(q), math.sin(q)))
+                ring.append(point(f + x * w, s + tilt * x, o + y * d))
+            rows.append(ring)
+        return rows
+    body = [(.0, .012, .024, .030, .010, .016), (.0, .006, .024, .0385, .0185, .016), (.0, .0, .024, .042, .0215, .016), (.0, .006, .024, .0415, .021, .014), (0, .05, .024, .038, .021, .008), (.002, .10, .022, .031, .0185, .004),
+            (.004, .17, .020, .0255, .0165, 0), (.005, .225, .018, .022, .0145, 0), (.005, .236, .018, .018, .011, 0), (.005, .238, .018, .001, .001, 0)]
+    leather.append(net(tube(body), True))
+    flat = [[point(f * w, s, o) for f, o in ((-1, .0), (1, .0), (1, .0045), (-1, .0045))] for s, w in ((-.032, .026), (-.03, .032), (.03, .046), (.12, .046), (.165, .034), (.175, .02))]
+    leather.append(([p for r in flat for p in r], net(flat, True)[1] + [(0, 1, 2, 3)[::-1], (20, 21, 22, 23)]))
+    for s, w in ((.058, .0395), (.125, .031)):  # two straps hold it
+        leather.append(net(tube([(.001, s - .009, .0225, w, .0195, .006), (.001, s - .009, .0225, w + .0035, .0232, .006), (.001, s + .009, .0225, w + .002, .0222, .006), (.001, s + .009, .0225, w - .002, .0185, .006)]), True))
+        brass.append(stud(point(.004, s, .0222 + .0228), out, .0055, .0035))
+    # the revolver
+    steel.append(net(tube([(.006, .05, .024, .001, .001, 0), (.006, .05, .024, .0205, .0195, 0), (.006, .004, .024, .0205, .0195, 0), (.006, -.004, .024, .018, .017, 0), (.006, -.004, .024, .001, .001, 0)], 12, 1)[::-1], True))  # the cylinder
+    steel.append(net(tube([(.004, .03, .024, .0265, .0085, 0), (.004, -.010, .024, .0275, .0105, 0), (.002, -.030, .024, .024, .0100, .004), (-.003, -.040, .024, .015, .0085, .006), (-.003, -.041, .024, .001, .001, 0)], 16, .5)[::-1], True))  # the frame
+    steel.append(net(tube([(.020, -.022, .024, .006, .0042, 0), (.024, -.044, .024, .0055, .004, 0), (.033, -.055, .024, .0075, .0045, -.003), (.036, -.060, .024, .001, .001, 0)], 10, .6)[::-1], True))  # the hammer
+    hoop = [(-.022 - .020 * math.sin(q), .004 - .021 * math.cos(q)) for q in np.linspace(0, math.pi, 9)]
+    steel.append(net([[point(f + x, s, .024 + y) for x, y in ((-.0018, -.0035), (.0018, -.0035), (.0018, .0035), (-.0018, .0035))] for f, s in hoop], True))  # the guard
+    path = np.array([(.000, -.026), (-.010, -.042), (-.026, -.058), (-.046, -.070), (-.066, -.077), (-.078, -.079)])
+    wide, thick = (.0165, .0165, .0165, .0178, .0195, .017), (.0098, .0118, .0132, .0142, .0146, .011)
+    rows = []
+    for i, (f, s) in enumerate(path):
+        d = path[min(i + 1, 5)] - path[max(i - 1, 0)]
+        d = d / np.linalg.norm(d)
+        m = np.array((-d[1], d[0]))
+        rows.append([point(f + m[0] * math.cos(q) * wide[i], s + m[1] * math.cos(q) * wide[i], .024 + math.sin(q) * thick[i]) for q in [k * math.tau / 16 for k in range(16)]])
+    rows = [[np.mean(rows[0], axis=0)] * 16] + rows + [[np.mean(rows[-1], axis=0)] * 16]
+    grip.append(net(rows, True))
+    brass.append(stud(point(-.034, -.0635, .024 + .0135), out, .0048, .002))
+    return joined('holster', leather), joined('holster_brass', brass), joined('gun', steel), joined('gun_grip', grip), at
+
+
+HOLSTER, HOLSTER_BRASS, GUN, GUN_GRIP, HIP_AT = make_holster()
+RING = 48 * 5  # the first points of the holster are the belt, it lies on the body, the rest is stiff
 YOKE_STUDS, PLATE_STUDS = studs_on('yoke_studs', YOKE), studs_on('plate_studs', PLATES)
 
 
@@ -1190,7 +1310,7 @@ def make_pouches():
         glass.append(net([ring(r, z) for r, z in ((.0005, -.05), (.012, -.05), (.014, -.045), (.014, .012), (.011, .022), (.006, .028), (.006, .038), (.0005, .038))], True))
         corks.append(stud(at + (0, 0, .037), (0, 0, 1), .0052, .009))
         bags.append(net([ring(r, z) for r, z in ((.0158, -.022), (.0165, -.02), (.0165, -.004), (.0158, -.002))], True))
-    for turn, w, h, d in ((62, .085, .105, .042), (100, .075, .09, .04), (-48, .06, .075, .034), (-80, .095, .115, .046), (-150, .085, .1, .04)):
+    for turn, w, h, d in ((62, .085, .105, .042), (100, .075, .09, .04), (-48, .06, .075, .034), (-130, .08, .1, .042), (-163, .08, .1, .04)):
         bag(turn, w, h, d)
     for turn in (22, 30.5, 39):
         bottle(turn)
@@ -1230,7 +1350,7 @@ for o, t in ((SHIRT, .004), (COAT, .006), (VEST, .006), (BOOTS, .005), (LAPELS, 
     hem(o, t)
 SHIRT = piece('shirt_seen', SHIRT, lambda c: not under_vest(c))
 
-ROLES = ['skin', 'white', 'iris', 'pupil', 'hair', 'shirt', 'trousers', 'vest', 'coat', 'lapel', 'boots', 'soles', 'belt', 'brass', 'scarf', 'hat', 'band', 'armour', 'pouch', 'glass']
+ROLES = ['skin', 'white', 'iris', 'pupil', 'hair', 'shirt', 'trousers', 'vest', 'coat', 'lapel', 'boots', 'soles', 'belt', 'brass', 'scarf', 'hat', 'band', 'armour', 'pouch', 'glass', 'holster', 'steel', 'grip']
 # name: object, material, role, owner or hired or both
 PARTS = [
     ('eyes', EYES, 'Metal', 'white', 'both'), ('trousers', TROUSERS, 'Cloth', 'trousers', 'both'), ('boots', BOOTS, 'Leather', 'boots', 'both'), ('soles', SOLES, 'Leather', 'soles', 'both'),
@@ -1242,7 +1362,28 @@ PARTS = [
     ('hair_curly', HAIR_CURLY, 'Hair', 'hair', 'extra'), ('hair_bun', HAIR_BUN, 'Hair', 'hair', 'extra'), ('hair_braid', HAIR_BRAID, 'Hair', 'hair', 'extra'),
     ('yoke', YOKE, 'Leather', 'armour', 'extra'), ('plates', PLATES, 'Leather', 'armour', 'extra'), ('yoke_studs', YOKE_STUDS, 'Metal', 'brass', 'extra'), ('plate_studs', PLATE_STUDS, 'Metal', 'brass', 'extra'),
     ('pouches', POUCHES, 'Leather', 'pouch', 'extra'), ('bottles', BOTTLES, 'Metal', 'glass', 'extra'), ('corks', CORKS, 'Metal', 'brass', 'extra'),
+    ('vest_pockets', VEST_POCKETS, 'Leather', 'vest', 'extra'), ('vest_buttons', VEST_BUTTONS, 'Metal', 'brass', 'extra'),
+    ('holster', HOLSTER, 'Leather', 'holster', 'extra'), ('holster_brass', HOLSTER_BRASS, 'Metal', 'brass', 'extra'), ('gun', GUN, 'Metal', 'steel', 'extra'), ('gun_grip', GUN_GRIP, 'Leather', 'grip', 'extra'),
 ]
+
+
+def swelled(p, fs):
+    """Turns every closed piece with its faces out: its volume must be positive."""
+    team = list(range(len(p)))
+    def find(i):
+        while team[i] != i:
+            team[i] = team[team[i]]
+            i = team[i]
+        return i
+    for f in fs:
+        for i in f[1:]:
+            team[find(i)] = find(f[0])
+    size, root = {}, {}
+    for f in fs:
+        g = find(f[0])
+        q = p[list(f)] - p[g]
+        size[g] = size.get(g, 0) + sum(float(np.cross(q[0], q[i]) @ q[i + 1]) for i in range(1, len(f) - 1))
+    return [f if size[find(f[0])] >= 0 else f[::-1] for f in fs]
 
 
 def outward(p, fs, near):
@@ -1322,6 +1463,19 @@ def pack(a, kind):
     return at
 
 
+def rubbed(p, n, fs):
+    """Where a thing sticks out and is rubbed: 1 on a sharp edge, .5 on a flat place, 0 in a fold."""
+    a = np.array([(f[i], f[i - 1]) for f in fs for i in range(len(f))])
+    a = np.r_[a, a[:, ::-1]]
+    count = np.maximum(np.bincount(a[:, 0], minlength=len(p)), 1)
+    step = p[a[:, 1]] - p[a[:, 0]]
+    far = np.linalg.norm(step, axis=1) + 1e-9
+    bend = np.bincount(a[:, 0], -(step * n[a[:, 0]]).sum(1) / far, len(p)) / count
+    for _ in range(2):
+        bend = bend * .5 + np.bincount(a[:, 0], bend[a[:, 1]], len(p)) / count * .5
+    return np.clip(.5 + bend * 1.6, 0, 1)
+
+
 def export(name, material, who, p, fs, uv, weights, deltas, role, role2, mix, world):
     n = np.zeros_like(p)
     for f in fs:
@@ -1335,6 +1489,9 @@ def export(name, material, who, p, fs, uv, weights, deltas, role, role2, mix, wo
         mix = np.repeat([rnd.random() for _ in range(len(p) // size)], size)  # who goes grey first
     elif name == 'beard_base':
         mix = mix + .5
+        uv = [np.asarray(t) * (1, .5) - (0, 9) for t in uv]  # below zero: not a lock, its edge is not cut
+    elif material in ('Cloth', 'Leather'):
+        mix = rubbed(p, n, fs)
     index, verts, tri = {}, [], []
     for f, t in zip(fs, uv):
         c = []
@@ -1375,8 +1532,11 @@ for name, o, material, role, who in PARTS:
     fs = [tuple(f.vertices) for f in o.data.polygons]
     head = name == 'eyes' or material == 'Hair'
     skin_tree, tris = (flesh, fleshtris) if head else (clothes_tree, clothes_tris)
-    if name in ('pouches', 'bottles', 'corks', 'yoke_studs', 'plate_studs'):
-        pass  # already closed and turned out
+    if name in ('pouches', 'bottles', 'corks', 'yoke_studs', 'plate_studs', 'vest_buttons', 'holster_brass', 'gun', 'gun_grip'):
+        fs = swelled(p, fs)
+    elif name == 'holster':
+        ring = [f for f in fs if max(f) < RING]
+        fs = outward(p, ring, BODY_TREE) + swelled(p, [f for f in fs if max(f) >= RING])  # already closed and turned out
     elif name not in ('soles', 'buckle', 'buttons', 'hat', 'eyes'):
         fs = outward(p, fs, flesh if head else BODY_TREE)
     elif name in ('eyes', 'hat', 'buckle'):  # a closed thing: the volume must be positive
@@ -1393,7 +1553,7 @@ for name, o, material, role, who in PARTS:
             deltas[k] = move + (p - at) * np.array((grow[0], grow[1], (grow[0] + grow[1]) / 2))
     else:
         at = on_skin(p)
-        cut_from = {'bib': 'shirt', 'yoke_studs': 'yoke', 'plate_studs': 'plates'}.get(name, name)
+        cut_from = {'bib': 'shirt', 'vest_pockets': 'vest', 'vest_buttons': 'vest', 'yoke_studs': 'yoke', 'plate_studs': 'plates'}.get(name, name)
         if cut_from in SEWN:  # not the nearest place: a sleeve touches the side of the body
             kd = KDTree(len(WORN[cut_from]))
             for i, q in enumerate(WORN[cut_from]):
@@ -1430,17 +1590,27 @@ for name, o, material, role, who in PARTS:
                 weights[one] = weights[one].mean(0)
                 for v in deltas.values():
                     v[one] = v[one].mean(0)
-        if name in ('belt', 'buckle', 'lapels', 'flap', 'buttons', 'scarf', 'bib'):  # the arms do not pull them
+        if name in ('holster', 'holster_brass', 'gun', 'gun_grip'):  # stiff, hangs between the hip and the leg
+            hip = pick(WH, on_skin(HIP_AT[None]))
+            move = {k: pick(v, on_skin(HIP_AT[None])) for k, v in D.items()}
+            stiff = np.arange(len(p)) >= RING if name == 'holster' else np.ones(len(p), bool)
+            stiff &= np.linalg.norm(p[:, :2] - HIP_AT[:2], axis=1) < .13
+            stiff &= p[:, 0] < -.05
+            weights[stiff] = 0
+            weights[stiff, B['Hips']], weights[stiff, B['LegR']] = .46, .54
+            for k, v in deltas.items():
+                v[stiff] = move[k]
+        if name in ('belt', 'holster', 'holster_brass', 'buckle', 'lapels', 'flap', 'buttons', 'scarf', 'bib'):  # the arms do not pull them
             for S, arms in ARMS.items():
                 weights[:, B['Chest']] += weights[:, arms].sum(1)
                 weights[:, arms] = 0
-        if name in ('vest', 'yoke', 'plates', 'yoke_studs', 'plate_studs'):  # an armhole goes up with the arm only above the armpit
+        if name in ('vest', 'vest_pockets', 'vest_buttons', 'yoke', 'plates', 'yoke_studs', 'plate_studs'):  # an armhole goes up with the arm only above the armpit
             for S, arms in ARMS.items():
                 k = weights[:, arms] * (1 - .8 * smooth(1.35, 1.46, p[:, 2]))[:, None]
                 weights[:, arms] -= k
                 weights[:, B['Collar' + S]] += k.sum(1) * .5
                 weights[:, B['Chest']] += k.sum(1) * .5
-            if name[-5:] != 'studs':
+            if name in ('vest', 'yoke', 'plates'):
                 a = np.array([(f[i], f[i - 1]) for f in fs for i in range(len(f))])
                 a = np.r_[a, a[:, ::-1]]
                 near = np.maximum(np.bincount(a[:, 0], minlength=len(p)), 1)[:, None]

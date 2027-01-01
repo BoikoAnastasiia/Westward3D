@@ -8,7 +8,7 @@ namespace Westward
     public class Paths
     {
         const float Step = 0.5f, West = -66, South = -72;
-        const int W = 213, H = 217;
+        const int W = 233, H = 217;
         readonly bool[] shut = new bool[W * H];
         /// <summary>Cells next to something: one may pass, but better a little further away.</summary>
         readonly bool[] tight = new bool[W * H];

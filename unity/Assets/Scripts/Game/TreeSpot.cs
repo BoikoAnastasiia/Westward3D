@@ -4,7 +4,7 @@ namespace Westward
 {
     public enum Sort { Fir, Pine, Aspen, Cottonwood, Juniper, Snag }
 
-    /// <summary>A tree, a bush, a herb or a white stone: it is cut, gathered or broken, and a new one appears on the spot.</summary>
+    /// <summary>A tree, a bush, a herb or a vein of white stone: it is cut, gathered or broken, and a new one appears on the spot.</summary>
     public class TreeSpot : MonoBehaviour
     {
         public int Number;
@@ -14,7 +14,7 @@ namespace Westward
         Transform tree;
         GameObject stump;
         float shake, fall = -1, grown = 1;
-        Vector3 axis;
+        Vector3 axis, home;
 
         public static Place Make(Transform parent, int number, Vector3 at, Sort what)
         {
@@ -50,7 +50,6 @@ namespace Westward
         /// <summary>A bush to cut or a herb to pick. They go at once and leave only a few twigs.</summary>
         public static Place Small(Transform parent, int number, string id, Vector3 at)
         {
-            if (id == "marble") return Marble(parent, number, at);
             bool herb = id != "bush"; var g = Shapes.Group(herb ? "Трава на сбор" : "Куст у двора", parent, at, number * 77);
             var s = g.gameObject.AddComponent<TreeSpot>(); s.Number = number; s.IsTree = false; s.IsHerb = herb; s.tree = Shapes.Group("Растение", g, Vector3.zero);
             if (herb)
@@ -70,23 +69,20 @@ namespace Westward
             return p;
         }
 
-        /// <summary>White stone that sticks out at the foot of the rocks. Chips stay after it.</summary>
-        static Place Marble(Transform parent, int number, Vector3 at)
+        /// <summary>White stone in the wall of a rock, see Veins. The group stands on the ground under it, turned away from the wall.</summary>
+        public static Place Marble(Transform parent, int number, Vein vein, int look)
         {
-            var g = Shapes.Group("Белый камень", parent, at, number * 61); var s = g.gameObject.AddComponent<TreeSpot>(); s.Number = number; s.IsTree = false; s.IsStone = true; s.tree = Shapes.Group("Глыба", g, Vector3.zero);
-            var white = new Sculpt(Kind.Marble, 400 + number);
-            for (int i = 0; i < 6; i++) { float a = i * 1.1f, far = i == 0 ? 0 : white.R(0.45f, 0.85f), big = i == 0 ? 0.95f : white.R(0.32f, 0.62f); white.Rock(Sculpt.At(Mathf.Cos(a) * far, big * 0.2f, Mathf.Sin(a) * far, white.R(-16, 16), white.R(0, 360), white.R(-16, 16)), new Vector3(big * 0.72f, big * white.R(0.9f, 1.25f), big * 0.62f), white.Pick("#D9D2C4", "#CFC7B8", "#E3DCCD"), 0.26f, 6, 9); }
-            white.Put("Мрамор", s.tree); var bits = new Sculpt(Kind.Marble, 440 + number);
-            for (int i = 0; i < 9; i++) { float k = bits.R(0.06f, 0.17f); bits.Rock(Sculpt.At(bits.R(-0.8f, 0.8f), 0.02f, bits.R(-0.8f, 0.8f)), new Vector3(k, k * 0.6f, k * 0.8f), "#E9E4D8", 0.2f, 3, 6); }
-            s.stump = bits.Put("Осколки", g); s.stump.SetActive(false);
-            var p = Place.Add(g, "", new Vector3(0, 0.6f, 0), new Vector3(2, 1.5f, 2)); p.Named = false; p.LabelHeight = 2; p.Parts = new[] { s.tree };
+            var g = Shapes.Group("Белый камень", parent, vein.Foot, Quaternion.LookRotation(new Vector3(vein.Out.x, 0, vein.Out.z)).eulerAngles.y); var s = g.gameObject.AddComponent<TreeSpot>(); s.Number = number; s.IsTree = false; s.IsStone = true;
+            float high = vein.At.y - vein.Foot.y; s.home = new Vector3(0, high, 0); s.tree = Shapes.Group("Жила", g, s.home); s.stump = Shapes.Group("Осколки", g, s.home).gameObject;
+            s.tree.rotation = s.stump.transform.rotation = Quaternion.identity; Veins.Carve(vein, look, number, s.tree, s.stump.transform); s.stump.SetActive(false);
+            var p = Place.Add(g, "", new Vector3(0, high + 0.05f, 0.1f), new Vector3(2, 1.7f, 1.3f)); p.Named = false; p.LabelHeight = high + 1.2f; p.Parts = new[] { s.tree };
             return p;
         }
 
         public void Hit(Vector3 from)
         {
             shake = 1;
-            if (IsStone) { Bits.Throw(transform.parent, transform.position + (from - transform.position).normalized * 0.6f + Vector3.up * 0.6f, 9, "#F4F0E6", 0.08f); return; }
+            if (IsStone) { Bits.Throw(transform.parent, transform.TransformPoint(home) + transform.forward * 0.3f, 9, "#F4F0E6", 0.08f); return; }
             if (!IsTree) { Bits.Throw(transform.parent, transform.position + Vector3.up * 0.45f, IsHerb ? 2 : 6, IsHerb ? "#8FA06A" : "#A3966E", 0.06f); return; }
             Bits.Throw(transform.parent, transform.position + (from - transform.position).normalized * 0.35f + Vector3.up * 0.9f, 7, "#C79E68", 0.09f);
         }
@@ -107,14 +103,15 @@ namespace Westward
             stump.SetActive(!whole);
             tree.gameObject.SetActive(whole || part >= 0.3f);
             tree.localScale = Vector3.one * (whole ? 1 : part * 0.45f);
-            tree.localPosition = whole || !IsTree ? Vector3.zero : new Vector3(0.7f, 0, 0.3f);
-            tree.localRotation = Quaternion.identity;
+            tree.localPosition = whole || !IsTree ? home : new Vector3(0.7f, 0, 0.3f);
+            if (!IsStone) tree.localRotation = Quaternion.identity;
             foreach (var c in GetComponents<Collider>()) c.enabled = whole;
         }
 
         void Update()
         {
-            if (shake > 0) { shake -= Time.deltaTime * 3; tree.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 45) * Mathf.Max(0, shake) * 1.3f, 0, 0); }
+            if (shake > 0 && IsStone) { shake -= Time.deltaTime * 3; tree.localPosition = home + Random.insideUnitSphere * Mathf.Max(0, shake) * 0.012f; }
+            else if (shake > 0) { shake -= Time.deltaTime * 3; tree.localRotation = Quaternion.Euler(Mathf.Sin(Time.time * 45) * Mathf.Max(0, shake) * 1.3f, 0, 0); }
             if (fall < 0) return;
             float was = fall; fall += Time.deltaTime;
             if (!IsTree) { tree.localScale = Vector3.one * Mathf.Clamp01(1 - fall * 4); if (fall > 0.25f) Grow(0); return; }

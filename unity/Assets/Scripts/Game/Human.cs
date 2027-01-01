@@ -9,6 +9,7 @@ namespace Westward
     public class Human
     {
         public const string Shirt = "#C9B48C", Trousers = "#5A5345", Vest = "#6E4B32", Felt = "#7A5A3E", Strap = "#5B3823", Brass = "#A9843F";
+        static readonly Color Dust = Shapes.Hex("#A9835F").linear;
         public static readonly Color Green = Shapes.Hex("#5E7440");
         public readonly Skeleton Bones; public readonly Build Build;
         /// <summary>The place of the lips from the joint of the head.</summary>
@@ -99,12 +100,13 @@ namespace Westward
             Color Over(Color c) => new Color(c.r / usual.r, c.g / usual.g, c.b / usual.b);
             Color ownHair = Shapes.Hex(looks.HairColour), silver = Shapes.Hex("#C9C5BD"), hair = Color.Lerp(ownHair, silver, looks.Grey), skin = Over(Color.Lerp(Shapes.Hex(looks.Skin).linear, usual, 0.45f));
             string[] eyes = { "#5B3A22", "#6B4A2A", "#5E7086", "#6E7F62", "#3E2A1C" };
+            string[] vests = { Vest, "#5B3E2B", "#7E5A38", "#4C3C31", "#74482A" }, legs = { Trousers, "#4B4A4C", "#6A5A42", "#4D5360" }; // the same clothes, but every man bought his own
             var paint = new Dictionary<string, Color>
             {
                 ["white"] = Shapes.Hex("#D9D2C6"), ["iris"] = Shapes.Hex(Race(looks) == "caucasian" ? eyes[(looks.Face & 0xFFFF) % 4] : eyes[4]), ["pupil"] = Shapes.Hex("#120D0B"), ["hair"] = hair,
-                ["shirt"] = Shapes.Hex(owner ? "#9A8768" : Shirt), ["trousers"] = Shapes.Hex(owner ? "#4A4037" : Trousers), ["vest"] = Shapes.Hex(Vest), ["coat"] = Shapes.Hex("#3A4663"), ["lapel"] = Shapes.Hex("#414E6E"),
+                ["shirt"] = Shapes.Hex(owner ? "#9A8768" : Shirt), ["trousers"] = Shapes.Hex(owner ? "#4A4037" : legs[(looks.Face >> 3 & 0xFFFF) % 4]), ["vest"] = Shapes.Hex(vests[(looks.Face & 0xFFFF) % 5]), ["coat"] = Shapes.Hex("#3A4663"), ["lapel"] = Shapes.Hex("#414E6E"),
                 ["boots"] = Shapes.Hex("#5A3B26"), ["soles"] = Shapes.Hex("#2C1E15"), ["belt"] = Shapes.Hex(Strap), ["brass"] = Shapes.Hex(Brass), ["scarf"] = Shapes.Hex(looks.Scarf), ["hat"] = Shapes.Hex(owner ? "#E6D9B8" : Felt), ["band"] = Shapes.Hex(owner ? "#7A5A3E" : "#3E2A1C"),
-                ["armour"] = Shapes.Hex("#4A2F1E"), ["pouch"] = Shapes.Hex("#7C5431"), ["glass"] = Shapes.Hex("#6F9A7A"),
+                ["armour"] = Shapes.Hex("#4A2F1E"), ["pouch"] = Shapes.Hex("#7C5431"), ["glass"] = Shapes.Hex("#6F9A7A"), ["holster"] = Shapes.Hex("#6B4023"), ["steel"] = Shapes.Hex("#4A4038"), ["grip"] = Shapes.Hex("#5A2E18"),
             };
             // The green solution soaks the clothes of a hired man through.
             bool soaked = outfit.Guard && !owner, tough = outfit.Tough && !owner, pockets = outfit.Pouch && !owner;
@@ -122,12 +124,12 @@ namespace Westward
                 {
                     "brows" => true, "beard" or "beard_base" => beard, "beard_long" => looks.Beard == "long", "moustache" => looks.Beard == "moustache" || looks.Beard == "goatee" || looks.Beard == "sideburns", "goatee" => looks.Beard == "goatee", "sideburns" => looks.Beard == "sideburns",
                     "hair_short" => looks.Hair == "short", "hair_long" => looks.Hair == "long", "hair_curly" => looks.Hair == "curly", "hair_bun" => looks.Hair == "bun", "hair_braid" => looks.Hair == "braid",
-                    "yoke" or "plates" or "yoke_studs" or "plate_studs" => tough, "pouches" or "bottles" or "corks" => pockets, _ => false
+                    "yoke" or "plates" or "yoke_studs" or "plate_studs" => tough, "pouches" or "bottles" or "corks" => pockets, "vest_pockets" or "vest_buttons" => !owner && !tough, "holster" or "holster_brass" or "gun" or "gun_grip" => !owner && !outfit.Unarmed, _ => false
                 };
                 if (!wear) continue;
-                string made = soaked && (part.material == "Cloth" || part.material == "Leather") && part.name != "scarf" && part.name != "boots" && part.name != "soles" ? "Soaked" : part.material;
+                string made = soaked && (part.material == "Cloth" || part.material == "Leather") && part.name != "scarf" && part.name != "boots" && part.name != "soles" && part.name != "holster" && part.name != "gun_grip" ? "Soaked" : part.material;
                 if (!heaps.TryGetValue(made, out var heap)) heaps[made] = heap = new Heap();
-                Add(part, heap, slide, part.name, owner, (r1, r2, mix, open) =>
+                Add(part, heap, slide, part.name, owner, (r1, r2, mix, open, at1) =>
                 {
                     var c = colours[r1];
                     if (part.name == "body" && mix > 0) // under the hair and the beard the skin is dark
@@ -136,7 +138,15 @@ namespace Westward
                         c = Color.Lerp(c, hairOnSkin, top ? k : k * (beard ? 0.9f : looks.Woman || looks.Beard == "none" ? 0.03f : looks.Beard == "stubble" ? 0.45f : 0.2f));
                     }
                     if (part.material == "Hair") c = Color.Lerp(ownHair, silver, looks.Grey <= 0 ? 0 : Mathf.Clamp01(looks.Grey + (mix - 0.5f) * 0.8f)).linear;
-                    c *= Mathf.Lerp(0.42f, 1.06f, open); c.a = 0; return c;
+                    c *= Mathf.Lerp(0.42f, 1.06f, open); c.a = 0;
+                    if (part.material == "Cloth" || part.material == "Leather")
+                    {
+                        // Dust of the road on the boots and on the trousers, more below. The alpha is how much this place is rubbed.
+                        float spot = Mathf.PerlinNoise(at1.x * 23 + 7 + at1.z * 9, at1.y * 19 + 3) * 0.6f + Mathf.PerlinNoise(at1.x * 71 + 40, at1.y * 63 + at1.z * 30 + 9) * 0.4f, low = part.name == "boots" ? Mathf.InverseLerp(0.3f, 0.02f, at1.y) : Mathf.InverseLerp(0.75f, 0.35f, at1.y) * 0.6f;
+                        if (at1.y < 0.8f && part.name != "holster") c = Color.Lerp(c, Dust, Mathf.Clamp01(low * 0.75f + (spot - 0.5f) * 1.5f * Mathf.Min(1, low * 3)) * 0.8f);
+                        c.a = mix;
+                    }
+                    return c;
                 });
             }
             Build = Measure(looks, heaps, place[Id("Hips")], place[Id("Chest")]);
@@ -210,7 +220,7 @@ namespace Westward
             _ => Vector3.zero
         };
 
-        static void Add(Part part, Heap to, float[] slide, string name, bool owner, Func<int, int, float, float, Color> colour)
+        static void Add(Part part, Heap to, float[] slide, string name, bool owner, Func<int, int, float, float, Vector3, Color> colour)
         {
             int n = part.points;
             var p = Read<float>(part.position, n * 3, 4); var delta = Read<short>(part.delta, n * 3 * part.sliders.Length, 2);
@@ -234,7 +244,7 @@ namespace Westward
                 int s = source[i], q = s * 4; float length = normal[s].magnitude;
                 to.P.Add(point[s] - Under(name, owner, point[s], length > 1e-9f ? normal[s] / length : Vector3.up, bone[q] < 3));
                 to.N.Add(length > 1e-9f ? normal[s] / length : Vector3.up); to.U.Add(new Vector2(uv[i * 2], uv[i * 2 + 1]));
-                to.C.Add(colour(look[q], look[q + 1], look[q + 2] / 255f, look[q + 3] / 255f));
+                to.C.Add(colour(look[q], look[q + 1], look[q + 2] / 255f, look[q + 3] / 255f, point[s]));
                 to.W.Add(new BoneWeight { boneIndex0 = bone[q], boneIndex1 = bone[q + 1], boneIndex2 = bone[q + 2], boneIndex3 = bone[q + 3], weight0 = weight[q], weight1 = weight[q + 1], weight2 = weight[q + 2], weight3 = weight[q + 3] });
             }
             foreach (int t in tris) to.T.Add(first + t);

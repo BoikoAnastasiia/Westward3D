@@ -1,7 +1,7 @@
 // The stream and the spring: clear at the bank, green in the deep, the bed is seen bent through the ripples, trees and sky are mirrored.
 Shader "Westward/Water"
 {
-    Properties { [NoScaleOffset] _Ripples ("Ripples: slope and crest", 2D) = "bump" {} _Mud ("Mud: 0 clear, 1 brown", Range(0, 1)) = 0 }
+    Properties { [NoScaleOffset] _Ripples ("Ripples: slope and crest", 2D) = "bump" {} _Mud ("Silt of the miners: 0 clear, 1 amber", Range(0, 1)) = 0 }
     SubShader
     {
         Tags { "RenderPipeline" = "UniversalPipeline" "RenderType" = "Transparent" "Queue" = "Transparent" }
@@ -63,8 +63,12 @@ Shader "Westward/Water"
                 // light nets on the bed
                 float2 c1 = bed2.xz / 1.25; float t = _Time.y;
                 half net = min(SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, c1 + float2(t * 0.05, t * 0.03)).b, SAMPLE_TEXTURE2D(_Ripples, sampler_Ripples, c1 * 0.83 - float2(t * 0.04, t * 0.06) + 0.4).b);
-                under *= 0.8 + pow(net, 5) * 2 * shade * saturate(deep * 6) * exp(-deep * 1.2) * saturate(sun.color.r) * (1 - _Mud);
-                half3 left = exp(-through * lerp(half3(1.5, 0.7, 1.0), half3(7, 9, 12), _Mud)), body = lerp(half3(0.045, 0.115, 0.095), half3(0.2, 0.118, 0.058) * (0.8 + 0.5 * big.z), _Mud) * (sun.color * 0.55 * (0.35 + 0.65 * shade) + SampleSH(half3(0, 1, 0)) * 0.8);
+                under *= 0.8 + pow(net, 5) * lerp(2, 2.6, _Mud) * shade * saturate(deep * 6) * exp(-deep * 1.2) * saturate(sun.color.r);
+                // The miners wash their gold higher up: clouds of ochre silt are carried by the current, grains of gold lie on the bed.
+                float2 drift = (i.uv - float2(t * speed * 0.55, 0)) * float2(0.28, 0.75); half silt = _Mud * smoothstep(0.36, 0.86, Clouds(drift + Puff(drift * 1.7 + 5) * 0.9)) * (0.35 + 0.65 * saturate(deep * 3));
+                float2 grain = bed2.xz * 9, cell = floor(grain); half fleck = step(0.93, Hash(cell + 0.7)) * smoothstep(0.34, 0.1, length(frac(grain) - 0.5 - (Hash(cell) - 0.5) * 0.5)) * pow(0.5 + 0.5 * sin(t * (1 + 2 * Hash(cell + 3)) + Hash(cell + 9) * 40 + eye.x * 30), 6);
+                under += _Mud * fleck * half3(2.6, 1.7, 0.45) * (0.25 + shade) * saturate(sun.color.r) * saturate(1 - far / 60);
+                half3 left = exp(-through * lerp(half3(1.5, 0.7, 1.0), half3(0.9, 1.7, 3.6) + silt * 4.5, _Mud)), body = lerp(half3(0.045, 0.115, 0.095), lerp(half3(0.15, 0.09, 0.035), half3(0.42, 0.27, 0.13), silt), _Mud) * (sun.color * 0.55 * (0.35 + 0.65 * shade) + SampleSH(half3(0, 1, 0)) * 0.8);
                 half3 c = under * left + body * (1 - left);
 
                 // the mirror: a ray goes over the screen until it meets a tree or a bank, otherwise the sky
@@ -80,14 +84,14 @@ Shader "Westward/Water"
                     if (gap > 0 && gap < step1 * 2.2) { half2 edge = saturate((0.5 - abs(s - 0.5)) * 12); mirror = lerp(mirror, SampleSceneColor(s), edge.x * edge.y); break; }
                 }
                 half facing = saturate(dot(n, eye)); half fresnel = 0.05 + 0.95 * pow(1 - facing, 4);
-                c = lerp(c, mirror, saturate(fresnel) * (1 - 0.6 * _Mud));
+                c = lerp(c, mirror, saturate(fresnel));
                 // sparks of the sun
                 half3 half1 = normalize(sun.direction + eye); half3 sharp = normalize(half3(n.x * 1.5, 1, n.z * 1.5));
-                c += sun.color * pow(saturate(dot(sharp, half1)), 260) * 3.5 * shade * (1 - 0.7 * _Mud);
+                c += sun.color * pow(saturate(dot(sharp, half1)), 260) * 3.5 * lerp(1, 1.5, _Mud) * shade;
                 // foam by the bank, around stones and a few streaks on the quick water
                 half lace = big.z * 0.55 + small.z * 0.45, shore = 1 - smoothstep(0.02, 0.16, i.world.y - bed.y);
                 half foam = saturate(shore * smoothstep(0.7, 0.95, lace + shore * 0.1) * (0.25 + 0.75 * i.flow.z) * 0.6 + smoothstep(0.84, 0.97, lace) * i.flow.z * 0.22);
-                c = lerp(c, lerp(half3(0.86, 0.9, 0.86), half3(0.6, 0.47, 0.33), _Mud) * (sun.color * 0.45 * shade + SampleSH(half3(0, 1, 0)) * 0.8), foam);
+                c = lerp(c, lerp(half3(0.86, 0.9, 0.86), half3(0.78, 0.66, 0.48), _Mud) * (sun.color * 0.45 * shade + SampleSH(half3(0, 1, 0)) * 0.8), foam);
                 c = Haze(c + c * 2 * Lamp(i.world, n), i.world, sun.direction);
                 return half4(lerp(SampleSceneColor(screen), c, smoothstep(0, 0.035, i.world.y - bed.y)), 1);
             }

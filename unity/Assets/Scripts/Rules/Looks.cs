@@ -79,5 +79,5 @@ namespace Westward.Rules
     }
 
     /// <summary>One outfit for all: everybody buys or makes the same. Upgrades are the three from outfit.json.</summary>
-    public class Outfit { public bool Tough, Guard, Pouch; }
+    public class Outfit { public bool Tough, Guard, Pouch, Unarmed; }
 }

@@ -64,6 +64,7 @@ Material:
     - _Sway: 0
     - _Through: 0
     - _Tint: 0.7
+    - _Worn: 0
     - _Wrap: 0.08
     m_Colors:
     - _Corner: {r: 0, g: 0, b: 400, a: 4}

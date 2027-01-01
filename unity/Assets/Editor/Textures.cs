@@ -69,7 +69,7 @@ namespace Westward
             public void Weave()
             {
                 Dabs(90, 120, 17, 0, 0.5f, 0.36f, 0.64f, 0.55f); Dabs(260, 60, 6, 0, 0.8f, 0.32f, 0.68f, 0.45f); Dabs(1400, 9, 3, 0, 3, 0.36f, 0.64f, 0.35f);
-                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) V[y * N + x] += ((x / 4 + y / 4) % 2 - 0.5f) * 0.03f;
+                for (int y = 0; y < N; y++) for (int x = 0; x < N; x++) V[y * N + x] += ((x / 2 + y / 2) % 2 - 0.5f) * 0.02f;
             }
 
             public void Save(string name, float mean = 0.5f)
@@ -116,8 +116,8 @@ namespace Westward
             c.Save("Stone");
             // Cloth, leather with scuffs, and cloth with the drips of the green solution. Down is towards bigger y.
             c = new Canvas(7); c.Weave(); c.Save("Cloth");
-            c = new Canvas(8); c.Dabs(260, 60, 40, 0, 3, 0.36f, 0.62f, 0.55f); c.Dabs(900, 12, 7, 0, 3, 0.34f, 0.66f, 0.4f); c.Dabs(260, 26, 1.5f, 0.4f, 0.9f, 0.68f, 0.86f, 0.5f);
-            for (int i = 0; i < 26; i++) c.Crack(c.R(0, N), c.R(0, N), c.R(0, 6), (int)c.R(5, 16), 0.4f, 1.4f);
+            c = new Canvas(8); c.Dabs(220, 90, 55, 0, 3, 0.36f, 0.62f, 0.55f); c.Dabs(420, 34, 15, 0, 3, 0.34f, 0.66f, 0.45f); c.Dabs(9000, 3.4f, 2.4f, 0, 3, 0.34f, 0.66f, 0.5f);
+            for (int i = 0; i < 60; i++) c.Crack(c.R(0, N), c.R(0, N), c.R(-0.5f, 0.5f), (int)c.R(4, 14), 0.3f, 0.9f); c.Dabs(150, 15, 1, 1.2f, 0.8f, 0.64f, 0.78f, 0.45f);
             c.Save("Leather");
             c = new Canvas(9); c.Weave();
             for (int i = 0; i < 34; i++)
@@ -128,6 +128,10 @@ namespace Westward
                 c.Drop(x + Mathf.Sin(len * 0.03f + wave) * 3, y + len, r * 1.1f, 0.7f);
             }
             c.Save("Drips");
+            // Hair: thin strands along y. The second colour says where a hair is thick: the thin ones end first at the tip of a lock.
+            c = new Canvas(10); float half1 = Mathf.PI / 2; c.Dabs(260, 300, 16, half1, 0.01f, 0.34f, 0.66f, 0.5f); c.Dabs(1500, 210, 3.2f, half1, 0.012f, 0.16f, 0.86f, 0.6f); c.Dabs(1700, 150, 1.5f, half1, 0.016f, 0.1f, 0.95f, 0.65f);
+            for (int i = 0; i < c.V.Length; i++) c.G[i] = Mathf.Clamp01(0.5f + (c.V[i] - 0.5f) * 1.3f);
+            c.Save("Hair");
             // Brick: 4 by 8, every brick its own tone, crumbled corners.
             c = new Canvas(5); int bw = N / 4, bh = N / 8;
             c.Dabs(900, 18, 8, 0, 3, 0.36f, 0.62f, 0.5f);

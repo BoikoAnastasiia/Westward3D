@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'unity/Assets/Resources/Icons'
-BIG, SIZE, LINE = 512, 128, 13
+BIG, SIZE, LINE = 512, 128, 9
 OUTLINE = (0.03, 0.014, 0.007)
 rnd = random.Random(7)
 
@@ -27,13 +27,25 @@ def paint(dark, light, rough=0.6, scale=4, stretch=(1, 1, 1), metal=0, bump=0.25
     t = m.node_tree; b = t.nodes['Principled BSDF']
     at, mp, no, ra, bu = (t.nodes.new(k) for k in ('ShaderNodeTexCoord', 'ShaderNodeMapping', 'ShaderNodeTexNoise', 'ShaderNodeValToRGB', 'ShaderNodeBump'))
     mp.inputs['Scale'].default_value = stretch; no.inputs['Scale'].default_value = scale; no.inputs['Detail'].default_value = 5
-    ra.color_ramp.elements[0].position, ra.color_ramp.elements[1].position = 0.35, 0.65
+    ra.color_ramp.elements[0].position, ra.color_ramp.elements[1].position = 0.28, 0.72
     ra.color_ramp.elements[0].color, ra.color_ramp.elements[1].color = (*rgb(dark), 1), (*rgb(light), 1)
     bu.inputs['Strength'].default_value = bump
     t.links.new(at.outputs['Object'], mp.inputs[0]); t.links.new(mp.outputs[0], no.inputs['Vector'])
     t.links.new(no.outputs[0], ra.inputs[0]); t.links.new(ra.outputs[0], b.inputs['Base Color'])
     t.links.new(no.outputs[0], bu.inputs['Height']); t.links.new(bu.outputs[0], b.inputs['Normal'])
     b.inputs['Roughness'].default_value, b.inputs['Metallic'].default_value = rough, metal
+    if not glass:  # как рисует художник: впадины темнее и холоднее, рёбра светлее и теплее
+        ao, ed, sub, mul, hi = (t.nodes.new(k) for k in ('ShaderNodeAmbientOcclusion', 'ShaderNodeBevel', 'ShaderNodeVectorMath', 'ShaderNodeMix', 'ShaderNodeMix'))
+        ao.inputs['Distance'].default_value = 0.55; ao.samples = 4; ed.inputs['Radius'].default_value = 0.055; ed.samples = 4
+        ge, sm, ra2 = t.nodes.new('ShaderNodeNewGeometry'), t.nodes.new('ShaderNodeMath'), t.nodes.new('ShaderNodeValToRGB')
+        sub.operation = 'DOT_PRODUCT'; t.links.new(ed.outputs[0], sub.inputs[0]); t.links.new(ge.outputs['Normal'], sub.inputs[1])
+        sm.operation = 'SUBTRACT'; sm.inputs[0].default_value = 1; t.links.new(sub.outputs['Value'], sm.inputs[1]); t.links.new(sm.outputs[0], ra2.inputs[0])
+        ra2.color_ramp.elements[0].position, ra2.color_ramp.elements[1].position = 0.01, 0.12
+        mul.data_type = hi.data_type = 'RGBA'; mul.blend_type = 'MULTIPLY'; mul.inputs[0].default_value = 1
+        sh = t.nodes.new('ShaderNodeValToRGB'); sh.color_ramp.elements[0].color, sh.color_ramp.elements[1].color = (0.3, 0.25, 0.36, 1), (1, 1, 1, 1); sh.color_ramp.elements[1].position = 0.75
+        t.links.new(ao.outputs['AO'], sh.inputs[0]); t.links.new(ra.outputs[0], mul.inputs[6]); t.links.new(sh.outputs[0], mul.inputs[7])
+        hi.blend_type = 'SCREEN'; hi.inputs[7].default_value = (0.42, 0.33, 0.2, 1); t.links.new(mul.outputs[2], hi.inputs[6]); t.links.new(ra2.outputs[0], hi.inputs[0])
+        t.links.new(hi.outputs[2], b.inputs['Base Color'])
     if glass:
         b.inputs['Alpha'].default_value = glass
     return m
@@ -153,49 +165,41 @@ def strewn(points, make):
 
 
 def hide():
-    """Растянутая шкура: лапы, хвост, густой ворс, тёмная спина, белые пятна и светлый край."""
-    half = [(0, 1.3), (0.26, 1.28), (0.34, 0.98), (0.62, 0.9), (1.05, 1.2), (1.3, 1.02), (1.02, 0.62), (0.8, 0.3), (0.78, -0.2), (0.92, -0.55), (1.32, -0.98), (1.08, -1.2), (0.62, -0.95), (0.24, -1.02), (0.2, -1.45), (0, -1.55)]
-    ring = half + [(-x, y) for x, y in reversed(half[1:-1])]
-
-    def gap(x, y):  # расстояние до края, внутри больше нуля
-        best, inside = 9, False
-        for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
-            k = max(0, min(1, ((x - x0) * (x1 - x0) + (y - y0) * (y1 - y0)) / ((x1 - x0) ** 2 + (y1 - y0) ** 2)))
-            best = min(best, math.hypot(x - x0 - (x1 - x0) * k, y - y0 - (y1 - y0) * k))
-            if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0): inside = not inside
-        return best if inside else -best
-
-    me = bpy.data.meshes.new('h'); me.from_pydata([(x, 0, y) for x, y in ring], [], [tuple(range(len(ring)))]); o = bpy.data.objects.new('h', me); bpy.context.collection.objects.link(o)
-    me.materials.append(paint('#D9B98C', '#F0DCB8', 0.9)); o.modifiers.new('s', 'SOLIDIFY').thickness = 0.08
-    spots = [(s * x, y) for s in (-1, 1) for x, y in ((0.28, 0.62), (0.56, 0.48), (0.3, 0.22), (0.58, 0.05), (0.28, -0.2), (0.58, -0.38), (0.3, -0.62))]
-    tufts = {'back': [], 'coat': [], 'pale': []}
-    while sum(map(len, tufts.values())) < 9000:
-        x, y = rnd.uniform(-1.35, 1.35), rnd.uniform(-1.6, 1.35); g = gap(x, y)
-        if g < 0.01: continue
-        tufts['pale' if g < 0.1 + rnd.uniform(-0.03, 0.03) or min(math.hypot(x - a, y - b) for a, b in spots) < 0.095 else 'back' if abs(x) < 0.13 + rnd.uniform(-0.04, 0.04) else 'coat'].append((x, y))
-
-    def tuft(q):
-        x, y = q; w, n = 0.022, rnd.uniform(0.12, 0.2); lean = rnd.uniform(-0.05, 0.05) + x * 0.05
-        return [(x - w, -0.06, y), (x + w, -0.06, y), (x, -0.06, y + w), (x + lean, -0.13, y - n)], [(0, 1, 3), (1, 2, 3), (2, 0, 3)]
-    for name, (dark, light) in {'back': ('#4A2A16', '#70421F'), 'coat': ('#96561F', '#C98340'), 'pale': ('#EAD3A8', '#FFF3DA')}.items():
-        strewn(tufts[name], tuft).data.materials.append(paint(dark, light, 0.9, 3, bump=0))
-    return -12, 6
+    """Выделанная шкура: гладкая кожа с загнутыми краями, тёмная спина, по краю виден мех."""
+    half = [(0, 1.32), (0.3, 1.3), (0.4, 1.0), (0.66, 0.9), (1.08, 1.2), (1.34, 1.0), (1.06, 0.58), (0.86, 0.25), (0.86, -0.2), (1.0, -0.52), (1.38, -0.95), (1.12, -1.2), (0.64, -0.96), (0.27, -1.05), (0.2, -1.5), (0, -1.6)]
+    ring = [Vector(p) for p in half + [(-x, y) for x, y in reversed(half[1:-1])]]
+    for _ in range(3):  # скруглить углы
+        ring = [q for a, b in zip(ring, ring[1:] + ring[:1]) for q in (a * 0.75 + b * 0.25, a * 0.25 + b * 0.75)]
+    def sheet(k, y, curl, mat, thick):
+        v, f, n, steps = [], [], len(ring), 8
+        for j in range(steps + 1):
+            t = j / steps; v += [(p.x * t * k, y - curl * max(0, t - 0.7) ** 2 * 9 * (0.8 + 0.3 * math.sin(i * 0.1)) - 0.14 * (1 - t * t), p.y * t * k) for i, p in enumerate(ring)]
+        f = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(steps) for i in range(n)]
+        o = strewn([0], lambda _: (v, f)); o.modifiers.new('s', 'SOLIDIFY').thickness = thick; return done(o, mat, 0)
+    sheet(1, 0, 0.2, paint('#B97A42', '#E2AE6E', 0.7, 1.5, bump=0.12), 0.1)
+    back = paint('#7A4522', '#96592C', 0.8, 2, bump=0.1)
+    for i in range(9): z = 0.95 - i * 0.24; ball((0.03 * math.sin(i * 2), -0.2, z), (0.13 - 0.05 * abs(i - 4) / 4, 0.03, 0.17), back)
+    for x, z, r in ((0.45, 0.5, 0.1), (-0.5, 0.42, 0.085), (0.5, -0.1, 0.075), (-0.46, -0.16, 0.1), (0.52, -0.62, 0.085), (-0.55, -0.66, 0.07)): ball((x, -0.1, z), (r, 0.05, r * 1.25), back)
+    r, fur = random.Random(5), {'dark': [], 'light': []}
+    for i in range(1500):
+        k = r.randrange(len(ring)); a, b = ring[k], ring[(k + 1) % len(ring)]; p = a.lerp(b, r.random()); d = Vector(((b - a).y, -(b - a).x)).normalized(); d = d if d.dot(p) > 0 else -d
+        d = (d + Vector((r.uniform(-0.5, 0.5), r.uniform(-0.6, 0.2)))).normalized() * r.uniform(0.1, 0.2); s1 = Vector((-d.y, d.x)).normalized() * 0.035; y = -0.2 + r.uniform(0, 0.2)
+        fur[r.choice(('dark', 'dark', 'light'))].append([(p.x - s1.x - d.x * 0.5, y, p.y - s1.y - d.y * 0.5), (p.x + s1.x - d.x * 0.5, y, p.y + s1.y - d.y * 0.5), (p.x + d.x, y - 0.03, p.y + d.y)])
+    for name, c in (('dark', ('#5E3318', '#7E4A24')), ('light', ('#C08A50', '#E8C088'))): strewn(fur[name], lambda t: (t, [(0, 1, 2)])).data.materials.append(paint(*c, 0.9, bump=0))
+    return -14, 10
 
 
 def meat():
-    """Сырой стейк: красное мясо, белый жир по краю и круглая кость."""
-    red = paint('#8E1F1C', '#D2493C', 0.35, 2.2, (1, 1, 2.4), bump=0.12); fat = paint('#F0D9BC', '#FFF4E2', 0.45, 3, bump=0.1); bone = paint('#E8D9B8', '#FFF8E6', 0.5); core = paint('#9C3A2A', '#C05A44', 0.7)
-    def shape(grow, thick, lift, mat):
-        pts = []
-        for i in range(48):
-            a = i * 2 * math.pi / 48; r = 1 + 0.16 * math.cos(2 * a + 0.5) + 0.1 * math.cos(3 * a - 0.7); pts.append(((r * 1.12 - grow) * math.cos(a), (r * 0.92 - grow) * math.sin(a)))
-        n = len(pts); v = [(x, lift, z) for x, z in pts] + [(x, lift + thick, z) for x, z in pts]
-        o = strewn([0], lambda _: (v, [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))] + [(i, n + i, n + (i + 1) % n, (i + 1) % n) for i in range(n)])); return done(o, mat, 0.07)
-    shape(0, 0.5, 0, fat); shape(0.15, 0.5, -0.06, red)
-    rod((-0.42, -0.16, 0.3), (-0.42, 0.3, 0.3), 0.27, bone, bevel=0.05); rod((-0.42, -0.19, 0.3), (-0.42, 0.2, 0.3), 0.15, core, bevel=0)
-    for x, z, t, n in ((0.3, 0.36, 25, 0.62), (0.44, 0.02, 12, 0.7), (0.18, -0.36, -8, 0.76)):
-        box((x, -0.07, z), (n, 0.05, 0.07), fat, (0, t, 0), 0.02)
-    return 24, 16
+    """Окорок со срезом: красное мясо, белый жир, круглая кость. Рядом отрезанный ломоть."""
+    red = paint('#8E1A18', '#DE4C3C', 0.28, 2, (1, 2.5, 1), bump=0.15); fat = paint('#F0CFA4', '#FFF2DA', 0.4, 2, bump=0.12); bone = paint('#D8BE90', '#FFF4D8', 0.5, 3); core = paint('#A23A2C', '#C85C48', 0.6)
+    def cut(at, size, back, turn):
+        n = len(bpy.context.scene.objects); o = turned([(0, 0), (0.98, 0), (1.06, 0.07)] + back, fat); turned([(0, -0.03), (0.84, -0.03), (0.87, 0.02)], red)
+        turned([(0.17, -0.05), (0.27, -0.05), (0.28, 0)], bone, (-0.3, 0.16, 0)); turned([(0, -0.045), (0.18, -0.045)], core, (-0.3, 0.16, 0))
+        for x, y, a, k in ((0.3, 0.36, 24, 0.42), (0.38, -0.02, -12, 0.5), (0.1, -0.44, -34, 0.46)): box((x, y, -0.035), (k, 0.055, 0.04), fat, (0, 0, a), 0.02)
+        for q in list(bpy.context.scene.objects)[n:]: q.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(math.radians(turn), 4, 'Z') @ Matrix.Rotation(math.radians(-90), 4, 'X') @ Matrix.Diagonal((size, size * 0.86, size, 1)) @ q.matrix_world
+    cut((0.25, 0, 0.2), 1, [(1.1, 0.5), (0.98, 1.1), (0.6, 1.7), (0.26, 2.0), (0, 2.02)], 0); cut((-0.72, -0.6, -0.18), 0.74, [(1.06, 0.26), (0.98, 0.33), (0, 0.33)], -14)
+    rod((0.25, 1.9, 0.2), (0.25, 2.7, 0.24), 0.16, bone, bevel=0.03); ball((0.13, 2.75, 0.3), (0.2, 0.2, 0.2), bone); ball((0.4, 2.75, 0.2), (0.2, 0.2, 0.2), bone)
+    return 38, 20
 
 
 def find():
@@ -297,11 +301,14 @@ def eggs():
 
 
 def metal():
-    iron = paint('#5E6870', '#A8B2B8', 0.35, 3, metal=0.55, bump=0.1)
-    for x, y, z, t in ((-0.52, 0, 0, 0), (0.52, 0, 0, 0), (0, 0, 0.5, 0)):
-        o = box((x, y, z), (0.92, 2, 0.46), iron, bevel=0.06)
-        for v in o.data.vertices: v.co.x *= 0.8 if v.co.z > 0 else 1; v.co.y *= 0.92 if v.co.z > 0 else 1
-    return 32, 26
+    """Железные балки: три двутавра друг на друге, со срезанными торцами и ржавчиной в углах."""
+    iron = paint('#4A545E', '#93A3AE', 0.38, 2.2, metal=0.35, bump=0.15); end = paint('#8FA0AB', '#D5E0E4', 0.3, 3, metal=0.35, bump=0.05); rust = paint('#7A3E1E', '#B8683A', 0.9, 6)
+    for x, z in ((-0.5, 0), (0.5, 0), (0, 0.84)):
+        for dz in (-0.33, 0.33): box((x, 0, z + dz), (0.86, 2.7, 0.15), iron, bevel=0.03); box((x, -1.36, z + dz), (0.8, 0.05, 0.115), end, bevel=0.01)
+        box((x, 0, z), (0.17, 2.66, 0.56), iron, bevel=0.02); box((x, -1.35, z), (0.13, 0.05, 0.54), end, bevel=0.01)
+        for y in (-0.9, 0.1, 1.0):
+            for s in (-1, 1): rod((x + s * 0.28, y, z + 0.4), (x + s * 0.28, y, z + 0.47), 0.075, rust if y == 0.1 else end, bevel=0.02, sides=12)
+    return 34, 24
 
 
 def brick():
@@ -310,7 +317,7 @@ def brick():
     return 28, 26
 
 
-STEEL, GRIP = ('#4A5258', '#9AA4AA'), ('#6A3A1C', '#A8683A')
+STEEL, GRIP = ('#667078', '#A8B2B8'), ('#6A3A1C', '#A8683A')
 
 
 def revolver():
@@ -476,16 +483,36 @@ def read(path):
     return a.reshape(h, w, 4)
 
 
+def brush(pic, r=5):
+    """Мазок кистью (фильтр Кувахары): каждая точка берёт цвет самой ровной из восьми сторон. Шум исчезает, грани остаются."""
+    a = pic[..., 3:]; c = np.concatenate([pic[..., :3] * a, a, (pic[..., :3] ** 2).sum(-1, keepdims=True) * a], -1).astype(np.float64); best, out = np.full(a.shape[:2], 9e9), pic[..., :3].copy()
+    for k in range(8):
+        t = k * math.pi / 4; total = np.zeros_like(c); n = 0
+        for dy in range(-r, r + 1):
+            for dx in range(-r, r + 1):
+                if dx * dx + dy * dy <= r * r and dx * math.cos(t) + dy * math.sin(t) >= 0.7 * math.hypot(dx, dy) - 1e-6: total += np.roll(c, (dy, dx), (0, 1)); n += 1
+        w = np.maximum(total[..., 3], 1e-6); mean = total[..., :3] / w[..., None]; spread = total[..., 4] / w - (mean ** 2).sum(-1) + (1 - total[..., 3] / n) * 0.02
+        ok = (spread < best) & (total[..., 3] > 0.5); best[ok] = spread[ok]; out[ok] = mean[ok]
+    return out
+
+
+def colours(c):
+    """Сочнее и контрастнее: свет тёплый, тень холодная."""
+    grey = (c * (0.3, 0.59, 0.11)).sum(-1, keepdims=True); c = grey + (c - grey) * 1.28; c = np.clip(c, 0, 1); k = c * c * (3 - 2 * c); c = c * 0.55 + k * 0.45
+    return np.clip(c * (1 + (grey - 0.45) * np.array((0.12, 0.04, -0.14))) * 1.05, 0, 1)
+
+
 def save(name, pic):
-    """Обводка, мягкая тень к низу, уменьшение вчетверо."""
-    a = pic[..., 3]; wide = np.zeros_like(a); r = LINE
+    """Мазки, тонкая обводка тёмным цветом самого предмета, уменьшение вчетверо."""
+    pic = pic.copy(); pic[..., :3] = colours(brush(pic)); a = pic[..., 3]; wide, near = np.zeros_like(a), np.zeros_like(pic); r = LINE
     for dy in range(-r, r + 1):
         for dx in range(-r, r + 1):
             if dx * dx + dy * dy <= r * r and (dx * dx + dy * dy > (r - 2) ** 2 or dx == dy == 0):
-                wide = np.maximum(wide, np.roll(a, (dy, dx), (0, 1)))
-    out = np.empty_like(pic); line = to_srgb(np.array(OUTLINE)); al = np.maximum(wide, a)
-    out[..., :3] = np.where(al[..., None] > 0, (pic[..., :3] * a[..., None] + line * (al - a)[..., None]) / np.maximum(al, 1e-4)[..., None], line); out[..., 3] = al
-    k = BIG // SIZE; pre = out.copy(); pre[..., :3] *= al[..., None]; small = pre.reshape(SIZE, k, SIZE, k, 4).mean((1, 3)); small[..., :3] = np.where(small[..., 3:] > 0, small[..., :3] / np.maximum(small[..., 3:], 1e-4), line)
+                b = np.roll(a, (dy, dx), (0, 1)); near[..., :3] += np.roll(pic[..., :3], (dy, dx), (0, 1)) * b[..., None]; near[..., 3] += b; wide = np.maximum(wide, b)
+    own = near[..., :3] / np.maximum(near[..., 3:], 1e-4); line = to_srgb(np.array(OUTLINE)) * 0.75 + own * 0.2
+    out = np.empty_like(pic); al = np.maximum(wide, a)
+    out[..., :3] = (pic[..., :3] * a[..., None] + line * (al - a)[..., None]) / np.maximum(al, 1e-4)[..., None]; out[..., 3] = al
+    k = BIG // SIZE; pre = out.copy(); pre[..., :3] *= al[..., None]; small = pre.reshape(SIZE, k, SIZE, k, 4).mean((1, 3)); small[..., :3] = np.where(small[..., 3:] > 0, small[..., :3] / np.maximum(small[..., 3:], 1e-4), to_srgb(np.array(OUTLINE)))
     im = bpy.data.images.new(name, SIZE, SIZE, alpha=True); im.colorspace_settings.name = 'Non-Color'; im.pixels.foreach_set(np.clip(small, 0, 1).astype(np.float32).ravel())
     im.filepath_raw, im.file_format = str(OUT / (name + '.png')), 'PNG'; im.save()
     return small
@@ -504,9 +531,9 @@ def main():
         x0, x1, y0, y1 = min(p.x for p in pts), max(p.x for p in pts), min(p.y for p in pts), max(p.y for p in pts)
         cam = bpy.data.objects.new('c', bpy.data.cameras.new('c')); s.collection.objects.link(cam); s.camera = cam
         cam.data.type, cam.data.ortho_scale = 'ORTHO', max(x1 - x0, y1 - y0) * BIG / (BIG - 2 * LINE - 10); cam.location = ((x0 + x1) / 2, (y0 + y1) / 2, 10)
-        for power, colour, way in ((3.6, '#FFE9C8', (-0.55, 0.75, 0.75)), (1.1, '#9FC0E8', (0.9, 0.1, 0.5)), (1.5, '#FFD29A', (0.5, 0.6, -0.5))):
+        for power, colour, way in ((4.6, '#FFE2B4', (-0.62, 0.8, 0.62)), (0.9, '#7FA6E8', (0.95, -0.25, 0.4)), (2.4, '#FFC98A', (0.55, 0.5, -0.55))):
             l = bpy.data.objects.new('l', bpy.data.lights.new('l', 'SUN')); s.collection.objects.link(l); l.data.energy, l.data.color, l.data.angle = power, rgb(colour), 0.35; l.rotation_euler = Vector(way).to_track_quat('Z', 'Y').to_euler()
-        path = os.path.join(tempfile.gettempdir(), 'westward_icon.png')
+        path = os.path.join(tempfile.gettempdir(), f'westward_icon_{os.getpid()}.png')
         s.render.filepath = path; bpy.ops.render.render(write_still=True); shown.append(save(make.__name__, read(path)))
     sheet = read(ROOT / 'unity/Assets/Photo/Sprigs.png'); cell = sheet.shape[0] // 4
     for name, n in HERBS.items():
@@ -527,8 +554,8 @@ def main():
 
 
 s = bpy.context.scene
-s.render.engine = 'CYCLES'; s.cycles.samples = 48; s.cycles.use_denoising = False
+s.render.engine = 'CYCLES'; s.cycles.samples = 16; s.cycles.use_denoising = False
 s.render.resolution_x = s.render.resolution_y = BIG; s.render.film_transparent = True
 s.render.image_settings.file_format, s.render.image_settings.color_mode = 'PNG', 'RGBA'; s.view_settings.view_transform = 'Standard'
-s.world = bpy.data.worlds.new('w'); s.world.use_nodes = True; s.world.node_tree.nodes['Background'].inputs[0].default_value = (0.55, 0.5, 0.48, 1); s.world.node_tree.nodes['Background'].inputs[1].default_value = 0.75
+s.world = bpy.data.worlds.new('w'); s.world.use_nodes = True; s.world.node_tree.nodes['Background'].inputs[0].default_value = (0.42, 0.44, 0.58, 1); s.world.node_tree.nodes['Background'].inputs[1].default_value = 0.6
 main()

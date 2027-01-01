@@ -24,6 +24,7 @@ Shader "Westward/Painted"
         _Glow ("Glow", Range(0, 3)) = 0
         _Sway ("Wind", Range(0, 1)) = 0
         _Foot ("Earthy foot", Range(0, 1)) = 1
+        _Worn ("Rubbed edges of leather and cloth", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
         _Surface ("Surface", Float) = 0
         _Mask ("Cut by the picture", Float) = 0
@@ -35,7 +36,7 @@ Shader "Westward/Painted"
 
         HLSLINCLUDE
         #pragma target 3.5
-        #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_FACE
+        #pragma shader_feature_local _ _SURFACE_GROUND _SURFACE_FACE _SURFACE_HAIR
         #pragma shader_feature_local _ _PHOTO _ROCK _SPRIG
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
@@ -46,7 +47,7 @@ Shader "Westward/Painted"
         TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
         TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss); TEXTURE2D(_Sand); TEXTURE2D(_SandBumps);
         CBUFFER_START(UnityPerMaterial)
-            float4 _Tile, _Mean, _Corner; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface, _Mask;
+            float4 _Tile, _Mean, _Corner; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface, _Mask, _Worn;
         CBUFFER_END
 
         struct Input
@@ -130,6 +131,9 @@ Shader "Westward/Painted"
         {
             #if defined(_SPRIG)
                 clip(SAMPLE_TEXTURE2D(_Photo, sampler_Photo, uv).a - 0.45);
+            #elif defined(_SURFACE_HAIR)
+                // A lock: uv.x is its number and the place across it, uv.y goes from the root to the tip. It ends in single hairs.
+                if (uv.y > -1) { float across = abs(frac(uv.x / 0.037) * 0.037 / 0.012 - 1), along = uv.y / 0.3; clip(SAMPLE_TEXTURE2D(_Detail, sampler_Detail, uv / _Tile.xy).g + 0.16 - smoothstep(0.35, 1.05, along) * 0.85 - smoothstep(0.55, 1, across) * (0.25 + 0.3 * along)); }
             #endif
         }
         ENDHLSL
@@ -168,7 +172,8 @@ Shader "Westward/Painted"
             {
                 half3 n = SafeNormalize(i.normal);
                 if (!front && _Surface > 0.5) n = -n;
-                half3 paint; half rough = _Rough, hollow = 1, cover = 1;
+                half3 strand = half3(0, -1, 0);
+                half3 paint; half rough = _Rough, hollow = 1, cover = 1, pool = 0;
                 float3 px = ddx(i.world), py = ddy(i.world);
                 #if defined(_SURFACE_GROUND)
                     // land: distance to a path, to the stream, to the edge of the yard, thickness of the grass
@@ -220,6 +225,21 @@ Shader "Westward/Painted"
                         paint = lerp(paint, earth, dry0); rough = lerp(rough, max(0.6, arm.g), dry0);
                         half3 flat2 = SafeNormalize(i.normal), dented = normalize(flat2 + half3(m.x + m2.y * 0.5, 0, m.y - m2.x * 0.5) * 1.1); n = normalize(lerp(n, dented, dry0));
                         n = Bump(i.world, n, -deep, -deep - ddx(deep), -deep - ddy(deep), 0.07);
+                        if (i.world.z > 300)
+                        {
+                            // The street of the town: red clay, cut by many wheels and hoofs. The low places are still wet after the rain.
+                            float middle = abs(i.land.x), wander = (mid - 0.5) * 1.6; half road = 1 - smoothstep(2.9, 5.1, middle + wander + (fine - 0.5)), low = Tex(g / 9.7 + 0.31).r * 0.6 + Tex(g.yx / 4.1).r * 0.4;
+                            half3 clay = lerp(S(140, 94, 66), S(178, 128, 92), big * 0.5 + mid * 0.5) * lerp(0.8, 1.15, fine); clay = lerp(clay, clay * dot(e1 + e2, half3(0.5, 0.5, 0.5)) / dot(_Mean.rgb, half3(1, 1, 1)), 0.7) * lerp(0.75, 1.1, arm.r);
+                            float w1 = middle + drift * 1.3, r1 = abs(w1 - 0.66 - drift2), r2 = abs(w1 - 1.72 + drift2 * 1.6), r3 = abs(w1 - 2.75 - drift * 1.4);
+                            float cut = max(max(1 - smoothstep(0.05, 0.23, r1), 0.85 * (1 - smoothstep(0.04, 0.2, r2))), 0.55 * (1 - smoothstep(0.03, 0.17, r3))) * road * smoothstep(0.3, 0.5, worn + 0.06);
+                            float lip = (smoothstep(0.17, 0.27, r1) * (1 - smoothstep(0.27, 0.42, r1)) + 0.8 * smoothstep(0.15, 0.24, r2) * (1 - smoothstep(0.24, 0.38, r2))) * road;
+                            float2 hoof = g * 2.3, cell = floor(hoof), off = frac(hoof) - 0.5 - (float2(Hash(cell), Hash(cell + 7)) - 0.5) * 0.5; float dent = step(0.4, Hash(cell + 3)) * (1 - smoothstep(0.1, 0.24, length(off * float2(1, 1.3)))) * road;
+                            half wetc = road * smoothstep(0.46, 0.56, low + cut * 0.1); float low1 = cut * 0.62 + smoothstep(0.5, 0.64, low) * 0.5 * road + dent * 0.3 + (fine - 0.5) * 0.45;
+                            paint = lerp(paint, clay, 1 - green * 0.75); paint *= 1 - 0.32 * cut - 0.18 * dent; paint *= 1 + 0.2 * lip; paint = lerp(paint, S(88, 56, 40) * (0.7 + fine * 0.6), wetc * 0.85); rough = lerp(rough, 0.34, wetc);
+                            float h1 = lip * 0.3 - low1; n = Bump(i.world, n, h1, h1 + ddx(h1), h1 + ddy(h1), 0.13);
+                            pool = smoothstep(0.66, 0.76, low1) * wetc; paint = lerp(paint, S(74, 50, 36), pool); rough = lerp(rough, 0.1, pool);
+                            n = normalize(lerp(n, half3(0.012 * sin(g.x * 9 + _Time.y * 1.7), 1, 0.012 * sin(g.y * 11 - _Time.y * 1.3)), pool));
+                        }
                     #endif
                 #elif defined(_SURFACE_FACE)
                     // the face is a picture, the vertex colour turns it to the skin of this person
@@ -237,8 +257,8 @@ Shader "Westward/Painted"
                     half3 mx = Normals(sx, _Relief), my = Normals(sy, _Relief), mz = Normals(sz, _Relief); half flatness = n.y;
                     n = normalize(n + half3(0, mx.y, mx.x) * w.x + half3(my.x, 0, my.y) * w.y + half3(mz.x, mz.y, 0) * w.z);
                     half wide = Tex(i.world.xz / 19 + i.world.y / 23).r, layer = Tex(float2(i.world.y / 7 + wide * 0.35, 0.37)).r, thin = Tex(float2(i.world.y / 1.9 + wide * 0.8, 0.71)).r;
-                    half3 red = lerp(S(150, 82, 56), S(198, 122, 82), smoothstep(0.38, 0.62, layer)); red = lerp(red, S(214, 158, 116), smoothstep(0.56, 0.68, thin) * 0.55); red *= lerp(0.78, 1.18, smoothstep(0.35, 0.65, wide));
-                    paint = lerp(photo, photo / _Mean.rgb * red, _Tint) * lerp(0.6, 1, arm.r); paint = lerp(paint, S(196, 158, 118) * (0.7 + photo.g), smoothstep(0.72, 0.95, flatness) * 0.5);
+                    half3 red = lerp(S(150, 82, 56), S(198, 122, 82), smoothstep(0.38, 0.62, layer)); red = lerp(red, S(214, 158, 116), smoothstep(0.56, 0.68, thin) * 0.55); red *= lerp(0.78, 1.18, smoothstep(0.35, 0.65, wide)); red = lerp(red, i.color.rgb, _Grime); // a vein of white stone keeps its own colour
+                    paint = lerp(photo, photo / _Mean.rgb * red, _Tint) * lerp(0.6, 1, arm.r); paint = lerp(paint, S(196, 158, 118) * (0.7 + photo.g), smoothstep(0.72, 0.95, flatness) * 0.5 * (1 - _Grime));
                     rough = clamp(arm.g, 0.5, 1); hollow = arm.r;
                 #elif defined(_PHOTO)
                     float2 uv = i.uv / _Tile.xy; half3 arm = SAMPLE_TEXTURE2D(_Gloss, sampler_Gloss, uv).rgb; half3 photo = SAMPLE_TEXTURE2D(_Photo, sampler_Photo, uv).rgb;
@@ -254,12 +274,29 @@ Shader "Westward/Painted"
                     paint = lerp(paint, S(168, 140, 106) * (0.7 + spots * 0.6), saturate(smooth1.y) * smoothstep(0.42, 0.7, spots) * 0.4 * _Grime);
                 #else
                     float2 uv = i.uv / _Tile.xy; half4 d = Tex(uv);
-                    n = Bump(i.world, n, Height(d), Height(Tex(uv + ddx(uv))), Height(Tex(uv + ddy(uv))), _Relief);
+                    #if defined(_SURFACE_HAIR)
+                        d.g = 0; // here it is the cut of the hairs, not a colour
+                        n = Bump(i.world, n, d.r, Tex(uv + ddx(uv)).r, Tex(uv + ddy(uv)).r, _Relief);
+                    #else
+                        n = Bump(i.world, n, Height(d), Height(Tex(uv + ddx(uv))), Height(Tex(uv + ddy(uv))), _Relief);
+                    #endif
                     rough = saturate(_Rough + (0.5 - d.r) * 0.35);
                     half patch = Tex(i.world.xz / 7 + i.world.y / 9).r;
                     paint = lerp(i.color.rgb, _Mortar.rgb, d.g);
                     paint *= lerp(1, d.r * 2, _Strength);
                     paint *= lerp(half3(0.93, 0.95, 1.02), half3(1.07, 1.03, 0.95), patch);
+                    #if defined(_SURFACE_HAIR)
+                        // Which way the hairs run here, for their gloss. Every lock has its own tone.
+                        float2 ux = ddx(i.uv), uy = ddy(i.uv); float3 run = (ux.x * py - uy.x * px) * sign(ux.x * uy.y - ux.y * uy.x); strand = dot(run, run) > 1e-16 ? normalize(run) : strand;
+                        if (i.uv.y > -1) { float lock1 = floor(i.uv.x / 0.037); paint *= 0.8 + 0.4 * frac(sin(lock1 * 12.9898) * 43758.5); paint *= lerp(0.62, 1.12, saturate(i.uv.y / 0.17)); }
+                    #else
+                        if (_Worn > 0)
+                        {
+                            // Leather and cloth are rubbed pale where they stick out (alpha), dark and greasy in the hollows.
+                            half rub = smoothstep(0.5, 0.82, i.color.a + (d.r - 0.5) * 0.7 + (patch - 0.5) * 0.35), grease = smoothstep(0.5, 0.2, i.color.a + (patch - 0.5) * 0.3);
+                            half grey1 = dot(paint, half3(0.3, 0.6, 0.1)); paint = lerp(paint, lerp(paint, half3(1.12, 0.95, 0.74) * grey1, 0.45) * 1.75 + 0.012, rub * _Worn); paint *= 1 - 0.38 * grease * _Worn; rough = saturate(rough + 0.25 * rub * _Worn - 0.1 * grease * _Worn);
+                        }
+                    #endif
                     // Things grow out of the ground: a little darker and earthier at the foot.
                     paint *= 1 - 0.3 * i.land.w; // the shadow under a hand
                     half foot = 1 - smoothstep(0, 0.7, i.world.y);
@@ -288,10 +325,19 @@ Shader "Westward/Painted"
                 half3 halfway = normalize(sun.direction + eye), base = lerp(0.04, paint, _Metal);
                 half rr = rough * rough, nh = saturate(dot(n, halfway)), lh = saturate(dot(sun.direction, halfway)), q = nh * nh * (rr * rr - 1) + 1.0001;
                 half3 gloss = base * min(rr * rr / (q * q * max(0.1, lh * lh) * (rough * 4 + 2)), 24) * saturate(facing) * shade;
+                #if defined(_SURFACE_HAIR)
+                    // Two streaks of light across the hairs: a pale one on top and a wider one in the colour of the hair (Kajiya and Kay, Scheuermann).
+                    half slip = d.r - 0.5; half3 t1 = normalize(strand + n * (0.12 + slip * 0.5)), t2 = normalize(strand + n * (-0.16 + slip * 0.5));
+                    half s1 = dot(t1, halfway), s2 = dot(t2, halfway); s1 = pow(max(0, 1 - s1 * s1), 60); s2 = pow(max(0, 1 - s2 * s2), 14);
+                    gloss = (s1 * 0.10 + s2 * paint * 0.75) * saturate(facing * 0.7 + 0.3) * shade * (0.4 + d.r);
+                #endif
                 c += sun.color * gloss;
                 half bright = saturate(dot(paint, half3(0.6, 0.8, 0.6)) * 4 + 0.15); // black hair must not turn blue
                 c += _SkyTop.rgb * bright * (base * (1 - rough) * 1.2 + rim * (1 - rough * 0.6) * 0.16 * saturate(1 - _Through * 3)) * ao;
                 c += paint * _Glow;
+                #if defined(_SURFACE_GROUND)
+                    c = lerp(c, Air(reflect(-eye, n), sun.direction) * (0.55 + 0.45 * shade), pool * (0.16 + 0.84 * pow(1 - saturate(dot(n, eye)), 2.2)));
+                #endif
                 return half4(Haze(c + paint * Lamp(i.world, n), i.world, sun.direction), cover);
             }
             ENDHLSL

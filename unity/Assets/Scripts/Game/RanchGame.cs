@@ -53,7 +53,7 @@ namespace Westward
             // The hired men are free in the morning: one lies in the grass, one cuts a stick on the log.
             walkers[1].StartResting(yard.Rests.Find(r => r.Kind == Rest.Way.Lie)); walkers[2].StartResting(yard.Rests[0]);
             foreach (var (id, part) in yard.Broken) part.Place.Title = ranch.RepairOf(id).name;
-            town = Town.Build(ranch.Market, looks, new System.Random(4)); var all = new List<Place>(yard.Places); all.AddRange(town.Places);
+            town = Town.Build(ranch.Market, looks, ranch.Owner, new System.Random(4)); var all = new List<Place>(yard.Places); all.AddRange(town.Places);
             Hud.Build(ranch, all, () => Visit(false), EndDay, by => Eye.Turn += by, Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan);
             flag = Shapes.Ring(yard.transform, Vector3.zero, 0.3f, "#FFD66B"); flag.SetActive(false);
             Hud.Say("Тяни мышкой за землю, чтобы осмотреться. Держи Option — светится всё, с чем можно что-то сделать");
@@ -238,7 +238,7 @@ namespace Westward
 
         void Show(Place p)
         {
-            if (p.Shop != null) Hud.ShowShop(ranch, p, (ware, n) => { if (n > 0) ranch.Buy(ware); else ranch.Sell(ware, -n); Redraw(); });
+            if (p.Shop != null) Hud.ShowShop(ranch, p, (ware, n) => { for (int i = 0; i < n; i++) ranch.Buy(ware); if (n < 0) ranch.Sell(ware, -n); Redraw(); });
             else if (p == yard.Well) Hud.ShowWell(ranch, p, Dig);
             else if (p.Repair != null)
             {
