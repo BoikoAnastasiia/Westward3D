@@ -55,7 +55,7 @@ namespace Westward
             Look(Kind.Leather, "Leather", 0.34f, 0.34f, 0.8f, 0.12f, 0.0022f, 0.58f, bothSides: true, foot: 0);
             Look(Kind.Skin, "Brush", 0.6f, 0.6f, 0.16f, 0.3f, 0.001f, 0.55f, foot: 0);
             Look(Kind.Face, "Brush", 1, 1, 1, 0.3f, 0.0015f, 0.6f, foot: 0);
-            { var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Face.mat"); m.SetTexture("_Photo", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepFace.png")); m.SetTexture("_Deep", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepPores.png")); m.SetTexture("_Gloss", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepFaceHair.png")); m.SetVector("_DeepTile", new Vector4(0.11f, 0.11f, 0, 0)); m.SetFloat("_Deepness", 0.35f); m.SetFloat("_Worn", 0.6f); m.SetFloat("_Aged", 0); m.SetFloat("_Grime", 0.5f); EditorUtility.SetDirty(m); }
+            { var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Face.mat"); m.SetTexture("_Photo", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepFace.png")); m.SetTexture("_Deep", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepPores.png")); m.SetTexture("_Gloss", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepFaceHair.png")); m.SetVector("_DeepTile", new Vector4(0.11f, 0.11f, 0, 0)); m.SetFloat("_Deepness", 0.5f); m.SetFloat("_Worn", 0.6f); m.SetFloat("_Aged", 0); m.SetFloat("_Grime", 0.5f); EditorUtility.SetDirty(m); }
             Look(Kind.Hair, "Hair", 0.066f, 0.6f, 1.15f, 0.3f, 0.0003f, 0.62f, bothSides: true, foot: 0); { var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Hair.mat"); m.SetFloat("_Mask", 1); EditorUtility.SetDirty(m); } // along: the width of a lock
             Look(Kind.Metal, "Brush", 1.5f, 1.5f, 0.5f, 0.1f, 0.002f, 0.36f, 0.75f);
             Look(Kind.Glow, "Brush", 2, 2, 0.2f, 0.5f, glow: 0.7f);
@@ -132,7 +132,7 @@ namespace Westward
             Look(Kind.Coat, "Fur", 0.38f, 0.38f, 0.85f, 0.2f, 0.0014f, 0.84f, foot: 0); { var m = Made(Kind.Coat); m.SetTexture("_Detail", Sheet("Coat")); m.SetFloat("_Worn", 1); m.EnableKeyword("_FUR"); EditorUtility.SetDirty(m); }
             Made(Kind.Hair).SetColor("_Mortar", Color.white); Made(Kind.Hair).SetFloat("_Glow", 0);
             Save(new Material(Shader.Find("Westward/Outline")), "Assets/Resources/Look/Outline.mat");
-            Save(new Material(Shader.Find("Westward/Sky")), "Assets/Resources/Look/Sky.mat");
+            var far = new Material(Shader.Find("Westward/Sky")); far.SetTexture("_Far", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Backdrop/Far.png")); far.SetTexture("_Hills", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Backdrop/Hills.png")); Save(far, "Assets/Resources/Look/Sky.mat"); // painted by source/backdrop.py
             var panel = ScriptableObject.CreateInstance<PanelSettings>();
             panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>("Assets/UI/Ranch.tss");
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
@@ -155,7 +155,7 @@ namespace Westward
             var depth = Effect<DepthOfField>(); depth.mode.value = DepthOfFieldMode.Gaussian; depth.gaussianMaxRadius.value = 1; depth.highQualitySampling.value = true; depth.active = false;
             var corners = Effect<Vignette>(); corners.intensity.value = 0.2f; corners.smoothness.value = 0.6f;
             EditorUtility.SetDirty(look);
-            // On trial: the warm film of westerns. Yellow light, brown shadows, paler greens, a little grain. Off until F is pressed.
+            // On trial: the warm film of westerns. Yellow light, brown shadows, paler greens, a little grain. F turns it off.
             var film = ScriptableObject.CreateInstance<VolumeProfile>(); Save(film, "Assets/Settings/FilmLook.asset");
             T Film<T>() where T : VolumeComponent { var e = film.Add<T>(false); AssetDatabase.AddObjectToAsset(e, film); return e; }
             var warm = Film<WhiteBalance>(); warm.temperature.Override(24); warm.tint.Override(3);
@@ -179,7 +179,7 @@ namespace Westward
             cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             cam.GetUniversalAdditionalCameraData().antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             var volume = new GameObject("Цвет").AddComponent<Volume>();
-            volume.isGlobal = true; volume.sharedProfile = look; var old = new GameObject("Плёнка").AddComponent<Volume>(); old.isGlobal = true; old.priority = 2; old.weight = 0; old.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/FilmLook.asset");
+            volume.isGlobal = true; volume.sharedProfile = look; var old = new GameObject("Плёнка").AddComponent<Volume>(); old.isGlobal = true; old.priority = 2; old.weight = 1; old.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/FilmLook.asset");
             var screen = new GameObject("Экран", typeof(UIDocument), typeof(Hud));
             screen.GetComponent<UIDocument>().panelSettings = panel;
             var hud = screen.GetComponent<Hud>();

@@ -19,17 +19,22 @@ namespace Westward
         float turn, tilt, distance, rise = 1, pull;
         Vector3 look;
 
-        DepthOfField depth; bool film;
-        /// <summary>On trial: the warm look of old films about the South, F turns it on and off. The colours are in Setup.cs, the profile FilmLook.</summary>
+        DepthOfField depth; bool film = true;
+        /// <summary>The warm look of old films about the South, F turns it off and on. The colours are in Setup.cs, the profile FilmLook.</summary>
         public void Film(bool on) { film = on; var v = GameObject.Find("Плёнка"); if (v) v.GetComponent<Volume>().weight = on ? 1 : 0; }
-        void Start() { var all = FindFirstObjectByType<Volume>(); if (all) all.profile.TryGet(out depth); Snap(); }
+        void Start() { var all = FindFirstObjectByType<Volume>(); if (all) all.profile.TryGet(out depth); Film(film); Snap(); }
         public void Snap() { turn = Turn; tilt = Tilt; distance = Distance; look = Look; Apply(); }
 
         /// <summary>In the town the eye has its own small limits.</summary>
         [System.NonSerialized] public bool Town;
         public void ResetView()
         {
-            Follow = null; Turn = Town ? 0 : -28; Tilt = Town ? 37 : 40; Distance = Town ? 118 : 58; Look = Town ? Westward.Town.At + new Vector3(0, 0, 13) : new Vector3(5.6f, 0, 2.8f);
+            Follow = null; Turn = Town ? 0 : -28; Tilt = Town ? 37 : 40; Distance = Town ? 102 : 58; Look = Town ? Westward.Town.At + new Vector3(0, 0, 13) : new Vector3(5.6f, 0, 2.8f);
+        }
+        /// <summary>Flies to a house of the town and looks at its front from the street.</summary>
+        public void GoTo(Vector3 at, float far)
+        {
+            Follow = null; Turn = 0; Tilt = 20; float above = at.y - 1, sin = Mathf.Sin(Tilt * Mathf.Deg2Rad); Distance = far + above / sin; Look = new Vector3(at.x, 0, at.z + above / Mathf.Tan(Tilt * Mathf.Deg2Rad)); Inside();
         }
         /// <summary>In the yard and in the town the player turns the eye only a little to both sides of its usual place. The checks may set any turn. A battle will have no such limit.</summary>
         public const float Swing = 30;
@@ -40,7 +45,11 @@ namespace Westward
         void Free() { if (!Follow) return; Follow = null; Turn = Home + Mathf.Clamp(Mathf.DeltaAngle(Home, Turn), -Swing, Swing); Inside(); }
         /// <summary>The short way round, without full circles.</summary>
         void Inside() { turn = Turn + Mathf.DeltaAngle(Turn, turn); }
-        float Most => High ? 175 : Town ? 124 : 90;
+        float Wide => Mathf.Lerp(76, 30, Mathf.InverseLerp(18, 100, Distance));
+        float Most => High ? 175 : Town ? 104 : 90;
+
+        /// <summary>In the town one looks along the ground only from near. The higher the eye, the steeper it looks down: the picture is always full of the town, never of the empty land behind it.</summary>
+        float Least => Follow ? 2 : Town ? Mathf.Lerp(7, 31, Mathf.InverseLerp(14, 88, Distance)) : 12;
 
         void Update()
         {
@@ -84,8 +93,8 @@ namespace Westward
                 var man = Follow.GetComponent<Walker>(); var aim = man ? Vector3.Lerp(man.Face1, man.Chest1, Mathf.InverseLerp(2, 6, Distance)) : Follow.position + Vector3.up;
                 Look = aim; chest = Mathf.Max(0.25f, aim.y - Mathf.Max(0, Land.Height(aim.x, aim.z)));
             }
-            Tilt = Mathf.Clamp(Tilt, Follow ? 2 : Town ? 16 : 12, 75); Distance = Mathf.Clamp(Distance, Follow ? 1.8f : 4, Most);
-            Look = Town ? Westward.Town.At + new Vector3(Mathf.Clamp(Look.x, -60, 60), 0, Mathf.Clamp(Look.z - Westward.Town.At.z, -22, 52)) : new Vector3(Mathf.Clamp(Look.x, -62, 46), 0, Mathf.Clamp(Look.z, -66, 44));
+            Distance = Mathf.Clamp(Distance, Follow ? 1.8f : 4, Most); Tilt = Mathf.Clamp(Tilt, Least, 75);
+            Look = Town ? Westward.Town.At + new Vector3(Mathf.Clamp(Look.x, -Wide, Wide), 0, Mathf.Clamp(Look.z - Westward.Town.At.z, -22, Mathf.Lerp(56, 26, Mathf.InverseLerp(20, 100, Distance)))) : new Vector3(Mathf.Clamp(Look.x, -62, 46), 0, Mathf.Clamp(Look.z, -66, 44));
             if (Town)
             {
                 // Behind the rails there is nothing to see: no corner of the picture goes further than a strip right behind them.

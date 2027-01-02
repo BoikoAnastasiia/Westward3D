@@ -1,6 +1,11 @@
-// The sky behind the yard: a soft gradient, a glow around the sun and slow clouds.
+// The sky behind the yard: a soft gradient, a glow around the sun, slow clouds and two painted strips, far mountains and near hills.
 Shader "Westward/Sky"
 {
+    Properties
+    {
+        [NoScaleOffset] _Far ("Mountains, half a circle", 2D) = "black" {}
+        [NoScaleOffset] _Hills ("Hills, half a circle", 2D) = "black" {}
+    }
     SubShader
     {
         Tags { "Queue" = "Background" "RenderType" = "Background" "PreviewType" = "Skybox" }
@@ -13,7 +18,7 @@ Shader "Westward/Sky"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Air.hlsl"
-            half _Dark;
+            half _Dark; TEXTURE2D(_Far); SAMPLER(sampler_Far); TEXTURE2D(_Hills); SAMPLER(sampler_Hills);
             struct Drawn { float4 clip : SV_POSITION; float3 way : TEXCOORD0; };
             Drawn Vert(float4 v : POSITION) { Drawn o; o.clip = TransformObjectToHClip(v.xyz); o.way = v.xyz; return o; }
             half4 Frag(Drawn i) : SV_Target
@@ -30,15 +35,13 @@ Shader "Westward/Sky"
                 // stars
                 float2 st = d.xz / (d.y + 0.35) * 90; float2 cell = floor(st); float h1 = Hash(cell); float2 off = frac(st) - 0.5 - (float2(Hash(cell + 7), Hash(cell + 19)) - 0.5) * 0.7;
                 c += smoothstep(0.985, 1, h1) * smoothstep(0.14, 0.02, length(off)) * (0.5 + 0.9 * Hash(cell + 3)) * saturate(_Dark * 2 - 1) * (1 - cloud) * saturate(d.y * 6) * (0.75 + 0.25 * sin(_Time.y * 2 + h1 * 900));
-                // The plain goes on behind the yard, red mesas stand at its end in two rows. Nothing is seen through.
-                float2 a = normalize(d.xz); float h = d.y / max(1e-3, length(d.xz)); half3 air = Air(float3(a.x, 0.03, a.y), sun.direction); half light = 0.72 + 0.28 * saturate(dot(a, -normalize(sun.direction.xz)) * 0.5 + 0.5);
-                for (int k = 0; k < 2; k++)
-                {
-                    float2 q = a * (k == 0 ? 5.5 : 3.6) + (k == 0 ? 11 : 31); float n = Clouds(q), top = (k == 0 ? 0.035 : 0.012) + smoothstep(0.42, 0.5, n) * 0.045 + smoothstep(0.55, 0.6, n) * (k == 0 ? 0.05 : 0.035) + Puff(a * 60) * 0.006;
-                    half3 rock = lerp(half3(0.33, 0.13, 0.075), half3(0.5, 0.25, 0.15), smoothstep(0.4, 0.6, Puff(float2(h * 90 + Puff(a * 14) * 2, 3)))) * sun.color * 0.42 * light * (0.8 + 0.4 * Puff(a * 45 + 5));
-                    c = lerp(c, lerp(rock, air, k == 0 ? 0.62 : 0.42), smoothstep(0.0025, -0.0025, h - top));
-                }
-                half3 plain = half3(0.42, 0.28, 0.17) * sun.color * 0.5; c = lerp(c, lerp(plain, air, saturate(0.55 + h * 1.2)), smoothstep(0.004, -0.004, h));
+                // The land behind: painted mountains with red mesas, painted hills before them, a plain under all. Each strip is half a circle and is mirrored behind the back. The higher the eye, the lower the hills.
+                float h = d.y / max(1e-3, length(d.xz)), turn = atan2(d.x, d.z) / PI; half3 air = Air(float3(normalize(d.xz), 0.03).xzy, sun.direction), day = sun.color * 0.36 + _SkyLow.rgb * 0.3;
+                float2 dx = ddx(d.xz), dy = ddy(d.xz); float one = length(d.xz); float2 side = float2(d.z, -d.x) / max(1e-3, one * one) / PI; float2 gx = float2(-dot(dx, side), ddx(h) / 0.2), gy = float2(-dot(dy, side), ddy(h) / 0.2); // without a seam behind the back
+                half4 far = SAMPLE_TEXTURE2D_GRAD(_Far, sampler_Far, float2(0.5 - turn, clamp((h + 0.012) / 0.2, 0.004, 0.996)), gx, gy); far.a *= step(h, 0.185);
+                half haze = lerp(0.34, 0.1, saturate(h * 9)); c = lerp(c, lerp(far.rgb * day, air, haze + 0.12), far.a);
+                float sink = 0.018 + _WorldSpaceCameraPos.y * 0.0012; half4 hill = SAMPLE_TEXTURE2D_GRAD(_Hills, sampler_Hills, float2((0.5 - turn) * 2 + 0.3, clamp((h + sink + 0.03) / 0.1, 0.02, 0.996)), gx * 2, gy * 2);
+                c = lerp(c, lerp(hill.rgb * day, air, 0.3), hill.a * step(h, 0.1 - sink - 0.03));
                 return half4(c, 1);
             }
             ENDHLSL

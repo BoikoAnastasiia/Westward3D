@@ -10,6 +10,7 @@ namespace Westward
         {
             var im = (TextureImporter)assetImporter;
             if (assetPath.StartsWith("Assets/Resources/Icons/")) { im.mipmapEnabled = true; im.alphaIsTransparency = true; im.wrapMode = TextureWrapMode.Clamp; im.filterMode = FilterMode.Trilinear; im.textureCompression = TextureImporterCompression.Uncompressed; }
+            if (assetPath.StartsWith("Assets/Backdrop/")) { im.npotScale = TextureImporterNPOTScale.None; im.maxTextureSize = 8192; im.wrapModeU = TextureWrapMode.Mirror; im.wrapModeV = TextureWrapMode.Clamp; im.mipmapEnabled = true; im.filterMode = FilterMode.Trilinear; im.anisoLevel = 4; im.alphaIsTransparency = true; im.textureCompression = TextureImporterCompression.CompressedHQ; }
             if (!assetPath.StartsWith("Assets/Photo/")) return;
             im.sRGBTexture = !assetPath.Contains("_bumps") && !assetPath.Contains("_gloss") && !assetPath.Contains("/Deep") && !assetPath.Contains("/Coat") && !assetPath.Contains("/Kerchief") && !assetPath.Contains("/Print");
             im.wrapMode = TextureWrapMode.Repeat; im.anisoLevel = 8; im.mipmapEnabled = true; im.maxTextureSize = 1024;
