@@ -19,7 +19,7 @@ namespace Westward
     public enum Bone { Root, Hips, Chest, Head }
 
     /// <summary>One moment of a movement: spine in degrees, feet on the ground, hands where they work. Metres are for a man with hips at 1.02.</summary>
-    public struct Stance
+    public partial struct Stance
     {
         public const float Hip = 1.02f;
         public Vector3 At, Hips, Torso, Chest, Neck, Head, Hat;

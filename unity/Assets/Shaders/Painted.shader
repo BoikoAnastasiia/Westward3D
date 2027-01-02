@@ -281,6 +281,11 @@ Shader "Westward/Painted"
                 #elif defined(_SURFACE_FACE)
                     // the face is a picture, the vertex colour turns it to the skin of this person
                     half4 d = Tex(i.uv); paint = d.rgb * i.color.rgb;
+                    // Over the photo: blood in the cheeks, the nose and the ears, stubble, hollows, sunburn with freckles. How much of each, every person has his own.
+                    half4 live = SAMPLE_TEXTURE2D_BIAS(_Photo, sampler_Photo, i.uv, -0.5);
+                    paint *= lerp(1, half3(1.13, 0.80, 0.74), live.r * _Worn); paint *= lerp(1, half3(0.90, 0.72, 0.58), live.a * _Grime);
+                    paint = lerp(paint, paint * half3(0.34, 0.35, 0.38), live.g * _Aged); paint *= 1 - live.b * half3(0.42, 0.52, 0.56) * 0.8; rough = lerp(rough, 0.72, live.g * _Aged);
+                    Deep(i.world, n, i.uv, 1);
                     n = Bump(i.world, n, d.g, Tex(i.uv + ddx(i.uv)).g, Tex(i.uv + ddy(i.uv)).g, _Relief);
                 #elif defined(_SPRIG)
                     // Painted branches, leaves and flowers: the sheet gives the shape and the colour.
@@ -426,7 +431,7 @@ Shader "Westward/Painted"
                 half rim = pow(1 - saturate(dot(n, eye)), 4);
                 #if defined(_SURFACE_FACE)
                     // blood under the skin: the edge of the shadow is red
-                    half3 soft = half3(0.45, 0.22, 0.14), lit = saturate((facing + soft) / (1 + soft)) * shade;
+                    half3 soft = half3(0.30, 0.17, 0.12), lit = saturate((facing + soft) / (1 + soft)) * shade;
                 #else
                     half lit = saturate(facing * (1 - _Wrap) + _Wrap) * shade;
                 #endif
@@ -441,7 +446,8 @@ Shader "Westward/Painted"
                     // Two streaks of light across the hairs: a pale one on top and a wider one in the colour of the hair (Kajiya and Kay, Scheuermann).
                     half slip = d.r - 0.5; half3 t1 = normalize(strand + n * (0.12 + slip * 0.5)), t2 = normalize(strand + n * (-0.16 + slip * 0.5));
                     half s1 = dot(t1, halfway), s2 = dot(t2, halfway); s1 = pow(max(0, 1 - s1 * s1), 60); s2 = pow(max(0, 1 - s2 * s2), 14);
-                    gloss = (s1 * 0.10 + s2 * paint * 0.75) * saturate(facing * 0.7 + 0.3) * shade * (0.4 + d.r);
+                    half one = smoothstep(0.35, 0.8, d.r); // single hairs shine, never a whole lock
+                    gloss = (s1 * (0.02 + paint * 0.9) * one + s2 * paint * 0.75) * saturate(facing * 0.7 + 0.3) * shade * (0.4 + d.r);
                 #endif
                 c += sun.color * gloss;
                 half bright = saturate(dot(paint, half3(0.6, 0.8, 0.6)) * 4 + 0.15); // black hair must not turn blue

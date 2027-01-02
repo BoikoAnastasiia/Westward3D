@@ -441,11 +441,54 @@ namespace Westward
             // A row of the owners (or of fat men), each in his own moment.
             IEnumerator Row(string name, float turn, bool owner, params System.Func<Build, Stance>[] all)
             {
-                var fat = new Looks { Height = 1, Girth = 1.5f, Age = "middle", Skin = "#D9A27C", HairColour = "#5A3A24", Scarf = "#A33B2A", Face = 77 };
+                var fat = new Looks { Height = 1, Nose = 1, Jaw = 1, Shoulders = 1, Girth = 1.5f, Age = "middle", Skin = "#D9A27C", HairColour = "#5A3A24", Scarf = "#A33B2A", Face = 77 };
                 for (int i = 0; i < all.Length; i++) { var w = One(owner ? Looks.Owner() : fat, new Outfit(), new Vector3((i - (all.Length - 1) / 2f) * 1.25f, 0, -4), owner); w.transform.localRotation = Quaternion.Euler(0, turn, 0); w.Freeze(all[i]); }
                 yield return Shot(name, new Vector3(0, 0.95f, -4), 0, 5, all.Length * 1.27f); Clear();
             }
             System.Func<Build, Stance> Gesture(int what) => b => { for (float t = 0; t < 900; t += 0.25f) if (Stance.Doing(t, 0) == what && Mathf.Repeat(t, 8.5f) > (what == 6 ? 1.9f : 1.6f)) return Stance.Stand(t, 0, b); return default; };
+            bool Arg(string a) => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), a) >= 0;
+            if (Arg("-heads"))
+            {
+                // Faces near, each alone in the picture, the hat is off where it hides the eyes.
+                yield return new WaitForSecondsRealtime(3); string[] beards = { "stubble", "none", "moustache", "full", "none", "none", "none", "goatee", "none", "none", "none", "none" }, kin = { "", "african", "", "", "", "african", "asian", "", "asian", "", "asian", "african" }, age1 = { "middle", "middle", "young", "old", "young", "middle", "middle", "middle", "young", "middle", "middle", "young" }, skin1 = { "#D9A27C", "#6B4632", "#E0B08C", "#CF9A76", "#E3B592", "#7A5040", "#D0A27A", "#D9A27C", "#D0A27A", "#D9A27C", "#D0A27A", "#7A5040" };
+                for (int i = 0; i < 12; i++)
+                {
+                    bool woman = i is 4 or 5 or 6 or > 7; var l = new Looks { Height = 1, Nose = 1, Jaw = 1, Shoulders = 1, Girth = 1, Age = age1[i], Woman = woman, Kin = kin[i], Grey = i == 3 ? 0.7f : 0, Hair = woman ? i == 5 ? "braid" : "bun" : "short", Skin = skin1[i], HairColour = i is 1 or 5 or 6 ? "#1E1612" : "#5A3A24", Beard = beards[i], Scarf = looks.scarves[i % looks.scarves.Length], Face = i * 7919 + 23 };
+                    var w = One(l, woman ? new Outfit { Unarmed = true, Dress = i % 4 + 1, Head = "bare" } : new Outfit(), new Vector3(0, 0, -4)); w.transform.localRotation = Quaternion.Euler(0, i % 2 == 0 ? 180 : 205, 0); w.Freeze(b => Stance.Stand(0, 0, b, true)); yield return Shot("head", new Vector3(0, 1.6f, -4), 0, 4, 0.95f); Clear();
+                }
+                Application.Quit(); yield break;
+            }
+            if (Arg("-fight"))
+            {
+                // The movements of a battle: a strip of moments for every action, then a film of them all. The weapon shoots to the right of the picture.
+                yield return new WaitForSecondsRealtime(3); var cast = new[] { new Looks { Height = 1, Nose = 1, Jaw = 1, Shoulders = 1, Girth = 1, Age = "middle", Skin = "#D9A27C", HairColour = "#5A3A24", Scarf = "#A33B2A", Face = 77, Beard = "stubble", Hair = "short" }, new Looks { Height = 1, Nose = 1, Jaw = 1, Shoulders = 1, Girth = 1.25f, Age = "middle", Kin = "african", Skin = "#6B4632", HairColour = "#1E1612", Scarf = "#3E6F8C", Face = 5177, Beard = "moustache", Hair = "short" } };
+                var acts = new (string name, Armed w, float seconds, System.Func<float, Build, Stance> how)[]
+                {
+                    ("ready-rifle", Armed.Rifle, 1.6f, (k, b) => Stance.Ready(Armed.Rifle, k * 1.6f, b)), ("shoot-rifle", Armed.Rifle, 1.9f, (k, b) => Stance.Shoot(Armed.Rifle, k, b)), ("reload-rifle", Armed.Rifle, 2.4f, (k, b) => Stance.Reload(Armed.Rifle, k, false, b)),
+                    ("shoot-revolver", Armed.Revolver, 1.6f, (k, b) => Stance.Shoot(Armed.Revolver, k, b)), ("hip-shot", Armed.Revolver, 1.1f, (k, b) => Stance.HipShot(k, b)), ("fan", Armed.Revolver, 1.5f, (k, b) => Stance.Fan(k, b)), ("reload-revolver", Armed.Revolver, 2.4f, (k, b) => Stance.Reload(Armed.Revolver, k, true, b)),
+                    ("cover", Armed.Revolver, 1.4f, (k, b) => Stance.Cover(Armed.Revolver, k * 1.4f, 0, 0, b)), ("cover-shot", Armed.Rifle, 2, (k, b) => Stance.CoverShot(Armed.Rifle, k, b)), ("prone-rifle", Armed.Rifle, 2, (k, b) => Stance.Prone(Armed.Rifle, k * 2, k < Stance.Hit ? 0 : Mathf.Exp(-(k - Stance.Hit) * 9), b)), ("prone-revolver", Armed.Revolver, 2, (k, b) => Stance.Prone(Armed.Revolver, k * 2, k < Stance.Hit ? 0 : Mathf.Exp(-(k - Stance.Hit) * 9), b)),
+                    ("throw", Armed.None, 1.2f, (k, b) => Stance.Throw(k, b)), ("slash", Armed.Machete, 1.1f, (k, b) => Stance.Slash(k, b)), ("shove", Armed.None, 1, (k, b) => Stance.Shove(k, b)), ("struck", Armed.Revolver, 1, (k, b) => Stance.Struck(Armed.Revolver, k, 1, b)), ("fall", Armed.None, 1.7f, (k, b) => Stance.Fall(k, b)),
+                };
+                if (Arg("-strip")) foreach (var a in acts)
+                {
+                    var at1 = new[] { 0.05f, 0.3f, 0.43f, 0.62f, 0.95f }; for (int i = 0; i < 5; i++) { var w = One(cast[i % 2], new Outfit(), new Vector3((i - 2) * 1.75f, 0, -4)); w.transform.localRotation = Quaternion.Euler(0, 62, 0); w.Act(a.how(at1[i], w.Build), 1, a.w, 0); }
+                    yield return Shot(a.name, new Vector3(0, 0.75f, -4), 0, 26, 8); Clear();
+                }
+                if (Arg("-film"))
+                {
+                    var w = One(cast[0], new Outfit(), new Vector3(0, 0, -4)); w.transform.localRotation = Quaternion.Euler(0, 62, 0); Time.captureFramerate = 30; int f = 0; Eye.transform.rotation = Quaternion.Euler(28, 0, 0); Eye.transform.position = new Vector3(0, 1.15f, -4) - Eye.transform.forward * 4;
+                    foreach (var a in acts)
+                    {
+                        bool shot = false; for (float t = 0; t < a.seconds + 0.35f; t += 1 / 30f)
+                        {
+                            float k = Mathf.Clamp01(t / a.seconds); w.Act(a.how(k, w.Build), 26, a.w, 1 / 30f);
+                            if (!shot && k >= Stance.Hit && (a.name.Contains("shot") || a.name.Contains("shoot") || a.name.Contains("prone"))) { shot = true; Bits.Smoke(show, show.InverseTransformPoint(w.Muzzle(a.w).position), 0.55f); }
+                            yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(folder, $"film-{f++:0000}.png")); yield return null;
+                        }
+                    }
+                }
+                Application.Quit(); yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-cast") >= 0)
             {
                 // Everybody who can be met is looked at from the front, from the side and from behind before he gets into the game.
@@ -502,7 +545,7 @@ namespace Westward
             if (moves)
             {
                 // Hands from near: on the clothes, not in them; fists around the things.
-                var thin = new Looks { Height = 1, Girth = 0.82f, Age = "young", Skin = "#E2B08C", HairColour = "#5A3A24", Scarf = "#8C5A78", Face = 5 }; var fat = new Looks { Height = 1, Girth = 1.5f, Age = "middle", Skin = "#D9A27C", HairColour = "#5A3A24", Scarf = "#A33B2A", Face = 77 };
+                var thin = new Looks { Height = 1, Girth = 0.82f, Age = "young", Skin = "#E2B08C", HairColour = "#5A3A24", Scarf = "#8C5A78", Face = 5 }; var fat = new Looks { Height = 1, Nose = 1, Jaw = 1, Shoulders = 1, Girth = 1.5f, Age = "middle", Skin = "#D9A27C", HairColour = "#5A3A24", Scarf = "#A33B2A", Face = 77 };
                 foreach (int what in new[] { 2, 0 })
                 {
                     int i = 0; foreach (var l in new[] { Looks.Owner(), thin, fat }) { var w = One(l, new Outfit(), new Vector3((i++ - 1) * 0.95f, 0, -4), i == 1); w.transform.localRotation = Quaternion.Euler(0, 165, 0); w.Freeze(Gesture(what)); }

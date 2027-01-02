@@ -319,6 +319,40 @@ def pelt():
     write('Coat', np.stack([np.clip(0.5 + a * 0.13, 0, 1), np.clip(0.42 + dots * 0.22 + noise(383, 1, 4) * 0.05, 0, 1), np.full((N, N), 0.5), np.ones((N, N))], -1))
 
 
-for make in (hide, boot, paint, moss, kerchief, cotton, duck, wool, goose, meat, easy, prints, cobble, gravel, sail, pelt):
+def skin():
+    """Лицо поверх снимка кожи, развёртка людей MakeHuman: красный — кровь под кожей (щёки, нос, уши), зелёный — щетина по волоску,
+    синий — тень во впадинах, прозрачность — загар, веснушки и пыль. Поры лежат отдельным бесшовным листом."""
+    def ball(x, y, rx, ry, hard=1.0):
+        return np.exp(-(((X - x) / rx) ** 2 + ((Y - y) / ry) ** 2) * hard)
+    mid = 0.4835  # строки листа идут снизу вверх
+    d = np.abs(Y - mid) + noise(401, 1, 5) * 0.0012
+    wave = noise(402, 3, 20) * 0.18
+    def two(x, off, rx, ry):
+        return ball(x, mid - off, rx, ry) + ball(x, mid + off, rx, ry)
+    blood = two(0.872, 0.052, 0.022, 0.026) * 0.85 + ball(0.871, mid, 0.016, 0.017) * 0.95 + two(0.845, 0.141, 0.030, 0.024) * 0.9 + ball(0.936, mid, 0.012, 0.016) * 0.35 + two(0.846, 0.036, 0.007, 0.016) * 0.35
+    lips = ball(0.910, mid, 0.0095, 0.024, 1.6)
+    blood = np.clip(blood * (1 + wave) + lips * 0.5, 0, 1)
+    # Щетина: бакенбарды от уха, челюсть, подбородок и усы. Вокруг губ и под глазами чисто.
+    edge = 0.893 - 0.040 * np.clip((d - 0.03) / 0.09, 0, 1) ** 1.2
+    zone = np.clip((X - edge) / 0.014, 0, 1) * np.clip((0.978 - X) / 0.022, 0, 1) * np.clip((0.142 - d) / 0.02, 0, 1)
+    tash = np.clip((X - 0.886) / 0.005, 0, 1) * np.clip((0.903 - X) / 0.004, 0, 1) * np.clip((0.036 - d) / 0.008, 0, 1)
+    zone = np.clip(np.maximum(zone, tash) - lips * 1.6, 0, 1)
+    hairs = np.clip(noise(403, 130, 420, 2.2) * 0.55 + 0.42, 0, 1)
+    stubble = zone * (0.42 + 0.58 * hairs) * np.clip(0.92 + noise(404, 4, 16) * 0.16, 0, 1)
+    hollow = two(0.826, 0.034, 0.008, 0.019) * 0.55 + two(0.843, 0.018, 0.011, 0.007) * 0.45 + two(0.881, 0.018, 0.006, 0.005) * 0.7 + ball(0.9225, mid, 0.004, 0.017) * 0.55 + two(0.910, 0.027, 0.004, 0.004) * 0.6
+    hollow += np.exp(-((X - 0.9100) / 0.0016) ** 2) * (d < 0.024) * 0.5 + two(0.900, 0.072, 0.022, 0.016) * 0.30 + np.clip((X - 0.965) / 0.02, 0, 1) * (d < 0.15) * 0.45
+    spots = np.clip(soft((noise(405, 60, 130) > 2.0) * 1.0, 1.5) * 1.6, 0, 1) * (two(0.868, 0.045, 0.026, 0.035) + ball(0.865, mid, 0.02, 0.03))
+    tan = np.clip((X - 0.800) / 0.03, 0, 1) * 0.30 * (d < 0.2) * (1 + noise(406, 2, 9) * 0.35)
+    alpha = np.clip(spots * 0.75 + tan, 0, 1)
+    here = (X > 0.66) & (Y > 0.13) & (Y < 0.84)
+    keep = soft(here * 1.0, 4)[..., None]
+    sheet = np.stack([blood, stubble, np.clip(hollow, 0, 1), alpha], -1) * keep
+    write('DeepFace', np.clip(sheet, 0, 1))
+    pits = np.clip(-noise(410, 50, 150), 0.6, 3) - 0.6
+    creases = line(noise(411, 14, 60, 1.6), 0.10) * 0.5 + line(noise(412, 14, 60, 1.6, 1.2), 0.10) * 0.4
+    deep('DeepPores', -(pits * 0.7 + creases), np.clip(0.5 + noise(413, 3, 20) * 0.15, 0, 1), 2.2, 1.0, (2, 6))
+
+
+for make in (skin, hide, boot, paint, moss, kerchief, cotton, duck, wool, goose, meat, easy, prints, cobble, gravel, sail, pelt):
     if len(sys.argv) < 2 or '--' not in sys.argv or make.__name__ in sys.argv:
         make()
