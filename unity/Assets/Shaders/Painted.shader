@@ -144,6 +144,12 @@ Shader "Westward/Painted"
                 float2 d = world.xz - float2(14.2, 587.5); clip(dot(d, d) - 0.72);
             #endif
         }
+        /// How much hair is here: a lock is thinner to its sides and ends in single hairs of different length. Above zero there is a hair.
+        float Lock(float2 uv)
+        {
+            float across = abs(frac(uv.x / 0.037) * 0.037 / 0.012 - 1), along = uv.y / 0.3; float2 at = uv / _Tile.xy * float2(2.3, 1); float one = SAMPLE_TEXTURE2D(_Detail, sampler_Detail, at).g * 0.65 + SAMPLE_TEXTURE2D(_Detail, sampler_Detail, at * float2(0.43, 0.6)).g * 0.35;
+            return one + 0.12 - smoothstep(0.14, 0, along) * 0.45 - smoothstep(0.2, 1.0, along) * 0.72 - smoothstep(0.25, 1, across) * (0.3 + 0.3 * along);
+        }
         void Cut(float2 uv)
         {
             #if defined(_SPRIG)
@@ -153,7 +159,7 @@ Shader "Westward/Painted"
             #elif defined(_SURFACE_HAIR)
                 // A lock: uv.x is its number and the place across it, uv.y goes from the root to the tip. It ends in single hairs.
                 if (uv.x > 400) { float fine = SAMPLE_TEXTURE2D(_Detail, sampler_Detail, float2(uv.x / 0.03, uv.y * 0.9)).g; clip(fine + 0.04 - smoothstep(0.72, 1.03, uv.y / 0.3)); }
-                else if (uv.y > -1) { float across = abs(frac(uv.x / 0.037) * 0.037 / 0.012 - 1), along = uv.y / 0.3; clip(SAMPLE_TEXTURE2D(_Detail, sampler_Detail, uv / _Tile.xy).g + 0.16 - smoothstep(0.35, 1.05, along) * 0.85 - smoothstep(0.55, 1, across) * (0.25 + 0.3 * along)); }
+                else if (uv.y > -1) clip(Lock(uv) + 0.03);
             #endif
         }
         ENDHLSL
@@ -197,7 +203,11 @@ Shader "Westward/Painted"
             {
                 Hole(i.world);
                 half3 n = SafeNormalize(i.normal);
-                if (!front && _Surface > 0.5) n = -n;
+                #if defined(_SURFACE_HAIR)
+                    if (!front && (i.uv.y < -1 || i.uv.x > 400)) n = -n; // a lock of a man is lit as a part of the whole head
+                #else
+                    if (!front && _Surface > 0.5) n = -n;
+                #endif
                 half3 strand = half3(0, -1, 0);
                 half3 paint; half rough = _Rough, hollow = 1, cover = 1, pool = 0;
                 float3 px = ddx(i.world), py = ddy(i.world);
@@ -284,7 +294,12 @@ Shader "Westward/Painted"
                     // Over the photo: blood in the cheeks, the nose and the ears, stubble, hollows, sunburn with freckles. How much of each, every person has his own.
                     half4 live = SAMPLE_TEXTURE2D_BIAS(_Photo, sampler_Photo, i.uv, -0.5);
                     paint *= lerp(1, half3(1.13, 0.80, 0.74), live.r * _Worn); paint *= lerp(1, half3(0.90, 0.72, 0.58), live.a * _Grime);
-                    paint = lerp(paint, paint * half3(0.34, 0.35, 0.38), live.g * _Aged); paint *= 1 - live.b * half3(0.42, 0.52, 0.56) * 0.8; rough = lerp(rough, 0.72, live.g * _Aged);
+                    paint *= 1 - live.b * half3(0.42, 0.52, 0.56) * 0.7;
+                    // Hairs one by one in the colour of his hair: brows, the edge of the hair, a short beard. The rim of the lids is dark from the lashes.
+                    half4 fur = SAMPLE_TEXTURE2D_BIAS(_Gloss, sampler_Gloss, i.uv, -1.2); half3 tuft = _Mortar.rgb; half brow = smoothstep(_Mean.w, _Mean.w + 0.62, fur.r) * _Mean.x, hairy = saturate(live.g * 0.35 + fur.a * 0.75) * _Aged;
+                    // under a moustache or a goatee the skin is thick with short hairs
+                    float off1 = abs(i.uv.y - 0.4835); half lip1 = smoothstep(0.890, 0.895, i.uv.x) * smoothstep(0.907, 0.903, i.uv.x) * smoothstep(0.040, 0.030, off1), chin1 = smoothstep(0.916, 0.922, i.uv.x) * smoothstep(0.034, 0.024, off1); hairy = max(hairy, saturate(fur.a * 1.5 + live.g * 0.4) * (lip1 * _Corner.x + chin1 * _Corner.y));
+                    paint *= 1 - fur.b * half3(0.62, 0.72, 0.76); paint = lerp(paint, paint * 0.3 + tuft * 0.45, hairy * 0.85); paint = lerp(paint, tuft * 0.85, brow); paint = lerp(paint, tuft * 0.9, fur.g * _Mean.y); rough = lerp(rough, 0.72, max(hairy, brow));
                     Deep(i.world, n, i.uv, 1);
                     n = Bump(i.world, n, d.g, Tex(i.uv + ddx(i.uv)).g, Tex(i.uv + ddy(i.uv)).g, _Relief);
                 #elif defined(_SPRIG)
@@ -380,9 +395,14 @@ Shader "Westward/Painted"
                     paint = lerp(paint, S(168, 140, 106) * (0.7 + spots * 0.6), saturate(smooth1.y) * smoothstep(0.42, 0.7, spots) * 0.4 * _Grime);
                     #endif
                 #else
-                    float2 uv = i.uv / _Tile.xy; half4 d = Tex(uv);
+                    float2 uv = i.uv / _Tile.xy;
+                    #if defined(_SURFACE_HAIR)
+                        if (i.uv.y > -1 && i.uv.x <= 400) uv.x *= 2.3;
+                    #endif
+                    half4 d = Tex(uv);
                     #if defined(_SURFACE_HAIR)
                         d.g = 0; // here it is the cut of the hairs, not a colour
+                        if (i.uv.y > -1 && i.uv.x <= 400) { float much = Lock(i.uv), soft1 = max(fwidth(much), 0.02); clip(much + soft1 * 0.5); cover = saturate(much / soft1 + 0.5); }
                         n = Bump(i.world, n, d.r, Tex(uv + ddx(uv)).r, Tex(uv + ddy(uv)).r, _Relief);
                     #else
                         n = Bump(i.world, n, Height(d), Height(Tex(uv + ddx(uv))), Height(Tex(uv + ddy(uv))), _Relief);
@@ -405,7 +425,7 @@ Shader "Westward/Painted"
                     #if defined(_SURFACE_HAIR)
                         // Which way the hairs run here, for their gloss. Every lock has its own tone.
                         float2 ux = ddx(i.uv), uy = ddy(i.uv); float3 run = (ux.x * py - uy.x * px) * sign(ux.x * uy.y - ux.y * uy.x); strand = dot(run, run) > 1e-16 ? normalize(run) : strand;
-                        if (i.uv.y > -1) { float lock1 = floor(i.uv.x / 0.037); paint *= i.uv.x > 400 ? 0.3 + 0.5 * Tex(float2(i.uv.x * 2.1, i.uv.y * 0.3)).r + 0.4 * Tex(float2(i.uv.x * 0.5 + 0.3, i.uv.y * 0.15)).r + 0.5 * smoothstep(0.3, 0.7, Tex(float2(i.uv.x * 7.3, i.uv.y * 0.5)).r) : 0.8 + 0.4 * frac(sin(lock1 * 12.9898) * 43758.5); paint *= lerp(0.62, 1.12, saturate(i.uv.y / 0.17)); }
+                        if (i.uv.y > -1) { float lock1 = floor(i.uv.x / 0.037); paint *= i.uv.x > 400 ? 0.3 + 0.5 * Tex(float2(i.uv.x * 2.1, i.uv.y * 0.3)).r + 0.4 * Tex(float2(i.uv.x * 0.5 + 0.3, i.uv.y * 0.15)).r + 0.5 * smoothstep(0.3, 0.7, Tex(float2(i.uv.x * 7.3, i.uv.y * 0.5)).r) : 0.88 + 0.24 * frac(sin(lock1 * 12.9898) * 43758.5); paint *= lerp(0.62, 1.12, saturate(i.uv.y / 0.17)); }
                     #else
                         if (_Worn > 0)
                         {
@@ -447,7 +467,7 @@ Shader "Westward/Painted"
                     half slip = d.r - 0.5; half3 t1 = normalize(strand + n * (0.12 + slip * 0.5)), t2 = normalize(strand + n * (-0.16 + slip * 0.5));
                     half s1 = dot(t1, halfway), s2 = dot(t2, halfway); s1 = pow(max(0, 1 - s1 * s1), 60); s2 = pow(max(0, 1 - s2 * s2), 14);
                     half one = smoothstep(0.35, 0.8, d.r); // single hairs shine, never a whole lock
-                    gloss = (s1 * (0.02 + paint * 0.9) * one + s2 * paint * 0.75) * saturate(facing * 0.7 + 0.3) * shade * (0.4 + d.r);
+                    gloss = (s1 * (0.015 + paint * 0.7) * one + s2 * paint * 0.5) * saturate(facing * 0.7 + 0.3) * shade * (0.4 + d.r);
                 #endif
                 c += sun.color * gloss;
                 half bright = saturate(dot(paint, half3(0.6, 0.8, 0.6)) * 4 + 0.15); // black hair must not turn blue

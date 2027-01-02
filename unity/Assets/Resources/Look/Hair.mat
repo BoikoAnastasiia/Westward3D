@@ -64,10 +64,10 @@ Material:
     - _Foot: 0
     - _Glow: 0
     - _Grime: 0
-    - _Mask: 0
+    - _Mask: 1
     - _Metal: 0
     - _Moss: 0.25
-    - _Relief: 0.0004
+    - _Relief: 0.0003
     - _Rough: 0.62
     - _Strength: 1.15
     - _Surface: 4

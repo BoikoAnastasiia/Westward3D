@@ -806,7 +806,7 @@ def lock(path, normal, width, thick):
         side = np.cross(d, normal[i])
         side /= max(np.linalg.norm(side), 1e-9)
         k = i / (n - 1)
-        w = width * (.75 + .5 * k if k < .5 else 1.0 - ((k - .5) / .5) ** 2 * .96) / 2
+        w = width * (.3 + 2.8 * k * (1 - k) if k < .5 else 1.0 - ((k - .5) / .5) ** 2 * .96) / 2
         left.append(path[i] - side * w)
         mid.append(path[i] + normal[i] * thick * (1 - .6 * k))
         right.append(path[i] + side * w)
@@ -841,9 +841,9 @@ def flow(root, normal, start, length, steps, lift, fall, wave=0.0):
     return path, ns
 
 
-def roots(mask, count):
+def roots(mask, count, low=.35, high=2):
     fs = [(i, float(mask[list(faces[i])].mean())) for i in bodyfaces if headset[list(faces[i])].all()]
-    fs = [(i, m) for i, m in fs if m > .35]
+    fs = [(i, m) for i, m in fs if low < m < high and np.linalg.norm(EARS - P[list(faces[i])].mean(0), axis=1).min() > .011]
     area = [np.linalg.norm(np.cross(P[faces[i][1]] - P[faces[i][0]], P[faces[i][2]] - P[faces[i][0]])) for i, _ in fs]
     for i, _ in rnd.choices(fs, area, k=count):
         q = np.array([rnd.random() + .05 for _ in faces[i]])
@@ -854,7 +854,7 @@ def roots(mask, count):
 
 def make_hair(name, count, long):
     parts = []
-    for p, n in roots(SCALP, count):
+    for p, n in [*roots(SCALP, count), *roots(SCALP, count // 4, .08, .7)]:
         back = .55 if long else .9
         d = np.array((p[0] * (3 if long else 9) + rnd.uniform(-.2, .2), back + rnd.uniform(-.2, .2), -.25))
         if long and p[1] < HEAD[1] - .02:  # combed away from the face
@@ -862,8 +862,8 @@ def make_hair(name, count, long):
         d = d - n * (d @ n) + n * .15
         low = rnd.uniform(1.515, 1.56) if long else 0
         length = max(.05, (p[2] - low) * 1.12) if long else rnd.uniform(.035, .055)
-        path, ns = flow(p, n, d, length, 11 if long else 5, rnd.uniform(.004, .013) if long else rnd.uniform(.002, .006), .35 if long else .12, .16 if long else .1)
-        parts.append(lock(path, ns, rnd.uniform(.016, .027) if long else rnd.uniform(.011, .018), .004))
+        path, ns = flow(p, n, d, length, 8 if long else 5, rnd.uniform(.003, .013) if long else rnd.uniform(.0012, .0065), .35 if long else .12, .1 if long else .08)
+        parts.append(lock(path, ns, rnd.uniform(.008, .015) if long else rnd.uniform(.004, .0075), .0012))
     return joined(name, parts)
 
 
@@ -902,7 +902,7 @@ def make_beard(name, count, size):
         d = np.array((1.25 if over else -x * 4, -.2, -.7 if over else -1.0)) + n * (.15 if over else .25)
         length = (.02 if over else .014 + .03 * (1 - cheek)) * size * rnd.uniform(.6, 1.15)
         path, ns = flow(p + n * depth * .5, n, d, length, 5, depth + rnd.uniform(.0006, .0028), .12, .22)
-        width = rnd.uniform(.0035, .0065)
+        width = rnd.uniform(.0022, .0042)
         parts.append(lock(path, ns, width, .0014))
         parts.append(lock([q * (-1, 1, 1) for q in path], [q * (-1, 1, 1) for q in ns], width, .0014))
     return joined(name, parts)
@@ -911,7 +911,7 @@ def make_beard(name, count, size):
 def make_whiskers(name, count, where, start, length, more=0.0):
     """A moustache, a goatee, sideburns: locks only in one place, thicker than the beard there."""
     parts = []
-    for p, n in roots(BEARD, 26000):
+    for p, n in roots(BEARD, 60000, .12):
         x = abs(p[0])
         if p[0] < 0 or not where(x, p[2] - MOUTH[2]):
             continue
@@ -919,7 +919,7 @@ def make_whiskers(name, count, where, start, length, more=0.0):
             break
         d = np.array(start(x, p[2] - MOUTH[2])) + n * .2
         path, ns = flow(p, n, d, length * rnd.uniform(.65, 1.15), 5, .0022 + more * rnd.random() + float(beard_depth(p)[0]) * .7, .1, .15)
-        w = rnd.uniform(.0035, .006)
+        w = rnd.uniform(.0022, .004)
         parts.append(lock(path, ns, w, .0013))
         parts.append(lock([q * (-1, 1, 1) for q in path], [q * (-1, 1, 1) for q in ns], w, .0013))
     print('PEOPLE', name, len(parts))
@@ -949,7 +949,9 @@ KNOT = np.array((0, float(P[SCALP > .5][:, 1].max()) + .012, float(EARS[:, 2].me
 def make_combed(name, count, braid):
     """A woman's hair combed back into a knot or a braid."""
     parts, end = [], KNOT - ((0, .012, 0) if not braid else (0, .014, .02))
-    for p, n in roots(SCALP, count):
+    for p, n in [*roots(SCALP, count), *roots(SCALP, count // 2, .2, .7)]:
+        if np.linalg.norm(EARS - p, axis=1).min() < .024 and p[1] < EARS[:, 1].mean() and p[2] < EARS[:, 2].max():
+            continue  # no lock lies across the ear
         path, ns, q, lift = [p - n * .002], [n], p, rnd.uniform(.003, .009)
         for i in range(8):
             q = q + (end - q) / (8 - i)
@@ -960,7 +962,7 @@ def make_combed(name, count, braid):
                 q = hit + hn * k
             path.append(q)
             ns.append(hn)
-        parts.append(lock(path, ns, rnd.uniform(.014, .022), .003))
+        parts.append(lock(path, ns, rnd.uniform(.005, .01), .001))
     def strand(at, out, side, up, long, wide):
         way = [at - up * long * .5 + side * wide * -.3, at - up * long * .2 + out * .006 + side * wide * .1, at + out * .009, at + up * long * .25 + out * .006 - side * wide * .1, at + up * long * .5, at + up * long * .55, at + up * long * .6, at + up * long * .62, at + up * long * .64]
         return lock(way, [out] * 9, wide, .006)
@@ -1005,20 +1007,6 @@ def make_long_beard():
     return joined('beard_long', parts)
 
 
-def make_brows():
-    parts = []
-    for s in 'lr':
-        e = cube(P, s + '-eye')
-        side = 1 if s == 'l' else -1
-        for i in range(26):
-            k = (i % 13) / 12
-            q = e + (side * (-.017 + .042 * k), -.05, .0165 + .005 * math.sin(k * 2.4) - .004 * k + rnd.uniform(-.0016, .0016))
-            hit, n, _, _ = flesh.ray_cast(Vector(q), Vector((0, 1, 0)))
-            path, ns = flow(np.array(hit), np.array(n), (side * 1.0, 0, .45 - .8 * k), .0115, 3, .0012, .0)
-            parts.append(lock(path, ns, .0042, .001))
-    return joined('brows', parts)
-
-
 def make_eyes():
     """Balls with a coloured iris. Roles: 0 white, 1 iris, 2 pupil."""
     parts, roles = [], []
@@ -1026,10 +1014,16 @@ def make_eyes():
         ball = P[group[f'helper-{s}-eye']]
         c = (ball.min(0) + ball.max(0)) / 2
         r = (ball.max(0) - ball.min(0))[2] / 2
+        # A spot of the sky on the wet eye. It makes the look alive.
+        up = np.array((-.13, -.98, .09)) / np.linalg.norm((-.13, -.98, .09))
+        side, top = np.cross(up, (0, 0, 1)), np.cross(np.cross(up, (0, 0, 1)), up)
+        for way in (1, -1):
+            parts.append(net([[c + r * 1.05 * (up + w * (math.cos(q) * side + math.sin(q) * top)) for q in [way * i * math.tau / 8 for i in range(8)]] for w in (.001, .085)], True))
+            roles += [0] * 16
         rows = []
-        for k, a in enumerate((0, 9, 10, 24, 28, 40, 60, 90, 120)):
-            for_role = 2 if k < 2 else 1 if k < 4 else 0
-            rows.append([c + r * np.array((math.sin(math.radians(a)) * math.cos(q), -math.cos(math.radians(a)) * (1.03 if a < 26 else 1), math.sin(math.radians(a)) * math.sin(q))) for q in [i * math.tau / 20 for i in range(20)]])
+        for k, a in enumerate((0, 10, 11.5, 16, 23.5, 26, 28.5, 42, 60, 90, 120)):
+            for_role = 2 if k < 2 or k == 5 else 1 if k < 5 else 0  # a dark ring around the iris
+            rows.append([c + r * np.array((math.sin(math.radians(a)) * math.cos(q), -math.cos(math.radians(a)) * (1.03 if a < 30 else 1), math.sin(math.radians(a)) * math.sin(q))) for q in [i * math.tau / 20 for i in range(20)]])
             roles += [for_role] * 20
         parts.append(net(rows, True))
     o = joined('eyes', parts)
@@ -1108,14 +1102,13 @@ def make_hat():
 
 
 EYES, EYE_ROLES = make_eyes()
-HAIR_LONG, HAIR_SHORT = make_hair('hair_long', 300, True), make_hair('hair_short', 420, False)
+HAIR_LONG, HAIR_SHORT = make_hair('hair_long', 620, True), make_hair('hair_short', 1300, False)
 BEARD_FULL = make_beard('beard', 2200, 1.15)
 BEARD_BASE = make_beard_base()
-BROWS = make_brows()
-MOUSTACHE = make_whiskers('moustache', 420, lambda x, z: x < .031 and z > .003, lambda x, z: (1.3, -.2, -.35 - x * 22), .027, .003)
-GOATEE = make_whiskers('goatee', 420, lambda x, z: x < .021 and z < -.012, lambda x, z: (-x * 14, -.3, -1), .03, .003)
-SIDEBURNS = make_whiskers('sideburns', 520, lambda x, z: x > .047 and z > -.012, lambda x, z: (-.25, -.45, -1), .026, .003)
-HAIR_CURLY, HAIR_BUN, HAIR_BRAID, BEARD_LONG = make_curls(1000), make_combed('hair_bun', 420, False), make_combed('hair_braid', 420, True), make_long_beard()
+MOUSTACHE = make_whiskers('moustache', 900, lambda x, z: x < .027 and .003 < z < .0165 - .3 * max(0, x - .004), lambda x, z: (1.3, -.2, -.35 - x * 22), .0155, .0025)
+GOATEE = make_whiskers('goatee', 760, lambda x, z: x < .021 and z < -.012, lambda x, z: (-x * 14, -.3, -1), .026, .003)
+SIDEBURNS = make_whiskers('sideburns', 800, lambda x, z: x > .047 and z > -.012, lambda x, z: (-.25, -.45, -1), .026, .003)
+HAIR_CURLY, HAIR_BUN, HAIR_BRAID, BEARD_LONG = make_curls(1000), make_combed('hair_bun', 900, False), make_combed('hair_braid', 900, True), make_long_beard()
 SCARF = make_scarf()
 HAT, BAND, HAT_AT = make_hat()
 
@@ -1364,11 +1357,11 @@ SHIRT = piece('shirt_seen', SHIRT, lambda c: not under_vest(c))
 ROLES = ['skin', 'white', 'iris', 'pupil', 'hair', 'shirt', 'trousers', 'vest', 'coat', 'lapel', 'boots', 'soles', 'belt', 'brass', 'scarf', 'hat', 'band', 'armour', 'pouch', 'glass', 'holster', 'steel', 'grip']
 # name: object, material, role, owner or hired or both
 PARTS = [
-    ('eyes', EYES, 'Metal', 'white', 'both'), ('trousers', TROUSERS, 'Cloth', 'trousers', 'both'), ('boots', BOOTS, 'Leather', 'boots', 'both'), ('soles', SOLES, 'Leather', 'soles', 'both'),
+    ('eyes', EYES, 'Skin', 'white', 'both'), ('trousers', TROUSERS, 'Cloth', 'trousers', 'both'), ('boots', BOOTS, 'Leather', 'boots', 'both'), ('soles', SOLES, 'Leather', 'soles', 'both'),
     ('shirt', SHIRT, 'Cloth', 'shirt', 'hired'), ('vest', VEST, 'Leather', 'vest', 'hired'), ('belt', BELT, 'Leather', 'belt', 'hired'), ('buckle', BUCKLE, 'Metal', 'brass', 'hired'),
     ('bib', BIB, 'Cloth', 'shirt', 'owner'), ('coat', COAT, 'Cloth', 'coat', 'owner'), ('lapels', LAPELS, 'Cloth', 'lapel', 'owner'), ('flap', FLAP, 'Cloth', 'coat', 'owner'), ('buttons', BUTTONS, 'Metal', 'brass', 'owner'),
     ('scarf', SCARF, 'Cloth', 'scarf', 'both'), ('hat', HAT, 'Cloth', 'hat', 'both'), ('band', BAND, 'Leather', 'band', 'both'),
-    ('hair_long', HAIR_LONG, 'Hair', 'hair', 'extra'), ('hair_short', HAIR_SHORT, 'Hair', 'hair', 'extra'), ('beard', BEARD_FULL, 'Hair', 'hair', 'extra'), ('beard_base', BEARD_BASE, 'Hair', 'hair', 'extra'), ('brows', BROWS, 'Hair', 'hair', 'extra'),
+    ('hair_long', HAIR_LONG, 'Hair', 'hair', 'extra'), ('hair_short', HAIR_SHORT, 'Hair', 'hair', 'extra'), ('beard', BEARD_FULL, 'Hair', 'hair', 'extra'), ('beard_base', BEARD_BASE, 'Hair', 'hair', 'extra'),
     ('moustache', MOUSTACHE, 'Hair', 'hair', 'extra'), ('goatee', GOATEE, 'Hair', 'hair', 'extra'), ('sideburns', SIDEBURNS, 'Hair', 'hair', 'extra'), ('beard_long', BEARD_LONG, 'Hair', 'hair', 'extra'),
     ('hair_curly', HAIR_CURLY, 'Hair', 'hair', 'extra'), ('hair_bun', HAIR_BUN, 'Hair', 'hair', 'extra'), ('hair_braid', HAIR_BRAID, 'Hair', 'hair', 'extra'),
     ('yoke', YOKE, 'Leather', 'armour', 'extra'), ('plates', PLATES, 'Leather', 'armour', 'extra'), ('yoke_studs', YOKE_STUDS, 'Metal', 'brass', 'extra'), ('plate_studs', PLATE_STUDS, 'Metal', 'brass', 'extra'),
@@ -1462,7 +1455,7 @@ def shade(p, n, world, reach=.11):
     return out
 
 
-LOCK = {'hair_long': 36, 'hair_short': 18, 'beard': 18, 'brows': 12, 'moustache': 18, 'goatee': 18, 'sideburns': 18, 'beard_long': 18, 'hair_curly': 18, 'hair_bun': 27, 'hair_braid': 27}  # points in one lock
+LOCK = {'hair_long': 27, 'hair_short': 18, 'beard': 18, 'moustache': 18, 'goatee': 18, 'sideburns': 18, 'beard_long': 18, 'hair_curly': 18, 'hair_bun': 27, 'hair_braid': 27}  # points in one lock
 blob, header = bytearray(), dict(joints=BONES + ['Hat'], roles=ROLES, sliders=list(D), parts=[])
 
 
@@ -1494,9 +1487,22 @@ def export(name, material, who, p, fs, uv, weights, deltas, role, role2, mix, wo
         n[list(f)] += q
     n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
     ao = shade(p, n, world)
+    if name in LOCK:  # a lock is lit as a part of the whole head of hair, not as a plate of its own
+        for i, q in enumerate(p):
+            hit, hn, _, far = flesh.find_nearest(Vector(q))
+            away = q - np.array(hit)
+            k = .8 * float(smooth(.035, .012, np.array(far)))
+            own = n[i] * (1 if n[i] @ away > 0 or far > .03 else -1)
+            own = own * (1 - k) + np.array(hn) * k
+            n[i] = own / max(np.linalg.norm(own), 1e-9)
+    if name == 'eyes':  # the upper lid throws a shadow on the ball, the corners are darker too
+        half = len(p) // 2
+        mid = np.r_[np.tile(p[:half].mean(0), (half, 1)), np.tile(p[half:].mean(0), (half, 1))]
+        ao = np.clip(1 - .6 * smooth(.0012, .0062, p[:, 2] - mid[:, 2]) - .35 * smooth(.006, .0115, np.abs(p[:, 0] - mid[:, 0])) - .15 * smooth(-.003, -.0065, p[:, 2] - mid[:, 2]), .2, 1)
+        ao[np.arange(len(p)) % half < 32] = 1
     if name in LOCK:  # locks differ a little
         size = LOCK[name]
-        ao = np.clip(ao * np.repeat([rnd.uniform(.75, 1.1) for _ in range(len(p) // size)], size), 0, 1)
+        ao = np.clip(ao * np.repeat([rnd.uniform(.9, 1.08) for _ in range(len(p) // size)], size), 0, 1)
         mix = np.repeat([rnd.random() for _ in range(len(p) // size)], size)  # who goes grey first
     elif name == 'beard_base':
         mix = mix + .5
@@ -1698,7 +1704,7 @@ def wrinkles(at):
         fade = np.minimum(1, 4 * np.minimum(along + .06, 1.03 - along))
         out[:] = np.maximum(out, deep * fade * np.exp(-(far / wide) ** 2))
     for i, h in enumerate((.031, .039, .047, .055)):
-        line([(t * .006 - .012, e[2] + h + .0025 * math.sin(t * .8 + i)) for t in range(11)], .0011, .75 - .08 * i)
+        line([(t * .006 - .012, e[2] + h + .0009 * math.sin(t * .6 + i * 2) + .0012 * math.sin(i * 5)) for t in range(1 + i * 2 % 3, 10 - i % 2)], .0015, .42 - .07 * i)
     line([(.006, e[2] + .008), (.0045, e[2] + .017), (.006, e[2] + .026)], .0011, .8)
     for a in (-38, -14, 10, 32):
         r = math.radians(a)
@@ -1721,18 +1727,100 @@ def blurred(a, r):
     return a
 
 
-PLACE = spread() if not os.environ.get('PEOPLE_FAST') else np.zeros((9, 9, 3))
+PLACE = spread() if os.environ.get('PEOPLE_FAST') in (None, 'hair') else np.zeros((9, 9, 3))
 SEEN = ~np.isnan(PLACE[..., 0])
 LINES = wrinkles(np.where(SEEN[..., None], PLACE, 0)) * SEEN
 RIDGE = np.roll(LINES, 5, 0) - LINES  # the skin above a line catches the light
 near = blurred(SEEN[..., None].astype(np.float32), 8)[..., 0] > .001
+
+
+def painted_hair():
+    """Hairs on the skin, one by one: red brows, green the edge of the hair, blue the dark rim of the lids with the lashes, alpha a short beard."""
+    sheet = np.zeros((SIZE, SIZE, 4), np.float32)
+    ys, xs = np.where(SEEN & (PLACE[..., 2] > 1.5) & (np.abs(PLACE[..., 0]) < .11))
+    at = PLACE[ys, xs]
+    kd = KDTree(len(at))
+    for i, q in enumerate(at):
+        kd.insert(q, i)
+    kd.balance()
+    vs = np.where(headset)[0]
+    vk = KDTree(len(vs))
+    for i, v in enumerate(vs):
+        vk.insert(P[v], i)
+    vk.balance()
+    def draw(channel, root, way, length, strong, steps=7, wide=0.0):
+        q, d, last = np.array(root, float), np.array(way, float), None
+        d /= np.linalg.norm(d)
+        for i in range(steps + 1):
+            hit, n, far = kd.find(q)
+            q = np.array(hit)
+            now = np.array((ys[n], xs[n]), float)
+            if last is not None and np.hypot(*(now - last)) < 14:
+                m = max(1, int(np.hypot(*(now - last)) * 2))
+                for j in range(m):
+                    y, x = last + (now - last) * j / m
+                    k = strong * (1 - .75 * ((i - 1 + j / m) / steps) ** 2)
+                    y0, x0 = int(y), int(x)
+                    for yy in (y0, y0 + 1):
+                        for xx in (x0, x0 + 1):
+                            c = k * max(0, 1 + wide - abs(yy - y)) * max(0, 1 + wide - abs(xx - x))
+                            if 0 <= yy < SIZE and 0 <= xx < SIZE:
+                                sheet[yy, xx, channel] = max(sheet[yy, xx, channel], min(1, c))
+            last = now
+            q = q + d * length / steps
+    dice = np.random.default_rng(5)
+    fx, fz = at[:, 0], at[:, 2]
+    front = at[:, 1] < HEAD[1] - .03
+    for s in 'lr':
+        e, side = cube(P, s + '-eye'), 1 if s == 'l' else -1
+        k = (side * (fx - e[0]) + .0195) / .047
+        zc = e[2] + .0152 + .0062 * np.sin(np.clip(k, 0, 1) * 2.3) - .0042 * np.clip(k, 0, 1)
+        half = .0044 * np.clip(1 - k, 0, 1) ** .55 * smooth(-.06, .22, k) + .0005
+        off = (fz - zc) / half
+        on = np.where(front & (k > 0) & (k < 1) & (np.abs(off) < 1))[0]
+        for i in dice.choice(on, min(len(on), 620), replace=False):
+            t = k[i]
+            way = (side * (.35 + .9 * min(1, t * 2.2)), 0, .95 * max(0, 1 - t * 2.4) - .42 * t - off[i] * .35)
+            draw(0, at[i], np.array(way) + dice.normal(0, .1, 3), dice.uniform(.0055, .009), dice.uniform(.6, 1) * (1 - .25 * abs(off[i])), 6)
+        # Under the strokes a thin shade, so no bare skin shines through the middle.
+        body = np.clip(1 - np.abs(off), 0, 1) ** .8 * (front & (k > 0) & (k < 1)) * .42 * smooth(0, .16, k) * smooth(1, .8, k)
+        np.maximum.at(sheet[..., 0], (ys, xs), body)
+        ball = P[group[f'helper-{s}-eye']]
+        c, rr = (ball.min(0) + ball.max(0)) / 2, (ball.max(0) - ball.min(0))[2] / 2
+        out = np.linalg.norm(at - c, axis=1) - rr
+        up = fz > c[2] - .0005
+        rim = np.exp(-(np.clip(out, 0, 1) / np.where(up, .0017, .0011)) ** 2) * np.where(up, 1, .5) * (at[:, 1] < c[1] + .004)
+        np.maximum.at(sheet[..., 2], (ys, xs), rim)
+    # The edge of the hair: thin short hairs that grow out of the forehead and the temples.
+    near4 = np.array([[sum(SCALP[vs[i]] / (d + 1e-4) for _, i, d in f) / sum(1 / (d + 1e-4) for _, _, d in f)] for f in (vk.find_n(q, 4) for q in at[::7])])[:, 0]
+    pick = np.where((near4 > .04) & (near4 < .85))[0]
+    for i in dice.choice(pick, min(len(pick), 9000), replace=False):
+        q = at[::7][i]
+        draw(1, q, np.array((q[0] * 8, .9, .12)) + dice.normal(0, .07, 3), dice.uniform(.007, .016), .5 + .5 * near4[i], 6, .25)
+    b = beard_mask(at)
+    b = np.where(at[:, 1] < EARS[:, 1].min() + .012, b, 0)
+    pick = np.where(dice.random(len(at)) < b)[0]
+    for i in dice.choice(pick, min(len(pick), 15000), replace=False):
+        q = at[i]
+        over = q[2] > MOUTH[2] + .003 and abs(q[0]) < .032
+        draw(3, q, np.array((np.sign(q[0]) * 1.0 if over else q[0] * 6, .15, -1.0)) + dice.normal(0, .22, 3), dice.uniform(.0016, .0036), dice.uniform(.45, 1), 3)
+    im = bpy.data.images.new('DeepFaceHair', SIZE, SIZE, alpha=True)
+    im.colorspace_settings.name, im.alpha_mode = 'Non-Color', 'CHANNEL_PACKED'
+    im.pixels.foreach_set(np.clip(sheet, 0, 1).ravel())
+    im.file_format = 'PNG'
+    im.save(filepath=os.path.join(os.path.dirname(os.path.abspath(__file__)), '../unity/Assets/Photo/DeepFaceHair.png'))
+    print('PEOPLE hairs on the skin', sheet.reshape(-1, 4).mean(0).round(4))
+
+
+if os.environ.get('PEOPLE_FAST') in (None, 'hair'):  # PEOPLE_FAST=hair draws the hairs again and leaves the skins
+    painted_hair()
 bpy.context.scene.render.image_settings.quality = 88
 ready = os.path.join(where, 'people.bytes')
 if os.environ.get('PEOPLE_FAST') and os.path.exists(ready):  # the skins did not change, take the ready ones
     with gzip.open(ready, 'rb') as f:
         header['skins'] = json.loads(f.read(struct.unpack('<i', f.read(4))[0]))['skins']
 for age in () if header['skins'] else ('young', 'middleage', 'old'):
-    aged = {'young': 0, 'middleage': .35, 'old': 1}[age]
+    aged = {'young': 0, 'middleage': .14, 'old': .8}[age]
     for race, light in (('caucasian', 'lightskinned'), ('asian', 'lightskinned'), ('african', 'darkskinned')):
         for sex in ('male', 'female'):
             folder = os.path.join(PACK, 'skins', f'{age}_{race}_{sex}')

@@ -52,7 +52,7 @@ namespace Westward
             Set("nose_long", (l.Nose - 1) * 1.6f * man + Any(0.3f)); Set("nose_wide", Any(0.9f)); Set("nose_deep", (l.Nose - 1) * 1.4f * man + Any(0.3f)); Set("nose_hump", (Some(1.5f) - 0.4f) * man); Set("nostrils", Any(0.8f));
             Set("jaw_wide", (l.Jaw - 1) * 5 * man + Any(0.3f)); Set("chin_long", Any(0.45f)); Set("chin_out", Any(0.7f)); Set("cheekbones", Any(0.9f)); Set("cheeks", Any(0.8f));
             Set("eyes_big", Any(0.8f)); Set("eye_bags", l.Age == "old" ? 0.6f + Some(0.6f) : Some(0.4f)); Set("mouth_wide", Any(0.8f)); Set("lips", Any(0.55f));
-            Set("head_square", Some(0.6f) * man); Set("head_round", Some(0.5f)); Set("head_long", Some(0.5f)); Set("head_fat", 0); Set("brow", 0);
+            Set("head_square", Some(0.6f) * man); Set("head_round", Some(0.5f)); Set("head_long", Some(0.5f)); Set("head_fat", 0); Set("brow", Any(0.5f)); Set("smile", 0.15f + Some(0.25f)); w[Array.IndexOf(head.sliders, "eyes_big")] += 0.3f;
             if (l.Woman)
             {
                 // Every woman has her own breast, and it does not ask how stout she is. Dice of its own, so the faces stay as they were.
@@ -60,7 +60,7 @@ namespace Westward
                 foreach (var calm in new[] { "cheekbones", "cheeks", "nostrils", "mouth_wide", "chin_out", "eyes_big" }) { int i = Array.IndexOf(head.sliders, calm); w[i] *= 0.5f; }
                 // A softer face: a narrow jaw, a short chin, a small nose, no heavy brow. On a stout one the cheeks are full already.
                 void Less(string name, float k, float most = 9) { int i = Array.IndexOf(head.sliders, name); w[i] = Mathf.Min(w[i] - k, most); }
-                Less("jaw_wide", 0.55f, 0.1f); Less("chin_long", 0.3f, 0.1f); Less("chin_out", 0.2f, 0.3f); Less("nose_long", 0.25f); Less("nose_deep", 0.25f); Less("nose_wide", 0.3f, 0.3f); Less("nose_hump", 0.2f, 0.4f); Less("brow", 0.5f); Less("cheeks", full * 0.9f, 0.4f); Set("smile", l.Age == "old" ? 0.25f : 0.55f); Less("eyes_big", -0.25f); Less("lips", -0.2f);
+                Less("jaw_wide", 0.4f, 0.1f); Set("chin_long", 0.15f + Any(0.25f)); Less("chin_out", 0.1f, 0.3f); Less("nose_long", 0.25f); Less("nose_deep", 0.25f); Less("nose_wide", 0.3f, 0.3f); Less("nose_hump", 0.2f, 0.4f); Less("brow", 0.5f); Less("cheeks", full * 0.9f, 0.4f); Set("smile", l.Age == "old" ? 0.25f : 0.55f); Less("eyes_big", -0.25f); Less("lips", -0.2f);
             }
             return w;
         }
@@ -108,11 +108,11 @@ namespace Westward
             var mean = Array.Find(head.skins, s => s.name == face).mean; Color usual = new Color(mean[0], mean[1], mean[2]).linear;
             Color Over(Color c) => new Color(c.r / usual.r, c.g / usual.g, c.b / usual.b);
             Color ownHair = Shapes.Hex(looks.HairColour), silver = Shapes.Hex("#C9C5BD"), hair = Color.Lerp(ownHair, silver, looks.Grey), skin = Over(Color.Lerp(Shapes.Hex(looks.Skin).linear, usual, 0.45f));
-            string[] eyes = { "#4A2F1C", "#5A3E24", "#4C5860", "#565C44", "#33221A" };
+            string[] eyes = { "#4A2C18", "#6A4626", "#546873", "#5A5F47", "#2E1C12" };
             string[] vests = { Vest, "#5B3E2B", "#7E5A38", "#4C3C31", "#74482A" }, legs = { Trousers, "#333236", "#4E3F2C", "#383B40" }; // the same clothes, but every man bought his own
             var paint = new Dictionary<string, Color>
             {
-                ["white"] = Shapes.Hex("#A89C8C"), ["iris"] = Shapes.Hex(Race(looks) == "caucasian" ? eyes[(looks.Face & 0xFFFF) % 4] : eyes[4]), ["pupil"] = Shapes.Hex("#120D0B"), ["hair"] = hair,
+                ["white"] = Shapes.Hex("#B5A797"), ["iris"] = Shapes.Hex(Race(looks) == "caucasian" ? eyes[(looks.Face & 0xFFFF) % 4] : eyes[4]), ["pupil"] = Shapes.Hex("#120D0B"), ["hair"] = hair,
                 ["shirt"] = Shapes.Hex(owner ? "#9A8768" : Shirt), ["trousers"] = Shapes.Hex(owner ? "#4A4037" : legs[(looks.Face >> 3 & 0xFFFF) % 4]), ["vest"] = Shapes.Hex(vests[(looks.Face & 0xFFFF) % 5]), ["coat"] = Shapes.Hex("#3A4663"), ["lapel"] = Shapes.Hex("#414E6E"),
                 ["boots"] = Shapes.Hex(owner ? "#3A2417" : new[] { "#3D2718", "#2E2019", "#4A2D1A" }[(looks.Face >> 5 & 0xFFFF) % 3]), ["soles"] = Shapes.Hex("#1E1510"), ["belt"] = Shapes.Hex(Strap), ["brass"] = Shapes.Hex(Brass), ["scarf"] = Shapes.Hex(looks.Scarf), ["hat"] = Shapes.Hex(owner ? "#E6D9B8" : Felt), ["band"] = Shapes.Hex(owner ? "#7A5A3E" : "#3E2A1C"),
                 ["armour"] = Shapes.Hex("#4A2F1E"), ["pouch"] = Shapes.Hex("#7C5431"), ["glass"] = Shapes.Hex("#6F9A7A"), ["holster"] = Shapes.Hex("#6B4023"), ["steel"] = Shapes.Hex("#4A4038"), ["grip"] = Shapes.Hex("#5A2E18"),
@@ -144,7 +144,7 @@ namespace Westward
             {
                 bool wear = part.who == "both" || part.who == (owner ? "owner" : "hired") || part.name switch
                 {
-                    "brows" => true, "beard" or "beard_base" => beard, "beard_long" => looks.Beard == "long", "moustache" => looks.Beard == "moustache" || looks.Beard == "goatee" || looks.Beard == "sideburns", "goatee" => looks.Beard == "goatee", "sideburns" => looks.Beard == "sideburns",
+                    "beard" or "beard_base" => beard, "beard_long" => looks.Beard == "long", "moustache" => looks.Beard == "moustache" || looks.Beard == "goatee" || looks.Beard == "sideburns", "goatee" => looks.Beard == "goatee", "sideburns" => looks.Beard == "sideburns",
                     "hair_short" => looks.Hair == "short", "hair_long" => looks.Hair == "long", "hair_curly" => looks.Hair == "curly", "hair_bun" => looks.Hair == "bun", "hair_braid" => looks.Hair == "braid",
                     "yoke" or "plates" or "yoke_studs" or "plate_studs" => tough, "pouches" or "bottles" or "corks" => pockets, "vest_pockets" or "vest_buttons" => !owner && !tough, "holster" or "holster_brass" or "gun" or "gun_grip" => !owner && !outfit.Unarmed, _ => false
                 };
@@ -163,7 +163,7 @@ namespace Westward
                         bool top = mix > 0.5f; float k = top ? bald ? 0.12f : (mix - 0.5f) * 2 : mix * 2;
                         c = Color.Lerp(c, hairOnSkin, top ? k : k * (beard ? 0.9f : looks.Woman || looks.Beard == "none" ? 0.03f : looks.Beard == "stubble" ? 0.45f : 0.2f));
                     }
-                    if (part.material == "Hair") c = Color.Lerp(ownHair, silver, looks.Grey <= 0 ? 0 : Mathf.Clamp01(looks.Grey + (mix - 0.5f) * 0.8f)).linear;
+                    if (part.material == "Hair") c = Color.Lerp(ownHair, silver, looks.Grey <= 0 ? 0 : Mathf.Clamp01(looks.Grey + (mix - 0.5f) * 0.8f)).linear * (part.name is "moustache" or "goatee" or "sideburns" ? Mathf.Lerp(0.5f, 0.8f, looks.Grey) : 1);
                     c *= Mathf.Lerp(0.42f, 1.06f, open); c.a = 0;
                     if (part.material == "Cloth" || part.material == "Leather")
                     {
@@ -354,10 +354,12 @@ namespace Westward
         {
             // Everybody has his own stubble, blush and sunburn, so the same photo does not look like the same man.
             float One(int k) => Mathf.Repeat(Mathf.Sin(((looks.Face & 0xFFFF) + k * 131) * 12.9898f) * 4375.85f, 1); bool dark = Race(looks) == "african";
-            float beard = looks.Woman || clown ? 0 : looks.Beard == "stubble" ? 0.95f : looks.Beard == "none" ? 0.12f + 0.45f * One(1) * One(1) : 0.4f; if (looks.Age == "young") beard *= 0.5f;
-            string id = name + looks.Face + looks.Beard + clown; if (faces.TryGetValue(id, out var m) && m) return m;
+            float beard = looks.Woman || clown ? 0 : looks.Beard == "stubble" ? 0.95f : looks.Beard == "none" ? 0.06f + 0.4f * One(1) * One(1) : 0.55f; if (looks.Age == "young") beard *= 0.5f;
+            string id = name + looks.Face + looks.Beard + clown + looks.HairColour + looks.Grey + looks.Hair; if (faces.TryGetValue(id, out var m) && m) return m;
             m = new Material(Shapes.Look(Kind.Face)); m.SetTexture("_Detail", Resources.Load<Texture2D>("People/" + name));
-            m.SetFloat("_Aged", beard * (dark ? 0.7f : 1)); m.SetFloat("_Worn", clown ? 0 : (0.45f + 0.5f * One(2)) * (dark ? 0.55f : 1)); m.SetFloat("_Grime", clown ? 0 : (looks.Woman ? 0.25f : 0.5f) + 0.5f * One(3));
+            m.SetFloat("_Aged", beard * (dark ? 0.8f : 1));
+            // Hairs painted on the skin take the colour of his hair: how dense the brows are, the edge of the hair, how thin a brow is left.
+            bool goat = looks.Beard == "goatee"; m.SetVector("_Corner", new Vector4(goat || looks.Beard is "moustache" or "sideburns" ? 1 : 0, goat ? 1 : 0, 0, 1)); m.SetColor("_Mortar", Color.Lerp(Shapes.Hex(looks.HairColour), Shapes.Hex("#C9C5BD"), looks.Grey * 0.8f) * Mathf.Lerp(0.8f, 1.35f, looks.Grey)); m.SetVector("_Mean", new Vector4((looks.Woman ? 0.8f : 0.92f) + 0.08f * One(4), looks.Hair == "bald" || clown ? 0 : 0.85f, 0, looks.Woman ? 0.3f : 0.14f * One(5))); m.SetFloat("_Worn", clown ? 0 : (0.45f + 0.5f * One(2)) * (dark ? 0.55f : 1)); m.SetFloat("_Grime", clown ? 0 : (looks.Woman ? 0.25f : 0.5f) + 0.5f * One(3));
             return faces[id] = m;
         }
 

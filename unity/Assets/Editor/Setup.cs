@@ -55,8 +55,8 @@ namespace Westward
             Look(Kind.Leather, "Leather", 0.34f, 0.34f, 0.8f, 0.12f, 0.0022f, 0.58f, bothSides: true, foot: 0);
             Look(Kind.Skin, "Brush", 0.6f, 0.6f, 0.16f, 0.3f, 0.001f, 0.55f, foot: 0);
             Look(Kind.Face, "Brush", 1, 1, 1, 0.3f, 0.0015f, 0.6f, foot: 0);
-            { var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Face.mat"); m.SetTexture("_Photo", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepFace.png")); m.SetTexture("_Deep", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepPores.png")); m.SetVector("_DeepTile", new Vector4(0.11f, 0.11f, 0, 0)); m.SetFloat("_Deepness", 0.35f); m.SetFloat("_Worn", 0.6f); m.SetFloat("_Aged", 0); m.SetFloat("_Grime", 0.5f); EditorUtility.SetDirty(m); }
-            Look(Kind.Hair, "Hair", 0.066f, 0.6f, 1.15f, 0.3f, 0.0004f, 0.62f, bothSides: true, foot: 0); // along: the width of a lock
+            { var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Face.mat"); m.SetTexture("_Photo", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepFace.png")); m.SetTexture("_Deep", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepPores.png")); m.SetTexture("_Gloss", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepFaceHair.png")); m.SetVector("_DeepTile", new Vector4(0.11f, 0.11f, 0, 0)); m.SetFloat("_Deepness", 0.35f); m.SetFloat("_Worn", 0.6f); m.SetFloat("_Aged", 0); m.SetFloat("_Grime", 0.5f); EditorUtility.SetDirty(m); }
+            Look(Kind.Hair, "Hair", 0.066f, 0.6f, 1.15f, 0.3f, 0.0003f, 0.62f, bothSides: true, foot: 0); { var m = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/Hair.mat"); m.SetFloat("_Mask", 1); EditorUtility.SetDirty(m); } // along: the width of a lock
             Look(Kind.Metal, "Brush", 1.5f, 1.5f, 0.5f, 0.1f, 0.002f, 0.36f, 0.75f);
             Look(Kind.Glow, "Brush", 2, 2, 0.2f, 0.5f, glow: 0.7f);
             Look(Kind.Ground, "Brush", 2, 2, 1, 0.08f);
