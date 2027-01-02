@@ -6,15 +6,21 @@
    "z": 9.5,
    "wide": 7.5,
    "deep": 9,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 2,
+   "sale": true
   },
   {
-   "id": "home3",
-   "x": -46.7,
+   "id": "furniture",
+   "x": -46.95,
    "z": 9.5,
-   "wide": 7,
+   "wide": 7.5,
    "deep": 9,
-   "kind": "home"
+   "kind": "later",
+   "floors": 2,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "smith",
@@ -22,7 +28,10 @@
    "z": 9.5,
    "wide": 8,
    "deep": 9,
-   "kind": "open"
+   "kind": "open",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "carpenter",
@@ -30,7 +39,10 @@
    "z": 9.5,
    "wide": 7,
    "deep": 9,
-   "kind": "open"
+   "kind": "open",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "mason",
@@ -38,7 +50,10 @@
    "z": 9.5,
    "wide": 6.6,
    "deep": 9,
-   "kind": "open"
+   "kind": "open",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "grocery",
@@ -46,7 +61,10 @@
    "z": 9.5,
    "wide": 7.5,
    "deep": 9,
-   "kind": "open"
+   "kind": "open",
+   "floors": 1,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "hotel",
@@ -54,7 +72,10 @@
    "z": 9.5,
    "wide": 12,
    "deep": 9,
-   "kind": "later"
+   "kind": "later",
+   "floors": 2,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "saloon",
@@ -62,7 +83,10 @@
    "z": 9.5,
    "wide": 9,
    "deep": 9,
-   "kind": "open"
+   "kind": "open",
+   "floors": 2,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "bank",
@@ -70,7 +94,10 @@
    "z": 9.5,
    "wide": 8,
    "deep": 9,
-   "kind": "open"
+   "kind": "open",
+   "floors": 2,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "chemist",
@@ -78,7 +105,10 @@
    "z": 9.5,
    "wide": 5.9,
    "deep": 9,
-   "kind": "open"
+   "kind": "open",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "guns",
@@ -86,23 +116,32 @@
    "z": 9.5,
    "wide": 5.9,
    "deep": 9,
-   "kind": "open"
+   "kind": "open",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
-   "id": "home4",
-   "x": 45.85,
+   "id": "cabaret",
+   "x": 46.6,
    "z": 9.5,
-   "wide": 7.5,
+   "wide": 9,
    "deep": 9,
-   "kind": "home"
+   "kind": "open",
+   "floors": 2,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "home1",
-   "x": 55.85,
+   "x": 56.2,
    "z": 9.5,
-   "wide": 7.5,
+   "wide": 7,
    "deep": 9,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 2,
+   "sale": false
   },
   {
    "id": "home1",
@@ -110,7 +149,10 @@
    "z": 35,
    "wide": 7,
    "deep": 8,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "home4",
@@ -118,7 +160,10 @@
    "z": 35,
    "wide": 7.5,
    "deep": 8,
-   "kind": "home"
+   "kind": "home",
+   "floors": 2,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "ruin",
@@ -126,7 +171,10 @@
    "z": 35,
    "wide": 8,
    "deep": 7,
-   "kind": "ruin"
+   "kind": "ruin",
+   "floors": 1,
+   "age": 2,
+   "sale": true
   },
   {
    "id": "tanner",
@@ -134,7 +182,10 @@
    "z": 35,
    "wide": 7.5,
    "deep": 7,
-   "kind": "open"
+   "kind": "open",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "books",
@@ -142,7 +193,10 @@
    "z": 35,
    "wide": 7,
    "deep": 7,
-   "kind": "later"
+   "kind": "later",
+   "floors": 2,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "post",
@@ -150,7 +204,10 @@
    "z": 35,
    "wide": 6.5,
    "deep": 7,
-   "kind": "later"
+   "kind": "later",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "church",
@@ -158,7 +215,10 @@
    "z": 35,
    "wide": 9,
    "deep": 13,
-   "kind": "open"
+   "kind": "open",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "sweets",
@@ -166,7 +226,10 @@
    "z": 35,
    "wide": 6.1,
    "deep": 7,
-   "kind": "later"
+   "kind": "later",
+   "floors": 1,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "doctor",
@@ -174,7 +237,10 @@
    "z": 35,
    "wide": 6.7,
    "deep": 7,
-   "kind": "later"
+   "kind": "later",
+   "floors": 2,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "sheriff",
@@ -182,7 +248,10 @@
    "z": 35,
    "wide": 6.4,
    "deep": 7,
-   "kind": "later"
+   "kind": "later",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "home3",
@@ -190,7 +259,10 @@
    "z": 35,
    "wide": 7.5,
    "deep": 7,
-   "kind": "home"
+   "kind": "home",
+   "floors": 2,
+   "age": 2,
+   "sale": true
   },
   {
    "id": "home2",
@@ -198,7 +270,10 @@
    "z": 35,
    "wide": 7,
    "deep": 7,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "home1",
@@ -206,7 +281,10 @@
    "z": 35,
    "wide": 7.5,
    "deep": 7,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "home2",
@@ -214,7 +292,10 @@
    "z": 35,
    "wide": 7,
    "deep": 7,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "hut1",
@@ -222,7 +303,10 @@
    "z": 54.5,
    "wide": 6.5,
    "deep": 6,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 2,
+   "sale": false
   },
   {
    "id": "hut2",
@@ -230,7 +314,10 @@
    "z": 54.5,
    "wide": 6,
    "deep": 6,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "hut3",
@@ -238,7 +325,10 @@
    "z": 54.5,
    "wide": 6.5,
    "deep": 6,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "hut1",
@@ -246,7 +336,10 @@
    "z": 54.5,
    "wide": 6,
    "deep": 6,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "hut2",
@@ -254,7 +347,10 @@
    "z": 54.5,
    "wide": 6.5,
    "deep": 6,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 2,
+   "sale": true
   },
   {
    "id": "hut3",
@@ -262,7 +358,10 @@
    "z": 54.5,
    "wide": 6,
    "deep": 6,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "school",
@@ -270,7 +369,10 @@
    "z": 54.5,
    "wide": 8,
    "deep": 9,
-   "kind": "open"
+   "kind": "open",
+   "floors": 1,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "hut1",
@@ -278,7 +380,10 @@
    "z": 54.5,
    "wide": 6.5,
    "deep": 6,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 0,
+   "sale": false
   },
   {
    "id": "hut3",
@@ -286,7 +391,10 @@
    "z": 54.5,
    "wide": 6,
    "deep": 6,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 2,
+   "sale": false
   },
   {
    "id": "hut2",
@@ -294,7 +402,10 @@
    "z": 54.5,
    "wide": 6.5,
    "deep": 6,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 1,
+   "sale": false
   },
   {
    "id": "hut1",
@@ -302,7 +413,10 @@
    "z": 54.5,
    "wide": 6,
    "deep": 6,
-   "kind": "home"
+   "kind": "home",
+   "floors": 1,
+   "age": 2,
+   "sale": false
   }
  ],
  "near": [
@@ -368,6 +482,22 @@
    "z": -17.5,
    "wide": 10,
    "deep": 7,
+   "kind": "yard"
+  },
+  {
+   "id": "graves",
+   "x": -71.5,
+   "z": 14.5,
+   "wide": 13,
+   "deep": 13,
+   "kind": "yard"
+  },
+  {
+   "id": "circus",
+   "x": 71.5,
+   "z": -12.5,
+   "wide": 13,
+   "deep": 13,
    "kind": "yard"
   }
  ],

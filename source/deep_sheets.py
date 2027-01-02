@@ -191,17 +191,6 @@ def moss():
     deep('DeepMoss', h, even(noise(73, 1, 5) + clumps * 0.8), 6, 1.0, (3, 9))
 
 
-def coat():
-    """Шерсть лошади: волос к волосу, пряди, завитки, яблоки на крупе. Волос лежит вдоль x."""
-    dx, dy = noise(80, 1, 4) * 16, noise(81, 1, 4) * 16
-    fine = warp(noise(82, 60, 330, 9, 0.05), dx, dy)
-    hair = warp(noise(83, 26, 130, 6, -0.06), dx, dy)
-    tuft = warp(noise(84, 7, 30, 3), dx, dy)
-    r = 0.5 + 0.085 * fine + 0.1 * hair + 0.085 * tuft
-    g = even(noise(85, 5, 10) + noise(86, 1, 4) * 0.6 + noise(87, 20, 80) * 0.14)
-    write('Coat', np.stack([r, g, r, np.ones_like(r)], -1))
-
-
 def kerchief():
     """Набивной платок: зелёный канал — белый рисунок. Ромбы, огурцы из точек, горошек."""
     g = np.zeros((N, N))
@@ -232,6 +221,104 @@ def kerchief():
     write('Kerchief', np.stack([v, g, v, np.ones_like(g)], -1))
 
 
-for make in (hide, boot, paint, moss, coat, kerchief, cotton, duck, wool, goose, meat, easy, prints):
+def rock(seed, turn=0):
+    """Зерно настоящего камня со снимка rock_face_03 (Poly Haven, CC0): только светлота, без цвета."""
+    im = bpy.data.images.load(str(OUT.parents[2] / '.work/polyhaven/rock_face_03/Diffuse.jpg'), check_existing=True)
+    im.colorspace_settings.name = 'Non-Color'
+    w, h = im.size
+    a = np.empty(w * h * 4, np.float32)
+    im.pixels.foreach_get(a)
+    a = a.reshape(h, w, 4)[..., :3].mean(-1)
+    a = np.rot90(a[:min(w, h), :min(w, h)], turn)
+    k = len(a) // N
+    a = a[:N * k, :N * k].reshape(N, k, N, k).mean((1, 3)) if k > 1 else a[:N, :N]
+    a = np.roll(a, seed * 211 % N, 0)
+    return (a - soft(a, 60)) / (a.std() + 1e-9)
+
+
+def stones(seed, many, squash=1.0, lloyd=2, odd=0.0):
+    """Бесшовная россыпь камней: для каждой точки номер камня, расстояние до шва и место внутри камня."""
+    rng = np.random.default_rng(seed)
+    pts = rng.random((many, 2))
+    gy, gx = np.mgrid[0:96, 0:96] / 96
+    far = lambda px, py: np.hypot((px[..., None] - pts[:, 0] + 0.5) % 1 - 0.5, ((py[..., None] - pts[:, 1] + 0.5) % 1 - 0.5) * squash)
+    for _ in range(lloyd):  # камни расходятся, чтобы не было совсем узких
+        who = far(gx, gy).argmin(-1)
+        for i in range(many):
+            m = who == i
+            if m.any():
+                dx, dy = (gx[m] - pts[i, 0] + 0.5) % 1 - 0.5, (gy[m] - pts[i, 1] + 0.5) % 1 - 0.5
+                pts[i] = (pts[i] + [dx.mean(), dy.mean()]) % 1
+    grow = rng.random(many) ** 2 * odd / np.sqrt(many)  # одни камни крупнее соседей
+    wx, wy = X + noise(seed + 1, 3, 12) * 0.0035, Y + noise(seed + 2, 3, 12) * 0.0035  # края неровные, колотые
+    who, edge = np.zeros((N, N), int), np.zeros((N, N))
+    for row in range(0, N, 32):
+        d = far(wx[row:row + 32], wy[row:row + 32]) - grow
+        two = np.argpartition(d, 1, -1)[..., :2]
+        a, b = (np.take_along_axis(d, two[..., i:i + 1], -1)[..., 0] for i in (0, 1))
+        who[row:row + 32] = np.where(a < b, two[..., 0], two[..., 1])
+        edge[row:row + 32] = np.abs(b - a)
+    return who, edge, pts, rng
+
+
+def cobble():
+    """Камни под ногами на базаре: плоские, стёртые, разной величины. Синий — светлота камня, прозрачность — высота, в швах ноль."""
+    who, edge, pts, rng = stones(301, 120, 1.2, 1, 0.9)
+    many = len(pts)
+    size = np.bincount(who.ravel(), minlength=many) / N / N * many
+    body = soft((edge > 0.011 + 0.012 * rng.random(many)[who]) * 1.0, 8)  # углы стёрты сапогами и колёсами
+    body += noise(313, 20, 70) * 0.02
+    up = np.clip((body - 0.50) / 0.26, 0, 1)
+    up = up * up * (3 - 2 * up)
+    lift = rng.random(many) * 0.5 + 0.5 * np.clip(size, 0.4, 1.3) / 1.3
+    dx, dy = (X - pts[who, 0] + 0.5) % 1 - 0.5, (Y - pts[who, 1] + 0.5) % 1 - 0.5
+    a, b = rng.normal(0, 1, many), rng.normal(0, 1, many)
+    grain = rock(1) * 0.6 + rock(5, 1) * 0.4
+    chips = np.clip(noise(310, 10, 40), 0.9, 3) - 0.9
+    h = up * (0.35 + 0.65 * lift[who] + (dx * a[who] + dy * b[who]) * 1.6 - chips * 0.10) + grain * 0.022 * up + noise(311, 40, 200) * 0.012
+    sx, sy = ((np.roll(h, 1, k) - np.roll(h, -1, k)) * 9 for k in (1, 0))
+    tone = 0.30 * (1 - up) + up * (0.66 + 0.26 * (rng.random(many)[who] - 0.5)) * (1 + 0.11 * grain + 0.06 * noise(312, 2, 9))
+    write('DeepCobble', np.stack([np.tanh(sx) * 0.5 + 0.5, np.tanh(sy) * 0.5 + 0.5, tone, np.clip(h * 0.8, 0, 1)], -1))
+
+
+def gravel():
+    """Щебень под шпалами: острые камни 3–7 см в три слоя, верхние лежат на нижних."""
+    h, tone = np.zeros((N, N)), np.full((N, N), 0.3)
+    for n, (many, base) in enumerate(((1500, 0.0), (900, 0.28), (420, 0.55))):
+        who, edge, pts, rng = stones(330 + n * 7, many, 1, 1)
+        k = 1 / np.sqrt(many)
+        here = rng.random(many) < (1, 0.62, 0.34)[n]
+        dx, dy = ((X - pts[who, 0] + 0.5) % 1 - 0.5) / k, ((Y - pts[who, 1] + 0.5) % 1 - 0.5) / k
+        a, b = rng.normal(0, 0.28, many), rng.normal(0, 0.28, many)
+        body = np.clip((edge / k - 0.10) / 0.22, 0, 1) * 0.32 + base + dx * a[who] * 0.5 + dy * b[who] * 0.5 + rng.random(many)[who] * 0.12
+        top = here[who] & (edge / k > 0.10) & (body > h)
+        h = np.where(top, body, h)
+        tone = np.where(top, 0.36 + 0.42 * rng.random(many)[who], tone * (0.8 if n else 1))
+    g = np.clip(tone * (1 + 0.16 * rock(3)), 0.05, 0.98)
+    sx, sy = ((np.roll(h, 1, k) - np.roll(h, -1, k)) * 5 for k in (1, 0))
+    shade = 1 - np.clip(np.clip(soft(h, 7) - h, 0, None) * 2.6, 0, 0.75)
+    write('DeepGravel', np.stack([np.tanh(sx) * 0.5 + 0.5, np.tanh(sy) * 0.5 + 0.5, shade * (0.45 + 0.9 * g), g], -1))
+
+
+def sail():
+    """Парусина, которая годами висит на улице: мелкие заломы, узелки пряжи, высохшие потёки с тёмной каймой."""
+    way = (X + noise(361, 1, 3) * 0.004, Y + noise(362, 1, 3) * 0.004)
+    crease = sum(np.exp(-np.abs((way[k] - at + 0.5) % 1 - 0.5) / 0.006) * m for k, at, m in ((0, 0.13, 1), (0, 0.63, 0.7), (1, 0.31, 0.9), (1, 0.82, 0.6)))
+    crumple = soft(np.abs(noise(370, 1, 7, 3.2, 0.25)), 3) * 0.5 + soft(np.abs(noise(371, 2, 12, 4, 1.5)), 2) * 0.25
+    yarn = np.clip(noise(372, 60, 400, 0.05), 1.1, 4) * 0.10 + np.clip(noise(373, 60, 400, 20), 1.1, 4) * 0.10
+    h = crease * 0.35 * (0.6 + 0.3 * noise(363, 2, 9)) + crumple * 0.7 + yarn * 0.6
+    water = noise(374, 1, 5) + noise(375, 5, 26) * 0.22
+    ring = np.clip(line(water - 0.75, 0.07) * 0.7 + (water > 0.75) * 0.22 + line(water - 1.5, 0.05) * 0.5, 0, 1)
+    deep('DeepSail', h, np.clip(0.42 + 0.5 * ring + yarn * 0.5 + 0.05 * noise(376, 20, 160), 0, 1), 3.2, 2.2, (3, 12))
+
+
+def pelt():
+    """Летняя шерсть лошади: короткий волос ровной прядью, без крупных пятен. Зелёный — едва заметные яблоки."""
+    a = noise(380, 26, 260, 7) * 0.62 + noise(381, 60, 420, 9, 0.12) * 0.38
+    dots = soft((noise(382, 9, 15) > 1.0) * 1.0, 9)
+    write('Coat', np.stack([np.clip(0.5 + a * 0.13, 0, 1), np.clip(0.42 + dots * 0.22 + noise(383, 1, 4) * 0.05, 0, 1), np.full((N, N), 0.5), np.ones((N, N))], -1))
+
+
+for make in (hide, boot, paint, moss, kerchief, cotton, duck, wool, goose, meat, easy, prints, cobble, gravel, sail, pelt):
     if len(sys.argv) < 2 or '--' not in sys.argv or make.__name__ in sys.argv:
         make()

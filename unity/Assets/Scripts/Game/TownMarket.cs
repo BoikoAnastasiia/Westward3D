@@ -41,18 +41,28 @@ namespace Westward
         /// <summary>An old sail over three stalls: it sags between crooked posts, the sun has eaten its stripes, there are patches and the edge is torn. It is higher in front, so one sees everything under it.</summary>
         void Sail(Shelf s, Vector3 at, string pale, string stripe, int own)
         {
-            const float half = 7.25f, front = -1.1f, back = 1.55f; const int cols = 84, rows = 12; var m = Matrix4x4.Translate(at); Color old = Shapes.Hex(stripe).linear, dirt = Shapes.Hex("#6B5842").linear, sew = Shapes.Hex("#A3895F").linear;
+            const float half = 7.25f, front = -1.1f, back = 1.55f; const int rows = 12; var m = Matrix4x4.Translate(at); Color dirt = Shapes.Hex("#6B5842").linear;
             float[] lean = new float[8]; for (int i = 0; i < 8; i++) lean[i] = s.Wood.R(-0.12f, 0.12f);
             // The sail is tied to the posts and hangs down between them.
             float Top(float x, float z) { float u = (x + half) / (2 * half) * 3, f = u - Mathf.Floor(Mathf.Min(u, 2.999f)), k = (z - front) / (back - front); int i = (int)Mathf.Min(u, 2.999f); float tie = Mathf.Lerp(lean[i], lean[i + 1], f); return Mathf.Lerp(2.82f, 2.42f, k) + tie - 0.24f * 4 * f * (1 - f) * (0.55f + 0.45f * Mathf.Abs(k * 2 - 1)) - 0.16f * 4 * k * (1 - k) + 0.03f * Mathf.Sin(x * 5 + z * 3 + own); }
+            // Every strip is its own cloth, so the edge of a colour stays sharp however near one looks. The sun has eaten the colour by patches.
             Color Worn(Vector3 p, Color c)
             {
-                float band = Mathf.Repeat(p.x + 0.04f * Mathf.Sin(p.z * 4), 0.86f) < 0.4f ? 1 : 0, big = Mathf.PerlinNoise(p.x * 0.45f + own, p.z * 0.8f + 3), fine = Mathf.PerlinNoise(p.x * 3.1f + own, p.z * 3.7f);
-                var t = Color.Lerp(c, old, band * Mathf.Clamp01(1.15f - big * 0.9f) * 0.8f); t = Color.Lerp(t, dirt, Mathf.Clamp01(big * 1.9f - 0.85f) * 0.5f + Mathf.Clamp01(fine * 2 - 1.25f) * 0.45f);
-                for (int i = 0; i < 5; i++) { float px = Mathf.Sin(i * 2.7f + own) * 6, pz = 0.2f + 0.8f * Mathf.Sin(i * 1.9f + own * 2); if (Mathf.Abs(p.x - px) < 0.34f && Mathf.Abs(p.z - pz) < 0.3f) t = Color.Lerp(sew, old, i % 2 * 0.4f); } t *= 0.88f + 0.2f * fine; t.a = 0; return t;
+                float big = Mathf.PerlinNoise(p.x * 0.45f + own, p.z * 0.8f + 3), fine = Mathf.PerlinNoise(p.x * 3.1f + own, p.z * 3.7f); var t = Color.Lerp(c, dirt, Mathf.Clamp01(big * 1.9f - 0.85f) * 0.45f + Mathf.Clamp01(fine * 2 - 1.25f) * 0.4f); t *= 0.9f + 0.2f * fine; t.a = 0; return t;
             }
-            s.Cloth.Net(m, pale, rows, cols, false, (r, k) => { float x = (1 - k / (float)cols * 2) * (half + 0.15f), z = Mathf.Lerp(front - 0.12f, back + 0.15f, r / (float)rows); return new Vector3(x, Top(Mathf.Clamp(x, -half, half), z), z); }, Worn);
-            s.Cloth.Net(m, pale, 3, cols, false, (r, k) => { float x = (1 - k / (float)cols * 2) * (half + 0.15f), torn = 0.1f + 0.13f * Mathf.PerlinNoise(x * 1.7f + own, 2) + (Mathf.PerlinNoise(x * 6 + own, 7) > 0.66f ? -0.07f : 0); return new Vector3(x, Top(Mathf.Clamp(x, -half, half), front - 0.12f) - (1 - r / 3f) * torn, front - 0.13f - 0.03f * Mathf.Sin(x * 9) * (1 - r / 3f)); }, Worn);
+            const int strips = 34, fineCols = 4; string faded = "#" + ColorUtility.ToHtmlStringRGB(Color.Lerp(Shapes.Hex(stripe), Shapes.Hex(pale), 0.16f));
+            float X(int strip, int k, float z) { float u = (strip + k / (float)fineCols) / strips; return (1 - u * 2) * (half + 0.15f) + (k % fineCols == 0 && strip + k > 0 && strip + k / fineCols < strips ? 0.02f * Mathf.Sin(z * 3.7f + (strip + k / fineCols) * 2.1f) : 0); }
+            for (int i = 0; i < strips; i++)
+            {
+                int n = i; string hex = i % 2 == 0 ? pale : faded; s.Cloth.Net(m, hex, rows, fineCols, false, (r, k) => { float z = Mathf.Lerp(front - 0.12f, back + 0.15f, r / (float)rows), x = X(n, k, z); return new Vector3(x, Top(Mathf.Clamp(x, -half, half), z), z); }, Worn);
+                s.Cloth.Net(m, hex, 3, fineCols, false, (r, k) => { float x = X(n, k, front - 0.12f), torn = 0.1f + 0.13f * Mathf.PerlinNoise(x * 1.7f + own, 2) + (Mathf.PerlinNoise(x * 6 + own, 7) > 0.66f ? -0.07f : 0); return new Vector3(x, Top(Mathf.Clamp(x, -half, half), front - 0.12f) - (1 - r / 3f) * torn, front - 0.13f - 0.03f * Mathf.Sin(x * 9) * (1 - r / 3f)); }, Worn);
+            }
+            // Patches, sewn on with a coarse thread.
+            for (int i = 0; i < 5; i++)
+            {
+                float px = Mathf.Sin(i * 2.7f + own) * 6, pz = 0.2f + 0.8f * Mathf.Sin(i * 1.9f + own * 2), turn = i * 0.4f - 0.7f; Vector3 On1(float a, float b) { float x = px + a * Mathf.Cos(turn) - b * Mathf.Sin(turn), z = pz + a * Mathf.Sin(turn) + b * Mathf.Cos(turn); return new Vector3(x, Top(x, z) + 0.008f, z); }
+                s.Cloth.Net(m, i % 2 == 0 ? "#A3895F" : "#8E7A62", 5, 6, false, (r, k) => On1(0.3f - k * 0.1f, r * 0.1f - 0.25f), Worn); for (int q = 0; q < 24; q++) { bool along = q < 12; float e = q % 2 == 0 ? -1 : 1, v = (q % 12 / 2 - 2.5f) / 2.5f * 0.92f; s.Wood.Box(m * Matrix4x4.TRS(along ? On1(v * 0.3f, e * 0.25f) : On1(e * 0.3f, v * 0.25f), Quaternion.Euler(0, -turn * Mathf.Rad2Deg + (along ? 0 : 90), 0), Vector3.one), new Vector3(0.012f, 0.008f, 0.06f), "#4E3E2C", 0, 0); }
+            }
             for (int i = 0; i < 4; i++) foreach (float z in new[] { front, back })
                 {
                     float x = (i / 1.5f - 1) * half; float high = Top(x, z) + 0.12f; s.Wood.Post(m * Sculpt.At(x, high / 2, z, s.Wood.R(-1.6f, 1.6f), 0, s.Wood.R(-1.8f, 1.8f)), 0.055f, high, s.Wood.Pick("#7A6650", "#857B6D", "#6E5139"), 0.85f); paths.ShutRound(market + at + new Vector3(x, 0, z), 0.2f);

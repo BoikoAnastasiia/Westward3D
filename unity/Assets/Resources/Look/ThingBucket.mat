@@ -28,6 +28,10 @@ Material:
         m_Texture: {fileID: 2800000, guid: 04ae5af35f5cd4912814d27630ad8c19, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Cobble:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Deep:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -62,6 +66,7 @@ Material:
     - _Grime: 0.5
     - _Mask: 0
     - _Metal: 0
+    - _Moss: 0.25
     - _Relief: 1
     - _Rough: 1
     - _Strength: 1

@@ -5,7 +5,7 @@ half4 _SkyTop, _SkyLow, _SkyWarm;
 /// The lamp by the door, only at night: place and power.
 float4 _LampAt;
 /// The street lamps of the town: places, how many of them and how bright they burn.
-float4 _Lanterns[32]; float _LanternCount, _LanternPower;
+float4 _Lanterns[40]; float _LanternCount, _LanternPower;
 half3 Lamp(float3 world, half3 n)
 {
     if (world.z > 300)

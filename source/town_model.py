@@ -82,7 +82,7 @@ for x, wide, a, b in plan.LANES:
 for i in range(-2, 3):
     box('колея', 0, plan.STREETS[0][0] + i * 1.9, 0.06, 280, 0.28, 0.02, '#8E5C3B')
 fronts, names = [], []
-for _, name, x, z, wide, deep, floors, porch, kind in plan.houses():
+for _, name, x, z, wide, deep, floors, porch, kind, _, _ in plan.houses():
     if kind == 'ruin':  # обугленный остов: низкие стены, печная труба, упавшие балки
         y = plan.height(z)
         box('гарь', x, z - 0.5, y - 0.9, wide + 1, deep + 1, 1, '#2A2624')

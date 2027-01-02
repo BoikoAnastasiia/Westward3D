@@ -260,7 +260,7 @@ def horse():
     look = [('#8A5230', '#17110E', '#1E1511', 0), ('#C09A64', '#E4D2A6', '#E6DAC2', 1), ('#5C3A26', '#17110E', '#221712', 0), ('#B9B3A8', '#57534E', '#6A655E', 2), ('#9A5A36', '#6E4128', '#E8DECB', 1)]
 
     def paint(c, p, n, zone):
-        coat, mane, sock, face = look[c]; coat, mane, sock = linear(coat), linear(mane), linear(sock); x, y, z = p.T; col = np.tile(coat, (len(p), 1)); gl = np.full(len(p), .2)
+        coat, mane, sock, face = look[c]; coat, mane, sock = linear(coat), linear(mane), linear(sock); x, y, z = p.T; col = np.tile(coat, (len(p), 1)); gl = np.full(len(p), .03)
         # спина темнее и выгорела пятнами, бока, пах и морда рыжее и светлее, как у живой лошади
         up = np.clip(n[:, 1], 0, 1); col *= (1.02 + .1 * noise(p, 5.5, c) + .06 * noise(p, 17, c + 3.) + .035 * noise(p, 60, c))[:, None]; col = mix(col, coat * .62, up * smooth(1.25, 1.45, y) * (z < .5) * .8)
         warm = coat * (1.45, 1.3, 1.1); soft = np.maximum(smooth(.3, .1, np.hypot(y - 1.02, z + .3)) * .6, smooth(.2, .05, np.abs(y - 1.0)) * (np.abs(x) < .16) * (np.abs(z) < .8) * .6); col = mix(col, warm, soft)
@@ -269,7 +269,7 @@ def horse():
         col = mix(col, linear('#8C6F52'), smooth(.34, .04, y) * (.3 + .25 * noise(p, 21, 9.)))  # дорожная пыль на ногах
         col = mix(col, warm, smooth(.11, .05, np.hypot(y - 1.66, z - 1.15)) * .5); col = mix(col, linear('#2A1E1A'), smooth(1.64, 1.55, y) * (z > 1.05) * .85)
         if face: k = smooth(.034, .022, np.abs(x + .004 * np.sin(y * 20))) * smooth(1.0, 1.02, z - (1.86 - y) * .8 + .03) * (y > 1.6) * (n[:, 2] > .1) * (1 if face == 1 else 0); star = smooth(.036, .024, np.hypot(x, (y - 1.85) * .8)) * (z > 1.0); col = mix(col, linear('#EFE6D6'), np.maximum(k, star))
-        hair = zone == 'mane'; col[hair] = mane * .7; gl[hair] = .1; hoof = zone == 'hoof'; col[hoof] = linear('#3E332A') * (.75 + 3.5 * np.clip(y[hoof], 0, .1) + .1 * np.sin(y[hoof] * 420))[:, None]; gl[hoof] = .3
+        hair = zone == 'mane'; col[hair] = mane * .7; gl[hair] = .02; hoof = zone == 'hoof'; col[hoof] = linear('#3E332A') * (.75 + 3.5 * np.clip(y[hoof], 0, .1) + .1 * np.sin(y[hoof] * 420))[:, None]; gl[hoof] = .3
         inner = (zone == 'ear') * np.clip(n[:, 2], 0, 1); col = mix(col, coat * .35, inner * .8); near = np.hypot(y - 1.842, z - 1.022); col = mix(col, linear('#160E0B'), smooth(.031, .021, near) * (np.abs(x) > .05) * .9); return col, gl
     return b, paint, len(look)
 

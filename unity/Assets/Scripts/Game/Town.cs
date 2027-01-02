@@ -32,7 +32,7 @@ namespace Westward
         {
             var g = new GameObject("Campo"); g.transform.position = At; var t = g.AddComponent<Town>(); t.rnd = rnd;
             Land.Ground("Земля города", g.transform, -130, 130, -96, 136, 1, (x, z) => (High(x, z), new Vector4(ToStreet(x, z), 60, Bare(x, z), Green(x, z))));
-            var watch = System.Diagnostics.Stopwatch.StartNew(); t.Houses(market); long houses = watch.ElapsedMilliseconds; t.Behind(market.shops.Find(s => s.id == "church")); t.Backyards(); t.NearSide(); t.Track(); t.Around(); t.Lanterns(); t.Alive(); long rest = watch.ElapsedMilliseconds; int cells = t.paths.Solid(g.transform, High); t.Yards(); Debug.Log($"SHOTS town: {cells} cells closed by things, houses {houses} ms, all {rest} ms, paths {watch.ElapsedMilliseconds - rest} ms"); t.Folk(looks, owner); t.Traffic(looks);
+            var watch = System.Diagnostics.Stopwatch.StartNew(); t.Houses(market); long houses = watch.ElapsedMilliseconds; t.Behind(market.shops.Find(s => s.id == "church")); t.Backyards(); t.NearSide(); t.Track(); t.Graves(); t.Circus(); t.Around(); t.Lanterns(); t.Alive(); long rest = watch.ElapsedMilliseconds; int cells = t.paths.Solid(g.transform, High); t.Yards(); Debug.Log($"SHOTS town: {cells} cells closed by things, houses {houses} ms, all {rest} ms, paths {watch.ElapsedMilliseconds - rest} ms"); t.Folk(looks, owner); t.Traffic(looks);
             t.Wings = Wings.Make(g.transform, t.roofs, t.blooms, new Vector3(0, 0, 10), High, p => t.paths.Free(p), 47, 4, 0.25f); t.Cats = Cats.Make(g.transform, t.Wings.Roofs, t.paths, t.Wings, 12);
             g.SetActive(false);
             return t;
@@ -49,9 +49,10 @@ namespace Westward
         /// <summary>A painted board, see source/signs.swift.</summary>
         public static GameObject Painted(string id, Transform on, Vector3 at, float wide, float turn = 0)
         {
+            var house = System.Array.Find(Plan.houses, h => h.id == id); int age = house != null ? house.age : 1; // a new house has a new sign
             var paint = Resources.Load<Texture2D>("Signs/" + id); paint.anisoLevel = 8; var q = new GameObject("Вывеска", typeof(MeshFilter), typeof(MeshRenderer)); q.transform.SetParent(on, false); q.transform.localPosition = at; q.transform.localRotation = Quaternion.Euler(0, turn, 0); q.transform.localScale = new Vector3(wide, wide * High(id), 1);
             var m = new Material(Resources.Load<Material>("Look/Sign")); m.SetTexture("_Detail", paint); m.SetVector("_Tile", new Vector4(1.9f / wide, 1.5f / (wide * High(id)), 0, 0)); var own = new System.Random(id.Length * 131 + id[0] * 7 + id[id.Length - 1]); float F() => (float)own.NextDouble(); // the same board is always worn at the same places
-            m.SetVector("_DeepTile", new Vector4(1.7f / wide, 1.7f / (wide * High(id)), F(), F())); m.SetFloat("_Aged", Mathf.Lerp(0.07f, 0.19f, F())); q.GetComponent<MeshFilter>().sharedMesh = Square; q.GetComponent<Renderer>().sharedMaterial = m; return q;
+            m.SetVector("_DeepTile", new Vector4(1.7f / wide, 1.7f / (wide * High(id)), F(), F())); m.SetFloat("_Aged", Mathf.Clamp(AgeOf(age).sign + 0.05f * (F() - 0.5f) * (age == 0 ? 0.2f : 1), 0.005f, 0.26f)); q.GetComponent<MeshFilter>().sharedMesh = Square; q.GetComponent<Renderer>().sharedMaterial = m; return q;
         }
         /// <summary>How high the board is if it is one metre wide.</summary>
         public static float High(string id) { var t = Resources.Load<Texture2D>("Signs/" + id); return (float)t.height / t.width; }
@@ -248,7 +249,7 @@ namespace Westward
                 n++; int k = rnd.Next(10); var at = On(x, z); if (k < 4) Plants.Cottonwood(t, at, R(0.85f, 1.2f), n); else if (k < 6) Plants.Juniper(t, at, R(0.9f, 1.3f), n); else if (k < 8) Plants.Pine(t, at, R(0.8f, 1.05f), n); else Plants.Aspen(t, at, R(0.9f, 1.1f), n);
             }
             // A few trees in the back yards and beside the church.
-            int own = 0; foreach (var (x, z, s) in new[] { (-51.4f, 22.5f, 0.8f), (-24.4f, 21.4f, 0.75f), (-5, 21.8f, 0.8f), (11.5f, 22, 0.75f), (27, 21.6f, 0.8f), (50.6f, 21.8f, 0.85f), (-33.6f, 41, 0.8f), (-47.5f, 42, 0.85f), (6.9f, 42.4f, 0.85f), (-7.6f, 62.5f, 0.9f), (21, 61.5f, 0.9f), (-41.4f, 60, 0.85f), (55.5f, 60.5f, 0.9f), (71, 20, 0.95f), (-70, 20, 0.95f) }) if (own++ % 3 == 0) Plants.Aspen(t, On(x, z), s, own); else if (own % 3 == 1) Plants.Juniper(t, On(x, z), s, own); else Plants.Cottonwood(t, On(x, z), s, own);
+            int own = 0; foreach (var (x, z, s) in new[] { (-51.4f, 22.5f, 0.8f), (-24.4f, 21.4f, 0.75f), (-5, 21.8f, 0.8f), (11.5f, 22, 0.75f), (27, 21.6f, 0.8f), (50.6f, 21.8f, 0.85f), (-33.6f, 41, 0.8f), (-47.5f, 42, 0.85f), (6.9f, 42.4f, 0.85f), (-7.6f, 62.5f, 0.9f), (21, 61.5f, 0.9f), (-41.4f, 60, 0.85f), (55.5f, 60.5f, 0.9f), (71, 20, 0.95f), (-76.6f, 24, 0.95f) }) if (own++ % 3 == 0) Plants.Aspen(t, On(x, z), s, own); else if (own % 3 == 1) Plants.Juniper(t, On(x, z), s, own); else Plants.Cottonwood(t, On(x, z), s, own);
             for (int i = 0, n = 0; i < 1400 && n < 170; i++) { float x = R(-88, 88), z = R(-46, 78); if (Bare(x, z) < 0.9f || Inside(x, z, 0.5f) || Mathf.Abs(z - Plan.track) < 3.4f) continue; n++; Plants.Bush(t, On(x, z), R(0.5f, 1.1f), i); }
             // The same grass as at home.
             Plants.Lawn(t, (x, z) => Bare(x, z) > -0.4f && !Inside(x, z, 0.1f) && Mathf.Abs(z - Plan.track) > 2.4f, (x, z) => Green(x, z) * Mathf.Clamp01(0.35f + Bare(x, z) * 0.4f) + 0.1f, High, -84, -48, 14, 11, new Rect(-61, -37, 110, 86), 1500, 600);
@@ -289,7 +290,7 @@ for (int y = 0; y < 3; y++) for (int i = 0; i < 14; i++) stone.Box(Matrix4x4.Tra
             Walker One(string name, string from, bool woman, Vector3 at, float turn, bool tough = false)
             {
                 var l = Looks.Roll(looks, rnd, from, woman, seen); seen.Add(l); var o = new Outfit { Unarmed = true, Tough = tough }; if (woman) { o.Dress = 1 + dressed; o.Head = wears[dressed++ % wears.Length]; } else if (!tough) { o.Suit = suits[dapper++ % suits.Length]; if (o.Suit is 1 or 3 or 6) o.Head = "bowler"; }
-                var w = Walker.Make(transform, new Person { Name = name, Looks = l, Outfit = o }, at, paths); w.Chosen = true; w.transform.localRotation = Quaternion.Euler(0, turn, 0); w.GetComponentInChildren<BoxCollider>().enabled = false; return w;
+                if (name == "Клоун") { o.Suit = 5; o.Head = "clown"; } var w = Walker.Make(transform, new Person { Name = name, Looks = l, Outfit = o }, at, paths); w.Chosen = true; w.transform.localRotation = Quaternion.Euler(0, turn, 0); w.GetComponentInChildren<BoxCollider>().enabled = false; return w;
             }
             // Our man came to trade: he stands by the well until we go home.
             var us = Walker.Make(transform, new Person { Name = owner.Name, IsOwner = true, Looks = owner.Looks, Outfit = owner.Outfit }, new Vector3(11, 0, -10.2f), paths); us.Chosen = true; us.Mark(true); us.transform.localRotation = Quaternion.Euler(0, 172, 0); us.GetComponentInChildren<BoxCollider>().enabled = false; paths.ShutRound(us.Home, 0.9f);
@@ -298,6 +299,7 @@ for (int y = 0; y < 3; y++) for (int i = 0; i < 14; i++) stone.Box(Matrix4x4.Tra
             for (int i = 0; i < sellers.Count; i++) One("Продавец " + i, new[] { "mexican", "english", "irish", "chinese", "african_american" }[i % 5], i % 2 == 0, sellers[i], 180 + i % 3 * 14 - 14);
             // Two who have come to buy and look at the goods.
             foreach (var (x, z, turn, from, woman) in new[] { (-3.1f, -5.1f, 20f, "english", true), (2.6f, 0.9f, 12f, "mexican", false) }) One("Покупатель", from, woman, market + new Vector3(x, 0, z), turn);
+            { var o = One("Клоун", "english", false, clown, 168); o.transform.localRotation = Quaternion.Euler(0, 168, 0); paths.ShutRound(clown, 0.5f); }
             smith = One("Кузнец", "irish", false, forge + new Vector3(-0.8f, 0, -0.9f), 0, true);
             One("Старик", "english", false, bench + new Vector3(-0.4f, 0, -0.1f), 166).StartResting(new Rest { Kind = Rest.Way.Whittle, At = bench + new Vector3(-0.4f, 0, -0.1f), Turn = 166, Seat = 0.51f });
         }

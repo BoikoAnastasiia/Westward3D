@@ -28,8 +28,12 @@ Material:
         m_Texture: {fileID: 2800000, guid: 3fe02bed6d0d84b0d81db80980543329, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Cobble:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _Deep:
-        m_Texture: {fileID: 2800000, guid: 0212fe16b7598490f8ecb28a5d49995d, type: 3}
+        m_Texture: {fileID: 2800000, guid: 33a2c9b103f3248c78a375f55e2447b1, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _Detail:
@@ -54,14 +58,15 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Aged: 0.6
+    - _Aged: 0.5
     - _Cull: 0
-    - _Deepness: 0.45
+    - _Deepness: 0.9
     - _Foot: 0.5
     - _Glow: 0
     - _Grime: 0
     - _Mask: 0
     - _Metal: 0
+    - _Moss: 0.25
     - _Relief: 0.002
     - _Rough: 0.9
     - _Strength: 0.6
@@ -72,8 +77,8 @@ Material:
     - _Worn: 0
     - _Wrap: 0.2
     m_Colors:
-    - _Corner: {r: 0.3, g: 0, b: 0, a: 0}
-    - _DeepTile: {r: 1.9, g: 1.9, b: 0, a: 0}
+    - _Corner: {r: 0.22, g: 0, b: 0, a: 0}
+    - _DeepTile: {r: 2.3, g: 2.3, b: 0, a: 0}
     - _Mean: {r: 0.2257, g: 0.2257, b: 0.2257, a: 1}
     - _Mortar: {r: 0.7607843, g: 0.65882355, b: 0.54901963, a: 1}
     - _Tile: {r: 0.5, g: 0.5, b: 0, a: 0}

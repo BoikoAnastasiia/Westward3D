@@ -19,7 +19,9 @@ namespace Westward
         float turn, tilt, distance, rise = 1, pull;
         Vector3 look;
 
-        DepthOfField depth;
+        DepthOfField depth; bool film;
+        /// <summary>On trial: the warm look of old films about the South, F turns it on and off. The colours are in Setup.cs, the profile FilmLook.</summary>
+        public void Film(bool on) { film = on; var v = GameObject.Find("Плёнка"); if (v) v.GetComponent<Volume>().weight = on ? 1 : 0; }
         void Start() { var all = FindFirstObjectByType<Volume>(); if (all) all.profile.TryGet(out depth); Snap(); }
         public void Snap() { turn = Turn; tilt = Tilt; distance = Distance; look = Look; Apply(); }
 
@@ -54,7 +56,7 @@ namespace Westward
                 Look += Quaternion.Euler(0, Turn, 0) * new Vector3(x, 0, z) * (Distance * 1.15f * dt);
                 if (keys.equalsKey.isPressed || keys.numpadPlusKey.isPressed) Distance -= 30 * dt;
                 if (keys.minusKey.isPressed || keys.numpadMinusKey.isPressed) Distance += 30 * dt;
-                if (keys.spaceKey.wasPressedThisFrame) ResetView();
+                if (keys.spaceKey.wasPressedThisFrame) ResetView(); if (keys.fKey.wasPressedThisFrame) Film(!film);
             }
             if (mouse != null)
             {
@@ -83,7 +85,13 @@ namespace Westward
                 Look = aim; chest = Mathf.Max(0.25f, aim.y - Mathf.Max(0, Land.Height(aim.x, aim.z)));
             }
             Tilt = Mathf.Clamp(Tilt, Follow ? 2 : Town ? 16 : 12, 75); Distance = Mathf.Clamp(Distance, Follow ? 1.8f : 4, Most);
-            Look = Town ? Westward.Town.At + new Vector3(Mathf.Clamp(Look.x, -46, 46), 0, Mathf.Clamp(Look.z - Westward.Town.At.z, -22, 52)) : new Vector3(Mathf.Clamp(Look.x, -62, 46), 0, Mathf.Clamp(Look.z, -66, 44));
+            Look = Town ? Westward.Town.At + new Vector3(Mathf.Clamp(Look.x, -60, 60), 0, Mathf.Clamp(Look.z - Westward.Town.At.z, -22, 52)) : new Vector3(Mathf.Clamp(Look.x, -62, 46), 0, Mathf.Clamp(Look.z, -66, 44));
+            if (Town)
+            {
+                // Behind the rails there is nothing to see: no corner of the picture goes further than a strip right behind them.
+                var cam = GetComponent<Camera>(); float up = Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2), aside = up * cam.aspect, least = 999; var turned = Quaternion.Euler(Tilt, Turn, 0); var from = Look + Vector3.up - turned * Vector3.forward * Distance;
+                foreach (int s in new[] { -1, 1 }) { var d = turned * new Vector3(s * aside, -up, 1); if (d.y < -0.01f) least = Mathf.Min(least, from.z - from.y * d.z / d.y); } least -= Westward.Town.At.z; if (least < Westward.Town.Edge1) Look.z += Westward.Town.Edge1 - least;
+            }
             float k = 1 - Mathf.Exp(-10 * dt);
             turn = Mathf.Lerp(turn, Turn, k); tilt = Mathf.Lerp(tilt, Tilt, k);
             distance = Mathf.Lerp(distance, Distance, k); look = Vector3.Lerp(look, Look, k);

@@ -87,7 +87,7 @@ namespace Westward
             news = Put(root, new VisualElement(), "news");
 
             team = Put(root, new VisualElement(), "team"); this.choose = choose; Team(ranch);
-            help = Put(root, new Label("Drag the ground or press WASD: the camera flies over the yard\nDrag with the right button or press Q and E: the yard turns\nThe wheel zooms, space brings the camera back\nHold Option: everything you can use lights up\n\nClick a person, then the ground: they walk there\nDouble-click the ground: they run\nClick the person again: the camera comes closer"), "help");
+            help = Put(root, new Label("Drag the ground or press WASD: the camera flies over the yard\nDrag with the right button or press Q and E: the yard turns\nThe wheel zooms, space brings the camera back\nHold Option: everything you can use lights up\nF: the colours of an old film, on and off\n\nClick a person, then the ground: they walk there\nDouble-click the ground: they run\nClick the person again: the camera comes closer"), "help");
             help.style.display = DisplayStyle.None;
             foreach (var e in new VisualElement[] { root, dusk, news, team, help }) e.pickingMode = PickingMode.Ignore;
             foreach (var l in labels.Values) l.pickingMode = PickingMode.Ignore;

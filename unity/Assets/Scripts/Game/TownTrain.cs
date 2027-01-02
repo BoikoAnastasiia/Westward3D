@@ -39,7 +39,7 @@ namespace Westward
             // Frame, cylinders, the cab with a wooden roof.
             iron.Box(Sculpt.At(0, 1.02f, 0.4f), new Vector3(1.1f, 0.22f, 7.2f), black); paint.Box(Sculpt.At(0, 1, 4.1f), new Vector3(2, 0.28f, 0.22f), red, 0, 0.02f); foreach (int s in new[] { -1, 1 }) { iron.Round(Sculpt.At(s * 0.9f, 0.95f, 2.5f, 90), "#36424A", 18, new Vector2(0, 0), new Vector2(0.27f, 0), new Vector2(0.27f, 0.95f), new Vector2(0, 0.96f)); brass.Round(Sculpt.At(s * 0.9f, 0.95f, 3.4f, 90), gold, 18, new Vector2(0.275f, 0), new Vector2(0.28f, 0.06f), new Vector2(0, 0.08f)); iron.Box(Sculpt.At(s * 0.98f, 1.52f, 0.2f), new Vector3(0.32f, 0.05f, 5.4f), red); }
             foreach (int s in new[] { -1, 1 }) { paint.Box(Sculpt.At(s * 1.02f, 1.75f, -2.75f), new Vector3(0.06f, 1, 1.9f), red, 0, 0.01f); foreach (float z in new[] { -3.66f, -2.75f, -1.84f }) paint.Box(Sculpt.At(s * 1.02f, 2.7f, z), new Vector3(0.07f, 0.95f, 0.1f), red, 0, 0.01f); paint.Box(Sculpt.At(s * 1.02f, 3.16f, -2.75f), new Vector3(0.07f, 0.14f, 1.95f), red, 0, 0.01f); brass.Box(Sculpt.At(s * 1.055f, 1.78f, -2.75f), new Vector3(0.012f, 0.3f, 1.2f), gold, 0, 0); paint.Box(Sculpt.At(s * 0.72f, 2.3f, -1.82f), new Vector3(0.55f, 1.7f, 0.06f), red, 0, 0.01f); }
-            paint.Net(Matrix4x4.identity, "#5B4634", 4, 12, false, (r, k) => { float u = k / 6f - 1; return new Vector3(u * 1.25f, 3.24f + 0.24f * (1 - u * u), -1.5f - r / 4f * 2.6f); }); paint.Box(Sculpt.At(0, 1.28f, -2.8f), new Vector3(2, 0.1f, 2.1f), "#5B4634");
+            { var tin = new Sculpt(Kind.Tin, 457); var cab = Shapes.Group("Крыша будки", g, new Vector3(0, 0, -2.8f)); Curved(tin, 1.25f, 3.24f, 0.24f, 2.6f, "#4E4A48", 5); tin.Put("Крыша", cab); } paint.Box(Sculpt.At(0, 1.28f, -2.8f), new Vector3(2, 0.1f, 2.1f), "#5B4634");
             // The cowcatcher: bars spread from the middle down to the rails.
             for (int i = -7; i <= 7; i++) { Vector3 a = new Vector3(i * 0.06f, 0.95f, 4.25f), b = new Vector3(i * 0.145f, 0.12f, 5.15f - Mathf.Abs(i) * 0.085f); paint.Box(Matrix4x4.TRS((a + b) / 2, Quaternion.LookRotation(b - a), Vector3.one), new Vector3(0.05f, 0.05f, (b - a).magnitude), red, 0, 0); } for (int s = -1; s <= 1; s += 2) { Vector3 a = new Vector3(0, 0.12f, 5.18f), b = new Vector3(s * 1.05f, 0.12f, 4.5f); paint.Box(Matrix4x4.TRS((a + b) / 2, Quaternion.LookRotation(b - a), Vector3.one), new Vector3(0.07f, 0.07f, (b - a).magnitude), red, 0, 0); }
             Truck(g, 2.9f); foreach (float z in new[] { 0.75f, -1.05f }) foreach (int s in new[] { -1, 1 }) Wheel(g, s * 0.74f, z, 0.78f, 14, red);
@@ -57,9 +57,22 @@ namespace Westward
             for (int y = 0; y < 4; y++) for (int i = 0; i < 12; i++) logs.Log(Sculpt.At(logs.R(-0.05f, 0.05f), 1.75f + y * 0.24f, -1.8f + i * 0.3f + y % 2 * 0.13f, 0, logs.R(-4, 4), 90), logs.R(0.11f, 0.14f), 1.55f, logs.Pick("#6E5139", "#7A6048", "#857B6D"), ends, "#CFA76C", 3, 8); paint.Put("Тендер", g); logs.Put("Дрова", g); ends.Put("Спилы", g); Truck(g, 1.25f); Truck(g, -1.25f);
         }
 
+        /// <summary>A roof of tin plates: every plate of its own tone, a raised seam on every joint, a rolled edge with streaks of rust, soot along the top.</summary>
+        static void Curved(Sculpt tin, float half, float low, float high, float long1, string hex, int seed)
+        {
+            int many = Mathf.RoundToInt(long1 / 0.72f); float one = long1 / many; Color rust = Shapes.Hex("#7A4630").linear, soot = Shapes.Hex("#2E2A28").linear; Vector3 P(float u, float z, float up) => new Vector3(u * (half + up), low + high * (1 - u * u) + up, z);
+            for (int i = 0; i < many; i++)
+            {
+                float a = long1 / 2 - i * one; string own = "#" + ColorUtility.ToHtmlStringRGB(Sculpt.Tone(Shapes.Hex(hex), 0.84f + 0.3f * Mathf.PerlinNoise(i * 1.7f + seed, 3.3f)));
+                tin.Net(Matrix4x4.identity, own, 3, 16, false, (r, k) => P(k / 8f - 1, a - r / 3f * one, 0), (p, c) => { float u = Mathf.Abs(p.x) / half, drip = Mathf.PerlinNoise(p.z * 5 + seed, 1.5f), fine = Mathf.PerlinNoise(p.z * 2.1f + seed, p.x * 3 + 8); var t = Color.Lerp(c, rust, Mathf.Clamp01((u - 0.62f) * 2.4f) * Mathf.Clamp01(drip * 2.4f - 0.8f) * 0.75f); t = Color.Lerp(t, soot, Mathf.Clamp01(1 - u * 1.5f) * Mathf.Clamp01(fine * 1.9f - 0.5f) * 0.55f); t.a = 0; return t; });
+                if (i > 0) tin.Net(Matrix4x4.identity, own, 3, 16, false, (r, k) => P(k / 8f - 1, a + (r < 2 ? 0.02f : -0.02f) , r is 1 or 2 ? 0.03f : 0));
+            }
+            foreach (int s in new[] { -1, 1 }) tin.Box(Sculpt.At(s * half, low - 0.02f, 0), new Vector3(0.04f, 0.07f, long1 + 0.04f), hex, 0, 0.01f); foreach (int q in new[] { -1, 1 }) for (int k = 0; k < 16; k++) { Vector3 a = P(k / 8f - 1, q * long1 / 2, 0), b = P((k + 1) / 8f - 1, q * long1 / 2, 0); tin.Box(Matrix4x4.TRS((a + b) / 2 + Vector3.down * 0.03f, Quaternion.FromToRotation(Vector3.right, b - a), Vector3.one), new Vector3((b - a).magnitude + 0.01f, 0.09f, 0.04f), hex, 0, 0); }
+        }
+
         void Wagon(Transform g, float long1, string hex, bool people)
         {
-            var wood = new Sculpt(Kind.Painted, 460 + (int)long1); var dark = new Sculpt(Kind.Plain, 461); var iron = new Sculpt(Kind.Iron, 462); float e = long1 / 2, body = people ? e - 0.8f : e - 0.15f; const float w = 1.22f; const string trim = "#4A2A1E";
+            var wood = new Sculpt(Kind.Painted, 460 + (int)long1); var dark = new Sculpt(Kind.Plain, 461); var iron = new Sculpt(Kind.Iron, 462); var tin = new Sculpt(Kind.Tin, 463 + (people ? 1 : 0)); float e = long1 / 2, body = people ? e - 0.8f : e - 0.15f; const float w = 1.22f; const string trim = "#4A2A1E";
             iron.Box(Sculpt.At(0, 0.86f, 0), new Vector3(1.9f, 0.18f, long1 - 0.1f), "#2A2B2D"); foreach (int s in new[] { -1, 1 }) iron.Box(Sculpt.At(s * 0.8f, 0.62f, 0), new Vector3(0.05f, 0.05f, long1 * 0.45f), "#2A2B2D", 0, 0);
             foreach (int s in new[] { -1, 1 })
             {
@@ -70,8 +83,9 @@ namespace Westward
             }
             foreach (int q in new[] { -1, 1 }) { wood.Box(Sculpt.At(0, 1.92f, q * body), new Vector3(w * 2, 2, 0.06f), hex, 0, 0.01f); if (people) { dark.Box(Sculpt.At(0, 1.85f, q * (body + 0.04f)), new Vector3(0.75f, 1.75f, 0.02f), trim, 0, 0); iron.Box(Sculpt.At(0, 1.9f, q * (e - 0.08f)), new Vector3(2.1f, 0.05f, 0.04f), "#2A2B2D", 0, 0); } iron.Box(Sculpt.At(0, 0.86f, q * (e + 0.2f)), new Vector3(0.16f, 0.16f, 0.5f), "#2A2B2D", 0, 0.01f); }
             // The roof is round, over the seats it has a raised lantern with small windows.
-            wood.Net(Matrix4x4.identity, "#5E5248", 6, 14, false, (r, k) => { float u = k / 7f - 1; return new Vector3(u * 1.38f, 2.95f + 0.34f * (1 - u * u), (0.5f - r / 6f) * long1); }); if (people) { foreach (int s in new[] { -1, 1 }) { dark.Box(Sculpt.At(s * 0.52f, 3.36f, 0), new Vector3(0.04f, 0.24f, body * 1.9f), "#C7A04A", 0, 0); for (float z = -body * 0.95f; z <= body * 0.96f; z += 0.6f) wood.Box(Sculpt.At(s * 0.535f, 3.36f, z), new Vector3(0.05f, 0.24f, 0.08f), trim, 0, 0); } wood.Net(Matrix4x4.identity, "#55493E", 4, 8, false, (r, k) => { float u = k / 4f - 1; return new Vector3(u * 0.66f, 3.48f + 0.12f * (1 - u * u), (0.5f - r / 4f) * body * 2); }); }
-            wood.Put("Вагон", g); dark.Put("Окна", g); iron.Put("Рама", g); Truck(g, e - 1.9f); Truck(g, -e + 1.9f);
+            Curved(tin, 1.38f, 2.95f, 0.34f, long1, people ? "#77706A" : "#7A5A4A", long1 > 10 ? 7 : 2); foreach (float z in people ? new[] { -e + 1.5f, e - 1.5f } : new[] { 0f }) tin.Round(Sculpt.At(people ? 0.95f : 0, people ? 3.05f : 3.26f, z), "#3A3632", 12, new Vector2(0.07f, 0), new Vector2(0.07f, 0.42f), new Vector2(0.14f, 0.44f), new Vector2(0.02f, 0.58f), new Vector2(0, 0.58f));
+            if (people) { foreach (int s in new[] { -1, 1 }) { dark.Box(Sculpt.At(s * 0.52f, 3.36f, 0), new Vector3(0.04f, 0.24f, body * 1.9f), "#C7A04A", 0, 0); for (float z = -body * 0.95f; z <= body * 0.96f; z += 0.6f) wood.Box(Sculpt.At(s * 0.535f, 3.36f, z), new Vector3(0.05f, 0.24f, 0.08f), trim, 0, 0); } Curved(tin, 0.66f, 3.48f, 0.12f, body * 2, "#6E6862", 23); }
+            if (!people) foreach (int s in new[] { -1, 1 }) wood.Box(Sculpt.At(s * 0.24f, 3.37f, 0), new Vector3(0.2f, 0.035f, long1 - 0.5f), "#8B6A48", 0, -1, Vector3.forward); wood.Put("Вагон", g); tin.Put("Крыша", g); dark.Put("Окна", g); iron.Put("Рама", g); Truck(g, e - 1.9f); Truck(g, -e + 1.9f);
         }
 
         /// <summary>For the pictures: it comes at once.</summary>

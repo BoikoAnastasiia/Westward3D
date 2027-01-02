@@ -43,7 +43,7 @@ namespace Westward
                     {
                         // The hairs stand at the root and lie back to the tail at the tip.
                         var b = model.W[i]; float len = length * (own[b.boneIndex0] * b.weight0 + own[b.boneIndex1] * b.weight1 + own[b.boneIndex2] * b.weight2 + own[b.boneIndex3] * b.weight3) * (1 - model.Place[i].w); var d = model.N[i]; var way = Vector3.Lerp(Vector3.back, Vector3.down, model.Flow[i]) + Vector3.down * 0.25f; way -= d * Vector3.Dot(way, d);
-                        p[o + i] = model.P[i] + (d * k + way * (0.9f * k * k)) * len; nn[o + i] = d; c[o + i] = col[i]; u[o + i] = model.Way[i] + Vector2.right * (10 * (l + 1)); at[o + i] = model.Place[i]; w[o + i] = b;
+                        p[o + i] = model.P[i] + (d * k + way * (0.9f * k * k)) * len; nn[o + i] = d; c[o + i] = col[i]; u[o + i] = model.Way[i] + Vector2.right * (10 * Mathf.RoundToInt((l + 1) * 8f / layers)); at[o + i] = model.Place[i]; w[o + i] = b;
                     }
                     for (int i = 0; i < model.T.Length; i++) t[l * model.T.Length + i] = o + model.T[i];
                 }

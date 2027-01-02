@@ -18,7 +18,7 @@ public class RanchDayTests
     static Haul Do(RanchDay d, int who, string job) { d.Start(d.People[who], d.JobOf(job)); return d.Finish(d.People[who]); }
 
     [Test] public void CopyOfDataIsFresh() =>
-        Assert.AreEqual((Design("ranch.json"), Design("looks.json"), Design("town.json")), (Resources.Load<TextAsset>("ranch").text, Resources.Load<TextAsset>("looks").text, Resources.Load<TextAsset>("town").text));
+        Assert.AreEqual((Design("ranch.json"), Design("looks.json"), Design("town.json"), Design("houses.json")), (Resources.Load<TextAsset>("ranch").text, Resources.Load<TextAsset>("looks").text, Resources.Load<TextAsset>("town").text, Resources.Load<TextAsset>("houses").text));
 
     /// <summary>The numbers of the weapons come from the rules of the battle: if this fails, run python3 source/arms.py.</summary>
     [Test] public void WeaponsAreFromTheRulesOfBattle()

@@ -16,7 +16,7 @@ namespace Westward
         [MenuItem("Westward/Обновить данные из design")]
         public static void CopyData()
         {
-            foreach (var name in new[] { "ranch.json", "looks.json", "town.json" })
+            foreach (var name in new[] { "ranch.json", "looks.json", "town.json", "houses.json" })
             {
                 File.Copy(Path.Combine(Application.dataPath, "../../data/design", name), "Assets/Resources/" + name, true);
                 AssetDatabase.ImportAsset("Assets/Resources/" + name);
@@ -92,7 +92,7 @@ namespace Westward
                 var m = new Material(Made(Kind.Planks)); Photo(m, thing, 1, 1, 0, 1, 1, 0.5f);
                 Save(m, "Assets/Resources/Look/Thing" + thing + ".mat");
             }
-            var ground = Made(Kind.Ground); ground.SetTexture("_Sand", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand.jpg")); ground.SetTexture("_SandBumps", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand_bumps.jpg"));
+            var ground = Made(Kind.Ground); ground.SetTexture("_Cobble", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/DeepCobble.png")); ground.SetTexture("_Sand", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand.jpg")); ground.SetTexture("_SandBumps", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Photo/Sand_bumps.jpg"));
             var rock = new Material(Made(Kind.Planks)); Photo(rock, "Rubble", 5.5f, 5.5f, 0.9f, 1.6f, 1, 0); rock.DisableKeyword("_PHOTO"); rock.EnableKeyword("_ROCK"); Save(rock, "Assets/Resources/Look/ThingCliff.mat");
             var vein = new Material(AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/Look/ThingCliff.mat")); vein.SetFloat("_Grime", 1); vein.SetFloat("_Tint", 1); vein.SetVector("_Tile", new Vector4(1.7f, 1.7f, 0, 0)); vein.SetFloat("_Glow", 0.05f); Save(vein, "Assets/Resources/Look/ThingVein.mat");
             foreach (var (kind, much) in new[] { (Kind.Leather, 1f), (Kind.Cloth, 0.45f), (Kind.Soaked, 0.35f) }) { var m = Made(kind); m.SetFloat("_Worn", much); EditorUtility.SetDirty(m); }
@@ -109,12 +109,18 @@ namespace Westward
             foreach (var (kind, print) in new[] { (Kind.Flowered, "PrintFlowers"), (Kind.Checked, "PrintCheck"), (Kind.Striped, "PrintStripe") }) { Look(kind, "Cloth", 0.3f, 0.3f, 0.5f, 0.2f, 0.0004f, 0.86f, bothSides: true, foot: 0, mortar: "#E9DFC8"); Made(kind).SetTexture("_Detail", Sheet(print)); }
             foreach (var (kind, sheet, tile, deep, aged, threads, near, worn) in new[] {
                 (Kind.Cloth, "DeepSoft", 0.9f, 0.25f, 0f, "Cotton", 0.2f, 0.1f), (Kind.Flowered, "DeepSoft", 0.9f, 0.25f, 0f, "Cotton", 0.2f, 0.06f), (Kind.Checked, "DeepSoft", 0.9f, 0.25f, 0f, "Cotton", 0.2f, 0.06f), (Kind.Striped, "DeepSoft", 0.9f, 0.25f, 0f, "Cotton", 0.2f, 0.06f), (Kind.Printed, "DeepSoft", 0.6f, 0.25f, 0f, "Cotton", 0.16f, 0.06f),
-                (Kind.Wool, "DeepSoft", 1f, 0.2f, 0f, "Wool", 0.24f, 0.12f), (Kind.Denim, "DeepSoft", 0.8f, 0.3f, 0.1f, "Denim", 0.3f, 0.3f), (Kind.Soaked, "DeepSoft", 0.8f, 0.3f, 0.2f, "Cotton", 0.2f, 0.2f), (Kind.Canvas, "DeepSoft", 1.9f, 0.45f, 0.6f, "Duck", 0.3f, 0f),
+                (Kind.Wool, "DeepSoft", 1f, 0.2f, 0f, "Wool", 0.24f, 0.12f), (Kind.Denim, "DeepSoft", 0.8f, 0.3f, 0.1f, "Denim", 0.3f, 0.3f), (Kind.Soaked, "DeepSoft", 0.8f, 0.3f, 0.2f, "Cotton", 0.2f, 0.2f), (Kind.Canvas, "DeepSail", 2.3f, 0.9f, 0.5f, "Duck", 0.22f, 0f),
                 (Kind.Hide, "DeepHide", 0.85f, 0.9f, 0.5f, "Leather", 0.7f, 0f), (Kind.Boots, "DeepBoot", 0.42f, 1f, 0.15f, "Leather", 0.3f, 0.7f) }) { var m = Made(kind); Deep(m, "_DEEP", sheet, tile, tile, deep, aged); Threads(m, threads, near); m.SetFloat("_Worn", worn); }
             foreach (var kind in new[] { Kind.Painted, Kind.Rotten }) { Look(kind, "Brush", 1, 1, 1, 0.1f); Photo(Made(kind), "Planks", 1.9f, 1.5f, 0.85f, 1.4f, 1, kind == Kind.Rotten ? 0.5f : 0); }
             Deep(Made(Kind.Painted), "_AGED", "DeepPaint", 1.3f, 1.3f, 0.9f, 0.2f); Deep(Made(Kind.Rotten), "_ROT", "DeepMoss", 1.1f, 1.1f, 1, 0);
             // The houses of the town: the same boards and bricks, but with peeled paint, rot and moss. The ranch is mended by its master and keeps clean ones.
             foreach (var kind in new[] { Kind.Old, Kind.OldBrick }) { bool brick = kind == Kind.OldBrick; Look(kind, "Brush", 1, 1, 1, 0.1f); Photo(Made(kind), brick ? "Brick" : "Planks", brick ? 3 : 1.9f, brick ? 3 : 1.5f, brick ? 0.92f : 0.85f, 1.6f, 1, 0.55f); Deep(Made(kind), "_WEAR", "DeepMoss", 1.1f, 1.1f, 1, 0.85f); Made(kind).SetFloat("_Worn", brick ? 1 : 0); }
+            foreach (var (kind, like, aged, moss) in new[] { (Kind.Fresh, Kind.Old, 0.06f, 0f), (Kind.FreshBrick, Kind.OldBrick, 0.1f, 0f), (Kind.Shabby, Kind.Old, 1f, 0.5f) }) { var m = new Material(Made(like)); m.SetFloat("_Aged", aged); m.SetFloat("_Moss", moss); if (kind != Kind.Shabby) m.SetFloat("_Grime", 0.22f); Save(m, "Assets/Resources/Look/" + kind + ".mat"); }
+            Made(Kind.Old).SetFloat("_Aged", 0.7f); Made(Kind.Old).SetFloat("_Moss", 0.12f); Made(Kind.OldBrick).SetFloat("_Moss", 0.35f);
+            // Painted sheet iron on roofs of houses and carriages: brush marks, rust at the seams.
+            Look(Kind.Tin, "Brush", 1.4f, 1.4f, 0.55f, 0.1f, 0.001f, 0.58f, 0.15f, foot: 0, mortar: "#7A4A30"); Deep(Made(Kind.Tin), "_DEEP", "DeepPaint", 1.6f, 1.6f, 0.4f, 0.8f); Threads(Made(Kind.Tin), "Goose", 0.6f); Made(Kind.Tin).SetFloat("_Worn", 0);
+            // Broken stone under the sleepers.
+            Look(Kind.Gravel, "Brush", 1.7f, 1.7f, 0.5f, 0.08f, 0.001f, 0.95f, foot: 0, mortar: "#6E665E"); Deep(Made(Kind.Gravel), "_DEEP", "DeepGravel", 1.5f, 1.5f, 1.3f, 0); Threads(Made(Kind.Gravel), "Goose", 0.35f);
             // Iron of an engine: paint burnt off, soot, rust in the seams.
             Look(Kind.Iron, "Clay", 0.9f, 0.9f, 0.9f, 0.1f, 0.0016f, 0.5f, 0.45f, foot: 0.4f, mortar: "#6A3A22"); Deep(Made(Kind.Iron), "_DEEP", "DeepPaint", 0.9f, 0.9f, 0.45f, 0.9f); Threads(Made(Kind.Iron), "Goose", 0.5f); Made(Kind.Iron).SetFloat("_Worn", 0);
             // Skin of a plucked bird and raw meat: bumps of the feathers, thin fibres, a wet shine.
@@ -122,7 +128,7 @@ namespace Westward
             Look(Kind.Meat, "Brush", 0.34f, 0.34f, 0.9f, 0.28f, 0.0008f, 0.34f, bothSides: true, foot: 0, mortar: "#D9BE9C"); Deep(Made(Kind.Meat), "_DEEP", "DeepHide", 0.5f, 0.5f, 0.35f, 0.3f); Threads(Made(Kind.Meat), "Goose", 0.25f); Made(Kind.Meat).SetTexture("_Detail", Sheet("PrintMeat"));
             // Every painted sign, here and in any village: the picture lies on old boards, Town.Painted gives each one its own wear.
             var sign = new Material(Made(Kind.Painted)); sign.DisableKeyword("_AGED"); Deep(sign, "_SIGN", "DeepPaint", 1, 1, 0.8f, 0.2f); sign.SetFloat("_Foot", 0); sign.renderQueue = 2450; Save(sign, "Assets/Resources/Look/Sign.mat");
-            Look(Kind.Coat, "Fur", 0.38f, 0.38f, 0.55f, 0.2f, 0.0014f, 0.6f, foot: 0); { var m = Made(Kind.Coat); m.SetTexture("_Detail", Sheet("Coat")); m.SetFloat("_Worn", 1); m.EnableKeyword("_FUR"); EditorUtility.SetDirty(m); }
+            Look(Kind.Coat, "Fur", 0.38f, 0.38f, 0.85f, 0.2f, 0.0014f, 0.84f, foot: 0); { var m = Made(Kind.Coat); m.SetTexture("_Detail", Sheet("Coat")); m.SetFloat("_Worn", 1); m.EnableKeyword("_FUR"); EditorUtility.SetDirty(m); }
             Made(Kind.Hair).SetColor("_Mortar", Color.white); Made(Kind.Hair).SetFloat("_Glow", 0);
             Save(new Material(Shader.Find("Westward/Outline")), "Assets/Resources/Look/Outline.mat");
             Save(new Material(Shader.Find("Westward/Sky")), "Assets/Resources/Look/Sky.mat");
@@ -148,6 +154,14 @@ namespace Westward
             var depth = Effect<DepthOfField>(); depth.mode.value = DepthOfFieldMode.Gaussian; depth.gaussianMaxRadius.value = 1; depth.highQualitySampling.value = true; depth.active = false;
             var corners = Effect<Vignette>(); corners.intensity.value = 0.2f; corners.smoothness.value = 0.6f;
             EditorUtility.SetDirty(look);
+            // On trial: the warm film of westerns. Yellow light, brown shadows, paler greens, a little grain. Off until F is pressed.
+            var film = ScriptableObject.CreateInstance<VolumeProfile>(); Save(film, "Assets/Settings/FilmLook.asset");
+            T Film<T>() where T : VolumeComponent { var e = film.Add<T>(false); AssetDatabase.AddObjectToAsset(e, film); return e; }
+            var warm = Film<WhiteBalance>(); warm.temperature.Override(24); warm.tint.Override(3);
+            var faded = Film<ColorAdjustments>(); faded.saturation.Override(-16); faded.contrast.Override(32); faded.postExposure.Override(0.18f); faded.colorFilter.Override(new Color(1, 0.965f, 0.89f));
+            var split = Film<ShadowsMidtonesHighlights>(); split.shadows.Override(new Vector4(1.06f, 0.99f, 0.88f, 0.012f)); split.midtones.Override(new Vector4(1.03f, 1, 0.94f, 0)); split.highlights.Override(new Vector4(1.05f, 1.01f, 0.9f, 0));
+            var grain = Film<FilmGrain>(); grain.type.Override(FilmGrainLookup.Medium1); grain.intensity.Override(0.22f); grain.response.Override(0.7f); var dim = Film<Vignette>(); dim.intensity.Override(0.27f); dim.smoothness.Override(0.55f);
+            EditorUtility.SetDirty(film);
             AssetDatabase.SaveAssets();
 
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -164,7 +178,7 @@ namespace Westward
             cam.GetUniversalAdditionalCameraData().renderPostProcessing = true;
             cam.GetUniversalAdditionalCameraData().antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
             var volume = new GameObject("Цвет").AddComponent<Volume>();
-            volume.isGlobal = true; volume.sharedProfile = look;
+            volume.isGlobal = true; volume.sharedProfile = look; var old = new GameObject("Плёнка").AddComponent<Volume>(); old.isGlobal = true; old.priority = 2; old.weight = 0; old.sharedProfile = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/Settings/FilmLook.asset");
             var screen = new GameObject("Экран", typeof(UIDocument), typeof(Hud));
             screen.GetComponent<UIDocument>().panelSettings = panel;
             var hud = screen.GetComponent<Hud>();

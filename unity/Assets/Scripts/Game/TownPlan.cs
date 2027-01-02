@@ -6,7 +6,7 @@ namespace Westward
     /// <summary>Where everything stands: the same numbers as on the map design/TOWN_MAP.svg, written by source/town_map.py.</summary>
     public partial class Town
     {
-        [System.Serializable] class Spot1 { public string id, kind; public float x, z, wide, deep; public Vector3 At => new Vector3(x, High(x, z), z); }
+        [System.Serializable] class Spot1 { public string id, kind; public float x, z, wide, deep; public int floors, age, seed; public float lift; public bool sale, flat; public Vector3 At => new Vector3(x, flat ? lift : High(x, z), z); }
         [System.Serializable] class Street { public float z, wide; }
         [System.Serializable] class Lane { public float x, wide, a, b; }
         [System.Serializable] class Rise { public float z, y; }

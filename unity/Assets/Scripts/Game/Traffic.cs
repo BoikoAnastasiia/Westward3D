@@ -60,6 +60,8 @@ namespace Westward
                 tack.Net(Matrix4x4.Translate(new Vector3(0, 1.2f, 0.58f)) * Matrix4x4.Rotate(Quaternion.Euler(-28, 0, 0)), "#5B3823", 14, 7, true, (r, k) => { float a = r / 14f * 2 * Mathf.PI, q = k / 7f * 2 * Mathf.PI, w = 1 + 0.15f * Mathf.Cos(q); return new Vector3(Mathf.Sin(a) * 0.22f * w, Mathf.Cos(a) * 0.35f * w, 0.055f * Mathf.Sin(q)); });
             }
             Hair(skin, look);
+            // Short real hair, seen only from near.
+            skin.Fluffy(0.0048f, 4, 15, b => b == "Head" ? 0.5f : b.StartsWith("Foot") ? 0.25f : b.StartsWith("Knee") ? 0.45f : b == "Tail" ? 0 : 1);
             if (!tack.Empty) tack.Bare("Упряжь", body); if (!cloth.Empty) cloth.Bare("Попона", body);
         }
 
@@ -131,7 +133,7 @@ namespace Westward
     public class Cart : MonoBehaviour
     {
         public enum Size { Rider, Small, Big, Buggy, Coach }
-        Vector3[] road; float[] far; float gone, speed, wait, side, rolled; Size size; bool back;
+        Vector3[] road; float[] far; float gone, speed, wait, side, rolled, pass, passed; bool passing; Size size; bool back;
         readonly List<Horse> horses = new List<Horse>(); Transform team, box; readonly List<(Transform t, float r)> wheels = new List<(Transform, float)>(); Human man, guest; float seat, behind; System.Func<Vector3, Vector3, bool> blocked;
 
         public static Cart Make(Transform parent, Size size, Vector3[] road, Looks looks, int look, float start, float side, System.Func<Vector3, Vector3, bool> blocked, Looks second = null)
@@ -220,22 +222,58 @@ namespace Westward
             s = Mathf.Clamp(back ? Length - s : s, 0, Length - 0.001f); int i = 0; while (far[i + 1] <= s) i++; return Vector3.Lerp(road[i], road[i + 1], (s - far[i]) / (far[i + 1] - far[i]));
         }
         /// <summary>Everybody keeps to the right, so two carts pass each other.</summary>
-        (Vector3 at, Quaternion turn) Spot(float s) { var ahead = On(s + 1) - On(s - 1); var turn = Quaternion.LookRotation(ahead); var at = On(s); return (at + turn * Vector3.right * Mathf.Lerp(side, 0.35f, Mathf.SmoothStep(0, 1, (at.z - 2.5f) / 6)), turn); } // in a narrow lane it goes in the middle
+        (Vector3 at, Quaternion turn) Spot(float s, float side) { var ahead = On(s + 1) - On(s - 1); var turn = Quaternion.LookRotation(ahead); var at = On(s); return (at + turn * Vector3.right * Mathf.Lerp(side, 0.35f, Mathf.SmoothStep(0, 1, (at.z - 2.5f) / 6)), turn); } // in a narrow lane it goes in the middle
 
         void Place1(float dt)
         {
-            var (at, turn) = Spot(gone); team.localPosition = at; team.localRotation = turn; foreach (var h in horses) h.Move(rolled, Mathf.Clamp01(speed / 1.2f));
-            if (box) { var (b, _) = Spot(gone - behind); box.localPosition = b; var look = at - b; box.localRotation = Quaternion.LookRotation(look) * Quaternion.Euler(Mathf.Sin(rolled * 2.3f) * 0.5f, 0, Mathf.Sin(rolled * 1.7f) * 0.8f); foreach (var (t, r) in wheels) t.localRotation = Quaternion.Euler(rolled / r * Mathf.Rad2Deg, 0, 0); }
+            var (at, turn) = Spot(gone, Lane(pass)); passed = Mathf.MoveTowards(passed, pass, Mathf.Max(0.02f, Mathf.Abs(pass - passed)) * speed / behind * 1.6f * dt); team.localPosition = at; team.localRotation = turn * Quaternion.Euler(0, lean, 0); foreach (var h in horses) h.Move(rolled, Mathf.Clamp01(speed / 1.2f));
+            if (box) { var (b, _) = Spot(gone - behind, Lane(passed)); box.localPosition = b; var look = at - b; box.localRotation = Quaternion.LookRotation(look) * Quaternion.Euler(Mathf.Sin(rolled * 2.3f) * 0.5f, 0, Mathf.Sin(rolled * 1.7f) * 0.8f); foreach (var (t, r) in wheels) t.localRotation = Quaternion.Euler(rolled / r * Mathf.Rad2Deg, 0, 0); }
             man.Bones.Take(Stance.Drive(Time.time, seat, size == Size.Rider, man.Build), 1, dt); if (guest != null) guest.Bones.Take(Stance.Drive(Time.time + 3, seat, false, guest.Build), 1, dt);
         }
 
-        void Update()
+        float Usual => size == Size.Rider ? 1.9f : size == Size.Coach ? 2.3f : size == Size.Buggy ? 1.8f : 1.45f;
+        float Lane(float k) => Mathf.Lerp(side, -side, Mathf.SmoothStep(0, 1, k)); float lean, yields;
+        /// <summary>All the carts of the town, and how often one has passed another.</summary>
+        [System.NonSerialized] public List<Cart> All; public static int Passes; public static float Held;
+        /// <summary>Who comes out of the lane, or turns into it across the road, lets the others by.</summary>
+        bool GivesWay(Vector3 at)
         {
-            if (wait > 0) { wait -= Time.deltaTime; return; }
-            var (at, turn) = Spot(gone); bool stop = blocked(at + turn * Vector3.forward * 2.3f, at);
-            speed = Mathf.MoveTowards(speed, stop ? 0 : size == Size.Rider ? 1.9f : size == Size.Coach ? 2.3f : size == Size.Buggy ? 1.8f : 1.45f, Time.deltaTime * 1.4f); gone += speed * Time.deltaTime; rolled += speed * Time.deltaTime;
-            if (gone > Length) { gone = 5; back = !back; wait = 6 + (int)size * 5; }
-            Place1(Time.deltaTime);
+            var soon = Spot(gone + 7, side).at; bool joins = at.z > 4 && at.z < 9 && soon.z < at.z - 1, leaves = at.z < 2.2f && soon.z > 3; if (!joins && !leaves) return false; var mine = On(gone + 4) - On(gone - 1);
+            foreach (var c in All)
+            {
+                if (c == this || c.wait > 0 || c.team.localPosition.z > 4 && c.Tail.z > 4) continue; var ahead = c.team.localRotation * Vector3.forward; float dx = at.x - c.team.localPosition.x, tail = at.x - c.Tail.x; if (leaves && ahead.x * mine.x > 0) continue;
+                if (Mathf.Abs(dx) < 9 || Mathf.Abs(tail) < 7 || Mathf.Abs(dx) < 22 && dx * ahead.x > 0) return true;
+            }
+            return false;
+        }
+        /// <summary>A quick one goes round a slow one over the other half of the road when nobody comes from ahead. The slow one holds his horses meanwhile.</summary>
+        void Overtake(Vector3 at, Quaternion turn)
+        {
+            var away = Quaternion.Inverse(turn); bool slow = false, beside = false, free = at.z < 2.2f && gone > 12; float need = 0, oncoming = 999;
+            foreach (var c in All)
+            {
+                if (c == this || c.wait > 0) continue; Vector3 nose = away * (c.team.localPosition - at), tail = away * (c.Tail - at); if (Mathf.Abs(nose.x) > 6) continue; float same = Vector3.Dot(c.team.localRotation * Vector3.forward, turn * Vector3.forward);
+                if (same < 0) { if (nose.z > -4) oncoming = Mathf.Min(oncoming, nose.z); continue; }
+                if (nose.z > -behind - 4.5f && tail.z < 11) { beside = true; if (c.Usual < Usual - 0.05f && tail.z > 1) { slow = true; need = Mathf.Max(need, (behind + c.behind + 10) / (1.5f * Usual - 0.7f * c.Usual)); } if (passing) c.yields = 0.5f; }
+                if (c.passing && nose.z < 3) free = false; // one after another
+            }
+            if (!passing && slow && free && oncoming > need * (1.5f * Usual + 2.3f) + 6 && gone < Length - need * 1.5f * Usual - 6 && Spot(gone + need * 1.5f * Usual, side).at.z < 2.4f) { passing = true; Passes++; } else if (passing && !beside) passing = false; if (slow && !passing) Held += 0.05f; // for the checks, their step
+        }
+
+        void Update() => Step(Time.deltaTime);
+        public void Step(float dt)
+        {
+            yields -= dt;
+            if (wait > 0)
+            {
+                // Out of the town nobody sees him. He comes back only when the road before him is empty.
+                if ((wait -= dt) > 0) return; var start = Spot(gone, side).at; foreach (var c in All) if (c != this && c.wait <= 0 && ((c.team.localPosition - start).sqrMagnitude < 160 || (c.Tail - start).sqrMagnitude < 160)) { wait = 1; return; }
+            }
+            var (at, turn) = Spot(gone, Lane(pass)); bool stop = blocked(at + turn * Vector3.forward * 2.3f, at) || GivesWay(at); Overtake(at, turn); float was = Lane(pass); pass = Mathf.MoveTowards(pass, passing ? 1 : 0, speed / 8 * dt);
+            lean = Mathf.Lerp(lean, speed < 0.2f ? 0 : Mathf.Atan2((Lane(pass) - was) / Mathf.Max(0.001f, dt), speed) * Mathf.Rad2Deg, 1 - Mathf.Exp(-5 * dt));
+            speed = Mathf.MoveTowards(speed, stop ? 0 : Usual * (passing ? 1.5f : yields > 0 ? 0.7f : 1), dt * 1.4f); gone += speed * dt; rolled += speed * dt;
+            if (gone > Length) { gone = 5; back = !back; passing = false; pass = passed = 0; wait = 6 + (int)size * 5; }
+            Place1(dt); if (wait > 0) { team.localPosition += Vector3.down * 60; if (box) box.localPosition += Vector3.down * 60; }
         }
     }
 
@@ -258,6 +296,14 @@ namespace Westward
             return next;
         }
         /// <summary>For the checks: how many people stand in a horse or in a cart now.</summary>
+        /// <summary>For the checks: the traffic alone, many minutes at once. Says where two carts were in one another.</summary>
+        public (int passes, int bad, string where, float stood) Run(float minutes)
+        {
+            int was = Cart.Passes, bad = 0; string where = ""; float stood = 0; empty = true; var last = carts.ConvertAll(c => c.Team.localPosition); for (float t = 0; t < minutes * 60; t += 0.05f) { foreach (var c in carts) c.Step(0.05f); int n = Crashed; if (n > 0) { bad++; if (bad % 40 == 1 && where.Length < 900) foreach (var a in carts) foreach (var b in carts) if (a != b && a.Team.localPosition.y > -20 && b.Team.localPosition.y > -20 && (b.Inside(a.Team.localPosition, out _) || b.Inside(a.Tail, out _))) where += $"{a.name} in {b.name} at {a.Team.localPosition:F0}, {t:F0} s; "; } for (int i = 0; i < carts.Count; i++) { if ((carts[i].Team.localPosition - last[i]).sqrMagnitude < 1e-7f && Mathf.Abs(carts[i].Team.localPosition.x) < 110) stood += 0.05f; last[i] = carts[i].Team.localPosition; } }
+            empty = false; return (Cart.Passes - was, bad, where, stood);
+        }
+        bool empty;
+        public int Crashed { get { int n = 0; foreach (var a in carts) foreach (var b in carts) if (a != b && a.Team.localPosition.y > -20 && b.Team.localPosition.y > -20 && (b.Inside(a.Team.localPosition, out _) || b.Inside(a.Tail, out _))) n++; return n; } }
         public int Driven => folk.Count(w => carts.Any(c => c.Inside(w.transform.localPosition, out var b) && Mathf.Abs(b.x) < 0.9f));
 
         void Traffic(LookTables looks)
@@ -266,7 +312,7 @@ namespace Westward
             Vector3[] Smooth1(params Vector2[] road) { var all = new List<Vector3>(); for (int i = 1; i < road.Length - 2; i++) for (int k = 0; k < 12; k++) { float t = k / 12f; Vector2 a = road[i - 1], b = road[i], c = road[i + 1], d = road[i + 2]; var p = 0.5f * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t); all.Add(On(p.x, p.y)); } return all.ToArray(); }
             bool Blocked(Vector3 ahead, Vector3 me)
             {
-                foreach (var w in folk) { var p = w.transform.localPosition; if (new Vector2(p.x - ahead.x, p.z - ahead.z).magnitude < 1.25f) return true; }
+                if (!empty) foreach (var w in folk) { var p = w.transform.localPosition; if (new Vector2(p.x - ahead.x, p.z - ahead.z).magnitude < 1.25f) return true; }
                 // Nobody drives into the one before.
                 foreach (var c in carts) { var p = c.Tail; if ((c.Team.localPosition - me).sqrMagnitude > 0.05f && Vector3.Dot(c.Team.localRotation * Vector3.forward, ahead - me) > 1.2f && new Vector2(p.x - ahead.x, p.z - ahead.z).magnitude < 3) return true; } return false;
             }
@@ -276,7 +322,7 @@ namespace Westward
             carts.Add(Cart.Make(transform, Cart.Size.Small, round, One("mexican"), 0, 62, Aside, Blocked)); carts.Add(Cart.Make(transform, Cart.Size.Coach, main, One("english"), 1, 84, Aside, Blocked, One("african_american"))); carts.Add(Cart.Make(transform, Cart.Size.Big, main, One("african_american"), 2, 74, Aside, Blocked)); carts.Add(Cart.Make(transform, Cart.Size.Buggy, main, One("english"), 3, 150, Aside, Blocked, One("english", true))); carts.Add(Cart.Make(transform, Cart.Size.Rider, main, One("mexican"), 4, 132, Aside, Blocked));
             // Two donkeys with firewood wait by the market.
             for (int i = 0; i < 2; i++) { var at = market + new Vector3(-15.9f, 0, 4.6f - i * 3.6f); var g = Shapes.Group("Ослик", transform, at, 8 - i * 14); g.localScale = Vector3.one * 0.74f; var d = new Horse(g, Vector3.zero, 0, 3, false, false); d.Donkey("#7E776E"); tied.Add(d); paths.ShutRound(at, 0.9f); }
-            foreach (var w in folk) w.Around = Around;
+            foreach (var w in folk) w.Around = Around; foreach (var c in carts) c.All = carts;
             int n = 0; foreach (var (at, turn) in rails) for (int i = 0; i < (n < 2 ? 2 : 1); i++) { tied.Add(new Horse(transform, at + Quaternion.Euler(0, turn, 0) * new Vector3(-0.75f + i * 1.5f, 0, -1.35f), turn, 4 - tied.Count, true, false)); n++; }
         }
 

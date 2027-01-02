@@ -28,6 +28,8 @@ Shader "Westward/Painted"
         _Glow ("Glow", Range(0, 3)) = 0
         _Sway ("Wind", Range(0, 1)) = 0
         _Foot ("Earthy foot", Range(0, 1)) = 1
+        _Moss ("Moss on old boards", Range(0, 1)) = 0.25
+        [NoScaleOffset] _Cobble ("Stones of the market: slope, tone, height", 2D) = "gray" {}
         _Worn ("Rubbed edges of leather and cloth", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 2
         _Surface ("Surface", Float) = 0
@@ -53,9 +55,9 @@ Shader "Westward/Painted"
         #include "Air.hlsl"
 
         TEXTURE2D(_Detail); SAMPLER(sampler_Detail);
-        TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss); TEXTURE2D(_Sand); TEXTURE2D(_SandBumps); TEXTURE2D(_Deep);
+        TEXTURE2D(_Photo); SAMPLER(sampler_Photo); TEXTURE2D(_Bumps); SAMPLER(sampler_Bumps); TEXTURE2D(_Gloss); SAMPLER(sampler_Gloss); TEXTURE2D(_Sand); TEXTURE2D(_SandBumps); TEXTURE2D(_Deep); TEXTURE2D(_Cobble);
         CBUFFER_START(UnityPerMaterial)
-            float4 _Tile, _Mean, _Corner, _DeepTile; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface, _Mask, _Worn, _Deepness, _Aged;
+            float4 _Tile, _Mean, _Corner, _DeepTile; half4 _Mortar; float _Tint, _Grime, _Strength, _Wrap, _Relief, _Rough, _Metal, _Through, _Glow, _Sway, _Foot, _Cull, _Surface, _Mask, _Worn, _Deepness, _Aged, _Moss;
         CBUFFER_END
 
         struct Input
@@ -262,6 +264,17 @@ Shader "Westward/Painted"
                             paint = lerp(paint, clay, 1 - green * 0.75); paint *= 1 - 0.32 * cut - 0.18 * dent; paint *= 1 + 0.2 * lip; paint = lerp(paint, S(88, 56, 40) * (0.7 + fine * 0.6), wetc * 0.85); rough = lerp(rough, 0.5, wetc);
                             float h1 = lip * 0.3 - low1; half3 steep = Bump(i.world, n, h1, h1 + ddx(h1), h1 + ddy(h1), 0.04); steep.y = max(steep.y, 0.84); n = normalize(steep); // a steep spot would mirror the blue sky
                             pool = smoothstep(0.66, 0.76, low1 - (fine - 0.5) * 0.22) * smoothstep(0.47, 0.54, low) * wetc; paint = lerp(paint, S(74, 50, 36), pool); rough = lerp(rough, 0.1, pool);
+                            // The market was once laid with flat stones. Carts and feet have pressed them in: here they lie close, there the earth has covered them, some lie higher than their neighbours.
+                            float2 yard = abs(g - float2(-6.5, 586)) - float2(15.2, 6.4); float from0 = max(yard.x, yard.y);
+                            UNITY_BRANCH if (from0 < 3)
+                            {
+                                float bare1 = 0.5 - from0 * 0.16 + (big - 0.5) * 1.1 + (mid - 0.5) * 1.3; bare1 = smoothstep(0.28, 0.95, bare1) * smoothstep(3, 0.5, from0);
+                                float2 pc = g / 3.1 + (Tex(g / 9).r - 0.5) * 0.08; half4 st = SAMPLE_TEXTURE2D(_Cobble, sampler_Photo, pc);
+                                half out1 = smoothstep(0, 0.16, st.a - (1 - bare1) * 0.95 + 0.03) * step(0.02, bare1); // sand lies between the stones and drowns the low ones first
+                                half3 stone1 = lerp(S(150, 128, 106), S(176, 160, 140), smoothstep(0.35, 0.65, Tex(g / 1.9 + 0.2).r)) * (st.b * 1.55) * lerp(0.86, 1.1, fine); stone1 = lerp(stone1, stone1 * S(222, 178, 142) * 1.5, 0.35 * smoothstep(0.4, 0.6, mid));
+                                half joint = smoothstep(0.3, 0.02, st.a) * bare1 * 0.45; paint = lerp(paint * (1 - joint), stone1, out1 * 0.94);
+                                half2 tip = (st.rg * 2 - 1) * out1; n = normalize(n + half3(tip.x, 0, tip.y) * 0.75); rough = lerp(rough, 0.72, out1); pool *= 1 - out1;
+                            }
                             n = normalize(lerp(n, half3(0.012 * sin(g.x * 9 + _Time.y * 1.7), 1, 0.012 * sin(g.y * 11 - _Time.y * 1.3)), pool));
                         }
                     #endif
@@ -342,11 +355,11 @@ Shader "Westward/Painted"
                         half low0 = exp(-max(0, high0) * 1.15), grain0 = Tex(float2(i.uv.x / 3.7, i.uv.y / 0.8) + 0.37).r, spot0 = lerp(big0 * 0.5 + grain0 * 0.5, big0 * 0.5 + mid0 * 0.5, _Worn), clean0 = lerp(1, saturate(dot(i.color.rgb, half3(1, 1, 1)) * 3.5 - 0.15), _Worn);
                         half gone0 = smoothstep(0.5, 0.6, spot0 + (lum - 1) * 0.03 + low0 * 0.07 + (run0 - 0.5) * 0.2) * _Aged * clean0; half3 bare0 = _Worn > 0.5 ? lerp(paint * 1.2, S(206, 190, 168), 0.42) : photo / _Mean.rgb * S(134, 120, 102) * lerp(0.6, 1, arm.r);
                         paint = lerp(paint, bare0, gone0 * lerp(0.82, 0.6, _Worn)); paint *= 1 - 0.35 * gone0 * (1 - gone0) * 2; // the lip of the paint
-                        half rot0 = smoothstep(0.5, 0.68, mid0 * 0.45 + wet4.b * 0.1 + low0 * 0.55 * (0.4 + big0) + run0 * 0.3) * wall0; paint = lerp(paint, paint * half3(0.34, 0.33, 0.3), rot0 * 0.85);
-                        half drip0 = smoothstep(0.53, 0.68, run0) * smoothstep(0.38, 0.6, big0) * wall0; paint *= lerp(half3(1, 1, 1), half3(0.5, 0.43, 0.36), drip0 * 0.8);
-                        half moss = smoothstep(0.6, 0.72, wet4.a * 0.75 + (arm.r - 0.7) * 0.2 + up * ((big0 - 0.5) * 0.9 + (mid0 - 0.5) * 0.4 + 0.07) + wall0 * (low0 * 0.42 - 0.08 + (mid0 - 0.5) * 0.3)) * max(up, wall0) * clean0;
+                        half rot0 = smoothstep(0.5, 0.68, mid0 * 0.45 + wet4.b * 0.1 + low0 * 0.55 * (0.4 + big0) + run0 * 0.3) * wall0 * saturate(_Aged * 1.3); paint = lerp(paint, paint * half3(0.34, 0.33, 0.3), rot0 * 0.85);
+                        half drip0 = smoothstep(0.53, 0.68, run0) * smoothstep(0.38, 0.6, big0) * wall0 * saturate(_Aged * 1.2); paint *= lerp(half3(1, 1, 1), half3(0.5, 0.43, 0.36), drip0 * 0.8);
+                        half moss = saturate(_Moss * 5) * smoothstep(0.6 + 0.16 * (1 - _Moss), 0.72 + 0.16 * (1 - _Moss), wet4.a * 0.75 + (arm.r - 0.7) * 0.2 + up * ((big0 - 0.5) * 0.9 + (mid0 - 0.5) * 0.4 + 0.07) + wall0 * (low0 * 0.42 - 0.08 + (mid0 - 0.5) * 0.3)) * max(up, wall0) * clean0;
                         half3 green1 = lerp(S(58, 62, 30), S(122, 122, 58), saturate(wet4.r * 0.6 + wet4.b * 0.6 - 0.1)) * lerp(0.5, 1, wet4.b); paint = lerp(paint, green1, moss * 0.85); UNITY_BRANCH if (moss > 0.03 && distance(i.world, _WorldSpaceCameraPos) < 45) n = normalize(lerp(n, Turned(i.world, smooth1, i.uv, half3((wet4.rg * 2 - 1) * 1.1, 1)), moss * 0.9));
-                        half black0 = smoothstep(0.4, 0.2, wet4.a) * (0.12 + 0.88 * up); paint *= lerp(1, 0.42, black0 * 0.8); rough = lerp(rough, 1, max(moss, gone0));
+                        half black0 = smoothstep(0.4, 0.2, wet4.a) * (0.12 + 0.88 * up) * saturate(_Aged * 1.2); paint *= lerp(1, 0.42, black0 * 0.8); rough = lerp(rough, 1, max(moss, gone0));
                     #endif
                     // dirt: splashes from the ground, water streaks down the walls, pale dust on what lies flat
                     #if !defined(_SIGN)
@@ -432,6 +445,9 @@ Shader "Westward/Painted"
                 #endif
                 c += sun.color * gloss;
                 half bright = saturate(dot(paint, half3(0.6, 0.8, 0.6)) * 4 + 0.15); // black hair must not turn blue
+                #if defined(_SURFACE_HAIR)
+                    bright *= 0.3; // a mane in the shade is not blue
+                #endif
                 c += _SkyTop.rgb * bright * (base * (1 - rough) * 1.2 + rim * (1 - rough * 0.6) * 0.16 * saturate(1 - _Through * 3)) * ao;
                 c += paint * _Glow;
                 #if defined(_SURFACE_GROUND)

@@ -1,0 +1,56 @@
+{
+ "schema": 1,
+ "status": "prototype",
+ "agreed": "2027-01-02: автор просит набор деталей домов для города и сёл, по крышам, фасадам, цвету и материалу. Сам состав набора пробный.",
+ "note": "Из этого набора игра бросает вид каждого дома. Одно и то же число даёт один и тот же дом. share — как часто встречается. Дома-лавки держат свой узнаваемый вид из TownHouse.cs, возраст берут отсюда.",
+ "ages": [
+  { "id": "new", "name": "Новый", "share": 30, "sag": 0.25, "lost": 0.0, "holes": 0, "patches": 0, "gray": 0.0, "faded": 0.0, "broken": 0.0, "light": 0.9, "flowers": 0.8, "sign": 0.02 },
+  { "id": "worn", "name": "Поношенный", "share": 42, "sag": 1.0, "lost": 0.025, "holes": 0, "patches": 3, "gray": 0.1, "faded": 0.12, "broken": 0.0, "light": 0.75, "flowers": 0.45, "sign": 0.12 },
+  { "id": "old", "name": "Старый", "share": 28, "sag": 2.0, "lost": 0.05, "holes": 3, "patches": 7, "gray": 0.34, "faded": 0.38, "broken": 0.5, "light": 0.35, "flowers": 0.0, "sign": 0.21 }
+ ],
+ "roofs": [
+  { "id": "cedar", "name": "Дранка, кедр", "cover": "Shakes", "tones": [ "#8A5F40", "#9A6E4A", "#7C5438", "#A0764E" ], "ages": [ "new" ], "share": 4 },
+  { "id": "brown", "name": "Дранка, бурая", "cover": "Shakes", "tones": [ "#6E5139", "#7A6650", "#5F4A38", "#857B6D" ], "ages": [ "worn", "old" ], "share": 4 },
+  { "id": "silver", "name": "Дранка, серебристая от солнца", "cover": "Shakes", "tones": [ "#8C857A", "#9A9388", "#7D766C", "#A39C90" ], "ages": [ "worn", "old" ], "share": 4 },
+  { "id": "redpaint", "name": "Дранка, крашеная суриком", "cover": "Shakes", "tones": [ "#8A4535", "#7A3C2E", "#94503E" ], "ages": [ "new", "worn" ], "share": 3 },
+  { "id": "slate", "name": "Дранка, сизая", "cover": "Shakes", "tones": [ "#55656A", "#4B5A60", "#647478" ], "ages": [ "new", "worn" ], "share": 2 },
+  { "id": "tin_red", "name": "Жесть, красная", "cover": "Tin", "tones": [ "#8A3F31", "#82392C", "#934838" ], "ages": [ "new", "worn" ], "share": 2 },
+  { "id": "tin_gray", "name": "Жесть, некрашеная", "cover": "Tin", "tones": [ "#8F9290", "#868A89", "#999B97" ], "ages": [ "new", "worn", "old" ], "share": 2 },
+  { "id": "tin_green", "name": "Жесть, зелёная краска", "cover": "Tin", "tones": [ "#55695C", "#4E6155", "#5E7265" ], "ages": [ "new" ], "share": 1 },
+  { "id": "planks", "name": "Длинные доски", "cover": "Planks", "tones": [ "#8B7B66", "#7A6650", "#938877", "#6E5A44" ], "ages": [ "worn", "old" ], "share": 2 },
+  { "id": "tiles", "name": "Черепица", "cover": "Tiles", "tones": [ "#B85C3A" ], "ages": [ "new", "worn" ], "share": 0 }
+ ],
+ "fronts": [
+  { "id": "gable", "name": "Щипец", "front": "Gable", "share": 4, "rise": [ 1.7, 2.3 ], "kinds": [ "home", "hut" ] },
+  { "id": "square", "name": "Ровный фальшфасад", "front": "Square", "share": 2, "rise": [ 1.0, 1.3 ], "kinds": [ "home", "hut" ] },
+  { "id": "stepped", "name": "Фальшфасад ступенькой", "front": "Stepped", "share": 1, "rise": [ 1.0, 1.3 ], "kinds": [ "home" ] },
+  { "id": "cornice", "name": "Фальшфасад с карнизом", "front": "Cornice", "share": 1, "rise": [ 1.0, 1.3 ], "kinds": [ "home" ] }
+ ],
+ "walls": [
+  { "id": "clapboard", "name": "Доски внахлёст", "upright": false, "brick": false, "coarse": 1.0, "share": 5, "kinds": [ "home" ] },
+  { "id": "battens", "name": "Стоячие доски с рейками", "upright": true, "brick": false, "coarse": 1.0, "share": 2, "kinds": [ "home" ] },
+  { "id": "rough", "name": "Грубые стоячие доски", "upright": true, "brick": false, "coarse": 1.5, "share": 2, "kinds": [ "hut" ] },
+  { "id": "rough_lap", "name": "Грубые доски внахлёст", "upright": false, "brick": false, "coarse": 1.5, "share": 2, "kinds": [ "hut" ] },
+  { "id": "brick", "name": "Кирпич", "upright": false, "brick": true, "coarse": 1.0, "share": 1, "kinds": [ "home" ] }
+ ],
+ "paints": [
+  { "id": "white", "name": "Белый с зелёным", "wall": "#E6DFCF", "trim": "#4E6355", "kinds": [ "home" ], "share": 3 },
+  { "id": "cream", "name": "Сливочный с бурым", "wall": "#DCC99C", "trim": "#6E3B2C", "kinds": [ "home" ], "share": 3 },
+  { "id": "barn", "name": "Красный амбарный", "wall": "#984434", "trim": "#E9DFC8", "kinds": [ "home" ], "share": 2 },
+  { "id": "sage", "name": "Шалфейный", "wall": "#8A9A84", "trim": "#EEE6D2", "kinds": [ "home" ], "share": 2 },
+  { "id": "blue", "name": "Голубой", "wall": "#7D93A0", "trim": "#EAE1CC", "kinds": [ "home" ], "share": 2 },
+  { "id": "ochre", "name": "Охра", "wall": "#BF9450", "trim": "#5A3426", "kinds": [ "home" ], "share": 2 },
+  { "id": "rose", "name": "Терракота", "wall": "#B2735A", "trim": "#EADFC6", "kinds": [ "home" ], "share": 1 },
+  { "id": "bare", "name": "Без краски", "wall": "#9A8A72", "trim": "#6E5139", "kinds": [ "hut" ], "share": 3 },
+  { "id": "bare_gray", "name": "Без краски, серый", "wall": "#8D8578", "trim": "#5E5448", "kinds": [ "hut" ], "share": 3 },
+  { "id": "bare_honey", "name": "Свежий тёс", "wall": "#B08D5E", "trim": "#7A5A3C", "kinds": [ "hut" ], "share": 2 },
+  { "id": "lime", "name": "Побелка", "wall": "#D8D0BE", "trim": "#6A7C74", "kinds": [ "hut" ], "share": 1 }
+ ],
+ "porches": [
+  { "id": "boards", "name": "Навес из досок", "porch": "Boards", "floors": 1, "share": 4, "kinds": [ "home" ] },
+  { "id": "stripes", "name": "Полосатый навес", "porch": "Stripes", "floors": 1, "share": 1, "kinds": [ "home" ] },
+  { "id": "step", "name": "Только ступеньки", "porch": "None", "floors": 1, "share": 3, "kinds": [ "hut" ] },
+  { "id": "low", "name": "Низкий навес", "porch": "Boards", "floors": 1, "share": 2, "kinds": [ "hut" ] },
+  { "id": "balcony", "name": "Балкон", "porch": "Balcony", "floors": 2, "share": 1, "kinds": [ "home" ] }
+ ]
+}
