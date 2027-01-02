@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Westward
 {
     /// <summary>Puts the bones where a stance wants them: feet stay on the ground, hands reach their work, the shoulder blade goes up with the arm.</summary>
-    public class Skeleton
+    public partial class Skeleton
     {
         class Side
         {
@@ -64,7 +64,7 @@ namespace Westward
             Hips.localPosition = Vector3.up * rise + Ease(p.At) * big; Hips.localRotation = Quaternion.Euler(Ease(p.Hips));
             Torso.localRotation = Quaternion.Euler(Ease(p.Torso)); Chest.localRotation = Quaternion.Euler(Ease(p.Chest)); Neck.localRotation = Quaternion.Euler(Ease(p.Neck)); Head.localRotation = Quaternion.Euler(Ease(p.Head)); Hat.localRotation = Quaternion.Euler(Ease(p.Hat));
             Legs(Easy(p.FootL), Easy(p.FootR), now, dt);
-            Hold(p); Reach(sides[0], p.ArmL); Reach(sides[1], p.ArmR); Touch();
+            Hold(p); Reach(sides[0], p.ArmL); Reach(sides[1], p.ArmR); Faded(dt); Touch();
         }
 
         Foot Easy(Foot f) => new Foot { At = Ease(f.At), Knee = Ease(f.Knee), Roll = Ease(f.Roll), Yaw = Ease(f.Yaw) };

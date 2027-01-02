@@ -47,12 +47,26 @@ namespace Westward
         /// <summary>In a battle the stances come from outside, the weapon is in his hands.</summary>
         public void Act(Stance p, float speed, Armed w, float dt)
         {
-            enabled = false; if (!rifle) Arm1(); foreach (var t in tools) t.SetActive(false); axe.SetActive(false); pick.SetActive(false); hammer.SetActive(false); rifle.SetActive(w == Armed.Rifle); pistol.SetActive(w == Armed.Revolver); machete.SetActive(w == Armed.Machete); figure.Bones.Take(p, speed, dt);
+            Hands(w); pistol.transform.localRotation = Quaternion.identity; figure.Bones.Take(p, speed, dt);
         }
+        void Hands(Armed w) { enabled = false; if (!rifle) Arm1(); foreach (var t in tools) t.SetActive(false); axe.SetActive(false); pick.SetActive(false); hammer.SetActive(false); rifle.SetActive(w == Armed.Rifle); pistol.SetActive(w == Armed.Revolver); machete.SetActive(w == Armed.Machete); bow.SetActive(w == Armed.Bow); }
+        /// <summary>In a battle too: a ready movement of the whole body at this second. The bow bends after the right hand, draw is how far the string follows it, arrow tells if it lies on the string.</summary>
+        public void Play(Motion m, float seconds, Armed w, Skeleton.Fit fit, float dt, float draw = 0, bool arrow = false)
+        {
+            Hands(w); var b = figure.Bones; fit.Belly = Mathf.Max(0, Build.Girth - 1) * 0.1f * Mathf.InverseLerp(0.5f, 0.15f, m.At(seconds).Place(Motion.Hips).y); b.Play(m, seconds, w, fit, dt); if (w == Armed.Revolver) pistol.transform.rotation = b.Pistol; if (w != Armed.Bow) return;
+            var rest = new Vector3(0, 0, -0.17f); var nock = Vector3.Lerp(rest, bow.transform.InverseTransformPoint(b.HandR.TransformPoint(Skeleton.Held(1) + Vector3.down * 0.03f)), draw); float bent = Mathf.Clamp01((rest.z - nock.z) / 0.5f);
+            for (int i = 0; i < 2; i++) { int s = i * 2 - 1; limbs[i].localRotation = Quaternion.Euler(-s * bent * 13, 0, 0); Vector3 tip = bow.transform.InverseTransformPoint(limbs[i].TransformPoint(new Vector3(0, s * 0.66f, -0.17f))), way = nock - tip; strings[i].localPosition = tip; strings[i].localRotation = Quaternion.LookRotation(way); strings[i].localScale = new Vector3(1, 1, way.magnitude); }
+            shaft.gameObject.SetActive(arrow); shaft.localPosition = nock; shaft.localRotation = Quaternion.LookRotation(new Vector3(0.012f, 0.03f, 0) - nock);
+        }
+        /// <summary>The next movement grows out of this one in so many seconds.</summary>
+        public void Blend(float seconds) => figure.Bones.Fade(seconds);
+        readonly Transform[] limbs = new Transform[2], strings = new Transform[2]; Transform shaft;
         public Build Build => figure.Build;
+        /// <summary>The middle of the face in the world.</summary>
+        public Vector3 Eyes => figure.Bones.Head.TransformPoint(figure.Lips + Vector3.up * 0.04f);
         /// <summary>The end of the barrel: smoke and fire come from here.</summary>
         public Transform Muzzle(Armed w) => (w == Armed.Rifle ? rifle : pistol).transform.Find("Дуло");
-        GameObject rifle, pistol, machete;
+        GameObject rifle, pistol, machete, bow;
         void Arm1()
         {
             var bones = figure.Bones; Vector2 V(float r, float y) => new Vector2(r, y); Transform Made(string name, Transform hand, Vector3 end, Sculpt wood, Sculpt iron) { var t = Shapes.Group(name, hand, hand == bones.Tool ? Vector3.zero : Skeleton.Held(1)); wood.Put("Дерево", t); iron.Put("Железо", t); Shapes.Group("Дуло", t, end); return t; }
@@ -69,6 +83,16 @@ namespace Westward
             pistol = Made("Револьвер", bones.HandR, new Vector3(0, -0.27f, 0.066f), w, m).gameObject;
             w = new Sculpt(Kind.Wood, 25); m = new Sculpt(Kind.Metal, 26); w.Box(Sculpt.At(0, 0, 0), new Vector3(0.026f, 0.034f, 0.13f), nut, 0, 0.008f);
             m.Net(Matrix4x4.identity, "#9A9DA0", 6, 6, true, (r, i) => { float u = r / 6f, a = -i * Mathf.PI / 3; float wide = Mathf.Lerp(0.021f, 0.033f, u) * (r == 6 ? 0.25f : 1); return new Vector3(Mathf.Sin(a) * 0.0022f, Mathf.Cos(a) * wide - u * u * 0.03f, 0.065f + u * 0.46f); }); machete = Made("Мачете", bones.HandR, Vector3.zero, w, m).gameObject;
+            // A bow: y along it, z to the target. Two limbs bend from the grip, the string has two halves, the arrow goes after the hand.
+            w = new Sculpt(Kind.Wood, 27); m = new Sculpt(Kind.Metal, 28); w.Round(Sculpt.At(0, -0.08f, 0), "#4E3220", 10, V(0, 0), V(0.016f, 0), V(0.019f, 0.08f), V(0.016f, 0.16f), V(0, 0.16f)); bow = Made("Лук", bones.Tool, Vector3.zero, w, m).gameObject;
+            for (int i = 0; i < 2; i++)
+            {
+                int s = i * 2 - 1; limbs[i] = Shapes.Group("Плечо лука", bow.transform, Vector3.zero); w = new Sculpt(Kind.Wood, 29);
+                w.Net(Matrix4x4.identity, "#7A5233", 12, 8, true, (r, k) => { float u = r / 12f, a = -k * Mathf.PI / 4 * s; var c = new Vector3(0, s * Mathf.Lerp(0.07f, 0.67f, u), 0.05f * Mathf.Sin(u * 2.6f) - 0.2f * u * u); return c + new Vector3(Mathf.Cos(a) * Mathf.Lerp(0.017f, 0.007f, u), 0, Mathf.Sin(a) * Mathf.Lerp(0.011f, 0.006f, u)); }); w.Put("Дерево", limbs[i]);
+                strings[i] = Shapes.Group("Тетива", bow.transform, Vector3.zero); var c1 = new Sculpt(Kind.Plain, 30); c1.Box(Sculpt.At(0, 0, 0.5f), new Vector3(0.004f, 0.004f, 1), "#D8CDB6", 0, 0); c1.Bare("Нить", strings[i]);
+            }
+            shaft = Shapes.Group("Стрела", bow.transform, Vector3.zero); w = new Sculpt(Kind.Wood, 31); m = new Sculpt(Kind.Metal, 32); var fletch = new Sculpt(Kind.Plain, 33); w.Round(Sculpt.At(0, 0, 0, 90), "#B08A58", 6, V(0, 0), V(0.0045f, 0), V(0.0045f, 0.78f), V(0, 0.78f)); m.Round(Sculpt.At(0, 0, 0.77f, 90), "#4A4D52", 6, V(0, 0), V(0.011f, 0.012f), V(0, 0.06f));
+            for (int i = 0; i < 3; i++) fletch.Box(Matrix4x4.Rotate(Quaternion.Euler(0, 0, i * 120)) * Sculpt.At(0, 0.016f, 0.07f), new Vector3(0.002f, 0.024f, 0.1f), i == 0 ? "#A33B2A" : "#E4DAC4", 0, 0); w.Put("Дерево", shaft); m.Put("Железо", shaft); fletch.Bare("Перья", shaft);
         }
         public void Freeze(Func<Build, Stance> how, bool carves = false) { enabled = false; foreach (var t in tools) t.SetActive(carves); axe.SetActive(false); pick.SetActive(false); var p = how(figure.Build); axe.SetActive(p.ToolAlong != Vector3.zero); figure.Bones.Take(p, 1, 0); }
         GameObject buckets, sack, axe, pick, hammer, straw, ring;

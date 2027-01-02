@@ -254,6 +254,14 @@ namespace Westward
             {
                 Visit(true); yield return new WaitForSeconds(1); for (int i = 0; i < 4; i++) { Cart.Held = 0; var (passes, bad, where, stood) = town.Run(5); Debug.Log($"SHOTS carts: five minutes, passed {passes} times, in one another {bad} steps, stood {stood:F0} s, behind a slow one {Cart.Held:F0} s. {where}"); yield return null; } Application.Quit(); yield break;
             }
+            if (Part("-stuck"))
+            {
+                // Nobody stands in a post or in a table, nobody walks through them.
+                n = 400; yield return new WaitForSeconds(1); Visit(true); yield return new WaitForSeconds(1); Hud.Hide(); var stuck = town.Stuck(); var all = new System.Collections.Generic.SortedDictionary<string, int>(); Debug.Log("SHOTS stuck at once: " + string.Join("; ", stuck())); Time.timeScale = 4;
+                for (int i = 0; i < 160; i++) { yield return new WaitForSeconds(1); foreach (var who in stuck()) all[who] = all.TryGetValue(who, out int c) ? c + 1 : 1; } Time.timeScale = 1; Debug.Log($"SHOTS stuck in 160 s: {all.Count} places: " + string.Join("; ", all.Select(a => a.Key + " x" + a.Value)));
+                Eye.enabled = false; var zero = town.transform.position; for (int i = 0; i < 3; i++) { Eye.transform.rotation = Quaternion.Euler(34, 0, 0); Eye.transform.position = zero + new Vector3(-17 + i * 10.5f, 1.2f, -11.5f) - Eye.transform.forward * 13; yield return null; yield return null; yield return Shot("stuck-stalls"); }
+                Application.Quit(); yield break;
+            }
             if (Part("-fair"))
             {
                 // What is new in the town from near, then a row of houses out of the set.
@@ -454,14 +462,14 @@ namespace Westward
                 for (int i = 0; i < 12; i++)
                 {
                     bool woman = i is 4 or 5 or 6 or > 7; var l = new Looks { Height = 1, Nose = 1, Jaw = 1, Shoulders = 1, Girth = 1, Age = age1[i], Woman = woman, Kin = kin[i], Grey = i == 3 ? 0.7f : 0, Hair = woman ? i == 5 ? "braid" : "bun" : "short", Skin = skin1[i], HairColour = i is 1 or 5 or 6 ? "#1E1612" : "#5A3A24", Beard = beards[i], Scarf = looks.scarves[i % looks.scarves.Length], Face = i * 7919 + 23 };
-                    var w = One(l, woman ? new Outfit { Unarmed = true, Dress = i % 4 + 1, Head = "bare" } : new Outfit(), new Vector3(0, 0, -4)); w.transform.localRotation = Quaternion.Euler(0, i % 2 == 0 ? 180 : 205, 0); w.Freeze(b => Stance.Stand(0, 0, b, true)); yield return Shot("head", new Vector3(0, 1.6f, -4), 0, 4, 0.95f); Clear();
+                    var w = One(l, woman ? new Outfit { Unarmed = true, Dress = i % 4 + 1, Head = "bare" } : new Outfit(), new Vector3(0, 0, -4)); w.transform.localRotation = Quaternion.Euler(0, i % 2 == 0 ? 180 : 205, 0); w.Freeze(b => Stance.Stand(0, 0, b, true)); yield return Shot("head", show.InverseTransformPoint(w.Eyes) + new Vector3(0, -0.02f, 0), 0, 4, 0.8f); Clear();
                 }
                 Application.Quit(); yield break;
             }
             if (Arg("-fight"))
             {
                 // The movements of a battle: a strip of moments for every action, then a film of them all. The weapon shoots to the right of the picture.
-                yield return new WaitForSecondsRealtime(3); var cast = new[] { new Looks { Height = 1, Nose = 1, Jaw = 1, Shoulders = 1, Girth = 1, Age = "middle", Skin = "#D9A27C", HairColour = "#5A3A24", Scarf = "#A33B2A", Face = 77, Beard = "stubble", Hair = "short" }, new Looks { Height = 1, Nose = 1, Jaw = 1, Shoulders = 1, Girth = 1.25f, Age = "middle", Kin = "african", Skin = "#6B4632", HairColour = "#1E1612", Scarf = "#3E6F8C", Face = 5177, Beard = "moustache", Hair = "short" } };
+                yield return new WaitForSecondsRealtime(3); if (Mouse.current != null) InputSystem.DisableDevice(Mouse.current); var cast = new[] { new Looks { Height = 1, Nose = 1, Jaw = 1, Shoulders = 1, Girth = 1, Age = "middle", Skin = "#D9A27C", HairColour = "#5A3A24", Scarf = "#A33B2A", Face = 77, Beard = "stubble", Hair = "short" }, new Looks { Height = 1, Nose = 1, Jaw = 1, Shoulders = 1, Girth = 1.25f, Age = "middle", Kin = "african", Skin = "#6B4632", HairColour = "#1E1612", Scarf = "#3E6F8C", Face = 5177, Beard = "moustache", Hair = "short" } };
                 var acts = new (string name, Armed w, float seconds, System.Func<float, Build, Stance> how)[]
                 {
                     ("ready-rifle", Armed.Rifle, 1.6f, (k, b) => Stance.Ready(Armed.Rifle, k * 1.6f, b)), ("shoot-rifle", Armed.Rifle, 1.9f, (k, b) => Stance.Shoot(Armed.Rifle, k, b)), ("reload-rifle", Armed.Rifle, 2.4f, (k, b) => Stance.Reload(Armed.Rifle, k, false, b)),
@@ -469,6 +477,30 @@ namespace Westward
                     ("cover", Armed.Revolver, 1.4f, (k, b) => Stance.Cover(Armed.Revolver, k * 1.4f, 0, 0, b)), ("cover-shot", Armed.Rifle, 2, (k, b) => Stance.CoverShot(Armed.Rifle, k, b)), ("prone-rifle", Armed.Rifle, 2, (k, b) => Stance.Prone(Armed.Rifle, k * 2, k < Stance.Hit ? 0 : Mathf.Exp(-(k - Stance.Hit) * 9), b)), ("prone-revolver", Armed.Revolver, 2, (k, b) => Stance.Prone(Armed.Revolver, k * 2, k < Stance.Hit ? 0 : Mathf.Exp(-(k - Stance.Hit) * 9), b)),
                     ("throw", Armed.None, 1.2f, (k, b) => Stance.Throw(k, b)), ("slash", Armed.Machete, 1.1f, (k, b) => Stance.Slash(k, b)), ("shove", Armed.None, 1, (k, b) => Stance.Shove(k, b)), ("struck", Armed.Revolver, 1, (k, b) => Stance.Struck(Armed.Revolver, k, 1, b)), ("fall", Armed.None, 1.7f, (k, b) => Stance.Fall(k, b)),
                 };
+                // Ready movements of the whole body. what: name, weapon, the seconds of the movement from and to (backwards too), how long he takes the new pose, when he shoots.
+                if (Arg("-motion"))
+                {
+                    Motion M(string n) => Motion.Get(n); var end = M("rise").Seconds; float lift1 = 14;
+                    var scenes = new (string name, Armed w, float from, float to, float speed, float blend, float shot, float lift)[]
+                    {
+                        ("cover", Armed.Rifle, 0, 2.2f, 1, 0, -1, 0), ("rise", Armed.Rifle, end, end, 1, 0.55f, 0.95f, lift1), ("rifle", Armed.Rifle, 0.1f, 1, 1, 0.7f, 0.95f, 0), ("rise", Armed.Rifle, end, 0.05f, 1.15f, 0.6f, -1, 0), ("rise", Armed.Rifle, 0.03f, 0.03f, 1, 0.3f, 0.7f, 12), ("rise", Armed.Rifle, 0.05f, end, 1.1f, 0.3f, -1, 0),
+                        ("draw", Armed.Revolver, 0, 1.5f, 1, 0.5f, 0.72f, 0), ("bow", Armed.Bow, 0, 2.2f, 1, 0.5f, 1.8f, 7),
+                    };
+                    var looks2 = cast[Arg("-other") ? 1 : 0]; var hero = One(looks2, new Outfit(), new Vector3(0, 0, -4)); float side1 = Arg("-front") ? 150 : 62; hero.transform.localRotation = Quaternion.Euler(0, side1, 0); Time.captureFramerate = 30; int shown = 0; float far1 = Arg("-near") ? 3.4f : 4; Eye.transform.rotation = Quaternion.Euler(Arg("-near") ? 12 : 28, 0, 0); Eye.transform.position = new Vector3(0, 0.95f, -4) - Eye.transform.forward * far1; bool begun = false;
+                    string only = System.Array.Find(System.Environment.GetCommandLineArgs(), x => x.StartsWith("-only-"));
+                    foreach (var a in scenes.Where(x => only == null || only.Contains(x.name)))
+                    {
+                        float way = Mathf.Abs(a.to - a.from) / a.speed, long1 = Mathf.Max(way, a.shot + 0.9f) + 0.25f; bool fired = false; if (begun && a.blend > 0) hero.Blend(a.blend); begun = true;
+                        for (float t = 0; t < long1; t += 1 / 30f)
+                        {
+                            float at = a.from + Mathf.Sign(a.to - a.from) * Mathf.Min(way, t * a.speed), since = t - a.shot, kick = a.shot < 0 || since < 0 || a.w == Armed.Bow ? 0 : Mathf.Exp(-since * 8) * Mathf.Min(1, since * 30 + 0.35f); bool bow1 = a.w == Armed.Bow;
+                            var armed = a.w == Armed.Revolver && t < 0.24f ? Armed.None : a.w; hero.Play(M(a.name), at, armed, new Skeleton.Fit { Lift = a.lift, Kick = kick }, 1 / 30f, bow1 && t > 0.15f && since < 0 ? Mathf.SmoothStep(0, 1, (t - 0.15f) / 0.3f) : 0, bow1 && since < 0);
+                            if (!fired && a.shot >= 0 && since >= 0) { fired = true; if (!bow1) Bits.Smoke(show, show.InverseTransformPoint(hero.Muzzle(a.w).position), 0.55f); }
+                            yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(folder, $"motion-{shown++:0000}.png")); yield return null;
+                        }
+                    }
+                    Application.Quit(); yield break;
+                }
                 if (Arg("-strip")) foreach (var a in acts)
                 {
                     var at1 = new[] { 0.05f, 0.3f, 0.43f, 0.62f, 0.95f }; for (int i = 0; i < 5; i++) { var w = One(cast[i % 2], new Outfit(), new Vector3((i - 2) * 1.75f, 0, -4)); w.transform.localRotation = Quaternion.Euler(0, 62, 0); w.Act(a.how(at1[i], w.Build), 1, a.w, 0); }

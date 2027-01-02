@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Westward
 {
     /// <summary>What a fighter holds.</summary>
-    public enum Armed { None, Revolver, Rifle, Machete }
+    public enum Armed { None, Revolver, Rifle, Machete, Bow }
 
     /// <summary>The movements of a battle. Every blow has three parts: he gathers himself, strikes, comes back. k goes from 0 to 1 through the whole action, t is the time.
     /// The pose must be read from high above, so the spine and the elbows go further than in life.</summary>
