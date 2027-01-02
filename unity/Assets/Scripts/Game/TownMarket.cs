@@ -24,8 +24,8 @@ namespace Westward
                 bool back = n >= 6; int side = n % 6 / 3, k = n % 3; float x = (side * 2 - 1) * (back ? 7.9f : 7.5f) + (k - 1) * (back ? 4.55f : 3.9f) - (back ? 0.5f : 0) + s.Wood.R(-0.12f, 0.12f), z = (back ? StallZ : -StallZ) + (back ? 0 : s.Wood.R(-0.3f, 0.3f));
                 var m = Matrix4x4.Translate(new Vector3(x, back ? 0 : s.Wood.R(-0.12f, 0.02f), z)) * Matrix4x4.Rotate(Quaternion.Euler(0, back ? s.Wood.R(-2, 2) : s.Wood.R(-7, 7), 0)); var what = order[n];
                 Table(s, m, what, n); Fill(s, g, m, what); paths.ShutBox(at + new Vector3(x, 0, z), 1.75f, 1.1f);
-                // In front the seller stands behind the goods with the face to us, at the back beside them, at the edge of the shade.
-                sellers.Add(at + (back ? new Vector3(x + 2.25f, 0, z - 0.95f) : new Vector3(x + s.Wood.R(-0.5f, 0.5f), 0, z + 1.5f)));
+                // In front the seller stands behind the goods with the face to us. At the back she stands beside them, a step before the posts of the sail: between the tables there is a post.
+                sellers.Add(at + (back ? new Vector3(x + 2.25f, 0, z - 1.8f) : new Vector3(x + s.Wood.R(-0.5f, 0.5f), 0, z + 1.5f)));
                 if (!place) place = Place.Add(g, shop.name, new Vector3(x, 1.35f, z), new Vector3(3.6f, 2.8f, 2.6f)); else place.Also(new Vector3(x, 1.35f, z), new Vector3(3.6f, 2.8f, 2.6f));
             }
             Sail(s, new Vector3(-8.1f, 0, StallZ), "#CDB892", "#9C5B46", 3); Sail(s, new Vector3(7.7f, 0, StallZ), "#C9BC9E", "#5E7766", 11); Litter(s);

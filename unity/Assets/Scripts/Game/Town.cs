@@ -333,6 +333,27 @@ for (int y = 0; y < 3; y++) for (int i = 0; i < 14; i++) stone.Box(Matrix4x4.Tra
             var seat = new Sculpt(Kind.Wood, 213); var turned = Matrix4x4.TRS(bench, Quaternion.Euler(0, -14, 0), Vector3.one); seat.Box(turned * Sculpt.At(0, 0.47f, 0), new Vector3(1.9f, 0.07f, 0.4f), "#8B6A48"); foreach (int s in new[] { -1, 1 }) seat.Box(turned * Sculpt.At(s * 0.7f, 0.22f, 0), new Vector3(0.09f, 0.44f, 0.34f), "#6E5139"); seat.Put("Лавочка", transform); paths.ShutBox(bench, 1, 0.3f);
         }
 
+        /// <summary>For checks: everybody who stands or walks inside a thing. Two slices of the town, at the knees and at the chest, in cells of a tenth of a metre.</summary>
+        public System.Func<List<string>> Stuck()
+        {
+            const float cell = 0.1f; var knees = new HashSet<(int, int)>(); var chest = new HashSet<(int, int)>(); var points = new List<Vector3>(); var people = GetComponentsInChildren<Walker>();
+            void Mark(Vector3 p) { float y = p.y - High(p.x, p.z); var c = (Mathf.RoundToInt(p.x / cell), Mathf.RoundToInt(p.z / cell)); if (y > 0.25f && y < 0.7f) knees.Add(c); else if (y > 0.9f && y < 1.6f) chest.Add(c); }
+            foreach (var f in GetComponentsInChildren<MeshFilter>())
+            {
+                var r = f.GetComponent<Renderer>(); var mesh = f.sharedMesh; if (!r || !r.enabled || !mesh || !r.sharedMaterial || f.GetComponentInParent<Walker>() || f.GetComponentInParent<Hen>() || f.GetComponentInParent<Cart>() || f.GetComponentInParent<Train>() || f.GetComponentInParent<Cats>() || f.GetComponentInParent<Wings>()) continue;
+                string look = r.sharedMaterial.name; if (look.StartsWith("Ground") || look.StartsWith("Leaf") || look.StartsWith("Sprig") || look.StartsWith("Water") || look.StartsWith("Mud") || look.StartsWith("Smoke")) continue;
+                var m = transform.worldToLocalMatrix * f.transform.localToWorldMatrix; if (!mesh.isReadable) { var b = mesh.bounds; for (int i = 0; i < 1000; i++) Mark(m.MultiplyPoint3x4(b.min + Vector3.Scale(b.size, new Vector3(i % 10, i / 10 % 10, i / 100) / 9f))); continue; }
+                mesh.GetVertices(points); for (int i = 0; i < points.Count; i++) points[i] = m.MultiplyPoint3x4(points[i]); var tris = mesh.triangles;
+                for (int i = 0; i < tris.Length; i += 3)
+                {
+                    Vector3 a = points[tris[i]], b = points[tris[i + 1]], c = points[tris[i + 2]]; float ground = High(a.x, a.z); if (Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > ground + 2.5f) continue;
+                    int k = Mathf.Clamp(Mathf.CeilToInt(Mathf.Max((a - b).magnitude, Mathf.Max((b - c).magnitude, (c - a).magnitude)) / 0.09f), 1, 120); for (int u = 0; u <= k; u++) for (int v = 0; v <= k - u; v++) Mark(a + (b - a) * (u / (float)k) + (c - a) * (v / (float)k));
+                }
+            }
+            bool In(HashSet<(int, int)> set, Vector3 p, float r) { int n = Mathf.CeilToInt(r / cell); for (int x = -n; x <= n; x++) for (int z = -n; z <= n; z++) { var c = (Mathf.RoundToInt(p.x / cell) + x, Mathf.RoundToInt(p.z / cell) + z); if (new Vector2(c.Item1 * cell - p.x, c.Item2 * cell - p.z).magnitude < r && set.Contains(c)) return true; } return false; }
+            return () => { var bad = new List<string>(); foreach (var w in people) { var p = w.transform.localPosition; bool low = In(knees, p, w.Who.Outfit.Dress > 0 ? 0.38f : 0.22f), high = In(chest, p, 0.22f); if (low || high) bad.Add($"{w.Who.Name} ({p.x:F1}, {p.z:F1}) {(high ? "chest" : "knees")}"); } return bad; };
+        }
+
         void Smith(Walker w)
         {
             var anvil = forge;
