@@ -56,7 +56,7 @@ namespace Westward
             walkers[1].StartResting(yard.Rests.Find(r => r.Kind == Rest.Way.Lie)); walkers[2].StartResting(yard.Rests[0]);
             foreach (var (id, part) in yard.Broken) part.Place.Title = ranch.RepairOf(id).name;
             town = Town.Build(ranch.Market, looks, ranch.Owner, new System.Random(4)); var all = new List<Place>(yard.Places); all.AddRange(town.Places);
-            Hud.Build(ranch, all, () => Visit(false), EndDay, by => Eye.Spin(by), Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan, () => { if (Hud.Cooking) Close(); else Larder(); });
+            Hud.Build(ranch, all, () => Visit(false), EndDay, by => Eye.Spin(by), Press, Fit, () => showAll = showAll > 0 ? 0 : 6, ShowPlan, () => { if (Hud.Cooking) Close(); else Larder(); }, GoTo); Hud.Shops(town.Places, freshShops);
             flag = Shapes.Ring(yard.transform, Vector3.zero, 0.3f, "#FFD66B"); flag.SetActive(false);
             Hud.Say("Drag the ground to look around. Hold Option: everything you can use lights up");
             Choose(ranch.Owner);
@@ -100,7 +100,7 @@ namespace Westward
             if (man != hotMan) { if (hotMan) hotMan.Glow(false); hotMan = man; if (man) man.Glow(true); }
             if (now != hot) { if (hot) hot.Glow(hot == open); hot = now; if (hot) hot.Glow(true); }
             var keys = Keyboard.current; if (showAll > 0) showAll -= Time.deltaTime;
-            ShowAll(showAll > 0 || keys != null && keys.altKey.isPressed && Application.isFocused);
+            ShowAll(showAll > 0 || keys != null && keys.altKey.isPressed && Application.isFocused); Beacons();
         }
 
         /// <summary>Not behind the house: a window of the back wall does not shine through the roof.</summary>
@@ -233,7 +233,7 @@ namespace Westward
             Close();
             if (p.GetComponent<TreeSpot>()) { Chop(p); return; }
             if (p == yard.ToTown) { Visit(true); return; }
-            open = p; p.Glow(true); Show(p);
+            open = p; p.Glow(true); if (p.Shop != null && freshShops.Remove(p.Shop.id)) Hud.Shops(town.Places, freshShops); Show(p);
         }
 
         void Close()
@@ -274,6 +274,25 @@ namespace Westward
             if (night || go == InTown) return;
             Close(); if (plan != null) ShowPlan(); if (fitting) Fit("open"); ShowAll(false); showAll = 0;
             town.gameObject.SetActive(go); Eye.Town = go; Eye.ResetView(); Eye.Snap(); Hud.Visit(go);
+        }
+
+        /// <summary>Opened, but the player has not come in yet.</summary>
+        readonly HashSet<string> freshShops = new HashSet<string>();
+        /// <summary>A shop that stood closed opens its doors. Chapters and orders will call this, no rule calls it yet.</summary>
+        void OpenShop(string id)
+        {
+            var shop = ranch.Market.shops.Find(s => s.id == id); if (shop == null || !shop.closed) return; shop.closed = false; freshShops.Add(id);
+            bool there = InTown; Close(); hot = null; ShowAll(false); foreach (var p in town.Places) p.Glow(false); town.gameObject.SetActive(false); Destroy(town.gameObject); town = Town.Build(ranch.Market, looks, ranch.Owner, new System.Random(4)); town.gameObject.SetActive(there);
+            Hud.Shops(town.Places, freshShops); Hud.Say((shop.en ?? shop.name) + " is open now");
+        }
+        /// <summary>From the list of shops right to its door.</summary>
+        void GoTo(Place p) { if (night) return; Close(); Eye.GoTo(p.Centre, 24); beacon = p; beaconLife = 2.5f; }
+        Place beacon; float beaconLife;
+        /// <summary>The line around the shop the player has come to, points at in the list, or has not seen open yet.</summary>
+        void Beacons()
+        {
+            if (!InTown) return; beaconLife -= Time.deltaTime; bool every = showAll > 0 || allShown;
+            foreach (var p in town.Places) { bool lit = p == hot || p == open || p == Hud.Pointed || p == beacon && beaconLife > 0 || freshShops.Contains(p.Shop.id); if (!every && lit != Outline.Lit(p)) p.Glow(lit); }
         }
 
         bool Free(Person who) => who.Doing == null && !walkers.Find(w => w.Who == who).Gone;

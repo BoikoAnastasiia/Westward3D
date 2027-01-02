@@ -56,9 +56,9 @@ namespace Westward
             foreach (var c in e.Children()) Untouchable(c);
         }
 
-        public void Build(RanchDay ranch, List<Place> places, Action home, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit, Action showAll, Action plan, Action kitchen)
+        public void Build(RanchDay ranch, List<Place> places, Action home, Action endDay, Action<float> turn, Action<Person> choose, Action<string> fit, Action showAll, Action plan, Action kitchen, Action<Place> go)
         {
-            this.fit = fit;
+            this.fit = fit; this.go = go;
             root = GetComponent<UIDocument>().rootVisualElement;
             root.styleSheets.Add(Sheet);
             root.AddToClassList("root");
@@ -70,7 +70,7 @@ namespace Westward
             // The names of windows, the buttons and the day are in a heavy Clarendon, the letters of old posters.
             poster = FontAsset.CreateFontAsset("Superclarendon", "Bold") ?? FontAsset.CreateFontAsset("Rockwell", "Bold");
             if (poster) poster.TryAddCharacters("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;!?+−-–—%“”‘’'\"()/·×$&");
-            foreach (var p in places) labels[p] = Put(root, new Label(p.Title), "label");
+            under = Put(root, new VisualElement(), "under"); under.pickingMode = PickingMode.Ignore; foreach (var p in places) labels[p] = Put(under, new Label(p.Title), "label");
             dusk = Put(root, new VisualElement(), "dusk");
 
             var strip = Put(root, new VisualElement(), "strip");
@@ -100,6 +100,7 @@ namespace Westward
             foreach (var (text, name, classes, act) in new (string, string, string, Action)[] { ("Plan", "plan", "end fit", plan), ("Try on", "fit", "end fit", () => fit("open")), ("End day", "end", "end", endDay) }) { var b = Click(corner, text, classes, act); b.name = name; onlyAtHome.Add(b); }
             onlyAtHome.Add(team); back = Click(corner, "To the ranch", "end", home); back.name = "back"; back.style.display = DisplayStyle.None;
             fitting = Put(root, new VisualElement(), "fitting"); fitting.style.display = DisplayStyle.None;
+            map = Put(root, new VisualElement(), "map"); map.style.display = DisplayStyle.None; mapName = Put(root, new Label(), "map-name"); mapName.pickingMode = PickingMode.Ignore; mapName.style.display = DisplayStyle.None;
             panel = Put(root, new VisualElement(), "panel");
             panel.style.display = DisplayStyle.None;
         }
@@ -144,10 +145,29 @@ namespace Westward
 
         public void CloseFitting() => fitting.style.display = DisplayStyle.None;
         /// <summary>In the town only the goods, the money and the way back are left.</summary>
-        public void Visit(bool town) { inTown = town; foreach (var e in onlyAtHome) e.style.display = town ? DisplayStyle.None : DisplayStyle.Flex; back.style.display = town ? DisplayStyle.Flex : DisplayStyle.None; }
+        VisualElement map, under; Label mapName; Action<Place> go; readonly Dictionary<Place, Button> chips1 = new Dictionary<Place, Button>(); HashSet<string> fresh = new HashSet<string>();
+        /// <summary>The place under the mouse in the list of shops, it is lit in the town as well.</summary>
+        public Place Pointed { get; private set; }
+        static readonly Dictionary<string, string> Signs = new Dictionary<string, string> { { "market", "pumpkin" }, { "grocery", "canned_beans" }, { "smith", "nails" }, { "mason", "brick" }, { "carpenter", "board" }, { "guns", "revolver" }, { "tanner", "leather" }, { "chemist", "medkit" }, { "saloon", "whiskey" }, { "bank", "money" }, { "furniture", "quilt" }, { "books", "book" }, { "church", "candles" } };
+        /// <summary>The list of shops at the left edge: a press flies to the shop. A shop that has just opened shines here and in the town until the player comes in.</summary>
+        public void Shops(List<Place> shops, HashSet<string> fresh)
+        {
+            this.fresh = fresh; foreach (var old in new List<Place>(labels.Keys)) if (!old || old.Shop != null && !shops.Contains(old)) { labels[old].RemoveFromHierarchy(); labels.Remove(old); }
+            map.Clear(); chips1.Clear(); Pointed = null; mapName.style.display = DisplayStyle.None;
+            foreach (var p in shops)
+            {
+                if (!labels.ContainsKey(p)) { var l = labels[p] = Put(under, new Label(p.Title), "label"); l.pickingMode = PickingMode.Ignore; }
+                var place = p; var b = chips1[p] = Click(map, "", "map-one", () => go(place)); b.name = "to-" + p.Shop.id; b.Add(new Icon(Signs.TryGetValue(p.Shop.id, out var sign) ? sign : "home"));
+                if (fresh.Contains(p.Shop.id)) { b.AddToClassList("map-new"); var dot = Put(b, new Label("New"), "map-dot"); dot.pickingMode = PickingMode.Ignore; }
+                b.RegisterCallback<PointerEnterEvent>(_ => { Pointed = place; mapName.text = place.Title; mapName.style.top = b.worldBound.center.y; mapName.style.display = DisplayStyle.Flex; });
+                b.RegisterCallback<PointerLeaveEvent>(_ => { if (Pointed == place) { Pointed = null; mapName.style.display = DisplayStyle.None; } });
+            }
+        }
+
+        public void Visit(bool town) { inTown = town; map.style.display = town ? DisplayStyle.Flex : DisplayStyle.None; news.EnableInClassList("news-town", town); Pointed = null; mapName.style.display = DisplayStyle.None; foreach (var e in onlyAtHome) e.style.display = town ? DisplayStyle.None : DisplayStyle.Flex; back.style.display = town ? DisplayStyle.Flex : DisplayStyle.None; }
         static string Money(int cents) => $"${cents / 100}.{cents % 100:00}";
 
-        public void Hide() => root.style.display = DisplayStyle.None;
+        public void Hide() => root.style.display = DisplayStyle.None; public void Show() => root.style.display = DisplayStyle.Flex;
 
         public void Refresh(RanchDay r, Person chosen)
         {
@@ -236,16 +256,18 @@ namespace Westward
         {
             foreach (var (at, label) in planned) { var q = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, cam); label.style.left = q.x; label.style.top = q.y; }
             if (planned.Count > 0) near = true;
+            foreach (var (p1, chip) in chips1) chip.EnableInClassList("map-on", p1 == anchor || p1 == hot);
             foreach (var (place, label) in labels)
             {
+                bool young = place.Shop != null && fresh.Contains(place.Shop.id);
                 var at = place.Centre + Vector3.up * place.LabelHeight;
-                bool seen = place != anchor && place.Shop != null == inTown && (place.Named && !near && !inTown || place == hot) && cam.WorldToViewportPoint(at).z > 0;
+                bool seen = place != anchor && place.Shop != null == inTown && (place.Named && !near && !inTown || place == hot || young) && cam.WorldToViewportPoint(at).z > 0;
                 label.style.display = seen ? DisplayStyle.Flex : DisplayStyle.None;
                 if (!seen) continue;
                 var p = RuntimePanelUtils.CameraTransformWorldToPanel(root.panel, at, cam);
                 label.style.left = p.x; label.style.top = p.y;
-                label.text = place.Title;
-                label.EnableInClassList("label-hot", place == hot);
+                label.text = young ? "New: " + place.Title : place.Title;
+                label.EnableInClassList("label-hot", place == hot || young);
             }
             if (anchor) PlacePanel(cam);
             else if (cooking && panel.layout.width > 0) { panel.style.visibility = Visibility.Visible; panel.style.left = Mathf.Max(10, (root.layout.width - panel.layout.width) / 2); panel.style.top = 54; }

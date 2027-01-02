@@ -74,7 +74,7 @@ namespace Westward
             float Long(float t) => 0.33f * (0.7f + 0.5f * Mathf.Sin(Mathf.Clamp01(t) * 2.6f)); float Sway(float t) => 0.03f * Mathf.Sin(t * 9 + look * 2) + 0.014f * Mathf.Sin(t * 23 + look);
             for (int layer = 0; layer < 5; layer++)
             {
-                float much = new[] { 1.02f, 1.08f, 1, 0.94f, 0.42f }[layer], own1 = R(0, 9); int s = layer == 4 ? -1 : 1; var p = new Vector3[rows + 1, cols + 1];
+                float much = new[] { 1.02f, 1.08f, 1, 0.94f, 0.3f }[layer], own1 = R(0, 9); int s = layer == 4 ? -1 : 1; var p = new Vector3[rows + 1, cols + 1];
                 for (int i = 0; i <= cols; i++)
                 {
                     float t = i / (float)cols, z0 = Mathf.Lerp(0.355f, 0.885f, t), y0 = skin.Top(z0) + 0.006f + layer * 0.002f, len = Long(t) * much * (1 + 0.07f * Mathf.Sin(t * 21 + own1) + 0.07f * Mathf.Sin(t * 47 + own1 * 2)), old = 0;
@@ -322,7 +322,7 @@ namespace Westward
             carts.Add(Cart.Make(transform, Cart.Size.Small, round, One("mexican"), 0, 62, Aside, Blocked)); carts.Add(Cart.Make(transform, Cart.Size.Coach, main, One("english"), 1, 84, Aside, Blocked, One("african_american"))); carts.Add(Cart.Make(transform, Cart.Size.Big, main, One("african_american"), 2, 74, Aside, Blocked)); carts.Add(Cart.Make(transform, Cart.Size.Buggy, main, One("english"), 3, 150, Aside, Blocked, One("english", true))); carts.Add(Cart.Make(transform, Cart.Size.Rider, main, One("mexican"), 4, 132, Aside, Blocked));
             // Two donkeys with firewood wait by the market.
             for (int i = 0; i < 2; i++) { var at = market + new Vector3(-15.9f, 0, 4.6f - i * 3.6f); var g = Shapes.Group("Ослик", transform, at, 8 - i * 14); g.localScale = Vector3.one * 0.74f; var d = new Horse(g, Vector3.zero, 0, 3, false, false); d.Donkey("#7E776E"); tied.Add(d); paths.ShutRound(at, 0.9f); }
-            foreach (var w in folk) w.Around = Around; foreach (var c in carts) c.All = carts;
+            foreach (var c in carts) c.All = carts;
             int n = 0; foreach (var (at, turn) in rails) for (int i = 0; i < (n < 2 ? 2 : 1); i++) { tied.Add(new Horse(transform, at + Quaternion.Euler(0, turn, 0) * new Vector3(-0.75f + i * 1.5f, 0, -1.35f), turn, 4 - tied.Count, true, false)); n++; }
         }
 

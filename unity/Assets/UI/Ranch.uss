@@ -149,3 +149,14 @@
 .larder-one > .cook-name { font-size: 12px; white-space: normal; -unity-text-align: middle-center; }
 .larder-one > .soft { font-size: 11px; }
 .cook-name { font-size: 14px; color: #f3e4c6; }
+
+.under { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.news-town { left: 72px; }
+.map { position: absolute; left: 10px; top: 46px; padding: 4px; border-radius: 9px; border-width: 1px; border-color: #8a6238; background-color: rgba(43, 30, 21, 0.9); }
+.map-one { width: 42px; height: 42px; margin: 2px; padding: 0; align-items: center; justify-content: center; border-radius: 6px; border-width: 1px; border-color: #241710; background-color: #4b3626; }
+.map-one:hover { background-color: #6b4b2e; border-color: #ffd66b; }
+.map-one > .icon { width: 34px; height: 34px; }
+.map-on, .map-on:hover { border-width: 2px; border-color: #ffd66b; background-color: #6b4b2e; }
+.map-new, .map-new:hover { border-width: 2px; border-color: #ffd66b; background-color: #b5653c; }
+.map-dot { position: absolute; right: -14px; top: -7px; margin: 0; padding: 0 4px; font-size: 11px; color: #2b1e15; background-color: #ffd66b; border-radius: 6px; }
+.map-name { position: absolute; left: 70px; margin: 0; padding: 3px 9px; font-size: 14px; color: #f4c95d; border-radius: 6px; border-width: 1px; border-color: #8a6238; background-color: rgb(43, 30, 21); translate: 0 -50%; }

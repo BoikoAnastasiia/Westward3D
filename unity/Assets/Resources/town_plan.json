@@ -367,8 +367,8 @@
    "id": "school",
    "x": 14.0,
    "z": 54.5,
-   "wide": 8,
-   "deep": 9,
+   "wide": 13,
+   "deep": 12,
    "kind": "open",
    "floors": 1,
    "age": 0,
@@ -482,6 +482,14 @@
    "z": -17.5,
    "wide": 10,
    "deep": 7,
+   "kind": "yard"
+  },
+  {
+   "id": "corn",
+   "x": -71.5,
+   "z": -13.4,
+   "wide": 15,
+   "deep": 13,
    "kind": "yard"
   },
   {

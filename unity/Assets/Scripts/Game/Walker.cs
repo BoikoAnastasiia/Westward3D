@@ -8,8 +8,10 @@ namespace Westward
     /// <summary>A place where a free man spends his time.</summary>
     public class Rest
     {
-        public enum Way { Lie, Whittle, Doze }
+        public enum Way { Lie, Whittle, Doze, Rock, Fish }
         public Way Kind; public Vector3 At; public float Turn, Seat;
+        /// <summary>On a porch or a landing: the height is given, not taken from the ground. Tilt: a rocking chair leans with him.</summary>
+        public bool Fixed; public Func<float> Tilt;
         public Walker By;
     }
 
@@ -217,7 +219,7 @@ namespace Westward
         public void Face(Vector3 to) { if (!Walks && Rest == null && !AtChores) { to -= transform.position; to.y = 0; transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.LookRotation(to), 6 * Time.deltaTime); } }
 
         /// <summary>Rests from the very beginning, without the walk there.</summary>
-        public void StartResting(Rest r) { GetUp(); Rest = r; r.By = this; wait = UnityEngine.Random.Range(40f, 70f); Lay(); transform.localPosition = Grounded(r.At); transform.localRotation = Quaternion.Euler(0, r.Turn, 0); figure.Bones.Take(RestPose(), 1, 0); }
+        public void StartResting(Rest r) { GetUp(); Rest = r; r.By = this; wait = UnityEngine.Random.Range(40f, 70f); Lay(); transform.localPosition = r.Fixed ? r.At : Grounded(r.At); transform.localRotation = Quaternion.Euler(0, r.Turn, 0); figure.Bones.Take(RestPose(), 1, 0); }
 
         /// <summary>Where his face and his chest are now: he may stand, sit or lie.</summary>
         /// <summary>For the checks: how deep his hands are in his clothes, in metres.</summary>
@@ -231,6 +233,7 @@ namespace Westward
         Stance RestPose() => Rest.Kind switch
         {
             Rest.Way.Lie => Stance.Lie(Time.time + own * 9, figure.Build), Rest.Way.Doze => Stance.Doze(Time.time + own * 9, figure.Build),
+            Rest.Way.Rock => Stance.Rock(Time.time + own * 9, Rest.Seat / (Who.Looks.Height * 1.05f), Rest.Tilt?.Invoke() ?? 0, figure.Build), Rest.Way.Fish => Stance.Fish(Time.time + Rest.At.x * 1.7f, Rest.Seat / (Who.Looks.Height * 1.05f), Rest.Seat > 0, figure.Build),
             _ => Stance.Whittle(Time.time + own * 9, Rest.Seat / (Who.Looks.Height * 1.05f), figure.Build)
         };
 
@@ -305,6 +308,7 @@ namespace Westward
             speed = 0;
             if (chores.Count > 0) { Work(); return; }
             idle += Time.deltaTime;
+            if (Rest != null && Rest.Fixed) { Set(RestPose(), 14); transform.localPosition = Rest.At; transform.localRotation = Quaternion.Euler(0, Rest.Turn, 0) * Quaternion.Euler(Rest.Tilt?.Invoke() ?? 0, 0, 0); return; }
             if (Rest != null) { transform.localPosition = Vector3.MoveTowards(transform.localPosition, Grounded(Rest.At), 1.6f * Time.deltaTime); Set(RestPose(), idle < 1.5f ? 6 : 14); transform.localRotation = Quaternion.Slerp(transform.localRotation, Quaternion.Euler(0, Rest.Turn, 0), 6 * Time.deltaTime); if (idle > wait && !Chosen) GetUp(); return; }
             Set(Stance.Stand(Time.time, own, figure.Build), 7);
             if (idle < wait || Chosen || FindRest == null) return;

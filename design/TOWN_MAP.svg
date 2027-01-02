@@ -9,6 +9,7 @@
 <rect x="1071.0" y="333" width="27" height="198" fill="#B98A62"/>
 <rect x="643.5" y="144" width="27" height="189" fill="#B98A62"/>
 <rect x="992.6999999999999" y="144" width="27" height="189" fill="#B98A62"/>
+<path d="M1494 -252 L1458 -54 L1462 108 L1440 234 L1400 333 L1348 392 L1323 446 L1354 495 L1431 513 L1548 500" fill="none" stroke="#7FA3B0" stroke-width="72" stroke-linejoin="round"/><text x="1377" y="468" fill="#24414A" font-size="13">Река</text>
 <text x="720" y="599.4" fill="#fff" font-size="18">Главная улица, 6,6 м</text>
 <text x="198" y="337.5" fill="#fff" font-size="13">Верхняя улица</text>
 <text x="198" y="148.5" fill="#fff" font-size="13">Дальняя улица</text>
@@ -126,8 +127,8 @@
 <rect x="706" y="50" width="54" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
 <text x="734" y="80" fill="#2A1C12">Дом</text>
 <text x="734" y="98" fill="#5A4636" font-size="9">поношенный</text>
-<rect x="810" y="22" width="72" height="81" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
-<text x="846" y="67" fill="#2A1C12">Школа</text>
+<rect x="788" y="-4" width="117" height="108" fill="#D98E5F" stroke="#4A3526" stroke-width="1"/>
+<text x="846" y="54" fill="#2A1C12">Школа</text>
 <text x="846" y="98" fill="#5A4636" font-size="9">новый</text>
 <rect x="936" y="50" width="58" height="54" fill="#D8C79E" stroke="#4A3526" stroke-width="1"/>
 <text x="965" y="80" fill="#2A1C12">Дом</text>
@@ -157,6 +158,8 @@
 <text x="1116" y="764" fill="#2A1C12">Водокачка</text>
 <rect x="1161" y="720" width="90" height="63" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
 <text x="1206" y="756" fill="#2A1C12">Склад грузов</text>
+<rect x="9" y="656" width="135" height="117" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
+<text x="76" y="719" fill="#2A1C12">Кукуруза</text>
 <rect x="18" y="405" width="117" height="117" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>
 <text x="76" y="468" fill="#2A1C12">Кладбище</text>
 <rect x="1305" y="648" width="117" height="117" fill="#A9B58A" stroke="#4A3526" stroke-width="1"/>

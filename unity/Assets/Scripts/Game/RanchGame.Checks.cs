@@ -213,6 +213,9 @@ namespace Westward
                 // The bank takes gold, the church has its fair.
                 Eye.ResetView(); yield return new WaitForSeconds(0.5f); ranch.Stock.dust = 3; ranch.Stock.nugget = 1; int purse = ranch.Cents; Redraw(); yield return Visit("bank"); yield return TapOn("ware-nugget"); yield return new WaitForSeconds(0.2f); yield return Shot("bank"); yield return TapOn("deal"); yield return null; yield return TapOn("deal"); yield return new WaitForSeconds(0.2f); Debug.Log($"SHOTS bank paid {ranch.Cents - purse} for a nugget, left {ranch.Stock.nugget}"); Close();
                 yield return Visit("church"); yield return TapOn("ware-quilt"); yield return new WaitForSeconds(0.2f); yield return Shot("church"); Close();
+                // The list of shops: a press flies there, a new shop shines in the list and in the town.
+                foreach (var id in new[] { "smith", "church" }) { yield return TapOn("to-" + id); yield return new WaitForSeconds(1.6f); var there = town.Places.Find(x => x.Shop.id == id); var v = cam.WorldToViewportPoint(there.Centre); Debug.Log($"SHOTS list of shops: {id} at {v.x:0.00} {v.y:0.00} of the screen"); yield return Shot("list-" + id); }
+                OpenShop("books"); yield return new WaitForSeconds(0.6f); Eye.ResetView(); yield return new WaitForSeconds(1.2f); yield return Shot("new-shop"); var books = town.Places.Find(x => x.Shop.id == "books"); Debug.Log($"SHOTS new shop: in the town {books != null}, lit {books && Outline.Lit(books)}"); yield return TapOn("to-books"); yield return new WaitForSeconds(1.6f); yield return Shot("new-shop-near"); Open(books); yield return new WaitForSeconds(0.5f); Debug.Log($"SHOTS new shop after the visit: {freshShops.Count} new"); Close();
                 yield return TapOn("back"); yield return new WaitForSeconds(1); Debug.Log($"SHOTS back on the ranch: {!InTown}");
                 // The food: a press shows how long it lasts, supper is taken from the stores by itself.
                 ranch.Stock.food = 1; ranch.Chest["corn"] = 2; ranch.Chest["potato"] = 1; ranch.Chest["eggs"] = 3; ranch.Chest["pumpkin"] = 1; Redraw(); Larder(); yield return new WaitForSeconds(0.5f); yield return Shot("food"); int meals = ranch.Meals; Close();
@@ -257,8 +260,8 @@ namespace Westward
             if (Part("-stuck"))
             {
                 // Nobody stands in a post or in a table, nobody walks through them.
-                n = 400; yield return new WaitForSeconds(1); Visit(true); yield return new WaitForSeconds(1); Hud.Hide(); var stuck = town.Stuck(); var all = new System.Collections.Generic.SortedDictionary<string, int>(); Debug.Log("SHOTS stuck at once: " + string.Join("; ", stuck())); Time.timeScale = 4;
-                for (int i = 0; i < 160; i++) { yield return new WaitForSeconds(1); foreach (var who in stuck()) all[who] = all.TryGetValue(who, out int c) ? c + 1 : 1; } Time.timeScale = 1; Debug.Log($"SHOTS stuck in 160 s: {all.Count} places: " + string.Join("; ", all.Select(a => a.Key + " x" + a.Value)));
+                n = 400; yield return new WaitForSeconds(1); Visit(true); yield return new WaitForSeconds(1); Hud.Hide(); int pressed = 0; var stuck = town.Stuck(); var all = new System.Collections.Generic.SortedDictionary<string, int>(); Debug.Log("SHOTS stuck at once: " + string.Join("; ", stuck())); Time.timeScale = 4;
+                for (int i = 0; i < 160; i++) { yield return new WaitForSeconds(1); foreach (var who in stuck()) all[who] = all.TryGetValue(who, out int c) ? c + 1 : 1; pressed += town.Pressed; } Time.timeScale = 1; Debug.Log($"SHOTS people inside one another: {pressed} pairs in 160 looks"); Debug.Log($"SHOTS stuck in 160 s: {all.Count} places: " + string.Join("; ", all.Select(a => a.Key + " x" + a.Value)));
                 Eye.enabled = false; var zero = town.transform.position; for (int i = 0; i < 3; i++) { Eye.transform.rotation = Quaternion.Euler(34, 0, 0); Eye.transform.position = zero + new Vector3(-17 + i * 10.5f, 1.2f, -11.5f) - Eye.transform.forward * 13; yield return null; yield return null; yield return Shot("stuck-stalls"); }
                 Application.Quit(); yield break;
             }
@@ -439,6 +442,20 @@ namespace Westward
                 ScreenCapture.CaptureScreenshot(Path.Combine(folder, $"{++n:00}-{name}.png")); yield return null; yield return null;
             }
             IEnumerator Town1() { town.gameObject.SetActive(true); yield return new WaitForSeconds(0.3f); var t0 = Town.At; yield return new WaitForSeconds(2); yield return Shot("town", t0 + new Vector3(1.2f, 0, 0.6f), 0, 40, 67); foreach (var (id, dist) in new[] { ("mason", 20f), ("smith", 18), ("bank", 22), ("saloon", 24), ("carpenter", 20), ("tanner", 20), ("grocery", 20), ("chemist", 20), ("guns", 20), ("market", 17) }) { var one = town.Places.Find(x => x.Shop.id == id); yield return Shot("town-" + id, one.transform.position + Vector3.up * 2.6f, id == "market" ? 0 : Mathf.DeltaAngle(0, one.transform.eulerAngles.y) * 0.8f, 24, dist * 0.85f); } yield return Shot("town-church", t0 + new Vector3(0, 5, 11), 0, 18, 34); var women = town.Women(); for (int i = 0; i < women.Count; i++) yield return Shot("town-woman" + i, women[i].position + Vector3.up * 0.9f, women[i].eulerAngles.y + 155, 12, 5); foreach (var (c, number) in town.Carts()) yield return Shot("town-cart" + number, c.position + Vector3.up, c.eulerAngles.y + 128, 30, 11); var lit = town.Places.Find(x => x.Shop.id == "grocery"); lit.Glow(true); yield return Shot("town-lit", t0 + new Vector3(18, 2, -4), 20, 30, 26); lit.Glow(false); town.gameObject.SetActive(false); }
+            // Any places as a player can see them: -views "x,z,turn,tilt,distance;..." with the eye of the player and its limits, "!" before x sets the eye free. -ranch looks at the ranch, -hud leaves the buttons, -hour tells the time.
+            int views = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-views");
+            if (views >= 0)
+            {
+                string[] line = System.Environment.GetCommandLineArgs(); bool home = System.Array.IndexOf(line, "-ranch") >= 0; int hour = System.Array.IndexOf(line, "-hour"); if (Mouse.current != null) InputSystem.DisableDevice(Mouse.current); if (System.Array.IndexOf(line, "-hud") >= 0) Hud.Show(); foreach (var w in walkers) w.gameObject.SetActive(true);
+                yield return new WaitForSeconds(1); if (!home) Visit(true); if (hour >= 0) { night = true; SetSun(float.Parse(line[hour + 1], System.Globalization.CultureInfo.InvariantCulture)); } yield return new WaitForSeconds(3);
+                foreach (string one in line[views + 1].Split(';'))
+                {
+                    bool loose = one.StartsWith("!"); var v = System.Array.ConvertAll(one.TrimStart('!').Split(','), q => float.Parse(q, System.Globalization.CultureInfo.InvariantCulture)); var at = (home ? Vector3.zero : Town.At) + new Vector3(v[0], 0, v[1]); Eye.enabled = !loose;
+                    if (loose) { float high = home ? Land.Height(v[0], v[1]) : Town.High(v[0], v[1]); yield return Shot("view", at + Vector3.up * (high + 1), v[2], v[3], v[4]); continue; }
+                    Eye.Follow = null; Eye.Look = at; Eye.Turn = v[2]; Eye.Tilt = v[3]; Eye.Distance = v[4]; Eye.Snap(); yield return new WaitForSeconds(1.5f); yield return new WaitForEndOfFrame(); ScreenCapture.CaptureScreenshot(Path.Combine(folder, $"{++n:00}-view.png")); yield return null; yield return null; Debug.Log($"SHOTS view {n}: look {Eye.Look - at + new Vector3(v[0], 0, v[1]):F0}, tilt {Eye.Tilt:0}, distance {Eye.Distance:0}");
+                }
+                Application.Quit(); yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-town") >= 0) { Hud.Hide(); yield return new WaitForSeconds(1); yield return Town1(); Application.Quit(); yield break; }
             var show = Shapes.Group("Показ", yard.transform, Vector3.zero);
             Walker One(Looks l, Outfit o, Vector3 at, bool owner = false)

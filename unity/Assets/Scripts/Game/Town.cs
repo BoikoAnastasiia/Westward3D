@@ -31,8 +31,8 @@ namespace Westward
         public static Town Build(Market market, LookTables looks, Person owner, System.Random rnd)
         {
             var g = new GameObject("Campo"); g.transform.position = At; var t = g.AddComponent<Town>(); t.rnd = rnd;
-            Land.Ground("Земля города", g.transform, -130, 130, -96, 136, 1, (x, z) => (High(x, z), new Vector4(ToStreet(x, z), 60, Bare(x, z), Green(x, z))));
-            var watch = System.Diagnostics.Stopwatch.StartNew(); t.Houses(market); long houses = watch.ElapsedMilliseconds; t.Behind(market.shops.Find(s => s.id == "church")); t.Backyards(); t.NearSide(); t.Track(); t.Graves(); t.Circus(); t.Around(); t.Lanterns(); t.Alive(); long rest = watch.ElapsedMilliseconds; int cells = t.paths.Solid(g.transform, High); t.Yards(); Debug.Log($"SHOTS town: {cells} cells closed by things, houses {houses} ms, all {rest} ms, paths {watch.ElapsedMilliseconds - rest} ms"); t.Folk(looks, owner); t.Traffic(looks);
+            Land.Ground("Земля города", g.transform, -130, 130, -96, 136, 1, (x, z) => (High(x, z), new Vector4(ToStreet(x, z), ToRiver(x, z).far - 0.9f, Bare(x, z), Green(x, z))));
+            var watch = System.Diagnostics.Stopwatch.StartNew(); t.Houses(market); long houses = watch.ElapsedMilliseconds; t.Behind(market.shops.Find(s => s.id == "church")); t.Backyards(); t.NearSide(); t.Track(); t.Graves(); t.Circus(); t.River(); t.Corn(); t.Around(); t.Lanterns(); t.Alive(); long rest = watch.ElapsedMilliseconds; int cells = t.paths.Solid(g.transform, High); t.Yards(); Debug.Log($"SHOTS town: {cells} cells closed by things, houses {houses} ms, all {rest} ms, paths {watch.ElapsedMilliseconds - rest} ms"); t.Folk(looks, owner); t.Traffic(looks);
             t.Wings = Wings.Make(g.transform, t.roofs, t.blooms, new Vector3(0, 0, 10), High, p => t.paths.Free(p), 47, 4, 0.25f); t.Cats = Cats.Make(g.transform, t.Wings.Roofs, t.paths, t.Wings, 12);
             g.SetActive(false);
             return t;
@@ -241,18 +241,18 @@ namespace Westward
         void Around()
         {
             var t = transform; float R(float a, float b) => a + (float)rnd.NextDouble() * (b - a);
-            foreach (var (x, z, big, turn) in new[] { (-60f, 92f, 2.6f, 190f), (8, 104, 3, 4), (66, 94, 2.7f, 25), (-104, 44, 2.4f, 80), (106, 42, 2.5f, 250), (-106, -52, 1.8f, 120), (106, -54, 1.9f, 60) }) Shapes.Thing("Cliff", t, new Vector3(x, High(x, z) - 2.9f * big, z), turn, big);
+// What stands further is painted on the sky: source/backdrop.py.
             for (int i = 0, n = 0; i < 1500 && n < 120; i++)
             {
                 // Thick around the town and on the hill behind it, never in front of a sign.
-                float x = R(-112, 112), z = R(-36, 100); if (Mathf.Abs(x) < 73 && z < 64 || z < 0 && Mathf.Abs(x) < 84 || Mathf.Abs(x) < 104 && Mathf.Abs(z) < 11 || Mathf.Abs(z - Plan.track) < 6 || Bare(x, z) < 1.5f || Inside(x, z, 2.2f)) continue;
+                float x = R(-112, 112), z = R(-36, 100); if (Mathf.Abs(x) < 73 && z < 64 || z < 0 && Mathf.Abs(x) < 84 || Mathf.Abs(x) < 104 && Mathf.Abs(z) < 11 || Mathf.Abs(z - Plan.track) < 6 || Bare(x, z) < 1.5f || Inside(x, z, 2.2f) || ToRiver(x, z).far < 7) continue;
                 n++; int k = rnd.Next(10); var at = On(x, z); if (k < 4) Plants.Cottonwood(t, at, R(0.85f, 1.2f), n); else if (k < 6) Plants.Juniper(t, at, R(0.9f, 1.3f), n); else if (k < 8) Plants.Pine(t, at, R(0.8f, 1.05f), n); else Plants.Aspen(t, at, R(0.9f, 1.1f), n);
             }
             // A few trees in the back yards and beside the church.
-            int own = 0; foreach (var (x, z, s) in new[] { (-51.4f, 22.5f, 0.8f), (-24.4f, 21.4f, 0.75f), (-5, 21.8f, 0.8f), (11.5f, 22, 0.75f), (27, 21.6f, 0.8f), (50.6f, 21.8f, 0.85f), (-33.6f, 41, 0.8f), (-47.5f, 42, 0.85f), (6.9f, 42.4f, 0.85f), (-7.6f, 62.5f, 0.9f), (21, 61.5f, 0.9f), (-41.4f, 60, 0.85f), (55.5f, 60.5f, 0.9f), (71, 20, 0.95f), (-76.6f, 24, 0.95f) }) if (own++ % 3 == 0) Plants.Aspen(t, On(x, z), s, own); else if (own % 3 == 1) Plants.Juniper(t, On(x, z), s, own); else Plants.Cottonwood(t, On(x, z), s, own);
-            for (int i = 0, n = 0; i < 1400 && n < 170; i++) { float x = R(-88, 88), z = R(-46, 78); if (Bare(x, z) < 0.9f || Inside(x, z, 0.5f) || Mathf.Abs(z - Plan.track) < 3.4f) continue; n++; Plants.Bush(t, On(x, z), R(0.5f, 1.1f), i); }
+            int own = 0; foreach (var (x, z, s) in new[] { (-51.4f, 22.5f, 0.8f), (-24.4f, 21.4f, 0.75f), (-5, 21.8f, 0.8f), (11.5f, 22, 0.75f), (27, 21.6f, 0.8f), (50.6f, 21.8f, 0.85f), (-33.6f, 41, 0.8f), (-47.5f, 42, 0.85f), (6.9f, 42.4f, 0.85f), (-7.6f, 62.5f, 0.9f), (23.2f, 66, 0.9f), (-41.4f, 60, 0.85f), (55.5f, 60.5f, 0.9f), (-76.6f, 24, 0.95f) }) if (own++ % 3 == 0) Plants.Aspen(t, On(x, z), s, own); else if (own % 3 == 1) Plants.Juniper(t, On(x, z), s, own); else Plants.Cottonwood(t, On(x, z), s, own);
+            for (int i = 0, n = 0; i < 1400 && n < 170; i++) { float x = R(-88, 88), z = R(-46, 78); if (Bare(x, z) < 0.9f || Inside(x, z, 0.5f) || Mathf.Abs(z - Plan.track) < 3.4f || ToRiver(x, z).far < 4.6f) continue; n++; Plants.Bush(t, On(x, z), R(0.5f, 1.1f), i); }
             // The same grass as at home.
-            Plants.Lawn(t, (x, z) => Bare(x, z) > -0.4f && !Inside(x, z, 0.1f) && Mathf.Abs(z - Plan.track) > 2.4f, (x, z) => Green(x, z) * Mathf.Clamp01(0.35f + Bare(x, z) * 0.4f) + 0.1f, High, -84, -48, 14, 11, new Rect(-61, -37, 110, 86), 1500, 600);
+            Plants.Lawn(t, (x, z) => Bare(x, z) > -0.4f && !Inside(x, z, 0.1f) && Mathf.Abs(z - Plan.track) > 2.4f && ToRiver(x, z).far > 4, (x, z) => Green(x, z) * Mathf.Clamp01(0.35f + Bare(x, z) * 0.4f) + 0.1f, High, -84, -48, 14, 11, new Rect(-61, -37, 110, 86), 1500, 600);
             var tuft = new Sculpt(Kind.Leaf, 95); for (int i = 0; i < 9000; i++) { float x = R(-76, 76), z = R(-40, 66); if (Bare(x, z) < R(0, 1.6f) || Inside(x, z, 0.1f)) continue; Plants.Grass(tuft, On(x, z), R(0.6f, 1.15f), 5, i % 3 == 0); } tuft.Put("Трава", t);
             var bloom = new Sculpt(Kind.Sprig, 98); for (int i = 0; i < 90; i++) { float x = R(-66, 66), z = R(-22, 62); if (Bare(x, z) < 0.5f || Inside(x, z, 0.8f)) continue; var what = (Sprig)(8 + rnd.Next(5)); for (int k = 0; k < 5; k++) { float a = x + R(-0.7f, 0.7f), b = z + R(-0.7f, 0.7f); Plants.Flower(bloom, what, On(a, b), R(0.35f, 0.55f)); blooms.Add(On(a, b)); } } bloom.Put("Цветы", t);
             // The well in the middle and rails for the horses.
@@ -287,9 +287,9 @@ for (int y = 0; y < 3; y++) for (int i = 0; i < 14; i++) stone.Box(Matrix4x4.Tra
         void Folk(LookTables looks, Person owner)
         {
             var seen = new List<Looks>(); int dressed = 0, dapper = 0; int[] suits = { 1, 5, 2, 8, 3, 6, 4, 7 }; string[] wears = { "bonnet", "straw", "apron", "straw", "bare", "bonnet" };
-            Walker One(string name, string from, bool woman, Vector3 at, float turn, bool tough = false)
+            Walker One(string name, string from, bool woman, Vector3 at, float turn, bool tough = false, bool old = false)
             {
-                var l = Looks.Roll(looks, rnd, from, woman, seen); seen.Add(l); var o = new Outfit { Unarmed = true, Tough = tough }; if (woman) { o.Dress = 1 + dressed; o.Head = wears[dressed++ % wears.Length]; } else if (!tough) { o.Suit = suits[dapper++ % suits.Length]; if (o.Suit is 1 or 3 or 6) o.Head = "bowler"; }
+                var l = Looks.Roll(looks, rnd, from, woman, seen); if (old) { l.Age = "old"; l.Grey = 0.85f; l.Sits = true; } seen.Add(l); var o = new Outfit { Unarmed = true, Tough = tough }; if (woman) { o.Dress = 1 + dressed; o.Head = wears[dressed++ % wears.Length]; } else if (!tough) { o.Suit = suits[dapper++ % suits.Length]; if (o.Suit is 1 or 3 or 6) o.Head = "bowler"; }
                 if (name == "Клоун") { o.Suit = 5; o.Head = "clown"; } var w = Walker.Make(transform, new Person { Name = name, Looks = l, Outfit = o }, at, paths); w.Chosen = true; w.transform.localRotation = Quaternion.Euler(0, turn, 0); w.GetComponentInChildren<BoxCollider>().enabled = false; return w;
             }
             // Our man came to trade: he stands by the well until we go home.
@@ -302,6 +302,10 @@ for (int y = 0; y < 3; y++) for (int i = 0; i < 14; i++) stone.Box(Matrix4x4.Tra
             { var o = One("Клоун", "english", false, clown, 168); o.transform.localRotation = Quaternion.Euler(0, 168, 0); paths.ShutRound(clown, 0.5f); }
             smith = One("Кузнец", "irish", false, forge + new Vector3(-0.8f, 0, -0.9f), 0, true);
             One("Старик", "english", false, bench + new Vector3(-0.4f, 0, -0.1f), 166).StartResting(new Rest { Kind = Rest.Way.Whittle, At = bench + new Vector3(-0.4f, 0, -0.1f), Turn = 166, Seat = 0.51f });
+            // Old people rock by their doors, three fish.
+            int elder = 0; foreach (var (g, turn, rocks, own) in chairs) { var (from, woman) = new[] { ("english", false), ("african_american", true), ("german", false), ("mexican", true), ("irish", false), ("english", true), ("mexican", false), ("african_american", false) }[elder++ % 8]; var at = g.localPosition; One("Старики", from, woman, at, turn, false, true).StartResting(new Rest { Kind = Rest.Way.Rock, At = at, Turn = turn, Seat = 0.47f, Fixed = true, Tilt = rocks ? () => Sway(own) : null }); }
+            foreach (var (at, turn, seat, from, woman) in anglers) { var w = One("Рыбак", from, woman, at, turn, !woman, !woman && seat > 0); w.StartResting(new Rest { Kind = Rest.Way.Fish, At = at, Turn = turn, Seat = seat, Fixed = true }); var ahead = at + Quaternion.Euler(0, turn, 0) * Vector3.forward * 3.9f; Angler.Make(w, seat, ToRiver(ahead.x, ahead.z).level); }
+            crowd = GetComponentsInChildren<Walker>(); foreach (var w in crowd) if (folk.Contains(w) || w == smith) { var me = w; w.Around = (now, next) => Apart(me, now, next); }
         }
         static readonly Vector3 bench = new Vector3(17.6f, 0, -10.6f);
         static Vector3 forge { get { return SiteOf("smith").at + Anvil; } }
@@ -351,7 +355,7 @@ for (int y = 0; y < 3; y++) for (int i = 0; i < 14; i++) stone.Box(Matrix4x4.Tra
                 }
             }
             bool In(HashSet<(int, int)> set, Vector3 p, float r) { int n = Mathf.CeilToInt(r / cell); for (int x = -n; x <= n; x++) for (int z = -n; z <= n; z++) { var c = (Mathf.RoundToInt(p.x / cell) + x, Mathf.RoundToInt(p.z / cell) + z); if (new Vector2(c.Item1 * cell - p.x, c.Item2 * cell - p.z).magnitude < r && set.Contains(c)) return true; } return false; }
-            return () => { var bad = new List<string>(); foreach (var w in people) { var p = w.transform.localPosition; bool low = In(knees, p, w.Who.Outfit.Dress > 0 ? 0.38f : 0.22f), high = In(chest, p, 0.22f); if (low || high) bad.Add($"{w.Who.Name} ({p.x:F1}, {p.z:F1}) {(high ? "chest" : "knees")}"); } return bad; };
+            return () => { var bad = new List<string>(); foreach (var w in people) { if (w.Rest != null) continue; var p = w.transform.localPosition; bool low = In(knees, p, w.Who.Outfit.Dress > 0 ? 0.38f : 0.22f), high = In(chest, p, 0.22f); if (low || high) bad.Add($"{w.Who.Name} ({p.x:F1}, {p.z:F1}) {(high ? "chest" : "knees")}"); } return bad; };
         }
 
         void Smith(Walker w)
@@ -376,7 +380,7 @@ for (int y = 0; y < 3; y++) for (int i = 0; i < 14; i++) stone.Box(Matrix4x4.Tra
             for (int i = 0; i < swings.Count; i++) swings[i].localRotation = Quaternion.Euler(0, 90, 0) * Quaternion.Euler(Mathf.Sin(Time.time * (1.5f + i * 0.2f) + i) * 5 + Mathf.Sin(Time.time * 0.6f + i * 2) * 4, 0, 0);
             // Wheels and hoofs raise the dust of a dry street.
             if ((dust -= Time.deltaTime) < 0) { dust = 0.16f; var cart = carts[rising++ % carts.Count]; var p = cart.Tail; if (cart.isActiveAndEnabled && (p - dusty).sqrMagnitude > 0.01f && Mathf.Abs(p.x) < 70) Bits.Smoke(transform, p + new Vector3(Random.Range(-0.6f, 0.6f), 0.15f, Random.Range(-0.5f, 0.5f)), 0.42f, Kind.Smoke, 0.14f); dusty = p; }
-            Tied();
+            Tied(); Rocking();
             // The bell of the church rings once in five minutes, for a quarter of a minute.
             if (bell) { float ring = Mathf.Repeat(Time.time - 25, BellEvery), loud = ring > 16 ? 0 : Mathf.Clamp01(ring / 2) * Mathf.Clamp01((16 - ring) / 6), swing = Mathf.Sin(ring * 2.9f); bell.localRotation = Quaternion.Euler(0, 0, swing * 21 * loud); clapper.localRotation = Quaternion.Euler(0, 0, -Mathf.Sin(ring * 2.9f - 0.5f) * 15 * loud); }
             if ((puff -= Time.deltaTime) < 0) { puff = 0.5f; smoke++; for (int i = 0; i < chimneys.Count; i++) if (smoke % (i + 1) == 0) Bits.Smoke(transform, chimneys[i]); if (smoke % 4 == 0) Bits.Smoke(transform, On(-22, 69) + Vector3.up * 0.3f); }

@@ -175,7 +175,7 @@ namespace Westward
                     return c;
                 }, made == "Striped"); // the stripes of a dress go from the shoulder down
             }
-            if (dress) Gown(heaps, gown1, place, Id, paint["shirt"].linear, Shapes.Hex("#E4DAC4").linear, outfit.Head == "apron" || outfit.Dress % 3 == 0);
+            if (dress) Gown(heaps, gown1, place, Id, paint["shirt"].linear, Shapes.Hex("#E4DAC4").linear, outfit.Head == "apron" || outfit.Dress % 3 == 0, looks.Sits);
             Build = Measure(looks, heaps, place[Id("Hips")], place[Id("Chest")]);
             Bones.Body = Cloth(heaps, new[] { place[Id("Hips")], place[Id("Torso")], place[Id("Chest")] }, bind, new[] { Id("LegL"), Id("LegR") }, b => head.joints[b] is "LegL" or "LegMidL" ? 3 : head.joints[b] is "LegR" or "LegMidR" ? 4 : -1);
             bool Left(int bone) => head.joints[bone].EndsWith("L") && !Leg(bone); bool Leg(int bone) => head.joints[bone].StartsWith("Leg") || head.joints[bone].StartsWith("Shin") || head.joints[bone].StartsWith("Foot") || head.joints[bone].StartsWith("Toes");
@@ -201,7 +201,7 @@ namespace Westward
         static string Stuff(string name, string material, bool owner, string gown) => gown != null && name is "shirt" or "vest" && gown != null ? gown : material != "Cloth" ? material : name switch { "trousers" => owner || gown != null ? "Wool" : "Denim", "coat" or "lapels" or "flap" => "Wool", "hat" => gown != null ? "Cloth" : "Wool", _ => "Cloth" };
         static bool Worn(string material) => material is not ("Face" or "Skin" or "Hair" or "Metal");
 
-        static void Gown(Dictionary<string, Heap> heaps, string made, Vector3[] place, Func<string, int> id, Color cloth, Color white, bool apron)
+        static void Gown(Dictionary<string, Heap> heaps, string made, Vector3[] place, Func<string, int> id, Color cloth, Color white, bool apron, bool sits)
         {
             int hips = id("Hips"), legL = id("LegL"), legR = id("LegR"), shinL = id("ShinL"), shinR = id("ShinR"); float top = place[hips].y + 0.13f, low = 0.1f; var mid = new Vector2(0, place[hips].z); var near = new List<Vector3>();
             foreach (var (material, h) in heaps) if (Worn(material)) for (int i = 0; i < h.P.Count; i++) { int b = h.W[i].boneIndex0; if (b < 3 || head.joints[b].StartsWith("Leg")) near.Add(h.P[i]); }
@@ -221,7 +221,7 @@ namespace Westward
             float Pleat(int i, float k) { float a = i * 2 * Mathf.PI / sides, u = a * pleats + 1.1f * Mathf.Sin(a * 3 + 1) + 0.5f * Mathf.Sin(k * 4 + a * 2); return Mathf.Sin(u + 0.55f * Mathf.Sin(u)) * (0.8f + 0.2f * Mathf.Sin(a * 5)); }
             for (int i = 0; i <= sides; i++)
             {
-                int q = i % sides; float a = i * 2 * Mathf.PI / sides, s = Mathf.Sin(a), c = Mathf.Cos(a), waist = wide[belt, q], hem = Mathf.Max(0.35f, waist * 0.55f + 0.24f) * (1 + 0.05f * Mathf.Abs(c)), most = 0;
+                int q = i % sides; float a = i * 2 * Mathf.PI / sides, s = Mathf.Sin(a), c = Mathf.Cos(a), waist = wide[belt, q], hem = (sits ? Mathf.Max(0.27f, waist * 0.55f + 0.12f) : Mathf.Max(0.35f, waist * 0.55f + 0.24f)) * (1 + 0.05f * Mathf.Abs(c)), most = 0;
                 for (int r = 0; r <= rows; r++)
                 {
                     float k = Mathf.Clamp01((Down(r) - 0.05f) / (top - low - 0.05f)), far;
@@ -234,7 +234,7 @@ namespace Westward
                 {
                     Vector3 dx = at[r, (i + 1) % sides] - at[r, (i + sides - 1) % sides], dy = at[Mathf.Min(r + 1, rows), i] - at[Mathf.Max(r - 1, 0), i]; var n = Vector3.Cross(dy, dx).normalized; float k = Mathf.Clamp01((Down(r) - 0.05f) / (top - low - 0.05f)), a = i * 2 * Mathf.PI / sides, s = Mathf.Sin(a), fold = Pleat(i % sides, k); bool band = r <= belt;
                     heap.P.Add(at[r, i]); heap.N.Add(n); heap.U.Add(new Vector2(at[r, i].y, a * 0.3f)); bool over = apron && (band || Mathf.Cos(a) > 0.55f && k < 0.78f); var tone = over ? white : band ? cloth * 0.7f : cloth; if (!band) tone *= Mathf.Lerp(0.55f, 1.06f, fold * 0.5f + 0.5f); if (k > 0.9f && k < 0.96f) tone *= 0.72f; tone = Color.Lerp(tone, Dust, Mathf.InverseLerp(0.8f, 1, k) * 0.35f); tone.a = 0; heap.C.Add(tone);
-                    float legs = Mathf.SmoothStep(0, 1, k * 1.9f), left = Mathf.SmoothStep(0, 1, 0.5f - s * 0.9f), shin = Mathf.InverseLerp(0.55f, 1, k) * 0.45f; // the left leg is at -x
+                    float legs = Mathf.SmoothStep(0, 1, k * 1.9f), left = Mathf.SmoothStep(0, 1, 0.5f - s * 0.9f), shin = sits ? Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.4f, 0.62f, k)) : Mathf.InverseLerp(0.55f, 1, k) * 0.45f; // the left leg is at -x
                     if (place[legL].x > 0) left = 1 - left; float l = legs * left, q = legs * (1 - left);
                     // Only four bones: below the knee the shins take over from the hips.
                     float rest = 1 - legs; var w = shin > 0 ? new[] { (legL, l * (1 - shin) + rest / 2), (legR, q * (1 - shin) + rest / 2), (shinL, l * shin), (shinR, q * shin) } : new[] { (hips, rest), (legL, l), (legR, q), (hips, 0f) }; System.Array.Sort(w, (x, z) => z.Item2.CompareTo(x.Item2));

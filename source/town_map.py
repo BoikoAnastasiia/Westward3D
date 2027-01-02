@@ -17,16 +17,17 @@ ROWS = [
                    ('church', 'Церковь', 9, 13, 1, '', 'open', 'worn'), 5, ('sweets', 'Сладости', 6.1, 7, 1, 'porch', 'later', 'new'), ('doctor', 'Доктор', 6.7, 7, 2, 'balcony', 'later', 'new'), 1.3, ('sheriff', 'Шериф', 6.4, 7, 1, 'porch', 'later', 'worn'), 3.5,
                    ('home3', 'Дом', 7.5, 7, 2, 'balcony', 'home', 'old', 'sale'), 3, ('home2', 'Дом', 7, 7, 1, 'porch', 'home', 'new'), 3, ('home1', 'Дом', 7.5, 7, 1, 'porch', 'home', 'worn'), 3, ('home2', 'Дом', 7, 7, 1, 'porch', 'home', 'new')]),
     (TOP, -62.0, [('hut1', 'Дом', 6.5, 6, 1, '', 'home', 'old'), 5, ('hut2', 'Дом', 6, 6, 1, '', 'home', 'worn'), 6, ('hut3', 'Дом', 6.5, 6, 1, '', 'home', 'new'), 5, ('hut1', 'Дом', 6, 6, 1, '', 'home', 'worn'), 6, ('hut2', 'Дом', 6.5, 6, 1, '', 'home', 'old', 'sale'), 7,
-                  ('hut3', 'Дом', 6, 6, 1, '', 'home', 'worn'), 5.5, ('school', 'Школа', 8, 9, 1, '', 'open', 'new'), 6, ('hut1', 'Дом', 6.5, 6, 1, '', 'home', 'new'), 5, ('hut3', 'Дом', 6, 6, 1, '', 'home', 'old'), 5, ('hut2', 'Дом', 6.5, 6, 1, '', 'home', 'worn'), 5, ('hut1', 'Дом', 6, 6, 1, '', 'home', 'old')]),
+                  ('hut3', 'Дом', 6, 6, 1, '', 'home', 'worn'), 3, ('school', 'Школа', 13, 12, 1, '', 'open', 'new'), 3.5, ('hut1', 'Дом', 6.5, 6, 1, '', 'home', 'new'), 5, ('hut3', 'Дом', 6, 6, 1, '', 'home', 'old'), 5, ('hut2', 'Дом', 6.5, 6, 1, '', 'home', 'worn'), 5, ('hut1', 'Дом', 6, 6, 1, '', 'home', 'old')]),
 ]
 # низкий ближний край: он не закрывает улицу
 NEAR = [('hay', 'Сеновал', -57, -17.5, 8, 8, 'yard'), ('stable', 'Конюшня', -43, -17.5, 13, 9, 'yard'), ('paddock', 'Загон', -29.5, -17, 11, 9, 'yard'), ('market', 'Большой базар', -6.5, -14, 30, 11, 'open'), ('well', 'Колодец', 14.2, -12.5, 3, 3, 'yard'),
         ('station', 'Станция', 30, -17, 15, 6, 'later'), ('tank', 'Водокачка', 44, -18.5, 4, 4, 'yard'), ('depot', 'Склад грузов', 54, -17.5, 10, 7, 'yard'),
-        ('graves', 'Кладбище', -71.5, 14.5, 13, 13, 'yard'), ('circus', 'Цирк', 71.5, -12.5, 13, 13, 'yard')]
+        ('corn', 'Кукуруза', -71.5, -13.4, 15, 13, 'yard'), ('graves', 'Кладбище', -71.5, 14.5, 13, 13, 'yard'), ('circus', 'Цирк', 71.5, -12.5, 13, 13, 'yard')]
 TRACK = -25.5
 STREETS = [(0, 6.6), (29, 6), (50, 4.6)]  # середина и ширина
 LANES = [(-41.6, 3, 7, 29), (-15.4, 3, 7, 29), (16.3, 3, 7, 29), (40.5, 3, 7, 29), (-7, 3, 29, 50), (31.8, 3, 29, 50)]  # проходы между улицами: x, ширина, от z, до z
 RISE = ((21.5, 0), (26, 3), (43, 3), (48, 5.6), (64, 5.6), (90, 11))  # холм за главной улицей
+RIVER = [(86, 94), (82, 72), (82.5, 54), (80, 40), (75.5, 29), (69.8, 22.5), (67, 16.5), (70.4, 11), (79, 9), (92, 10.5)]  # середина реки, точные числа в TownRiver.cs
 AGES = ['new', 'worn', 'old']
 COLOUR = {'open': '#D98E5F', 'later': '#8FA6B8', 'home': '#D8C79E', 'yard': '#A9B58A', 'ruin': '#6B5F57'}
 
@@ -62,6 +63,8 @@ def main():
         out.append(f'<rect x="0" y="{py(z + wide / 2)}" width="{wide1}" height="{wide * k}" fill="#B98A62"/>')
     for x, wide, a, b in LANES:
         out.append(f'<rect x="{px(x - wide / 2)}" y="{py(b)}" width="{wide * k}" height="{(b - a) * k}" fill="#B98A62"/>')
+    river = 'M' + ' L'.join(f'{px(x):.0f} {py(z):.0f}' for x, z in RIVER)
+    out.append(f'<path d="{river}" fill="none" stroke="#7FA3B0" stroke-width="{8 * k}" stroke-linejoin="round"/><text x="{px(73)}" y="{py(14)}" fill="#24414A" font-size="13">Река</text>')
     for name, z, size in (('Главная улица, 6,6 м', -0.6, 18), ('Верхняя улица', 28.5, 13), ('Дальняя улица', 49.5, 13)):
         out.append(f'<text x="{px(-58 if size < 18 else 0)}" y="{py(z)}" fill="#fff" font-size="{size}">{name}</text>')
     out.append(f'<path d="M0 {py(TRACK)} H{wide1}" stroke="#4A4A4A" stroke-width="10" stroke-dasharray="4 8"/><path d="M0 {py(TRACK) - 4} H{wide1} M0 {py(TRACK) + 4} H{wide1}" stroke="#333" stroke-width="1.6"/>')

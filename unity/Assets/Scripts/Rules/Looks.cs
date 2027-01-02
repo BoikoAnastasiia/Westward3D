@@ -32,6 +32,8 @@ namespace Westward.Rules
         /// <summary>The number from which the small things of the face are rolled.</summary>
         public int Face = 3;
         public float Height = 1, Girth = 1, Shoulders = 1, Nose = 1, Jaw = 1, Grey;
+        /// <summary>Always sits: the skirt is cut to lie on the lap and to fall from the knees.</summary>
+        public bool Sits;
         public bool Woman;
 
         /// <summary>The same dice give the same person. Nobody looks like the people already around.</summary>
