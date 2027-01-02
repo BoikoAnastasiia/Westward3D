@@ -31,7 +31,7 @@ namespace Westward
         public static Town Build(Market market, LookTables looks, Person owner, System.Random rnd)
         {
             var g = new GameObject("Campo"); g.transform.position = At; var t = g.AddComponent<Town>(); t.rnd = rnd;
-            Land.Ground("Земля города", g.transform, -130, 130, -96, 136, 1, (x, z) => (High(x, z), new Vector4(ToStreet(x, z), ToRiver(x, z).far - 0.9f, Bare(x, z), Green(x, z))));
+            Land.Ground("Земля города", g.transform, -130, 130, -96, 136, 1, (x, z) => (High(x, z) - Sunk(x, z), new Vector4(ToStreet(x, z), ToRiver(x, z).far - 0.9f, Bare(x, z), Green(x, z))));
             var watch = System.Diagnostics.Stopwatch.StartNew(); t.Houses(market); long houses = watch.ElapsedMilliseconds; t.Behind(market.shops.Find(s => s.id == "church")); t.Backyards(); t.NearSide(); t.Track(); t.Graves(); t.Circus(); t.River(); t.Corn(); t.Around(); t.Lanterns(); t.Alive(); long rest = watch.ElapsedMilliseconds; int cells = t.paths.Solid(g.transform, High); t.Yards(); Debug.Log($"SHOTS town: {cells} cells closed by things, houses {houses} ms, all {rest} ms, paths {watch.ElapsedMilliseconds - rest} ms"); t.Folk(looks, owner); t.Traffic(looks);
             t.Wings = Wings.Make(g.transform, t.roofs, t.blooms, new Vector3(0, 0, 10), High, p => t.paths.Free(p), 47, 4, 0.25f); t.Cats = Cats.Make(g.transform, t.Wings.Roofs, t.paths, t.Wings, 12);
             g.SetActive(false);

@@ -301,6 +301,21 @@ namespace Westward
                 }
                 Debug.Log($"SHOTS ride {step}: {part / (Time.realtimeSinceStartup - partBegin):0} frames a second, picture {pipe.renderScale:0.00}"); Debug.Log($"SHOTS ride: {frames / 30f:0} frames a second, late {late}"); Application.Quit(); yield break;
             }
+            if (Part("-pen"))
+            {
+                // The horses in the paddock: what they do in six minutes, then how it looks.
+                Hud.Hide(); n = 500; Visit(true); yield return new WaitForSeconds(1); Eye.enabled = false; var zero = town.transform.position; var mid1 = zero + new Vector3(-29.5f, Town.High(-29.5f, -17) + 0.7f, -17); var herd = town.Herd;
+                IEnumerator See(string name, Vector3 at, float turn, float tilt, float far) { Eye.transform.rotation = Quaternion.Euler(tilt, turn, 0); Eye.transform.position = at - Eye.transform.forward * far; yield return null; yield return null; yield return Shot("pen-" + name); }
+                Eye.transform.rotation = Quaternion.Euler(30, 0, 0); Eye.transform.position = mid1 - Eye.transform.forward * 15;
+                for (int i = 0; i < 4; i++) { yield return See("wide", mid1, 0, 32, 13); yield return new WaitForSeconds(1.5f); }
+                int shown = 0; float from = Time.time; var got = new System.Collections.Generic.HashSet<string>(); Time.timeScale = 2; while (Time.time - from < 90) { yield return null; foreach (var h in herd.Horses) { string now = h.Speed > 0.6f ? "walk" : h.Down > 0.98f ? h.Now.ToString() : h.Resting ? "rest" : h.Busy; if (now == null || got.Contains(now) || shown > 12) continue; got.Add(now); shown++; yield return See("does-" + now, h.Root.position + Vector3.up * 0.85f, h.Root.eulerAngles.y + 245, 12, 4.4f); } }
+                Time.timeScale = 1; Application.Quit(); yield break;
+            }
+            if (Part("-herd"))
+            {
+                Hud.Hide(); Visit(true); yield return new WaitForSeconds(1); Eye.enabled = false; var mid1 = town.transform.position + new Vector3(-29.5f, 0, -17); Eye.transform.rotation = Quaternion.Euler(30, 0, 0); Eye.transform.position = mid1 - Eye.transform.forward * 15; var herd = town.Herd; float from = Time.time, real = Time.realtimeSinceStartup; Time.timeScale = 6; while (Time.realtimeSinceStartup - real < 35) yield return null; Time.timeScale = 1;
+                Debug.Log($"SHOTS herd: {Time.time - from:0} s, {herd.Trips} walks, " + string.Join(", ", herd.Did.Select(q => q.Key + " " + q.Value)) + $", nearest {herd.Nearest:0.00} m, hoofs slip {herd.Horses.Max(h => h.Worst) * 100:0.0} cm, in {herd.Horses.Max(h => h.Slips):0.0} % of looks"); foreach (var h in herd.Horses) Debug.Log("SHOTS herd worst: " + h.Why); Application.Quit(); yield break;
+            }
             if (Part("-zoo"))
             {
                 // The animals, the vegetables, the cobbles and the well from near.

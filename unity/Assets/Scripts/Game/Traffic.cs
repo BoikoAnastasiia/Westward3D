@@ -6,7 +6,7 @@ using Westward.Rules;
 namespace Westward
 {
     /// <summary>A horse in one size with a coat of its own. It walks with four legs one after another, nods and waves its tail.</summary>
-    public class Horse
+    public partial class Horse
     {
         readonly Transform body, neck, head, tail; readonly Transform[] hips = new Transform[4], knees = new Transform[4], feet = new Transform[4]; readonly float own; readonly Vector3 crown;
         public const float Back = 1.5f;
@@ -17,7 +17,7 @@ namespace Westward
         {
             own = look * 1.37f; look = (look % 5 + 5) % 5; var g = Shapes.Group("Лошадь", parent, at, turn);
             var skin = new Beast(g, "horse", Kind.Coat, look, ("Neck", "Body"), ("Head", "Neck"), ("Tail", "Body"), ("HipFL", "Body"), ("KneeFL", "HipFL"), ("FootFL", "KneeFL"), ("HipFR", "Body"), ("KneeFR", "HipFR"), ("FootFR", "KneeFR"), ("HipBL", "Body"), ("KneeBL", "HipBL"), ("FootBL", "KneeBL"), ("HipBR", "Body"), ("KneeBR", "HipBR"), ("FootBR", "KneeBR"));
-            body = skin.Bone("Body"); neck = skin.Bone("Neck"); head = skin.Bone("Head"); tail = skin.Bone("Tail"); for (int i = 0; i < 4; i++) { string n = (i < 2 ? "F" : "B") + (i % 2 == 0 ? "L" : "R"); hips[i] = skin.Bone("Hip" + n); knees[i] = skin.Bone("Knee" + n); feet[i] = skin.Bone("Foot" + n); }
+            body = skin.Bone("Body"); neck = skin.Bone("Neck"); head = skin.Bone("Head"); tail = skin.Bone("Tail"); for (int i = 0; i < 4; i++) { string n = (i < 2 ? "F" : "B") + (i % 2 == 0 ? "L" : "R"); hips[i] = skin.Bone("Hip" + n); knees[i] = skin.Bone("Knee" + n); feet[i] = skin.Bone("Foot" + n); } Born(g, skin);
             float[] Ring(string name, Vector3 mid, Vector3 axis, int sides, float half, float most = 0.5f) { if (!rings.TryGetValue(name, out var q)) rings[name] = q = skin.Ring(mid, axis, Vector3.right, sides, half, most); return q; }
             // A strap around the skin. The place is given on the standing horse, off is the bone that carries it.
             void Around(Sculpt s, string name, Vector3 mid, Vector3 axis, float half, string hex, Vector3 off, float most = 0.5f) { axis.Normalize(); const int n = 28; var far = Ring(name, mid, axis, n, 0.03f, most); var up = Vector3.Cross(axis, Vector3.right); s.Net(Matrix4x4.Translate(mid - off), hex, 2, n, true, (r1, k) => { float a = k * 2 * Mathf.PI / n; return (Vector3.right * Mathf.Cos(a) + up * Mathf.Sin(a)) * (far[k % n] + (r1 == 1 ? 0.011f : 0.006f)) + axis * ((r1 - 1) * half); }); }
@@ -86,7 +86,7 @@ namespace Westward
                 }
                 mane.Veil(hex, rows, cols, (r1, i) => p[r1, i], (r1, i) => new Vector3(s * Mathf.Min(1, r1 / 3f), 1 - r1 / (float)rows, 0.4f * Mathf.Cos(i / (float)cols * 46 + look + r1 * 0.15f)), 0.82f + layer * 0.07f);
             }
-            mane.Put("Грива", neck);
+            Falls(mane.Put("Грива", neck), skin, from);
             var fore = new Sculpt(Kind.Hair, 22); from = skin.Rest("Head");
             for (int layer = 0; layer < 3; layer++) { float much = 1 - layer * 0.17f, own1 = R(0, 9); fore.Veil(hex, 8, 14, (r1, i) => { float q = i / 7f - 1, u = r1 / 8f * much * (1 - 0.25f * q * q + 0.08f * Mathf.Sin(i * 2.3f + own1)); return new Vector3(q * 0.036f * (1 + u * 0.5f) + 0.006f * Mathf.Sin(u * 5 + own1), Mathf.Lerp(1.972f, 1.735f, u) + 0.02f * Mathf.Sin(u * 3), Mathf.Lerp(0.915f, 1.148f, Mathf.Pow(u, 0.72f)) + 0.012f + layer * 0.004f + 0.003f * Mathf.Sin(i * 1.7f + own1)) - from; }, (r1, i) => new Vector3((i / 7f - 1) * 0.5f, 0.6f, 0.8f), 0.85f + layer * 0.08f); }
             fore.Bare("Чёлка", head);
@@ -117,7 +117,7 @@ namespace Westward
         /// <summary>gone is the way in metres, going from 0 standing to 1 walking.</summary>
         public void Move(float gone, float going)
         {
-            float u = gone / 1.75f + own, t = Time.time + own * 5; float[] late = { 0, 0.5f, 0.75f, 0.25f };
+            float u = gone / 1.75f + own, t = Time.time + own * 5; float[] late = { 0, 0.5f, 0.25f, 0.75f }; // hind left, front left, hind right, front right: so a horse walks
             for (int i = 0; i < 4; i++)
             {
                 float p = Mathf.Repeat(u + late[i], 1), swing = p < 0.62f ? Mathf.Lerp(-21, 21, p / 0.62f) : Mathf.Lerp(21, -21, Mathf.SmoothStep(0, 1, (p - 0.62f) / 0.38f)), fold = p < 0.62f ? 0 : Mathf.Sin((p - 0.62f) / 0.38f * Mathf.PI) * 48;
@@ -321,9 +321,9 @@ namespace Westward
             Looks One(string people, bool woman = false) => Looks.Roll(looks, rnd, people, woman, new List<Looks>());
             carts.Add(Cart.Make(transform, Cart.Size.Small, round, One("mexican"), 0, 62, Aside, Blocked)); carts.Add(Cart.Make(transform, Cart.Size.Coach, main, One("english"), 1, 84, Aside, Blocked, One("african_american"))); carts.Add(Cart.Make(transform, Cart.Size.Big, main, One("african_american"), 2, 74, Aside, Blocked)); carts.Add(Cart.Make(transform, Cart.Size.Buggy, main, One("english"), 3, 150, Aside, Blocked, One("english", true))); carts.Add(Cart.Make(transform, Cart.Size.Rider, main, One("mexican"), 4, 132, Aside, Blocked));
             // Two donkeys with firewood wait by the market.
-            for (int i = 0; i < 2; i++) { var at = market + new Vector3(-15.9f, 0, 4.6f - i * 3.6f); var g = Shapes.Group("Ослик", transform, at, 8 - i * 14); g.localScale = Vector3.one * 0.74f; var d = new Horse(g, Vector3.zero, 0, 3, false, false); d.Donkey("#7E776E"); tied.Add(d); paths.ShutRound(at, 0.9f); }
+            for (int i = 0; i < 2; i++) { var at = market + new Vector3(-15.9f, 0, 4.6f - i * 3.6f); var g = Shapes.Group("Ослик", transform, at, 8 - i * 14); g.localScale = Vector3.one * 0.74f; var d = new Horse(g, Vector3.zero, 0, 3, false, false); d.Donkey("#7E776E"); tied.Add(d.Wake()); paths.ShutRound(at, 0.9f); }
             foreach (var c in carts) c.All = carts;
-            int n = 0; foreach (var (at, turn) in rails) for (int i = 0; i < (n < 2 ? 2 : 1); i++) { tied.Add(new Horse(transform, at + Quaternion.Euler(0, turn, 0) * new Vector3(-0.75f + i * 1.5f, 0, -1.35f), turn, 4 - tied.Count, true, false)); n++; }
+            int n = 0; foreach (var (at, turn) in rails) for (int i = 0; i < (n < 2 ? 2 : 1); i++) { tied.Add(new Horse(transform, at + Quaternion.Euler(0, turn, 0) * new Vector3(-0.75f + i * 1.5f, 0, -1.35f), turn, 4 - tied.Count, true, false).Wake(High)); n++; }
         }
 
         /// <summary>For the pictures.</summary>
@@ -332,6 +332,7 @@ namespace Westward
 
         /// <summary>Everybody keeps to the right, so two carts pass each other.</summary>
         const float Aside = 1.7f;
-        void Tied() { foreach (var h in tied) h.Move(0, 0); }
+        void Tied() { foreach (var h in tied) h.Live(Time.deltaTime); herd?.Live(Time.deltaTime, Soil); }
+        Herd herd; public Herd Herd => herd;
     }
 }

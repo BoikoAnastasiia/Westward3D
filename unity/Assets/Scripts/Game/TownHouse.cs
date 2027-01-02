@@ -78,7 +78,7 @@ namespace Westward
             }
             else
             {
-                dark.Box(Sculpt.At(0, h / 2, deep / 2), new Vector3(w - 0.1f, h, deep - 0.1f), "#3A2A20");
+                if (id == "school") Classroom(g); else dark.Box(Sculpt.At(0, h / 2, deep / 2), new Vector3(w - 0.1f, h, deep - 0.1f), "#3A2A20");
                 for (float y = step1 / 2; y < h; y += step1) wall.Box(Sculpt.At(0, y, deep, -5), new Vector3(w + 0.05f, step1 + 0.03f, 0.06f), wall.R(0, 1) < old1.gray * 2.5f ? "#857B6D" : colour, 0.004f, -1, Vector3.right); // the back is boarded too
                 if (b.Upright)
                 {
@@ -87,7 +87,8 @@ namespace Westward
                 }
                 else for (float y = step1 / 2; y < (gable ? h + b.Rise - 0.15f : top); y += step1)
                     {
-                        wall.Box(Sculpt.At(0, y, 0, 5, 0, joined ? 0 : wall.R(-0.16f, 0.16f)), new Vector3(Wide(y + 0.1f) + (gable || joined ? 0 : 0.2f), step1 + 0.03f, 0.07f), wall.R(0, 1) < old1.gray ? "#938877" : colour, 0.004f, -1, Vector3.right);
+                        if (id == "school" && y < 2.5f) { foreach (int s in new[] { -1, 1 }) wall.Box(Sculpt.At(s * (w / 4 + 0.34f), y, 0, 5), new Vector3(w / 2 - 0.58f, step1 + 0.03f, 0.07f), colour, 0.004f, -1, Vector3.right); } // the door stands open
+                        else wall.Box(Sculpt.At(0, y, 0, 5, 0, joined ? 0 : wall.R(-0.16f, 0.16f)), new Vector3(Wide(y + 0.1f) + (gable || joined ? 0 : 0.2f), step1 + 0.03f, 0.07f), wall.R(0, 1) < old1.gray ? "#938877" : colour, 0.004f, -1, Vector3.right);
                         if (y < h) foreach (int s in new[] { -1, 1 }) wall.Box(Sculpt.At(s * w / 2, y, deep / 2, 0, 0, s * 5), new Vector3(0.05f, step1 + 0.03f, deep), wall.R(0, 1) < old1.gray * 1.2f ? "#857B6D" : colour, 0.004f);
                     }
             }
@@ -226,7 +227,7 @@ namespace Westward
             else
             {
                 float sill = id == "bank" ? 0.36f : 0; // the bank stands on wide steps, its door is above them
-                dark.Box(Sculpt.At(0, sill + 1.32f, -0.14f), new Vector3(1.15f, 2.15f, 0.06f), "#2A1E18"); foreach (int s in new[] { -1, 1 }) wood.Box(Sculpt.At(s * 0.64f, sill + 1.35f, -0.18f), new Vector3(0.14f, 2.3f, 0.14f), trim); wood.Box(Sculpt.At(0, sill + 2.48f, -0.18f), new Vector3(1.5f, 0.16f, 0.16f), trim);
+                if (id != "school") dark.Box(Sculpt.At(0, sill + 1.32f, -0.14f), new Vector3(1.15f, 2.15f, 0.06f), "#2A1E18"); foreach (int s in new[] { -1, 1 }) wood.Box(Sculpt.At(s * 0.64f, sill + 1.35f, -0.18f), new Vector3(0.14f, 2.3f, 0.14f), trim); wood.Box(Sculpt.At(0, sill + 2.48f, -0.18f), new Vector3(1.5f, 0.16f, 0.16f), trim);
                 if (id == "saloon") { for (int i = 0; i < 5; i++) wood.Box(Sculpt.At(-0.43f + i * 0.215f, 1.32f, -0.15f), new Vector3(0.21f, 2.1f, 0.05f), wood.Pick("#6B432A", "#75492D", "#5F3C27"), 0.004f, -1, Vector3.up); foreach (int s in new[] { -1, 1 }) for (int i = 0; i < 5; i++) wood.Box(Sculpt.At(s * 0.3f, 0.95f + i * 0.2f, -0.24f, 24), new Vector3(0.5f, 0.17f, 0.03f), "#8B5A34", 0, -1, Vector3.right); }
                 else if (id == "school") { wood.Box(Sculpt.At(-0.58f, 1.32f, -0.66f, 0, 78), new Vector3(1.05f, 2.1f, 0.06f), "#5E3A28"); foreach (float y in new[] { 0.75f, 1.8f }) wood.Box(Sculpt.At(-0.54f, y, -0.66f, 0, 78), new Vector3(0.7f, 0.7f, 0.07f), "#6E4630"); }
                 else { bool stone = b.Walls == Kind.OldBrick; wood.Box(Sculpt.At(0, sill + 1.32f, -0.17f), new Vector3(1.05f, 2.1f, 0.06f), stone ? "#4E3222" : trim); if (stone) foreach (int s in new[] { -1, 1 }) foreach (float y in new[] { 0.75f, 1.75f }) wood.Box(Sculpt.At(s * 0.25f, sill + y, -0.205f), new Vector3(0.36f, 0.8f, 0.03f), "#6B4630"); else wood.Box(Sculpt.At(0, 1.75f, -0.205f), new Vector3(0.6f, 0.75f, 0.03f), colour); }
