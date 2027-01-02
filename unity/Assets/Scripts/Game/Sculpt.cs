@@ -178,7 +178,9 @@ namespace Westward
                 if (i > 0) gone += Mathf.Max((at(rows / 2, i) - at(rows / 2, i - 1)).magnitude, 0.002f);
                 for (int r = 0; r <= rows; r++) { v.Add(at(r, i)); n.Add(One(normal(r, i))); c.Add(col); uv.Add(new Vector2(gone + shift, 0.3f * r / rows)); }
             }
-            for (int i = 0; i < cols; i++) for (int r = 0; r < rows; r++) { int a = first + i * (rows + 1) + r, b = a + rows + 1; t.Add(a); t.Add(b); t.Add(b + 1); t.Add(a); t.Add(b + 1); t.Add(a + 1); }
+            // The sheet must face the way its normals look, otherwise it is lit from inside and turns black.
+            float faces = 0; for (int i = 0; i < cols; i++) { int a = first + i * (rows + 1) + rows / 2, b = a + rows + 1; faces += Vector3.Dot(Vector3.Cross(v[b] - v[a], v[b + 1] - v[a]).normalized, n[a]); }
+            for (int i = 0; i < cols; i++) for (int r = 0; r < rows; r++) { int a = first + i * (rows + 1) + r, b = a + rows + 1; if (faces < 0) { t.Add(a); t.Add(b + 1); t.Add(b); t.Add(a); t.Add(a + 1); t.Add(b + 1); } else { t.Add(a); t.Add(b); t.Add(b + 1); t.Add(a); t.Add(b + 1); t.Add(a + 1); } }
             return this;
         }
 

@@ -150,6 +150,12 @@ Shader "Westward/Painted"
             float across = abs(frac(uv.x / 0.037) * 0.037 / 0.012 - 1), along = uv.y / 0.3; float2 at = uv / _Tile.xy * float2(2.3, 1); float one = SAMPLE_TEXTURE2D(_Detail, sampler_Detail, at).g * 0.65 + SAMPLE_TEXTURE2D(_Detail, sampler_Detail, at * float2(0.43, 0.6)).g * 0.35;
             return one + 0.12 - smoothstep(0.14, 0, along) * 0.45 - smoothstep(0.2, 1.0, along) * 0.72 - smoothstep(0.25, 1, across) * (0.3 + 0.3 * along);
         }
+        /// The same for a sheet of a mane or a tail: whole almost to the end, there it parts into soft tufts of single hairs.
+        float Sheet(float2 uv)
+        {
+            float fine = SAMPLE_TEXTURE2D(_Detail, sampler_Detail, float2(uv.x / 0.03, uv.y * 0.9)).g, tuft = SAMPLE_TEXTURE2D(_Detail, sampler_Detail, float2(uv.x / 0.11, uv.y * 0.5)).g;
+            return fine * 0.6 + tuft * 0.4 + 0.06 - smoothstep(0.68 + 0.12 * tuft, 1.02, uv.y / 0.3);
+        }
         void Cut(float2 uv)
         {
             #if defined(_SPRIG)
@@ -158,7 +164,7 @@ Shader "Westward/Painted"
                 clip(Tex(uv).a - 0.5);
             #elif defined(_SURFACE_HAIR)
                 // A lock: uv.x is its number and the place across it, uv.y goes from the root to the tip. It ends in single hairs.
-                if (uv.x > 400) { float fine = SAMPLE_TEXTURE2D(_Detail, sampler_Detail, float2(uv.x / 0.03, uv.y * 0.9)).g; clip(fine + 0.04 - smoothstep(0.72, 1.03, uv.y / 0.3)); }
+                if (uv.x > 400) clip(Sheet(uv));
                 else if (uv.y > -1) clip(Lock(uv) + 0.03);
             #endif
         }
@@ -202,7 +208,7 @@ Shader "Westward/Painted"
             half4 Frag(Drawn i, bool front : SV_IsFrontFace) : SV_Target
             {
                 Hole(i.world);
-                half3 n = SafeNormalize(i.normal);
+                half3 n = SafeNormalize(i.normal); half oil = 0;
                 #if defined(_SURFACE_HAIR)
                     if (!front && (i.uv.y < -1 || i.uv.x > 400)) n = -n; // a lock of a man is lit as a part of the whole head
                 #else
@@ -300,7 +306,9 @@ Shader "Westward/Painted"
                     // under a moustache or a goatee the skin is thick with short hairs
                     float off1 = abs(i.uv.y - 0.4835); half lip1 = smoothstep(0.890, 0.895, i.uv.x) * smoothstep(0.907, 0.903, i.uv.x) * smoothstep(0.040, 0.030, off1), chin1 = smoothstep(0.916, 0.922, i.uv.x) * smoothstep(0.034, 0.024, off1); hairy = max(hairy, saturate(fur.a * 1.5 + live.g * 0.4) * (lip1 * _Corner.x + chin1 * _Corner.y));
                     paint *= 1 - fur.b * half3(0.62, 0.72, 0.76); paint = lerp(paint, paint * 0.3 + tuft * 0.45, hairy * 0.85); paint = lerp(paint, tuft * 0.85, brow); paint = lerp(paint, tuft * 0.9, fur.g * _Mean.y); rough = lerp(rough, 0.72, max(hairy, brow));
-                    Deep(i.world, n, i.uv, 1);
+                    // The skin is oily on the nose, the forehead, the cheekbones and the lips, dry on the neck. Eye sockets, the folds by the nose and the neck under the jaw lie deeper: less sky comes there.
+                    half bare = 1 - max(hairy, brow); oil = bare * saturate(0.3 + live.r * 0.9) * (1 - live.b * 0.7); rough = lerp(rough, 0.47, oil); hollow = 1 - 0.55 * live.b;
+                    half4 pore = Deep(i.world, n, i.uv, 1); oil *= lerp(0.55, 1.35, pore.a);
                     n = Bump(i.world, n, d.g, Tex(i.uv + ddx(i.uv)).g, Tex(i.uv + ddy(i.uv)).g, _Relief);
                 #elif defined(_SPRIG)
                     // Painted branches, leaves and flowers: the sheet gives the shape and the colour.
@@ -403,6 +411,7 @@ Shader "Westward/Painted"
                     #if defined(_SURFACE_HAIR)
                         d.g = 0; // here it is the cut of the hairs, not a colour
                         if (i.uv.y > -1 && i.uv.x <= 400) { float much = Lock(i.uv), soft1 = max(fwidth(much), 0.02); clip(much + soft1 * 0.5); cover = saturate(much / soft1 + 0.5); }
+                        else if (i.uv.y > -1) { float much = Sheet(i.uv), soft1 = max(fwidth(much), 0.02); clip(much + soft1 * 0.5); cover = saturate(much / soft1 + 0.5); }
                         n = Bump(i.world, n, d.r, Tex(uv + ddx(uv)).r, Tex(uv + ddy(uv)).r, _Relief);
                     #else
                         n = Bump(i.world, n, Height(d), Height(Tex(uv + ddx(uv))), Height(Tex(uv + ddy(uv))), _Relief);
@@ -462,6 +471,11 @@ Shader "Westward/Painted"
                 half3 halfway = normalize(sun.direction + eye), base = lerp(0.04, paint, _Metal);
                 half rr = rough * rough, nh = saturate(dot(n, halfway)), lh = saturate(dot(sun.direction, halfway)), q = nh * nh * (rr * rr - 1) + 1.0001;
                 half3 gloss = base * min(rr * rr / (q * q * max(0.1, lh * lh) * (rough * 4 + 2)), 24) * saturate(facing) * shade;
+                #if defined(_SURFACE_FACE)
+                    // A second, sharper light lies on the oil of the skin. The sky and the warm ground are mirrored at the edge of the cheek and of the nose.
+                    half r2 = 0.33 * 0.33, q2 = nh * nh * (r2 * r2 - 1) + 1.0001; gloss = gloss * 1.25 + 0.04 * min(r2 * r2 / (q2 * q2 * max(0.1, lh * lh) * 3.3), 10) * saturate(facing) * shade * oil * 0.75;
+                    c += SampleSH(reflect(-eye, n)) * (0.035 + 0.42 * pow(1 - saturate(dot(n, eye)), 4)) * (0.35 + 0.9 * oil) * ao;
+                #endif
                 #if defined(_SURFACE_HAIR)
                     // Two streaks of light across the hairs: a pale one on top and a wider one in the colour of the hair (Kajiya and Kay, Scheuermann).
                     half slip = d.r - 0.5; half3 t1 = normalize(strand + n * (0.12 + slip * 0.5)), t2 = normalize(strand + n * (-0.16 + slip * 0.5));
